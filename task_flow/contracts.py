@@ -27,18 +27,20 @@ def require(condition, message, *, code='invalid_input'):
         raise ContractError(message, code=code)
 
 
-def _check_tree(value, depth=0, counter=None, *, allow_finite_floats=False):
+def _check_tree(value, depth=0, counter=None, *, allow_finite_floats=False, max_nodes=None):
+    if max_nodes is None:
+        max_nodes = 1000000 if allow_finite_floats else 100000
     counter = [0] if counter is None else counter
     counter[0] += 1
-    require(counter[0] <= (1000000 if allow_finite_floats else 100000) and depth <= 48, 'input exceeds structural bounds')
+    require(counter[0] <= max_nodes and depth <= 48, 'input exceeds structural bounds')
     if isinstance(value, dict):
         for key, child in value.items():
             require(type(key) is str, 'JSON keys must be strings')
-            _check_tree(key, depth + 1, counter, allow_finite_floats=allow_finite_floats)
-            _check_tree(child, depth + 1, counter, allow_finite_floats=allow_finite_floats)
+            _check_tree(key, depth + 1, counter, allow_finite_floats=allow_finite_floats, max_nodes=max_nodes)
+            _check_tree(child, depth + 1, counter, allow_finite_floats=allow_finite_floats, max_nodes=max_nodes)
     elif isinstance(value, list):
         for child in value:
-            _check_tree(child, depth + 1, counter, allow_finite_floats=allow_finite_floats)
+            _check_tree(child, depth + 1, counter, allow_finite_floats=allow_finite_floats, max_nodes=max_nodes)
     elif type(value) is str:
         require(unicodedata.normalize('NFC', value) == value, 'strings must be NFC normalized')
         try:
@@ -53,7 +55,9 @@ def _check_tree(value, depth=0, counter=None, *, allow_finite_floats=False):
         raise ContractError('only JSON objects, arrays, strings, booleans, null and bounded integers are supported')
 
 
-def read_json(path, *, allow_finite_floats=False):
+def read_json(path, *, allow_finite_floats=False, max_tree_nodes=None):
+    require(max_tree_nodes is None or (type(max_tree_nodes) is int and max_tree_nodes > 0),
+            'invalid JSON structure budget')
     def pairs(items):
         result = {}
         for key, value in items:
@@ -69,8 +73,15 @@ def read_json(path, *, allow_finite_floats=False):
                           object_pairs_hook=pairs, parse_constant=constant)
     except (json.JSONDecodeError, UnicodeError, RecursionError) as exc:
         raise ContractError(f'invalid JSON: {exc}') from exc
-    _check_tree(data, allow_finite_floats=allow_finite_floats)
+    _check_tree(data, allow_finite_floats=allow_finite_floats, max_nodes=max_tree_nodes)
     return data
+
+
+def read_report_json(path, *, max_tree_nodes=10000000, max_bytes=128 * 1024 * 1024):
+    """Read generated reports with bounded size; ordinary input limits stay intact."""
+    require(type(max_bytes) is int and max_bytes > 0, 'invalid report byte budget')
+    require(Path(path).stat().st_size <= max_bytes, 'report exceeds byte budget')
+    return read_json(path, allow_finite_floats=True, max_tree_nodes=max_tree_nodes)
 
 
 def canonical_sha256(data):

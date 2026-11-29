@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from .contracts import require, read_json
+from .contracts import require, read_json, read_report_json
 from .joint_identity import sha, new_run_id
 from .team_verify import verify_teams
 from .team_evaluation import POLICY, policy_for, source_binding, raw_metrics, freeze_and_score, scaffold
@@ -105,7 +105,7 @@ def main(argv=None):
                 'normal optimization options cannot be used for recovery')
         from .failure_recovery import run_failure_recovery, summary_lines
         from .failure_recovery_verify import verify_failure_recovery
-        result = run_failure_recovery(read_json(args.normal_report, allow_finite_floats=True),
+        result = run_failure_recovery(read_report_json(args.normal_report),
             read_json(args.failure_event, allow_finite_floats=True),
             read_json(args.recovery_policy, allow_finite_floats=True))
         result['independent_verification'] = verify_failure_recovery(result)
@@ -117,7 +117,7 @@ def main(argv=None):
                               selected_plan_id=result['selected_plan_id']), ensure_ascii=False))
         return 0
     require(args.failure_event is None and args.recovery_policy is None, 'failure inputs require --normal-report')
-    source = read_json(args.source_report, allow_finite_floats=True)
+    source = read_report_json(args.source_report)
     require(args.metrics is not None or args.input_profile == 'strict', 'minimal metric profile requires metrics input')
     if args.input_profile == 'strict':
         require(args.data_origin is None and args.generator_version is None, 'metadata convenience options require minimal profile')
