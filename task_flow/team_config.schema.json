@@ -2,6 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object", "additionalProperties": false,
   "required": ["format_version", "max_members", "internal_policy", "control_policy", "budgets", "schedules"],
+  "allOf": [{"if": {"required": ["organization_mode"], "properties": {"organization_mode": {"const": "primary_standby"}}}, "then": {"required": ["primary_evaluation"], "properties": {"max_members": {"const": 1}}}}],
   "properties": {
     "format_version": {"const": "task-flow-team-config-1.0"},
     "max_members": {"type": "integer", "minimum": 1, "maximum": 2},
@@ -20,6 +21,63 @@
         "chains_per_task": {"type": "integer", "minimum": 1, "maximum": 100000},
         "network_nodes": {"type": "integer", "minimum": 1, "maximum": 1000000},
         "networks": {"type": "integer", "minimum": 1, "maximum": 100000}
+      }
+    },
+    "organization_mode": {
+      "enum": [
+        "capability_complementary",
+        "primary_standby"
+      ]
+    },
+    "primary_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accuracy_origin",
+        "accuracy_definition",
+        "source_refs"
+      ],
+      "properties": {
+        "accuracy_origin": {
+          "enum": [
+            "synthetic_assumption",
+            "expert_assumption",
+            "measured"
+          ]
+        },
+        "accuracy_definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "standby": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limit",
+        "max_checks"
+      ],
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "max_checks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
       }
     },
     "schedules": {

@@ -50,15 +50,20 @@ def verify_team_optimization(report, *, max_reference_combinations=100000):
 
 def _verify(report, reference_limit):
     require(type(reference_limit) is int and reference_limit > 0, 'invalid independent reference budget')
-    require(report['format_version'] in ('task-flow-team-optimization-1.0', 'task-flow-team-optimization-1.1', 'task-flow-team-optimization-1.2') and
+    require(report['format_version'] in ('task-flow-team-optimization-1.0', 'task-flow-team-optimization-1.1', 'task-flow-team-optimization-1.2', 'task-flow-team-optimization-1.3') and
             report['policy'] == policy_for(report['source_report']),
             'unsupported scored-team report')
     require(report['mode'] == 'complementary_team_v1' and report['global_optimality'] == 'not_proven' and
             report['domain_validity'] == 'pending' and report['execution_confirmed'] is False, 'unsupported proof/domain claims')
     source, registry = report['source_report'], report['registry']
     dynamic = 'execution' in source['input_snapshot']['config']
-    require((report['format_version'] == 'task-flow-team-optimization-1.2') == dynamic,
+    from .primary_standby import enabled as primary_mode, verify_roles
+    primary = primary_mode(source['input_snapshot']['config'])
+    require((report['format_version'] == 'task-flow-team-optimization-1.3') == primary and
+            (primary or (report['format_version'] == 'task-flow-team-optimization-1.2') == dynamic),
             'execution policy/report version mismatch')
+    if primary:
+        verify_roles(report)
     check = verify_teams(source)
     require(check['status'] == 'passed' and report['source_verification'] == check, 'source verification failed or changed')
     require(report['source_binding'] == source_binding(source) and report['registry_hash'] == sha(registry), 'source/metric binding changed')

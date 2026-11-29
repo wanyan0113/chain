@@ -190,6 +190,8 @@ def run_teams(jobs, scene, mapping, config):
     for value in (jobs, scene, mapping, config):
         require_nfc_source(value)
     validate_document(scene)
+    from .primary_standby import validate_scene
+    validate_scene(scene, config)
     if 'execution' in config:
         from .team_execution import prepare_execution
         prepare_execution(scene, config)
@@ -213,6 +215,8 @@ def run_teams(jobs, scene, mapping, config):
                    communication_model=mapping['communication_model'],
                    internal_policy=config['internal_policy'], control_policy=config['control_policy'],
                    schedules=config['schedules'])
+    from .primary_standby import context as organization_context, enabled as primary_mode
+    context.update(organization_context(config))
     if 'execution' in config:
         from .team_execution import execution_context
         context.update(execution_context(config))
@@ -224,6 +228,8 @@ def run_teams(jobs, scene, mapping, config):
                   evaluation='not_run', optimality='not_run', execution_confirmed=False,
                   domain_validity='pending', supported_exports=['json', 'markdown'])
     result['network_search_scope'] = 'enumeration_over_generated_candidates_only'
+    if primary_mode(config):
+        result['organization_mode'] = 'primary_standby'
     complete = True
     if 'execution' in config:
         from .team_execution import route_unknowns
@@ -366,7 +372,8 @@ def main(argv=None):
     for i, analysis in enumerate(result['analyses'], 1):
         for name, content in knowledge_outputs(analysis['design_input'], analysis).items():
             (args.output_dir / (f'analysis-{i:03d}-' + name)).write_text(content, encoding='utf-8')
-    lines = ['# Complementary team feasibility (phase one)', '', f"Status: {result['status']}",
+    lines = ['# Single-active normal candidates' if result.get('organization_mode') == 'primary_standby' else
+             '# Complementary team feasibility (phase one)', '', f"Status: {result['status']}",
              f"Chains: {len(result['candidates'])}; feasible networks: {len(result['feasible_networks'])}",
              f"Candidate coverage complete: {result['candidate_search_complete']}",
              f"Network enumeration complete: {result['network_search_complete']}",

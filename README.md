@@ -8,6 +8,8 @@
 
 [通用成员耗时与中继路径配置](docs/task-flow/team-execution.md)为原有团队入口增加可选execution配置，复用同一套任务规划、OWL筛选、成链和网络优化流程；不同案例只更换数据。旧固定区间配置继续兼容。新增测试采用合成数据与替代的推理证据，尚未执行十五实体案例。
 
+[正常最优网与静态主备需求及核对表](docs/task-flow/normal-primary-standby.md)定义第一阶段边界，并实现可选primary_standby组织方式：正常选优时每环节仅一个执行对象，直接读取对象指标；选中全网后附加有序静态备用，不改变正常评分，不实现故障切换。旧能力互补模式保留。
+
 [多环节最终实验：迷雾裂隙稳定](docs/rift_multistep_demo.md)提供同场景三、四、五环节链网、完整运行命令、独立评分与穷举对照，以及资源/连接/未知数据反例。可运行 `python -B -m workflow_tools.verify_rift_multistep_demo` 一键验收。
 
 [跨流程联合优化实现与验收](docs/task-flow/joint-optimization/implementation-v1.md)已实现TFDO-DESIGN-1.0软件范围。新入口为 `python -m task_flow.design_bridge --mode joint_candidate_optimization`，须显式采用 `sequential_product_v2`。按任务汇总不同流程的候选链，冻结后统一评分，再进行资源约束组网；区分候选集最优、声明边界内最优和超限当前最好解。可运行 `python -B -m workflow_tools.verify_joint_optimization` 重跑实际验收。原始精度模型的业务有效性仍待验证。

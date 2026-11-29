@@ -2,6 +2,8 @@
 
 此扩展由现有 `task_flow.team_feasibility` 和 `task_flow.team_optimization` 入口消费，没有新增运行入口。公共模块是 `task_flow/team_execution.py`，不读取案例目录，不识别具体实体编号、背景名称或原始数据生成器的字段。不同背景通过同一套 jobs、scene、mapping、config 和评价注册表输入。
 
+本页的组级质量说明针对既有能力互补组织方式。[正常主用与静态备用模式](normal-primary-standby.md)每环节只启用一个对象，复用本页的可选时间/中继能力，但直接读取单对象精度，不要求额外手填团队质量。
+
 ## 哪些能力可以复用
 
 | 能力 | 公共实现与数据边界 |

@@ -24,10 +24,15 @@ def execution_view(chain, raw, scored):
     return view
 
 
-def run_team_optimization(source, registry, *, weights=None, max_network_nodes=None):
+def run_team_optimization(source, registry=None, *, weights=None, max_network_nodes=None):
     source, registry = deepcopy(source), deepcopy(registry)
     check = verify_teams(source)
     require(check['status'] == 'passed', 'source team feasibility verification failed: ' + check.get('reason', ''))
+    from .primary_standby import enabled as primary_mode, static_roles
+    primary = primary_mode(source['input_snapshot']['config'])
+    if registry is None:
+        require(primary, 'explicit metric registry is required outside primary_standby mode')
+        registry = scaffold(source)
     scene = deepcopy(source['input_snapshot']['scene'])
     if weights is None:
         weights = deepcopy(scene['weights'])
@@ -47,6 +52,8 @@ def run_team_optimization(source, registry, *, weights=None, max_network_nodes=N
                   supported_exports=['json', 'markdown'], blocked_reasons=[])
     if 'execution' in source['input_snapshot']['config']:
         result['format_version'] = 'task-flow-team-optimization-1.2'
+    if primary:
+        result.update(format_version='task-flow-team-optimization-1.3', organization_mode='primary_standby')
     raw, missing = raw_metrics(source, registry)
     result['quality_interpretation'] = interpretation(source, registry)
     if missing:
@@ -70,6 +77,8 @@ def run_team_optimization(source, registry, *, weights=None, max_network_nodes=N
         _, chosen, score, _ = best
         result.update(status='selected' if stats['optimality'] == 'proven' else 'feasible',
                       selected_candidate_ids=[c['id'] for c in chosen], network=network(chosen, score, scene))
+        if primary:
+            result['primary_standby'] = static_roles(result)
     return result
 
 
@@ -88,7 +97,9 @@ def main(argv=None):
     require(args.metrics is not None or args.input_profile == 'strict', 'minimal metric profile requires metrics input')
     if args.input_profile == 'strict':
         require(args.data_origin is None and args.generator_version is None, 'metadata convenience options require minimal profile')
-    if args.metrics is None:
+    from .primary_standby import enabled as primary_mode
+    primary = primary_mode(source['input_snapshot']['config'])
+    if args.metrics is None and not primary:
         check = verify_teams(source)
         require(check['status'] == 'passed', 'source team report failed verification')
         registry = scaffold(source)
@@ -98,7 +109,7 @@ def main(argv=None):
               if 'execution' in source['input_snapshot']['config'] else
               'Generated empty metric/provenance scaffold; no scores or optimum produced.')
         return 0
-    registry = read_json(args.metrics, allow_finite_floats=True)
+    registry = read_json(args.metrics, allow_finite_floats=True) if args.metrics is not None else scaffold(source)
     profile_report = None
     if args.input_profile == 'minimal':
         from .input_profile import normalize_metrics
@@ -110,17 +121,25 @@ def main(argv=None):
     require(result['independent_verification']['status'] == 'passed', 'independent scored-team verification failed')
     args.output_dir.mkdir(parents=True)
     (args.output_dir/'team_optimization.json').write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    if primary:
+        (args.output_dir/'member-metrics.json').write_text(json.dumps(registry, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     if profile_report is not None:
         from .design_bridge import _write_input_profile
         _write_input_profile(args.output_dir, profile_report)
-    (args.output_dir/'summary.md').write_text('\n'.join([
+    lines = [
+        '# Normal primary network with static standby information' if primary else
         '# Complementary-team optimization under declared execution policy', '',
         'Quality metric: 串行乘积质量指标 (not an actual task success probability).',
         'Adding a factor in [0,1] cannot raise this index; later correction benefits are not modeled.',
         f"Status: {result['status']}; optimality: {result['optimality']}",
         'Scope: generated candidate set only; domain validity remains pending.',
         f"Selected: {result['selected_candidate_ids']}", f"Network: {result['network']}",
-        f"Blocked: {result['blocked_reasons']}", '']) , encoding='utf-8')
+        f"Blocked: {result['blocked_reasons']}",
+        'Static standby is supplementary only; no failover or simultaneous-failure guarantee.' if primary else '', '']
+    if primary:
+        from .primary_standby import summary_lines
+        lines += summary_lines(result)
+    (args.output_dir/'summary.md').write_text('\n'.join(lines), encoding='utf-8')
     print(json.dumps(dict(status=result['status'], optimality=result['optimality'], network=result['network'],
                           quality_interpretation=result['quality_interpretation'],
                           independent_verification=result['independent_verification']), ensure_ascii=False))

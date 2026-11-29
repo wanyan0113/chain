@@ -27,6 +27,8 @@ def prepare(mapping, config):
     errors = list(Draft202012Validator(schema).iter_errors(config))
     require(not errors, 'invalid team config: ' + '; '.join(e.message for e in errors[:3]))
     canonical(config)  # finite numbers / canonical identity validation
+    from .primary_standby import validate as validate_organization
+    validate_organization(config)
     if 'execution' in config:
         require(config['internal_policy'] == 'member_to_hub_routes', 'execution policy requires routed internal policy')
         from .team_execution import validate_config

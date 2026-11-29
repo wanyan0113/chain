@@ -81,7 +81,7 @@ def prepare_execution(scene, config):
             require(set(p['via']) <= relay_ids, 'relay lacks execution metric')
 
 
-def metric(config, stage, artifact=None):
+def metric(config, stage, artifact=None, *, include_accuracy=False):
     rows = config['execution']['member_metrics' if artifact is not None else 'fusion_metrics']
     eligible = [r for r in rows if r['activity'] == stage['activity'] and
                 (artifact is None or r['artifact'] == artifact)]
@@ -90,7 +90,11 @@ def metric(config, stage, artifact=None):
     choices = exact if exact else [r for r in eligible if 'capabilities' not in r]
     require(len(choices) == 1, 'missing/ambiguous member or fusion metric for eligible stage')
     r = choices[0]
-    return deepcopy({k: r[k] for k in ('duration_s', 'cost', 'source_refs')})
+    keys = ['duration_s', 'cost', 'source_refs']
+    if include_accuracy:
+        require('accuracy' in r, 'member activity accuracy is required')
+        keys.append('accuracy')
+    return deepcopy({k: r[k] for k in keys})
 
 
 def edge(left, right, relation, links, model, execution):

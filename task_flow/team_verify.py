@@ -141,6 +141,8 @@ def _verify(report, expected_input_hash):
     scene, mapping, config = snapshot['scene'], snapshot['mapping'], snapshot['config']
     legacy, config = prepare(mapping, config)
     validate_document(scene)
+    from .primary_standby import validate_scene
+    validate_scene(scene, config)
     if 'execution' in config:
         from .team_execution import prepare_execution
         prepare_execution(scene, config)
@@ -153,6 +155,10 @@ def _verify(report, expected_input_hash):
                             mapping=sha({**mapping, 'entries': sorted(mapping['entries'], key=canonical)}),
                             communication_model=mapping['communication_model'], internal_policy=config['internal_policy'],
                             control_policy=config['control_policy'], schedules=config['schedules'])
+    from .primary_standby import context as organization_context, enabled as primary_mode
+    expected_context.update(organization_context(config))
+    if primary_mode(config):
+        require(report.get('organization_mode') == 'primary_standby', 'organization mode changed')
     if 'execution' in config:
         from .team_execution import execution_context
         expected_context.update(execution_context(config))

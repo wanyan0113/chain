@@ -19,6 +19,9 @@ EXECUTION_POLICY = 'team-member-timed-explicit-quality-1.0'
 
 
 def policy_for(source):
+    from .primary_standby import enabled, POLICY as PRIMARY_POLICY
+    if enabled(source['input_snapshot']['config']):
+        return PRIMARY_POLICY
     return EXECUTION_POLICY if 'execution' in source['input_snapshot']['config'] else POLICY
 
 
@@ -64,6 +67,9 @@ def scaffold(report):
                 record = records[plan_key(chain, stage)]
                 record['member_metrics'] = {m: metric(config, stage, m) for m in stage['members']}
                 record['fusion'] = metric(config, stage)
+    from .primary_standby import enabled, fill_registry
+    if enabled(config):
+        fill_registry(report, result)
     return result
 
 
@@ -80,12 +86,17 @@ def validate_registry(report, registry, *, legacy_replay=False):
     require(type(registry) is dict, 'expected team evaluation object')
     legacy = registry.get('format_version') == 'task-flow-team-evaluation-1.0'
     dynamic = 'execution' in report['input_snapshot']['config']
-    schema_name = ('team_evaluation.execution.schema.json' if dynamic else
+    from .primary_standby import enabled
+    primary = enabled(report['input_snapshot']['config'])
+    schema_name = ('team_evaluation.primary.schema.json' if primary else
+                   'team_evaluation.execution.schema.json' if dynamic else
                    'team_evaluation.v1.schema.json' if legacy else 'team_evaluation.schema.json')
     schema = json.loads(Path(__file__).with_name(schema_name).read_text(encoding='utf-8'))
     errors = list(Draft202012Validator(schema).iter_errors(registry))
     require(not errors, 'invalid explicit team metrics: ' + '; '.join(e.message for e in errors[:3]))
     expected = scaffold(report)
+    if primary:
+        require(registry == expected, 'primary metrics must equal the bound active-member activity metrics')
     if legacy:
         expected['format_version'] = 'task-flow-team-evaluation-1.0'
         for r in expected['records']:

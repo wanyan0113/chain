@@ -86,6 +86,11 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "accuracy": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           }
         }
       }
