@@ -5,7 +5,8 @@
   "properties": {
     "format_version": {"const": "task-flow-team-config-1.0"},
     "max_members": {"type": "integer", "minimum": 1, "maximum": 2},
-    "internal_policy": {"const": "member_to_hub_direct"},
+    "internal_policy": {"enum": ["member_to_hub_direct", "member_to_hub_routes"]},
+    "execution": {"type": "object", "description": "Optional generic member-timed routing policy; validated against team_execution.schema.json."},
     "control_policy": {"const": "all_contributing_controllers_to_all_executors_direct"},
     "budgets": {
       "type": "object", "additionalProperties": false,

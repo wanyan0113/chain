@@ -27,6 +27,12 @@ def prepare(mapping, config):
     errors = list(Draft202012Validator(schema).iter_errors(config))
     require(not errors, 'invalid team config: ' + '; '.join(e.message for e in errors[:3]))
     canonical(config)  # finite numbers / canonical identity validation
+    if 'execution' in config:
+        require(config['internal_policy'] == 'member_to_hub_routes', 'execution policy requires routed internal policy')
+        from .team_execution import validate_config
+        validate_config(config)
+    else:
+        require(config['internal_policy'] == 'member_to_hub_direct', 'routed internal policy needs execution configuration')
     for intervals in config['schedules'].values():
         previous = None
         for interval in intervals:
@@ -52,11 +58,14 @@ def internal_requests(plan):
     return [(member, plan['hub'], 'communication') for member in plan['members'] if member != plan['hub']]
 
 
-def identity(task_id, flow_id, steps, context):
+def identity(task_id, flow_id, steps, context, execution=None):
     assignment = [dict(step_instance_id=s['step_instance_id'], members=sorted(s['members']),
                        capability_assignments=s['capability_assignments'], hub=s['hub']) for s in steps]
-    return 'team-chain-' + sha(dict(identity_version=IDENTITY, task_id=task_id, flow_id=flow_id,
-                                    assignment=assignment, context=context))
+    payload = dict(identity_version=IDENTITY, task_id=task_id, flow_id=flow_id,
+                   assignment=assignment, context=context)
+    if execution is not None:
+        payload['execution'] = execution
+    return 'team-chain-' + sha(payload)
 
 
 def reservations(steps, artifacts, schedule):

@@ -18,7 +18,7 @@
       "properties": {
         "from_member": {"type": "string"}, "to_member": {"type": "string"},
         "relation": {"const": "communication"}, "status": {"const": "pass"},
-        "reason": {"const": "CONNECTED"}, "evidence": {"type": "object"}
+        "reason": {"enum": ["CONNECTED", "ROUTED"]}, "evidence": {"type": "object"}
       }
     }}
   }

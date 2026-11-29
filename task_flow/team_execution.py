@@ -1,0 +1,301 @@
+"""Reusable timing/routing primitives consumed by the existing team pipeline.
+
+No CLI, case identifiers, ontology vocabulary, source-format fields or search
+replacement. Quality remains externally declared; member precision is not fused.
+"""
+from copy import deepcopy
+from decimal import Decimal
+from itertools import product
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+from .contracts import require
+from .joint_identity import canonical, sha
+from design.sequences import connection
+from design.plans import resource_conflicts
+
+
+def milliseconds(value):
+    require(type(value) in (int, float), 'time must be a number')
+    x = Decimal(str(value)) * 1000
+    require(x.is_finite() and x >= 0 and x == x.to_integral_value(),
+            'execution time must be nonnegative exact milliseconds')
+    return int(x)
+
+
+def validate_config(config):
+    e = config['execution']
+    schema = json.loads(Path(__file__).with_name('team_execution.schema.json').read_text(encoding='utf-8'))
+    errors = list(Draft202012Validator(schema).iter_errors(e))
+    require(not errors, 'invalid execution policy: ' + '; '.join(x.message for x in errors[:3]))
+    canonical(e)  # reject NaN/infinity even with an in-memory caller
+    require(not config['schedules'], 'member-timed execution cannot impose fixed schedules')
+    for key in ('member_metrics', 'fusion_metrics', 'relay_metrics'):
+        seen = set()
+        for r in e[key]:
+            milliseconds(r['duration_s'])
+            if key != 'fusion_metrics':
+                require(milliseconds(r['duration_s']) > 0, 'positive execution duration required')
+            selector = (r.get('artifact'), r.get('activity'),
+                        tuple(sorted(r['capabilities'])) if 'capabilities' in r else None)
+            require(selector not in seen, 'duplicate metric selector')
+            seen.add(selector)
+    milliseconds(e['routing']['direct_latency_s'])
+    seen = set()
+    for row in e['routing']['routes']:
+        pair = (row['from'], row['to'])
+        require(pair[0] != pair[1] and pair not in seen, 'duplicate/self route declaration')
+        seen.add(pair)
+        paths = set()
+        for path in row['paths']:
+            require(not set(path['via']).intersection(pair), 'route repeats an endpoint')
+            require(tuple(path['via']) not in paths, 'duplicate route path')
+            paths.add(tuple(path['via']))
+            require(('latency_s' in path) == (not path['via']),
+                    'direct/local routes need latency_s; relayed routes derive latency from relays')
+            if not path['via']:
+                milliseconds(path['latency_s'])
+
+
+def prepare_execution(scene, config):
+    validate_config(config)
+    e = config['execution']
+    require(not scene['policies'].get('article_table10', False), 'team Table10 is not implemented')
+    artifacts = {a['id']: a for a in scene['artifacts']}
+    unit = scene['policies']['cost_unit']
+    relay_ids = {m['artifact'] for m in e['relay_metrics']}
+    for kind in ('member_metrics', 'relay_metrics', 'fusion_metrics'):
+        for m in e[kind]:
+            require(m['cost']['unit'] == unit, 'execution cost unit mismatch')
+            if 'artifact' in m:
+                require(m['artifact'] in artifacts, 'metric references unknown artifact')
+    for a in artifacts.values():
+        milliseconds(a['cooldown_s'])
+    for t in scene['tasks']:
+        milliseconds(t['start_s'])
+    for row in e['routing']['routes']:
+        require({row['from'], row['to']} <= set(artifacts), 'unknown route endpoint')
+        for p in row['paths']:
+            require(set(p['via']) <= relay_ids, 'relay lacks execution metric')
+
+
+def metric(config, stage, artifact=None):
+    rows = config['execution']['member_metrics' if artifact is not None else 'fusion_metrics']
+    eligible = [r for r in rows if r['activity'] == stage['activity'] and
+                (artifact is None or r['artifact'] == artifact)]
+    exact = [r for r in eligible if 'capabilities' in r and
+             set(r['capabilities']) == set(stage['required_capabilities'])]
+    choices = exact if exact else [r for r in eligible if 'capabilities' not in r]
+    require(len(choices) == 1, 'missing/ambiguous member or fusion metric for eligible stage')
+    r = choices[0]
+    return deepcopy({k: r[k] for k in ('duration_s', 'cost', 'source_refs')})
+
+
+def edge(left, right, relation, links, model, execution):
+    """Communication routes do not assert a direct OWL communication edge."""
+    if relation == 'control':
+        control = links.get((left, right))
+        if control is None or control.get('controls') is None or control['blocking_issue_ids']:
+            return 'unknown', 'UNKNOWN_CONTROL', control
+        if control['controls'] is False:
+            return 'fail', 'NO_CONTROL', control
+    else:
+        control = None
+    route_rows = {(r['from'], r['to']): r for r in execution['routing']['routes']}
+    row, reversed_ = route_rows.get((left, right)), False
+    if row is None and model == 'undirected':
+        row = route_rows.get((right, left))
+        reversed_ = row is not None
+    routes = []
+    if left == right:
+        routes = [dict(via=[], latency_s=0, source_refs=execution['source_refs'])]
+    elif row is not None:
+        for p in row['paths']:
+            route = deepcopy(p)
+            if reversed_:
+                route['via'].reverse()
+            routes.append(route)
+    else:
+        status, reason, direct = connection(left, right, 'communication', links, model)
+        if status == 'pass':
+            routes = [dict(via=[], latency_s=execution['routing']['direct_latency_s'],
+                           source_refs=direct['source_refs'])]
+        elif status == 'fail':
+            return status, reason, direct
+    if not routes:
+        closed = execution['routing']['closed_world']
+        return ('fail', 'NO_DECLARED_ROUTE', None) if closed else ('unknown', 'UNKNOWN_ROUTE', None)
+    return 'pass', 'ROUTED', dict(used_from=left, used_to=right, routes=sorted(routes, key=canonical),
+                                 reversed_physical_link=reversed_, control=deepcopy(control))
+
+
+def route_evidence(requests, links, model, execution):
+    return [dict(from_member=a, to_member=b, relation=r, status=s, reason=why, evidence=e)
+            for a, b, r in requests for s, why, e in [edge(a, b, r, links, model, execution)]]
+
+
+def execution_context(config):
+    return {'execution': sha(config['execution'])} if 'execution' in config else {}
+
+
+def route_unknowns(scene, config, owl=None):
+    """Required unknown relay facts cannot become a closed infeasibility proof."""
+    relay_ids = {n for r in config['execution']['routing']['routes'] for p in r['paths'] for n in p['via']}
+    issues = {a['id'] for a in scene['artifacts'] if a['id'] in relay_ids and a['available'] and a['blocking_issue_ids']}
+    for projection in (owl or {}).get('data_projection', []):
+        if projection['kind'] == 'artifact' and projection['owner'] in relay_ids and projection['required'] and projection['status'] == 'unknown':
+            issues.add(projection['owner'])
+            a = next(a for a in scene['artifacts'] if a['id'] == projection['owner'])
+            marker = 'required-route-projection:' + projection['mapping']
+            if marker not in a['blocking_issue_ids']:
+                a['blocking_issue_ids'].append(marker)
+    return issues
+
+
+def message_choices(previous, current, relation, links, model, config):
+    from .team_contracts import internal_requests, edge_requests
+    requests = edge_requests(previous, current, relation) if previous is not None else []
+    requests += internal_requests(current)
+    pairs = {}
+    for a, b, r in requests:
+        status, _, e = edge(a, b, r, links, model, config['execution'])
+        require(status == 'pass', 'unverified message/control request')
+        if a != b:
+            pairs[(a, b)] = e['routes']
+    return [(a, b, paths) for (a, b), paths in pairs.items()]
+
+
+def _cost(values):
+    return float(sum((Decimal(str(v)) for v in values), Decimal(0)))
+
+
+def materialize(task, steps, chosen_routes, scene, config, relations):
+    """Construct deterministic intervals for one explicitly chosen route tuple.
+
+    Does not optimize starts, insert waits, search paths or infer group quality.
+    The verifier separately reconstructs reservations from the resulting ledger.
+    """
+    artifacts = {a['id']: a for a in scene['artifacts']}
+    relays = {r['artifact']: r for r in config['execution']['relay_metrics']}
+    links = {(e['from'], e['to']): e for e in scene['links']}
+    clock = milliseconds(task['start_s'])
+    uses, messages, schedule = [], [], []
+    require(len(chosen_routes) == len(steps), 'route ledger stage count mismatch')
+    for i, stage in enumerate(steps):
+        needed = message_choices(steps[i-1] if i else None, stage, relations[i], links,
+                                 relations[-1], config)
+        selected = chosen_routes[i]
+        require(len(selected) == len(needed), 'message count mismatch')
+        for (a, b, options), path in zip(needed, selected):
+            require(path in options, 'selected route is not declared')
+            ids = [a] + path['via'] + [b]
+            require(all(n in artifacts and artifacts[n]['available'] and
+                        not artifacts[n]['blocking_issue_ids'] for n in ids), 'unavailable route resource')
+            duration = sum(milliseconds(relays[n]['duration_s']) for n in path['via']) if path['via'] else milliseconds(path['latency_s'])
+            end = clock + duration
+            cost = _cost(relays[n]['cost']['value'] for n in path['via'])
+            messages.append(dict(stage_index=i, from_member=a, to_member=b, route=deepcopy(path),
+                                 start_s=clock/1000, end_s=end/1000, relay_cost=cost))
+            if duration:
+                for n in ids:
+                    uses.append(dict(artifact=n, capacity=1,
+                                     inventory=int(n in path['via'] and artifacts[n]['consumable']),
+                                     start_s=clock/1000, end_s=(end+milliseconds(artifacts[n]['cooldown_s']))/1000))
+            clock = end
+        member = [metric(config, stage, n) for n in stage['members']]
+        fusion = metric(config, stage)
+        duration = max(milliseconds(m['duration_s']) for m in member) + milliseconds(fusion['duration_s'])
+        end = clock + duration
+        schedule.append(dict(start_s=clock/1000, end_s=end/1000))
+        for n in stage['members']:
+            uses.append(dict(artifact=n, capacity=1, inventory=int(artifacts[n]['consumable']),
+                             start_s=clock/1000, end_s=(end+milliseconds(artifacts[n]['cooldown_s']))/1000))
+        clock = end
+    return dict(schedule=schedule, messages=messages, chosen_routes=deepcopy(chosen_routes),
+                timing_policy='serial_member_timed', elapsed_s=(clock-milliseconds(task['start_s']))/1000,
+                relay_cost=_cost(m['relay_cost'] for m in messages)), uses
+
+
+def executions(task, steps, template, scene, config, budget, model):
+    links = {(e['from'], e['to']): e for e in scene['links']}
+    relations = [s.get('incoming_relation') for s in template['steps']] + [model]
+    options = [message_choices(steps[i-1] if i else None, s, relations[i], links, model, config)
+               for i, s in enumerate(steps)]
+    flat = [r for stage in options for _, _, r in stage]
+    for selection in product(*flat):
+        if not budget.take('chain_nodes'):
+            return
+        chosen, offset = [], 0
+        for needed in options:
+            chosen.append(list(selection[offset:offset+len(needed)]))
+            offset += len(needed)
+        # Unavailable relays reject this route, not unrelated alternatives.
+        artifacts = {a['id']: a for a in scene['artifacts']}
+        if any(not artifacts[n]['available'] or artifacts[n]['blocking_issue_ids']
+               for row in chosen for p in row for n in p['via']):
+            continue
+        ledger, uses = materialize(task, steps, chosen, scene, config, relations)
+        if not resource_conflicts([dict(plan=dict(resource_usage=uses))], scene):
+            yield ledger, uses
+
+
+def verify_execution(chain, task, template, scene, config, model):
+    """Independently reconstruct arithmetic/reservations; never call materialize."""
+    steps = chain['plan']['steps']
+    artifacts = {a['id']: a for a in scene['artifacts']}
+    links = {(e['from'], e['to']): e for e in scene['links']}
+    relays = {r['artifact']: r for r in config['execution']['relay_metrics']}
+    routes = chain['execution']['chosen_routes']
+    require(len(routes) == len(steps), 'execution stage count changed')
+    clock, uses, messages, schedule = milliseconds(task['start_s']), [], [], []
+    relay_total = Decimal(0)
+    for i, stage in enumerate(steps):
+        needed = message_choices(steps[i-1] if i else None, stage,
+                                 template['steps'][i].get('incoming_relation'), links, model, config)
+        require(len(needed) == len(routes[i]), 'execution message count changed')
+        for (left, right, options), selected in zip(needed, routes[i]):
+            require(selected in options, 'undeclared execution route')
+            nodes = [left, *selected['via'], right]
+            require(all(artifacts[n]['available'] and not artifacts[n]['blocking_issue_ids'] for n in nodes),
+                    'unavailable or unknown route resource')
+            duration = 0
+            cost = Decimal(0)
+            if selected['via']:
+                for n in selected['via']:
+                    duration += milliseconds(relays[n]['duration_s'])
+                    cost += Decimal(str(relays[n]['cost']['value']))
+            else:
+                duration = milliseconds(selected['latency_s'])
+            stop = clock + duration
+            messages.append(dict(stage_index=i, from_member=left, to_member=right, route=selected,
+                                 start_s=clock/1000, end_s=stop/1000, relay_cost=float(cost)))
+            if duration:
+                for n in nodes:
+                    uses.append(dict(artifact=n, capacity=1,
+                        inventory=1 if n in selected['via'] and artifacts[n]['consumable'] else 0,
+                        start_s=clock/1000, end_s=(stop+milliseconds(artifacts[n]['cooldown_s']))/1000))
+            relay_total += cost
+            clock = stop
+        durations = [milliseconds(metric(config, stage, n)['duration_s']) for n in stage['members']]
+        stop = clock + max(durations) + milliseconds(metric(config, stage)['duration_s'])
+        schedule.append(dict(start_s=clock/1000, end_s=stop/1000))
+        for n in stage['members']:
+            uses.append(dict(artifact=n, capacity=1, inventory=int(artifacts[n]['consumable']),
+                             start_s=clock/1000, end_s=(stop+milliseconds(artifacts[n]['cooldown_s']))/1000))
+        clock = stop
+    expected = dict(schedule=schedule, messages=messages, chosen_routes=routes,
+                    timing_policy='serial_member_timed', elapsed_s=(clock-milliseconds(task['start_s']))/1000,
+                    relay_cost=float(relay_total))
+    require(chain['execution'] == expected and chain['plan']['resource_usage'] == uses,
+            'execution timing, selected route, relay cost or reservation changed')
+    require(chain['start_s'] == task['start_s'] and chain['end_s'] == expected['schedule'][-1]['end_s'],
+            'execution boundary changed')
+    require(not resource_conflicts([chain], scene), 'execution resource conflict')
+    return uses
+
+
+def chain_schedule(source, chain):
+    return chain['execution']['schedule'] if 'execution' in source['input_snapshot']['config'] else \
+        source['input_snapshot']['config']['schedules'].get(chain['task'])

@@ -58,9 +58,15 @@ def _contribution_rows(stage, task, doc, inference, owl):
         require(row == expected, 'contribution evidence changed')
 
 
-def _edge(left, right, relation, doc, model):
+def _edge(left, right, relation, doc, model, execution=None):
     # Deliberately do not use the generator's connection/request construction.
     links = {(e['from'], e['to']): e for e in doc['links']}
+    if execution is not None:
+        from .team_execution import edge
+        status, reason, evidence = edge(left, right, relation, links, model, execution)
+        require(status == 'pass', 'unverified route/control')
+        return dict(from_member=left, to_member=right, relation=relation, status=status,
+                    reason=reason, evidence=evidence)
     edge, reverse = links.get((left, right)), False
     if edge is None and model == 'undirected' and relation == 'communication':
         edge = links.get((right, left))
@@ -111,7 +117,7 @@ def _plan(plan, step, caps, task, doc, inference, owl, config, model):
             checks = [evaluate(r, dict(task=tf, artifact=facts, context=context.get('attributes', {})))
                       for r in doc['artifact_rules'] if r['role'] == step['role'] and r['capability'] == cap]
             require(any(c['status'] == 'pass' for c in checks), 'responsible member capability not proven')
-    expected = [_edge(m, plan['hub'], 'communication', doc, model) for m in members if m != plan['hub']]
+    expected = [_edge(m, plan['hub'], 'communication', doc, model, config.get('execution')) for m in members if m != plan['hub']]
     require(plan['internal_connections'] == expected, 'internal edge evidence changed')
 
 
@@ -135,6 +141,9 @@ def _verify(report, expected_input_hash):
     scene, mapping, config = snapshot['scene'], snapshot['mapping'], snapshot['config']
     legacy, config = prepare(mapping, config)
     validate_document(scene)
+    if 'execution' in config:
+        from .team_execution import prepare_execution
+        prepare_execution(scene, config)
     require(not scene['policies'].get('article_table10', False), 'unsupported Table-10 team contract')
     require(not any(k in scene['knowledge'] for k in ('sequences_file', 'sequences_inline')), 'prewritten source route')
     with knowledge_context(scene) as (_, knowledge):
@@ -144,6 +153,9 @@ def _verify(report, expected_input_hash):
                             mapping=sha({**mapping, 'entries': sorted(mapping['entries'], key=canonical)}),
                             communication_model=mapping['communication_model'], internal_policy=config['internal_policy'],
                             control_policy=config['control_policy'], schedules=config['schedules'])
+    if 'execution' in config:
+        from .team_execution import execution_context
+        expected_context.update(execution_context(config))
     require(report['context'] == expected_context, 'execution context changed')
     jobs = {j['task_id']: j for j in snapshot['jobs']}
     seen = set()
@@ -172,6 +184,9 @@ def _verify(report, expected_input_hash):
             for key in ('facts', 'types', 'input_graph_digest', 'data_projection'):
                 require(owl[key] == analysis['owl_reasoning'][key], 'OWL evidence changed: ' + key)
             doc, inference = prepare_artifacts(effective, owl_result=owl)
+            if 'execution' in config:
+                from .team_execution import route_unknowns
+                route_unknowns(doc, config, owl)
             require(inference == analysis['ontology_inference'], 'artifact inference changed')
             task = next(t for t in doc['tasks'] if t['id'] == analysis['task_id'])
             template = compiled['knowledge']['sequences_inline']['templates'][0]
@@ -203,24 +218,28 @@ def _verify(report, expected_input_hash):
                     _plan(plan, step, caps, task, doc, inference, owl, config, mapping['communication_model'])
                     require(plan in analysis['stages'][i]['plans'], 'chain plan not bound to stage evidence')
                     members = set(plan['members'])
-                    require(not members.intersection(previous_members), 'adjacent member reuse')
+                    require(config.get('execution', {}).get('allow_adjacent_reuse', False) or
+                            not members.intersection(previous_members), 'adjacent member reuse')
                     require(template['allow_nonadjacent_reuse'] or not members.intersection(used_members), 'nonadjacent member reuse')
                     if i:
                         requests = {(steps[i-1]['hub'], plan['hub'], 'communication')}
                         if step['incoming_relation'] == 'control':
                             requests |= {(a, b, 'control') for a in steps[i-1]['members'] for b in members}
-                        edges.extend(_edge(a, b, r, doc, mapping['communication_model']) for a, b, r in sorted(requests))
+                        edges.extend(_edge(a, b, r, doc, mapping['communication_model'], config.get('execution')) for a, b, r in sorted(requests))
                     previous_members = members
                     used_members |= members
                 require(chain['plan']['connections'] == edges, 'handoff/control evidence changed')
-                require(cid == identity(task['id'], fid, steps, context), 'candidate identity changed')
+                require(cid == identity(task['id'], fid, steps, context, chain.get('execution')), 'candidate identity changed')
                 artifacts = {a['id']: a for a in doc['artifacts']}
                 from collections import Counter
                 inventory = Counter(m for s in steps for m in s['members'] if artifacts[m]['consumable'])
                 require(all(n <= artifacts[m]['inventory'] for m, n in inventory.items()), 'inventory conflict')
                 schedule = config['schedules'].get(task['id'])
                 usage = []
-                if schedule:
+                if 'execution' in config:
+                    from .team_execution import verify_execution
+                    usage = verify_execution(chain, task, template, doc, config, mapping['communication_model'])
+                elif schedule:
                     require(len(schedule) == len(steps) and schedule[0]['start_s'] == task['start_s'], 'schedule mismatch')
                     for p, interval in zip(steps, schedule):
                         for member in p['members']:
@@ -233,7 +252,7 @@ def _verify(report, expected_input_hash):
                     usage = [dict(artifact=m, capacity=1, inventory=int(artifacts[m]['consumable']),
                                   start_s=None, end_s=None) for p in steps for m in p['members']]
                 require(chain['plan']['resource_usage'] == usage, 'real-member resource reservations changed')
-                require(chain['resource_feasibility'] == ('passed' if schedule else 'timing_not_provided'), 'resource claim changed')
+                require(chain['resource_feasibility'] == ('passed' if schedule or 'execution' in config else 'timing_not_provided'), 'resource claim changed')
                 seen.add(cid)
     require(seen == set(report['candidates']), 'unbound candidate')
     for ids in report['feasible_networks']:

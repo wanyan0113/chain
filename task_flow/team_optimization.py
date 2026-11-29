@@ -7,7 +7,7 @@ from pathlib import Path
 from .contracts import require, read_json
 from .joint_identity import sha, new_run_id
 from .team_verify import verify_teams
-from .team_evaluation import POLICY, source_binding, raw_metrics, freeze_and_score, scaffold
+from .team_evaluation import POLICY, policy_for, source_binding, raw_metrics, freeze_and_score, scaffold
 from .joint_network import optimize, network
 from .team_quality_semantics import interpretation
 
@@ -19,6 +19,8 @@ def execution_view(chain, raw, scored):
     view.update(id=chain['candidate_id'], metrics=deepcopy(raw['metrics']), **deepcopy(scored))
     roles = {s['role'] for s in chain['plan']['steps']}
     view['plan']['members'] = {r: sorted({m for s in chain['plan']['steps'] if s['role'] == r for m in s['members']}) for r in roles}
+    if 'execution' in chain:
+        view['plan']['members']['relay'] = sorted({n for m in chain['execution']['messages'] for n in m['route']['via']})
     return view
 
 
@@ -35,7 +37,7 @@ def run_team_optimization(source, registry, *, weights=None, max_network_nodes=N
         require(type(max_network_nodes) is int and 1 <= max_network_nodes <= 1000000, 'invalid scored-network node budget')
         scene['policies']['max_network_search_nodes'] = max_network_nodes
     result = dict(format_version=VERSION, mode='complementary_team_v1', run_id=new_run_id(),
-                  status='blocked', policy=POLICY, domain_validity='pending', execution_confirmed=False,
+                  status='blocked', policy=policy_for(source), domain_validity='pending', execution_confirmed=False,
                   optimality='not_run', optimality_scope='generated_candidate_set_only',
                   global_optimality='not_proven', selected_candidate_ids=[], network=None,
                   source_report=source, source_verification=check, registry=registry,
@@ -43,6 +45,8 @@ def run_team_optimization(source, registry, *, weights=None, max_network_nodes=N
                   registry_hash=sha(registry), source_candidate_search_complete=source['candidate_search_complete'],
                   source_network_search_complete=source['network_search_complete'],
                   supported_exports=['json', 'markdown'], blocked_reasons=[])
+    if 'execution' in source['input_snapshot']['config']:
+        result['format_version'] = 'task-flow-team-optimization-1.2'
     raw, missing = raw_metrics(source, registry)
     result['quality_interpretation'] = interpretation(source, registry)
     if missing:
@@ -90,7 +94,9 @@ def main(argv=None):
         registry = scaffold(source)
         args.output_dir.mkdir(parents=True)
         (args.output_dir/'metrics-to-fill.json').write_text(json.dumps(registry, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-        print('Generated empty metric/provenance scaffold; no scores or optimum produced.')
+        print('Generated metric/provenance scaffold; explicit group quality is still required; no scores or optimum produced.'
+              if 'execution' in source['input_snapshot']['config'] else
+              'Generated empty metric/provenance scaffold; no scores or optimum produced.')
         return 0
     registry = read_json(args.metrics, allow_finite_floats=True)
     profile_report = None
@@ -108,7 +114,7 @@ def main(argv=None):
         from .design_bridge import _write_input_profile
         _write_input_profile(args.output_dir, profile_report)
     (args.output_dir/'summary.md').write_text('\n'.join([
-        '# Complementary-team optimization under explicit fixed intervals', '',
+        '# Complementary-team optimization under declared execution policy', '',
         'Quality metric: 串行乘积质量指标 (not an actual task success probability).',
         'Adding a factor in [0,1] cannot raise this index; later correction benefits are not modeled.',
         f"Status: {result['status']}; optimality: {result['optimality']}",

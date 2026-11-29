@@ -6,7 +6,7 @@ import math
 from .contracts import require
 from .joint_identity import sha
 from .team_verify import verify_teams
-from .team_evaluation import POLICY, plan_key, source_binding, validate_registry
+from .team_evaluation import POLICY, policy_for, plan_key, source_binding, validate_registry
 from .team_quality_semantics import interpretation
 
 
@@ -17,6 +17,12 @@ def _feasible(ids, source):
     chosen = {source['candidates'][cid]['task']: source['candidates'][cid] for cid in ids}
     for cid in ids:
         chain = source['candidates'][cid]
+        if 'execution' in source['input_snapshot']['config']:
+            for item in chain['plan']['resource_usage']:
+                m = item['artifact']
+                events[m] += [(item['start_s'], item['capacity']), (item['end_s'], -item['capacity'])]
+                inventory[m] += item['inventory']
+            continue
         for stage, interval in zip(chain['plan']['steps'], source['input_snapshot']['config']['schedules'][chain['task']]):
             for member in stage['members']:
                 events[member] += [(interval['start_s'], 1), (interval['end_s'] + artifacts[member]['cooldown_s'], -1)]
@@ -44,11 +50,15 @@ def verify_team_optimization(report, *, max_reference_combinations=100000):
 
 def _verify(report, reference_limit):
     require(type(reference_limit) is int and reference_limit > 0, 'invalid independent reference budget')
-    require(report['format_version'] in ('task-flow-team-optimization-1.0', 'task-flow-team-optimization-1.1') and report['policy'] == POLICY,
+    require(report['format_version'] in ('task-flow-team-optimization-1.0', 'task-flow-team-optimization-1.1', 'task-flow-team-optimization-1.2') and
+            report['policy'] == policy_for(report['source_report']),
             'unsupported scored-team report')
     require(report['mode'] == 'complementary_team_v1' and report['global_optimality'] == 'not_proven' and
             report['domain_validity'] == 'pending' and report['execution_confirmed'] is False, 'unsupported proof/domain claims')
     source, registry = report['source_report'], report['registry']
+    dynamic = 'execution' in source['input_snapshot']['config']
+    require((report['format_version'] == 'task-flow-team-optimization-1.2') == dynamic,
+            'execution policy/report version mismatch')
     check = verify_teams(source)
     require(check['status'] == 'passed' and report['source_verification'] == check, 'source verification failed or changed')
     require(report['source_binding'] == source_binding(source) and report['registry_hash'] == sha(registry), 'source/metric binding changed')
@@ -68,7 +78,7 @@ def _verify(report, reference_limit):
     if not legacy_report:
         require(report['quality_interpretation'] == interpretation(source, registry), 'quality meaning/probability/length statement changed')
     records, missing = validate_registry(source, registry, legacy_replay=legacy_report)
-    missing_timing = any(c['task'] not in source['input_snapshot']['config']['schedules'] for c in source['candidates'].values())
+    missing_timing = not dynamic and any(c['task'] not in source['input_snapshot']['config']['schedules'] for c in source['candidates'].values())
     task_ids = sorted(j['task_id'] for j in source['input_snapshot']['jobs'])
     empty_task = any(not any(c['task'] == task for c in source['candidates'].values()) for task in task_ids)
     if missing or missing_timing or empty_task:
@@ -80,12 +90,16 @@ def _verify(report, reference_limit):
     raw = {}
     for cid, chain in source['candidates'].items():
         stages = []
-        schedule = source['input_snapshot']['config']['schedules'][chain['task']]
+        from .team_execution import chain_schedule, milliseconds
+        schedule = chain_schedule(source, chain)
         for stage, interval in zip(chain['plan']['steps'], schedule):
             r = records[plan_key(chain, stage)]
             durations = [m['duration_s'] for m in r['member_metrics'].values()]
             duration = max(durations) + r['fusion']['duration_s']
-            require(duration > 0 and duration == interval['end_s'] - interval['start_s'], 'stage timing mismatch')
+            if dynamic:
+                duration = (max(milliseconds(v) for v in durations) + milliseconds(r['fusion']['duration_s'])) / 1000
+            require(duration > 0 and (milliseconds(duration) == milliseconds(interval['end_s']) - milliseconds(interval['start_s'])
+                    if dynamic else duration == interval['end_s'] - interval['start_s']), 'stage timing mismatch')
             cost = sum(m['cost']['value'] for m in r['member_metrics'].values()) + r['fusion']['cost']['value']
             stages.append(dict(plan_key=r['plan_key'], time=duration, accuracy=r['quality']['value'],
                                cost=cost, cost_unit=registry['cost_unit']))
@@ -94,6 +108,10 @@ def _verify(report, reference_limit):
             accuracy *= stage['accuracy']
         raw[cid] = dict(stages=stages, metrics=dict(time=sum(s['time'] for s in stages), accuracy=accuracy,
                        cost=sum(s['cost'] for s in stages), cost_unit=registry['cost_unit']))
+        if dynamic:
+            from decimal import Decimal
+            raw[cid]['metrics']['time'] = (milliseconds(chain['end_s']) - milliseconds(chain['start_s'])) / 1000
+            raw[cid]['metrics']['cost'] += float(sum((Decimal(str(m['relay_cost'])) for m in chain['execution']['messages']), Decimal(0)))
     require(report['raw_metrics'] == raw, 'raw stage/chain metrics changed')
     evaluation, weights = report['evaluation'], report['weights']
     require(set(weights) == {'time', 'accuracy', 'cost'} and all(type(v) in (int, float) and math.isfinite(v) and 0 <= v <= 1 for v in weights.values())
@@ -110,7 +128,7 @@ def _verify(report, reference_limit):
                 n[key] = .5 if low == high else ((raw[cid]['metrics'][key] - low) / (high-low) if key == 'accuracy'
                                                else 1-(raw[cid]['metrics'][key]-low)/(high-low))
             expected_scores[cid] = dict(normalized=n, score=sum(weights[k]*n[k] for k in weights))
-    expected_context = dict(policy=POLICY, normalization='per_task_cross_flow_frozen_minmax_v1', equal_metric_score=.5,
+    expected_context = dict(policy=policy_for(source), normalization='per_task_cross_flow_frozen_minmax_v1', equal_metric_score=.5,
                             objective='mean_of_per_task_normalized_chain_scores', weights=weights, pools=pools,
                             metrics_hash=sha(raw), source=source_binding(source), registry_hash=sha(registry))
     require(evaluation == dict(**expected_context, evaluation_context_hash=sha(expected_context), candidates=expected_scores),
@@ -146,6 +164,9 @@ def _verify(report, reference_limit):
                 relations.append(dict(kind='parallel', chains=[a, b]))
             lm = {m for s in left['plan']['steps'] for m in s['members']}
             rm = {m for s in right['plan']['steps'] for m in s['members']}
+            if dynamic:
+                lm |= {n for m in left['execution']['messages'] for n in m['route']['via']}
+                rm |= {n for m in right['execution']['messages'] for n in m['route']['via']}
             if lm & rm:
                 relations.append(dict(kind='resource_sharing', chains=[a, b], artifacts=sorted(lm & rm)))
         by_task = {c['task']: c['candidate_id'] for c in chains}

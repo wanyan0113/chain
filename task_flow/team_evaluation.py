@@ -15,12 +15,20 @@ from .team_contracts import VERSION
 from .team_quality_semantics import empty_quality_context, validate_quality_context
 
 POLICY = 'team-fixed-interval-explicit-quality-1.0'
+EXECUTION_POLICY = 'team-member-timed-explicit-quality-1.0'
+
+
+def policy_for(source):
+    return EXECUTION_POLICY if 'execution' in source['input_snapshot']['config'] else POLICY
 
 
 def plan_key(chain, stage):
-    return 'team-stage-' + sha(dict(task_id=chain['task'], flow_id=chain['flow_id'],
+    payload = dict(task_id=chain['task'], flow_id=chain['flow_id'],
         step_instance_id=stage['step_instance_id'], activity=stage['activity'], role=stage['role'],
-        members=sorted(stage['members']), assignments=stage['capability_assignments'], hub=stage['hub']))
+        members=sorted(stage['members']), assignments=stage['capability_assignments'], hub=stage['hub'])
+    if 'execution' in chain:
+        payload['execution'] = chain['execution']
+    return 'team-stage-' + sha(payload)
 
 
 def source_binding(report):
@@ -40,12 +48,23 @@ def scaffold(report):
                 member_metrics={m: dict(duration_s=None, cost=None, source_refs=[]) for m in sorted(stage['members'])},
                 fusion=dict(duration_s=None, cost=None, source_refs=[]),
                 quality=dict(value=None, origin='UNASSIGNED', source_refs=[], **empty_quality_context(report)))
-    return dict(format_version='task-flow-team-evaluation-1.1', policy=POLICY, policy_version='1.0',
+    result = dict(format_version='task-flow-team-evaluation-1.1', policy=POLICY, policy_version='1.0',
                 binding=source_binding(report), duration_policy='max_member_plus_explicit_fusion_v1',
                 reservation_policy='full_explicit_stage_interval_plus_member_cooldown_v1',
                 chain_quality_policy='product_of_explicit_stage_quality_v1',
                 quality_assumption='UNASSIGNED', cost_unit=report['input_snapshot']['scene']['policies']['cost_unit'],
                 source_refs=[], records=sorted(records.values(), key=lambda r:r['plan_key']))
+    config = report['input_snapshot']['config']
+    if 'execution' in config:
+        from .team_execution import metric
+        result.update(format_version='task-flow-team-evaluation-1.2', policy=EXECUTION_POLICY,
+                      reservation_policy='member_stage_and_selected_routes_plus_cooldown_v1')
+        for chain in report['candidates'].values():
+            for stage in chain['plan']['steps']:
+                record = records[plan_key(chain, stage)]
+                record['member_metrics'] = {m: metric(config, stage, m) for m in stage['members']}
+                record['fusion'] = metric(config, stage)
+    return result
 
 
 def _refs(values):
@@ -60,7 +79,9 @@ def _number(v, low=0, high=None):
 def validate_registry(report, registry, *, legacy_replay=False):
     require(type(registry) is dict, 'expected team evaluation object')
     legacy = registry.get('format_version') == 'task-flow-team-evaluation-1.0'
-    schema_name = 'team_evaluation.v1.schema.json' if legacy else 'team_evaluation.schema.json'
+    dynamic = 'execution' in report['input_snapshot']['config']
+    schema_name = ('team_evaluation.execution.schema.json' if dynamic else
+                   'team_evaluation.v1.schema.json' if legacy else 'team_evaluation.schema.json')
     schema = json.loads(Path(__file__).with_name(schema_name).read_text(encoding='utf-8'))
     errors = list(Draft202012Validator(schema).iter_errors(registry))
     require(not errors, 'invalid explicit team metrics: ' + '; '.join(e.message for e in errors[:3]))
@@ -92,6 +113,9 @@ def validate_registry(report, registry, *, legacy_replay=False):
             require(record[name] == template[name], 'metric plan binding changed: ' + name)
         require(type(record['member_metrics']) is dict and set(record['member_metrics']) == set(record['members']),
                 'each actual member needs its own metric record')
+        if dynamic:
+            require(record['member_metrics'] == template['member_metrics'] and record['fusion'] == template['fusion'],
+                    'member/fusion metrics differ from the bound execution inputs')
         pending = False
         for metric in [*record['member_metrics'].values(), record['fusion']]:
             require(type(metric) is dict and set(metric) == {'duration_s', 'cost', 'source_refs'}, 'invalid member/fusion fields')
@@ -137,7 +161,8 @@ def raw_metrics(report, registry):
     result = {}
     config = report['input_snapshot']['config']
     for cid, chain in report['candidates'].items():
-        schedule = config['schedules'].get(chain['task'])
+        from .team_execution import chain_schedule, milliseconds
+        schedule = chain_schedule(report, chain)
         if schedule is None:
             missing.append(dict(candidate_id=cid, reason='explicit_time_intervals_required'))
             continue
@@ -145,10 +170,14 @@ def raw_metrics(report, registry):
         for stage, interval in zip(chain['plan']['steps'], schedule):
             record = records[plan_key(chain, stage)]
             duration = max(m['duration_s'] for m in record['member_metrics'].values()) + record['fusion']['duration_s']
+            if 'execution' in config:
+                duration = (max(milliseconds(m['duration_s']) for m in record['member_metrics'].values()) +
+                            milliseconds(record['fusion']['duration_s'])) / 1000
             require(duration > 0 and math.isfinite(duration), 'team stage duration must be positive and finite')
             # This first scored policy validates a fixed schedule, it does not
             # silently resize intervals or insert waits when a team changes.
-            require(duration == interval['end_s'] - interval['start_s'],
+            require((milliseconds(duration) == milliseconds(interval['end_s']) - milliseconds(interval['start_s']))
+                    if 'execution' in config else duration == interval['end_s'] - interval['start_s'],
                     'team duration differs from explicit stage interval; no automatic scheduling')
             cost = sum(m['cost']['value'] for m in record['member_metrics'].values()) + record['fusion']['cost']['value']
             require(math.isfinite(cost), 'team cost overflow')
@@ -156,6 +185,9 @@ def raw_metrics(report, registry):
                                cost=cost, cost_unit=registry['cost_unit']))
         metrics = dict(time=sum(s['time'] for s in stages), accuracy=math.prod(s['accuracy'] for s in stages),
                        cost=sum(s['cost'] for s in stages), cost_unit=registry['cost_unit'])
+        if 'execution' in config:
+            metrics['time'] = chain['execution']['elapsed_s']
+            metrics['cost'] += chain['execution']['relay_cost']
         require(all(math.isfinite(metrics[k]) for k in ('time', 'accuracy', 'cost')), 'chain metrics overflow')
         result[cid] = dict(metrics=metrics, stages=stages)
     return result, missing
@@ -179,7 +211,7 @@ def freeze_and_score(report, raw, weights):
                 normalized[key] = score if low == high or key == 'accuracy' else 1-score
             values[cid] = dict(normalized=normalized, score=sum(weights[k]*normalized[k] for k in weights))
         pools.append(dict(task_id=task, candidate_ids=ids, extrema=bounds))
-    frozen = dict(policy=POLICY, normalization='per_task_cross_flow_frozen_minmax_v1', equal_metric_score=.5,
+    frozen = dict(policy=policy_for(report), normalization='per_task_cross_flow_frozen_minmax_v1', equal_metric_score=.5,
                   objective='mean_of_per_task_normalized_chain_scores', weights=deepcopy(weights), pools=pools,
                   metrics_hash=sha(raw), source=source_binding(report))
     return dict(**frozen, evaluation_context_hash=sha(frozen), candidates=values)
