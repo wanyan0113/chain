@@ -1,0 +1,66 @@
+{
+  "format_version": "task-flow-1.0",
+  "request_id": "request-T32",
+  "catalog_id": "declared-surface",
+  "catalog_version": "1.0",
+  "catalog_sha256": "7938e5725ec916d8a001199943f164836a0e12e6e2bd3f6701826df152a149a9",
+  "static_facts": [],
+  "initial_state": [
+    {
+      "fact": {
+        "predicate": "observed",
+        "args": [
+          "T32"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "decided",
+        "args": [
+          "T32"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "completed",
+        "args": [
+          "T32"
+        ]
+      },
+      "value": false
+    }
+  ],
+  "ontology_evidence": [],
+  "goal": {
+    "test": {
+      "fact": {
+        "predicate": "completed",
+        "args": [
+          "T32"
+        ]
+      },
+      "op": "eq",
+      "value": true
+    }
+  },
+  "required_activities": [
+    "observe",
+    "decide",
+    "act"
+  ],
+  "forbidden_conditions": [],
+  "activity_limits": {},
+  "search": {
+    "mode": "enumerate_bounded",
+    "max_length": 3,
+    "max_nodes": 1000,
+    "timeout_ms": 10000
+  },
+  "source_refs": [
+    "declared-work-simulation-v1"
+  ]
+}

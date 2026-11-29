@@ -1,0 +1,73 @@
+{
+  "mappings": [
+    {
+      "id": "member-supports_air",
+      "kind": "artifact",
+      "field": "supports_air",
+      "property": "urn:declared-work:demo-v1:supports_air",
+      "datatype": "boolean",
+      "required": true,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "id": "member-supports_surface",
+      "kind": "artifact",
+      "field": "supports_surface",
+      "property": "urn:declared-work:demo-v1:supports_surface",
+      "datatype": "boolean",
+      "required": true,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "id": "member-is_controller",
+      "kind": "artifact",
+      "field": "is_controller",
+      "property": "urn:declared-work:demo-v1:is_controller",
+      "datatype": "boolean",
+      "required": true,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "id": "member-sensor_range",
+      "kind": "artifact",
+      "field": "sensor_range",
+      "property": "urn:declared-work:demo-v1:sensor_range",
+      "datatype": "decimal",
+      "required": true,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ],
+      "unit": "sim-distance"
+    },
+    {
+      "id": "member-max_range",
+      "kind": "artifact",
+      "field": "max_range",
+      "property": "urn:declared-work:demo-v1:max_range",
+      "datatype": "decimal",
+      "required": true,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ],
+      "unit": "sim-distance"
+    },
+    {
+      "id": "member-processing_limit",
+      "kind": "artifact",
+      "field": "processing_limit",
+      "property": "urn:declared-work:demo-v1:processing_limit",
+      "datatype": "decimal",
+      "required": true,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ],
+      "unit": "source-IC"
+    }
+  ]
+}

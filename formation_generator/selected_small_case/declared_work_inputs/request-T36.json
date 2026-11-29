@@ -1,0 +1,66 @@
+{
+  "format_version": "task-flow-1.0",
+  "request_id": "request-T36",
+  "catalog_id": "declared-air",
+  "catalog_version": "1.0",
+  "catalog_sha256": "8aaf9080425328bd13295c2050dbade0015cc1859eb179d2da467e0578f8622b",
+  "static_facts": [],
+  "initial_state": [
+    {
+      "fact": {
+        "predicate": "observed",
+        "args": [
+          "T36"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "decided",
+        "args": [
+          "T36"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "completed",
+        "args": [
+          "T36"
+        ]
+      },
+      "value": false
+    }
+  ],
+  "ontology_evidence": [],
+  "goal": {
+    "test": {
+      "fact": {
+        "predicate": "completed",
+        "args": [
+          "T36"
+        ]
+      },
+      "op": "eq",
+      "value": true
+    }
+  },
+  "required_activities": [
+    "observe",
+    "decide",
+    "act"
+  ],
+  "forbidden_conditions": [],
+  "activity_limits": {},
+  "search": {
+    "mode": "enumerate_bounded",
+    "max_length": 3,
+    "max_nodes": 1000,
+    "timeout_ms": 10000
+  },
+  "source_refs": [
+    "declared-work-simulation-v1"
+  ]
+}

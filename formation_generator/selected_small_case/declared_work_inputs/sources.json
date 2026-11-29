@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "id": "source-small-case",
+      "origin": "original_simulated_network",
+      "scope": "unit identity, role identity, original coordinates/caps and control facts; selected target demands",
+      "files": {
+        "formation_generator/selected_small_case/network_n15_t3_seed770000.json": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+        "formation_generator/selected_tasks_3_targets/tasks_t14_t32_t36.json": "8d8de0b1bf07778f0a9f3d0c9659a449e757b12a027abc869a1a2e6f5c241623"
+      }
+    },
+    {
+      "id": "declared-work-simulation-v1",
+      "origin": "synthetic_assumption",
+      "scope": "target/member attributes, direct communication, metrics, states, resource-use rules and knowledge representation",
+      "documentation": "../说明与待补数据.md"
+    }
+  ]
+}

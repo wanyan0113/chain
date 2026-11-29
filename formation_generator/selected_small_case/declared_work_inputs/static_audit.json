@@ -1,0 +1,57 @@
+{
+  "format_version": "declared-work-static-audit-1.0",
+  "execution": "not_run",
+  "hermit_reasoning": "not_run",
+  "runtime_verified": false,
+  "counts": {
+    "physical_entities": 15,
+    "role_nodes": 22,
+    "active_members": 19,
+    "inactive_relays": 3,
+    "targets": 3,
+    "declared_works": 9,
+    "activity_metrics": 19
+  },
+  "checked": [
+    "catalog/request contracts and catalog hashes",
+    "scene and references",
+    "config/mapping",
+    "all member metric selectors",
+    "physical alias groups",
+    "Turtle syntax and capability roles",
+    "attribute projection into 28 OWL scene subjects",
+    "no asserted member hasCapability facts; attribute classification must be performed by HermiT",
+    "ontology rules contain no target/member identifiers",
+    "source data hashes unchanged",
+    "knowledge copies match"
+  ],
+  "limitations": [
+    "full runtime not executed",
+    "no physical unit validation; abstract simulation units only",
+    "normal task start times fixed at zero; no arbitrary scheduling optimization",
+    "original kc cumulative workload constraints not reproduced"
+  ],
+  "files": {
+    "formation_generator/selected_small_case/declared_work_inputs/catalog-T14.json": "0f42e2a55ee9c31a300622afe8cc5c8cf720f5ecf8ea95ded3f1d6d61308708f",
+    "formation_generator/selected_small_case/declared_work_inputs/catalog-T32.json": "14e856f86351e435caa5638f6c99dea93eddfb58d359c11df03929ce7a8cbbfd",
+    "formation_generator/selected_small_case/declared_work_inputs/catalog-T36.json": "ddb0fc5617275bea916ed3c477545d48f2ac41a4ecdfdc17b4884442f4452a88",
+    "formation_generator/selected_small_case/declared_work_inputs/config.json": "7979fce18c220defec9bd8949fb6c446a2dcd857bd622e65ba3d40232f220fc0",
+    "formation_generator/selected_small_case/declared_work_inputs/fact_mappings.json": "8d8c38166014a0a5cc125bbf476ca817ecbdefe4325c6009b9e0981675ec61c2",
+    "formation_generator/selected_small_case/declared_work_inputs/jobs.json": "fd03fdbe6bba812f286125db083cc87f9d1a3a07b6ea7d4b7a8e37ea3756b49e",
+    "formation_generator/selected_small_case/declared_work_inputs/mapping.json": "e8b9acb3031c9c596434e946e0632394a58dd1d5c291c558ca726a67df18037e",
+    "formation_generator/selected_small_case/declared_work_inputs/ontology.ttl": "ed2dd0b83572b290e3ecab8310ffaa7d9aca572b7f9d10d62bef599dd47aedbe",
+    "formation_generator/selected_small_case/declared_work_inputs/request-T14.json": "578692873b16e9b929991f367d0e06433b8a988dcd64f9e802048edf0ec1d2f4",
+    "formation_generator/selected_small_case/declared_work_inputs/request-T32.json": "b6fc7d8488d9b85465c6e19f47f25e98ce0843c25a5821a3651a656503e7d353",
+    "formation_generator/selected_small_case/declared_work_inputs/request-T36.json": "aa0a8989eb01235ed28dac1a3309f830023691c3cd06c90e6b25a4c3eb536393",
+    "formation_generator/selected_small_case/declared_work_inputs/scene.json": "241ef7abe0d045ffeb73533f68c39b2d6ddb86ba2d76f4fcbfa4ecce05e0d8b2",
+    "formation_generator/selected_small_case/declared_work_inputs/sources.json": "73123ab0654e961bf9197f6adc909956800744ed71a6696650b74ac48be16ad9",
+    "formation_generator/selected_small_case/declared_work_inputs/supplemented_data.json": "299204ec4d7ae2b4986e818a483f963832f75fa013d252a62c61221e28899957",
+    "knowledge/declared-work-demo-v1.ttl": "ed2dd0b83572b290e3ecab8310ffaa7d9aca572b7f9d10d62bef599dd47aedbe",
+    "knowledge/declared-work-demo-v1.facts.json": "8d8c38166014a0a5cc125bbf476ca817ecbdefe4325c6009b9e0981675ec61c2",
+    "formation_generator/selected_small_case/说明与待补数据.md": "37ed6de0d0d23198fb58f1164e19298f1ee2865c0e55fe79113a6aef456e8010"
+  },
+  "environment": {
+    "java_available": true,
+    "owlready2_available": true
+  }
+}

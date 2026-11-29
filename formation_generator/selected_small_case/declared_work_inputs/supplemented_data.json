@@ -1,0 +1,2440 @@
+{
+  "format_version": "declared-work-supplement-1.0",
+  "origin": "synthetic_assumption",
+  "task_attributes": [
+    {
+      "id": "job-T14",
+      "target": "T14",
+      "start_s": 0,
+      "attributes": {
+        "target_type": "air",
+        "target_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "target_speed": {
+          "value": 60,
+          "unit": "sim-speed"
+        },
+        "impedance": {
+          "value": 8,
+          "unit": "sim-effect"
+        },
+        "target_count": {
+          "value": 1,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 80.7,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 22.0,
+          "unit": "sim-distance"
+        },
+        "demand_RT": {
+          "value": 136.36,
+          "unit": "source-RT"
+        },
+        "demand_IC": {
+          "value": 53.2,
+          "unit": "source-IC"
+        },
+        "demand_AF": {
+          "value": 66.64,
+          "unit": "source-AF"
+        }
+      },
+      "source_refs": [
+        "source-small-case",
+        "declared-work-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "job-T32",
+      "target": "T32",
+      "start_s": 0,
+      "attributes": {
+        "target_type": "surface",
+        "target_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "target_speed": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "impedance": {
+          "value": 12,
+          "unit": "sim-effect"
+        },
+        "target_count": {
+          "value": 1,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 183.2,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 140.7,
+          "unit": "sim-distance"
+        },
+        "demand_RT": {
+          "value": 43.61,
+          "unit": "source-RT"
+        },
+        "demand_IC": {
+          "value": 41.72,
+          "unit": "source-IC"
+        },
+        "demand_AF": {
+          "value": 42.77,
+          "unit": "source-AF"
+        }
+      },
+      "source_refs": [
+        "source-small-case",
+        "declared-work-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "job-T36",
+      "target": "T36",
+      "start_s": 0,
+      "attributes": {
+        "target_type": "air",
+        "target_height": {
+          "value": 3500,
+          "unit": "sim-height"
+        },
+        "target_speed": {
+          "value": 120,
+          "unit": "sim-speed"
+        },
+        "impedance": {
+          "value": 18,
+          "unit": "sim-effect"
+        },
+        "target_count": {
+          "value": 1,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 144.5,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 12.5,
+          "unit": "sim-distance"
+        },
+        "demand_RT": {
+          "value": 58.52,
+          "unit": "source-RT"
+        },
+        "demand_IC": {
+          "value": 16.94,
+          "unit": "source-IC"
+        },
+        "demand_AF": {
+          "value": 93.52,
+          "unit": "source-AF"
+        }
+      },
+      "source_refs": [
+        "source-small-case",
+        "declared-work-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "member_attributes": [
+    {
+      "node": "R33",
+      "physical_uid": 33,
+      "original_role_position": [
+        135.9,
+        18.4
+      ],
+      "simulation_platform_position": [
+        135.9,
+        18.4
+      ],
+      "source_role": "R",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-33",
+        "pos_x": {
+          "value": 135.9,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 18.4,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 210,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.798796983055011,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.798796983055011,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.798796983055011,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "D33",
+      "physical_uid": 33,
+      "original_role_position": [
+        131.8,
+        107.2
+      ],
+      "simulation_platform_position": [
+        135.9,
+        18.4
+      ],
+      "source_role": "D",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-33",
+        "pos_x": {
+          "value": 135.9,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 18.4,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": true,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 85,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.8978780199613884,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.8978780199613884,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.8978780199613884,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "C33",
+      "physical_uid": 33,
+      "original_role_position": [
+        165.7,
+        43.0
+      ],
+      "simulation_platform_position": [
+        135.9,
+        18.4
+      ],
+      "source_role": "C",
+      "activation": "inactive_relay",
+      "attributes": {
+        "physical_id": "physical-33",
+        "pos_x": {
+          "value": 135.9,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 18.4,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": false,
+        "supports_surface": false,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.7580854902810247,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.7580854902810247,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.7580854902810247,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "R48",
+      "physical_uid": 48,
+      "original_role_position": [
+        36.8,
+        67.5
+      ],
+      "simulation_platform_position": [
+        36.8,
+        67.5
+      ],
+      "source_role": "R",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-48",
+        "pos_x": {
+          "value": 36.8,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 67.5,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": false,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 140,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.2357919289089232,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.2357919289089232,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.2357919289089232,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "C89",
+      "physical_uid": 122,
+      "original_role_position": [
+        177.3,
+        175.0
+      ],
+      "simulation_platform_position": [
+        177.3,
+        175.0
+      ],
+      "source_role": "C",
+      "activation": "inactive_relay",
+      "attributes": {
+        "physical_id": "physical-122",
+        "pos_x": {
+          "value": 177.3,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 175.0,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": false,
+        "supports_surface": false,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.5670862651290545,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.5670862651290545,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.5670862651290545,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "C98",
+      "physical_uid": 131,
+      "original_role_position": [
+        9.3,
+        44.6
+      ],
+      "simulation_platform_position": [
+        9.3,
+        44.6
+      ],
+      "source_role": "C",
+      "activation": "inactive_relay",
+      "attributes": {
+        "physical_id": "physical-131",
+        "pos_x": {
+          "value": 9.3,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 44.6,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": false,
+        "supports_surface": false,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.5453127047398532,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.5453127047398532,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.5453127047398532,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "D56",
+      "physical_uid": 156,
+      "original_role_position": [
+        49.8,
+        34.2
+      ],
+      "simulation_platform_position": [
+        49.8,
+        34.2
+      ],
+      "source_role": "D",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-156",
+        "pos_x": {
+          "value": 49.8,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 34.2,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": true,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 55,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.5652510878785714,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.5652510878785714,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.5652510878785714,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A23",
+      "physical_uid": 156,
+      "original_role_position": [
+        194.9,
+        179.4
+      ],
+      "simulation_platform_position": [
+        49.8,
+        34.2
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-156",
+        "pos_x": {
+          "value": 49.8,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 34.2,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 180,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 24,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 180,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 6000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.5597718642755976,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.5597718642755976,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.5597718642755976,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "D101",
+      "physical_uid": 201,
+      "original_role_position": [
+        47.7,
+        110.1
+      ],
+      "simulation_platform_position": [
+        47.7,
+        110.1
+      ],
+      "source_role": "D",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-201",
+        "pos_x": {
+          "value": 47.7,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 110.1,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": true,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 70,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.7137304373450548,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.7137304373450548,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.7137304373450548,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A68",
+      "physical_uid": 201,
+      "original_role_position": [
+        74.9,
+        61.0
+      ],
+      "simulation_platform_position": [
+        47.7,
+        110.1
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-201",
+        "pos_x": {
+          "value": 47.7,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 110.1,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": false,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 2,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 155,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air"
+        ],
+        "effect": {
+          "value": 15,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 110,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 4000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.6307018110104048,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.6307018110104048,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.6307018110104048,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "D132",
+      "physical_uid": 232,
+      "original_role_position": [
+        26.2,
+        81.5
+      ],
+      "simulation_platform_position": [
+        26.2,
+        81.5
+      ],
+      "source_role": "D",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-232",
+        "pos_x": {
+          "value": 26.2,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 81.5,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": true,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 65,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.6012612044050772,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.6012612044050772,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.6012612044050772,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A99",
+      "physical_uid": 232,
+      "original_role_position": [
+        18.1,
+        80.3
+      ],
+      "simulation_platform_position": [
+        26.2,
+        81.5
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-232",
+        "pos_x": {
+          "value": 26.2,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 81.5,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 200,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 22,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 160,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 5500,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.7690176917293343,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.7690176917293343,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.7690176917293343,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "R87",
+      "physical_uid": 254,
+      "original_role_position": [
+        78.3,
+        135.5
+      ],
+      "simulation_platform_position": [
+        78.3,
+        135.5
+      ],
+      "source_role": "R",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-254",
+        "pos_x": {
+          "value": 78.3,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 135.5,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": false,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 180,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.35814487184687366,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.35814487184687366,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.35814487184687366,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "R95",
+      "physical_uid": 262,
+      "original_role_position": [
+        158.7,
+        118.2
+      ],
+      "simulation_platform_position": [
+        158.7,
+        118.2
+      ],
+      "source_role": "R",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-262",
+        "pos_x": {
+          "value": 158.7,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 118.2,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 160,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.5123483544794187,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.5123483544794187,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.5123483544794187,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "R111",
+      "physical_uid": 278,
+      "original_role_position": [
+        135.3,
+        180.7
+      ],
+      "simulation_platform_position": [
+        135.3,
+        180.7
+      ],
+      "source_role": "R",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-278",
+        "pos_x": {
+          "value": 135.3,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 180.7,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": false,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 125,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.36728826067052106,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.36728826067052106,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.36728826067052106,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "R178",
+      "physical_uid": 345,
+      "original_role_position": [
+        175.2,
+        118.1
+      ],
+      "simulation_platform_position": [
+        175.2,
+        118.1
+      ],
+      "source_role": "R",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-345",
+        "pos_x": {
+          "value": 175.2,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 118.1,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 190,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.2707801493836656,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.2707801493836656,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.2707801493836656,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A112",
+      "physical_uid": 345,
+      "original_role_position": [
+        5.3,
+        132.5
+      ],
+      "simulation_platform_position": [
+        175.2,
+        118.1
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-345",
+        "pos_x": {
+          "value": 175.2,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 118.1,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": false,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0.5,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 150,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "surface"
+        ],
+        "effect": {
+          "value": 16,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 50,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 500,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.2945346687969066,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.2945346687969066,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.2945346687969066,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "R200",
+      "physical_uid": 367,
+      "original_role_position": [
+        125.9,
+        135.4
+      ],
+      "simulation_platform_position": [
+        125.9,
+        135.4
+      ],
+      "source_role": "R",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-367",
+        "pos_x": {
+          "value": 125.9,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 135.4,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": false,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "surface"
+        ],
+        "effect": {
+          "value": 0,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 0,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.3983239883701568,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.3983239883701568,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.3983239883701568,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A134",
+      "physical_uid": 367,
+      "original_role_position": [
+        174.9,
+        20.7
+      ],
+      "simulation_platform_position": [
+        125.9,
+        135.4
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-367",
+        "pos_x": {
+          "value": 125.9,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 135.4,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 2,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 140,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 20,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 140,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 4500,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.2553120388399376,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.2553120388399376,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.2553120388399376,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A220",
+      "physical_uid": 453,
+      "original_role_position": [
+        25.1,
+        198.8
+      ],
+      "simulation_platform_position": [
+        25.1,
+        198.8
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-453",
+        "pos_x": {
+          "value": 25.1,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 198.8,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": false,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 3,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 210,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air"
+        ],
+        "effect": {
+          "value": 28,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 220,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 8000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.7424361525097557,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.7424361525097557,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.7424361525097557,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A255",
+      "physical_uid": 488,
+      "original_role_position": [
+        74.2,
+        139.4
+      ],
+      "simulation_platform_position": [
+        74.2,
+        139.4
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-488",
+        "pos_x": {
+          "value": 74.2,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 139.4,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": true,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 175,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "air",
+          "surface"
+        ],
+        "effect": {
+          "value": 18,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 130,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 5000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.5650404873034521,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.5650404873034521,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.5650404873034521,
+          "unit": "1"
+        }
+      }
+    },
+    {
+      "node": "A256",
+      "physical_uid": 489,
+      "original_role_position": [
+        74.3,
+        130.8
+      ],
+      "simulation_platform_position": [
+        74.3,
+        130.8
+      ],
+      "source_role": "A",
+      "activation": "active",
+      "attributes": {
+        "physical_id": "physical-489",
+        "pos_x": {
+          "value": 74.3,
+          "unit": "sim-distance"
+        },
+        "pos_y": {
+          "value": 130.8,
+          "unit": "sim-distance"
+        },
+        "platform_height": {
+          "value": 0,
+          "unit": "sim-height"
+        },
+        "supports_air": false,
+        "supports_surface": true,
+        "is_controller": false,
+        "sensor_range": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "min_range": {
+          "value": 0.5,
+          "unit": "sim-distance"
+        },
+        "max_range": {
+          "value": 190,
+          "unit": "sim-distance"
+        },
+        "processing_limit": {
+          "value": 0,
+          "unit": "source-IC"
+        },
+        "target_types": [
+          "surface"
+        ],
+        "effect": {
+          "value": 25,
+          "unit": "sim-effect"
+        },
+        "speed_limit": {
+          "value": 70,
+          "unit": "sim-speed"
+        },
+        "min_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_height": {
+          "value": 1000,
+          "unit": "sim-height"
+        },
+        "min_launch_height": {
+          "value": -1,
+          "unit": "sim-height"
+        },
+        "max_launch_height": {
+          "value": 10000,
+          "unit": "sim-height"
+        },
+        "communication_range": {
+          "value": 220,
+          "unit": "sim-distance"
+        },
+        "communication_protocol": "sim-direct-v1",
+        "level_observe": {
+          "value": 0.8404798177339081,
+          "unit": "1"
+        },
+        "level_decide": {
+          "value": 0.8404798177339081,
+          "unit": "1"
+        },
+        "level_act": {
+          "value": 0.8404798177339081,
+          "unit": "1"
+        }
+      }
+    }
+  ],
+  "activity_metrics": [
+    {
+      "artifact": "R33",
+      "activity": "observe",
+      "duration_s": 6,
+      "accuracy": 0.94,
+      "cost": {
+        "value": 1.8,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "D33",
+      "activity": "decide",
+      "duration_s": 4.5,
+      "accuracy": 0.96,
+      "cost": {
+        "value": 1.9,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "R48",
+      "activity": "observe",
+      "duration_s": 9,
+      "accuracy": 0.9,
+      "cost": {
+        "value": 1.0,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "D56",
+      "activity": "decide",
+      "duration_s": 8,
+      "accuracy": 0.92,
+      "cost": {
+        "value": 1.3,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A23",
+      "activity": "act",
+      "duration_s": 8.5,
+      "accuracy": 0.95,
+      "cost": {
+        "value": 4.0,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "D101",
+      "activity": "decide",
+      "duration_s": 6.5,
+      "accuracy": 0.94,
+      "cost": {
+        "value": 1.6,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A68",
+      "activity": "act",
+      "duration_s": 8,
+      "accuracy": 0.9,
+      "cost": {
+        "value": 2.8,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "D132",
+      "activity": "decide",
+      "duration_s": 7.5,
+      "accuracy": 0.95,
+      "cost": {
+        "value": 1.7,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A99",
+      "activity": "act",
+      "duration_s": 9,
+      "accuracy": 0.93,
+      "cost": {
+        "value": 3.6,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "R87",
+      "activity": "observe",
+      "duration_s": 7,
+      "accuracy": 0.92,
+      "cost": {
+        "value": 1.4,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "R95",
+      "activity": "observe",
+      "duration_s": 8,
+      "accuracy": 0.95,
+      "cost": {
+        "value": 1.9,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "R111",
+      "activity": "observe",
+      "duration_s": 5,
+      "accuracy": 0.89,
+      "cost": {
+        "value": 1.1,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "R178",
+      "activity": "observe",
+      "duration_s": 10,
+      "accuracy": 0.97,
+      "cost": {
+        "value": 2.2,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A112",
+      "activity": "act",
+      "duration_s": 10,
+      "accuracy": 0.92,
+      "cost": {
+        "value": 2.6,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "R200",
+      "activity": "observe",
+      "duration_s": 8.5,
+      "accuracy": 0.93,
+      "cost": {
+        "value": 1.6,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A134",
+      "activity": "act",
+      "duration_s": 11,
+      "accuracy": 0.94,
+      "cost": {
+        "value": 3.2,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A220",
+      "activity": "act",
+      "duration_s": 7,
+      "accuracy": 0.96,
+      "cost": {
+        "value": 4.8,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A255",
+      "activity": "act",
+      "duration_s": 12,
+      "accuracy": 0.91,
+      "cost": {
+        "value": 3.0,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "artifact": "A256",
+      "activity": "act",
+      "duration_s": 9.5,
+      "accuracy": 0.95,
+      "cost": {
+        "value": 3.8,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    }
+  ],
+  "coordinate_policy": "same source coordinate numerals interpreted as abstract sim-distance; shared physical roles use first R,D,A,C position consistently",
+  "source_models_not_reproduced": [
+    "recon and strike target-member tables not used for selection",
+    "original comm relay topology not used",
+    "original kc cumulative RT/DT/AF budgets and objectives not reproduced"
+  ],
+  "task_source_sha256": "8d8de0b1bf07778f0a9f3d0c9659a449e757b12a027abc869a1a2e6f5c241623"
+}

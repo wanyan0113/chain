@@ -1,0 +1,51 @@
+@prefix d: <urn:declared-work:demo-v1:> .
+
+@prefix kw: <http://example.org/arcaneweb#> .
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+d:Ontology a owl:Ontology ; owl:versionInfo "1.0" .
+
+d:AirObserve a owl:NamedIndividual, kw:InsightCapability .
+
+d:SurfaceObserve a owl:NamedIndividual, kw:InsightCapability .
+
+d:Dispatch a owl:NamedIndividual, kw:CoordinationCapability .
+
+d:AirAct a owl:NamedIndividual, kw:ManifestationCapability .
+
+d:SurfaceAct a owl:NamedIndividual, kw:ManifestationCapability .
+
+d:supports_air a owl:DatatypeProperty .
+
+d:supports_surface a owl:DatatypeProperty .
+
+d:is_controller a owl:DatatypeProperty .
+
+d:sensor_range a owl:DatatypeProperty .
+
+d:max_range a owl:DatatypeProperty .
+
+d:processing_limit a owl:DatatypeProperty .
+
+d:airTarget a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:Target [ a owl:Restriction ; owl:onProperty kw:targetType ; owl:hasValue "air"^^xsd:string ]) ] .
+
+d:airMission a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:ArcaneMission [ a owl:Restriction ; owl:onProperty kw:hasTarget ; owl:someValuesFrom d:airTarget ]) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue d:AirObserve ], [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue d:Dispatch ], [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue d:AirAct ] .
+
+d:airSensor a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:InsightArtifact [ a owl:Restriction ; owl:onProperty d:supports_air ; owl:hasValue true ] [ a owl:Restriction ; owl:onProperty d:sensor_range ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:AirObserve ] .
+
+d:airEffector a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:ManifestationArtifact [ a owl:Restriction ; owl:onProperty d:supports_air ; owl:hasValue true ] [ a owl:Restriction ; owl:onProperty d:max_range ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:AirAct ] .
+
+d:surfaceTarget a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:Target [ a owl:Restriction ; owl:onProperty kw:targetType ; owl:hasValue "surface"^^xsd:string ]) ] .
+
+d:surfaceMission a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:ArcaneMission [ a owl:Restriction ; owl:onProperty kw:hasTarget ; owl:someValuesFrom d:surfaceTarget ]) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue d:SurfaceObserve ], [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue d:Dispatch ], [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue d:SurfaceAct ] .
+
+d:surfaceSensor a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:InsightArtifact [ a owl:Restriction ; owl:onProperty d:supports_surface ; owl:hasValue true ] [ a owl:Restriction ; owl:onProperty d:sensor_range ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:SurfaceObserve ] .
+
+d:surfaceEffector a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:ManifestationArtifact [ a owl:Restriction ; owl:onProperty d:supports_surface ; owl:hasValue true ] [ a owl:Restriction ; owl:onProperty d:max_range ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:SurfaceAct ] .
+
+d:Controller a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (kw:CoordinationArtifact [ a owl:Restriction ; owl:onProperty d:is_controller ; owl:hasValue true ] [ a owl:Restriction ; owl:onProperty d:processing_limit ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:Dispatch ] .

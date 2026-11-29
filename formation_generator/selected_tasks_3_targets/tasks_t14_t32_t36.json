@@ -1,0 +1,136 @@
+{
+  "format_version": "extracted-task-records-1.0",
+  "source_file": "../data/network_n500_seed770000.json",
+  "source_sha256": "314a5f6ce559bd63ab1c5d783b352540189cb5712a4fa7506434ef049b07e54e",
+  "selection_method": "user_specified_targets_T14_T32_T36",
+  "n_targets": 3,
+  "n_tasks": 9,
+  "demand_scale": 0.7,
+  "coordinate_unit": "unspecified_in_source",
+  "targets": [
+    {
+      "target_id": "T14",
+      "source_target_index_zero_based": 13,
+      "position": [
+        80.7,
+        22.0
+      ],
+      "original_demands": {
+        "RT": 194.8,
+        "IC": 76.0,
+        "AF": 95.2
+      },
+      "scaled_demands": {
+        "RT": 136.36,
+        "IC": 53.2,
+        "AF": 66.64
+      },
+      "tasks": [
+        {
+          "id": "T14_insight",
+          "kind": "insight",
+          "demand_key": "RT",
+          "original_demand": 194.8,
+          "scaled_demand": 136.36
+        },
+        {
+          "id": "T14_decision",
+          "kind": "decision",
+          "demand_key": "IC",
+          "original_demand": 76.0,
+          "scaled_demand": 53.2
+        },
+        {
+          "id": "T14_manifestation",
+          "kind": "manifestation",
+          "demand_key": "AF",
+          "original_demand": 95.2,
+          "scaled_demand": 66.64
+        }
+      ]
+    },
+    {
+      "target_id": "T32",
+      "source_target_index_zero_based": 31,
+      "position": [
+        183.2,
+        140.7
+      ],
+      "original_demands": {
+        "RT": 62.3,
+        "IC": 59.6,
+        "AF": 61.1
+      },
+      "scaled_demands": {
+        "RT": 43.61,
+        "IC": 41.72,
+        "AF": 42.77
+      },
+      "tasks": [
+        {
+          "id": "T32_insight",
+          "kind": "insight",
+          "demand_key": "RT",
+          "original_demand": 62.3,
+          "scaled_demand": 43.61
+        },
+        {
+          "id": "T32_decision",
+          "kind": "decision",
+          "demand_key": "IC",
+          "original_demand": 59.6,
+          "scaled_demand": 41.72
+        },
+        {
+          "id": "T32_manifestation",
+          "kind": "manifestation",
+          "demand_key": "AF",
+          "original_demand": 61.1,
+          "scaled_demand": 42.77
+        }
+      ]
+    },
+    {
+      "target_id": "T36",
+      "source_target_index_zero_based": 35,
+      "position": [
+        144.5,
+        12.5
+      ],
+      "original_demands": {
+        "RT": 83.6,
+        "IC": 24.2,
+        "AF": 133.6
+      },
+      "scaled_demands": {
+        "RT": 58.52,
+        "IC": 16.94,
+        "AF": 93.52
+      },
+      "tasks": [
+        {
+          "id": "T36_insight",
+          "kind": "insight",
+          "demand_key": "RT",
+          "original_demand": 83.6,
+          "scaled_demand": 58.52
+        },
+        {
+          "id": "T36_decision",
+          "kind": "decision",
+          "demand_key": "IC",
+          "original_demand": 24.2,
+          "scaled_demand": 16.94
+        },
+        {
+          "id": "T36_manifestation",
+          "kind": "manifestation",
+          "demand_key": "AF",
+          "original_demand": 133.6,
+          "scaled_demand": 93.52
+        }
+      ]
+    }
+  ],
+  "scope": "Task records only; no resource assignments or runtime-format conversion."
+}
