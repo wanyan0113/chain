@@ -84,7 +84,11 @@ def run_team_optimization(source, registry=None, *, weights=None, max_network_no
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-report', type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument('--source-report', type=Path)
+    inputs.add_argument('--normal-report', type=Path)
+    parser.add_argument('--failure-event', type=Path)
+    parser.add_argument('--recovery-policy', type=Path)
     parser.add_argument('--metrics', type=Path)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--max-network-nodes', type=int)
@@ -93,6 +97,26 @@ def main(argv=None):
     parser.add_argument('--generator-version')
     args = parser.parse_args(argv)
     require(not args.output_dir.exists(), 'output directory already exists')
+    if args.normal_report is not None:
+        require(args.failure_event is not None and args.recovery_policy is not None,
+                'recovery requires --failure-event and --recovery-policy')
+        require(args.metrics is None and args.max_network_nodes is None and args.input_profile == 'strict'
+                and args.data_origin is None and args.generator_version is None,
+                'normal optimization options cannot be used for recovery')
+        from .failure_recovery import run_failure_recovery, summary_lines
+        from .failure_recovery_verify import verify_failure_recovery
+        result = run_failure_recovery(read_json(args.normal_report, allow_finite_floats=True),
+            read_json(args.failure_event, allow_finite_floats=True),
+            read_json(args.recovery_policy, allow_finite_floats=True))
+        result['independent_verification'] = verify_failure_recovery(result)
+        require(result['independent_verification']['status'] == 'passed', 'recovery verification failed')
+        args.output_dir.mkdir(parents=True)
+        (args.output_dir/'failure_recovery.json').write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+        (args.output_dir/'recovery_summary.md').write_text('\n'.join(summary_lines(result)), encoding='utf-8')
+        print(json.dumps(dict(status=result['status'], optimality=result['optimality'],
+                              selected_plan_id=result['selected_plan_id']), ensure_ascii=False))
+        return 0
+    require(args.failure_event is None and args.recovery_policy is None, 'failure inputs require --normal-report')
     source = read_json(args.source_report, allow_finite_floats=True)
     require(args.metrics is not None or args.input_profile == 'strict', 'minimal metric profile requires metrics input')
     if args.input_profile == 'strict':

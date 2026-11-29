@@ -110,3 +110,6 @@ observe对应insight（探知）、decide对应coordination（协调）、act对
 ## 给定网络的参数拟合与依赖分析
 
 新增3/5输入恢复与诊断验证、通用DAG与多次SE数据入口、11节点18边独立模拟和依赖分析。使用说明见[应用工作流](fdna/NETWORK_WORKFLOW.md)。`generated/`保留为本地产物目录；汇报图表通过配置重建。
+# 主用与备用故障恢复
+
+通用入口已支持基于正常最优网的故障恢复仿真与整网备用方案排序，参见 [故障恢复说明](docs/task-flow/failure-recovery.md)。不涉及真实设备控制。
