@@ -1,0 +1,35 @@
+{
+  "full_run_directory": "generated\\关于优化\\25_关键成员结构指标对照\\文献11正式验证",
+  "analysis_sha256": "8030f1a8490d2324a8d9b117ce517168358bbd02736a13fe731f9571349f5e96",
+  "verification": {
+    "status": "passed",
+    "scope": "independent_state_and_arithmetic_replay_with_bounded_permutation_search",
+    "structural_comparison_reference": {
+      "status": "passed",
+      "scope": "independent shortest-layer path products and SCC cycle permutations",
+      "cycle_reference_complete": true,
+      "cycle_search_exhaustion_verified": true
+    },
+    "reference_mapping_count": 18,
+    "reference_search_complete": true,
+    "structural_pool_verified": true,
+    "structural_search_exhaustion_verified": true,
+    "physical_member_aggregation_verified": true,
+    "real_system_validity_verified": false
+  },
+  "verifier_sha256": "88decd4b111cd217eb7e8e1e25c6aa4f46e14c547f37d889227deb3166f34342",
+  "centrality_module_sha256": "2963261db6aaa1ad7b735b78686737a643afb69a4ab04cee41acc5cef68a1dee",
+  "original_state_ledger_and_baseline_unchanged": true,
+  "reference11": {
+    "path": "需要修改\\基于活动环路的奥术协作网络节点重要度评估方法_西幻温和版.docx",
+    "sha256": "581158e738689bea4ccd2e0f7dee641ac223d773f73b7dcb9311275e70752f70",
+    "user_confirmed_reference_number": true
+  },
+  "files": {
+    "centrality_analysis.json": "8030f1a8490d2324a8d9b117ce517168358bbd02736a13fe731f9571349f5e96",
+    "centrality_ranking.csv": "5a709891e86244fe5f6d5f3be74c717a69b95fc69d9f386203e04cabae192b46",
+    "centrality_deletion.csv": "1571daf9c78d8ac0c489a49c3bdb14fb7c5f8ac4f4012d53339e8df36a0c4d36",
+    "activity_loop_metrics.csv": "5b869bc98fc9cd2f180fcd21aa30ca650c0c5c63dd33e8277f2001a8f7d06416",
+    "reference11_activity_loop.json": "0d0e688695a8a7cbbf712c8bc285aee77bde587a913d4da3a52e4c89f4b68475"
+  }
+}

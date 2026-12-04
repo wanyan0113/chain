@@ -74,6 +74,15 @@ def evidence_bundle():
         check(hashlib.sha256((EVIDENCE/name).read_bytes()).hexdigest()==manifest['files'][name],
               '关键成员分析归档文件校验失败：'+name)
     graph,analysis,exact,recovery=(read(EVIDENCE/name) for name in names)
+    supplement=EVIDENCE/'centrality_evidence.json'
+    if supplement.exists():
+        added=read(supplement)
+        check(hashlib.sha256((EVIDENCE/'centrality_analysis.json').read_bytes()).hexdigest()==added['analysis_sha256'],
+              '结构指标对照归档校验失败')
+        enhanced=read(EVIDENCE/'centrality_analysis.json')
+        check(enhanced['graph_hash']==sha(graph) and enhanced['config']==analysis['config'],
+              '结构指标对照与原分析输入不一致')
+        analysis=enhanced
     from task_flow.member_analysis_verify import verify_member_analysis
     check(verify_member_analysis(graph,analysis)['status']=='passed','关键成员分析归档复核失败')
     check(verify_member_analysis(graph,exact)['status']=='passed','精确枚举归档复核失败')

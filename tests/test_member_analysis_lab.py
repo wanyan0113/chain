@@ -53,6 +53,9 @@ class MemberAnalysisWebTests(unittest.TestCase):
         self.assertIsNotNone(value['archived'])
         self.assertTrue(value['recovery_supported'])
         self.assertEqual(value['archived']['analysis']['removals']['physical-201']['all_role_ids'],['A68','D101'])
+        self.assertIn('structural_comparison',value['archived']['analysis'])
+        self.assertTrue(value['archived']['analysis']['structural_comparison']['cycle_search']['complete'])
+        self.assertEqual(value['archived']['analysis']['structural_comparison']['activity_loop']['source']['reference'],'11')
 
 
 if __name__=='__main__':unittest.main()

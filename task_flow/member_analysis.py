@@ -53,6 +53,18 @@ def summary_lines(graph, report, recovery=None):
         for row in recovery['rows']:
             best=row.get('selected_recovery',{})
             lines.append(f"| {row['member']} | {'、'.join(row['fixed_at_same_event']['unable_to_complete_tasks']) or '无'} | {row['recovery_status']} | {best.get('completion_time_s','—')} | {best.get('cumulative_cost','—')} | {best.get('additional_cost','—')} |")
+    if 'structural_comparison' in report:
+        c=report['structural_comparison']
+        lines += ['', '## 结构指标对照', '',
+            '结构投影合并同一物理成员，重新合并每个任务的目标源与汇，并展开路径中继。投影中的路径或环不代表新增可执行方案。',
+            '度为入度加出度；强度为入出关系权重之和；介数采用有向无权最短路。环介数依据文献[11]式(1)，另用依赖距离及环长影响因子计算活动环路综合重要度。物理成员与目标闭合投影属于本程序的适配。',
+            '所有移除曲线使用相同抽样状态、任务权重和初始静态排名；并列仅按成员编号决定展示及移除次序，因此不能据单一并列次序证明方法优劣。',
+            f"简单环搜索完整：{c['cycle_search']['complete']}；找到{len(c['cycles'])}个环。触限时环占比及其排名为暂定。", '',
+            '| 方法 | 初始排名（同名次表示并列） |', '| --- | --- |']
+        for key,label in [('paper_member_R','论文R'),('member_degree','度'),('member_strength','节点强度'),('directed_betweenness','介数'),('loop_betweenness','环介数'),('activity_loop_importance','活动环路综合重要度')]:
+            if key in report['rankings']:
+                lines.append('| '+label+' | '+'；'.join(f"{r['member']}：{r['rank']}" for r in report['rankings'][key])+' |')
+        lines += ['', '逐次移除效能见 `centrality_deletion.csv`，每次整成员移除其全部角色，固定执行与论文结构口径分列。']
     lines += ['', '## 解释范围', '',
               '目标效能是按声明权重汇总的模型内有效链存在指标，不是真实任务成功率。蒙特卡罗结果为样本均值；精确枚举也仅针对声明的概率模型。',
               '论文七类模板未覆盖的来源流程，仍可在固定执行链口径下分析，不自动判为任务不可完成。结构搜索触限时，其链数与效能只是已找到子集的下界，排名为暂定。',
@@ -75,7 +87,7 @@ def main(argv=None):
     require(args.prepare or args.config is not None, 'analysis requires an explicit probability and weight configuration')
     require(not args.prepare or args.config is None and args.recovery_scenario is None, 'prepare does not run analysis or recovery')
     code_binding={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in
-        ['member_analysis.py','member_network.py','member_criticality.py','member_analysis_verify.py',
+        ['member_analysis.py','member_network.py','member_criticality.py','member_centrality.py','member_analysis_verify.py',
          'criticality_recovery.py','failure_recovery.py','failure_recovery_verify.py']}
     normal=_load_report(args.source_report,args.report_entry)
     graph=compile_selected_network(normal,interaction_scope=args.interaction_scope)
@@ -101,6 +113,24 @@ def main(argv=None):
         (args.output_dir/'README.md').write_text('# 分析输入草案\n\n尚未运行分析。请填写任务权重、逐类型／逐边概率及来源，再使用--config运行。缺失值不会自动补0或补1。\n',encoding='utf8')
     else:
         save('analysis.json',report)
+        if 'structural_comparison' in report:
+            save('structural_comparison.json',report['structural_comparison'])
+            activity=report['structural_comparison'].get('activity_loop')
+            if activity:
+                save('reference11_activity_loop.json',activity)
+                fields=['member','loop_counts','loop_betweenness','relative_importance','impact_factor','importance','normalized_importance']
+                with (args.output_dir/'activity_loop_metrics.csv').open('w',encoding='utf-8-sig',newline='') as file:
+                    writer=csv.DictWriter(file,fieldnames=fields);writer.writeheader()
+                    writer.writerows(dict(member=m,**{k:activity[k][m] for k in fields[1:]}) for m in report['used_members'])
+            with (args.output_dir/'centrality_ranking.csv').open('w',encoding='utf-8-sig',newline='') as file:
+                writer=csv.DictWriter(file,fieldnames=['method','member','rank','value']);writer.writeheader()
+                for method,rows in report['rankings'].items():
+                    writer.writerows(dict(method=method,**row) for row in rows)
+            with (args.output_dir/'centrality_deletion.csv').open('w',encoding='utf-8-sig',newline='') as file:
+                writer=csv.DictWriter(file,fieldnames=['method','removed_count','removed_members','paper_structure','frozen_execution']);writer.writeheader()
+                for method,points in report['deletion_curves'].items():
+                    for point in points:writer.writerow(dict(method=method,removed_count=len(point['removed_members']),
+                        **{**point,'removed_members':' / '.join(point['removed_members'])}))
         with (args.output_dir/'member_ranking.csv').open('w',encoding='utf-8-sig',newline='') as file:
             writer=csv.DictWriter(file,fieldnames=['member','rank','value']);writer.writeheader();writer.writerows(report['rankings']['paper_member_R'])
         if recovery:

@@ -270,8 +270,8 @@ def analyze(graph, config):
     if config['sampling']['method'] == 'exact':
         require(variable <= config['sampling']['max_exact_groups'], 'exact enumeration exceeds stochastic group limit')
     count = 2**variable if config['sampling']['method'] == 'exact' else config['sampling']['samples']
-    # Covers baseline, one-member removals, and two static deletion curves.
-    work = count * max(1, len(structural)+len(executable)) * (2 + 3*len(members))
+    # Baseline, individual removals and seven cumulative structural/R curves.
+    work = count * max(1, len(structural)+len(executable)) * (9 + 8*len(members))
     require(work <= config['limits']['max_chain_state_checks'], 'analysis check budget exceeded; reduce samples or chain scope explicitly')
     outcomes = list(_outcomes(groups, config['sampling']))
     weights = config['task_weights'];baseline = {};removals={}
@@ -309,8 +309,12 @@ def analyze(graph, config):
                     frozen_execution_member_R=_ranks(baseline['frozen_execution']['member_R']),
                     fixed_execution_loss=_ranks({m: removals[m]['expected_loss']['frozen_execution']['effectiveness_loss'] for m in members}),
                     physical_neighbor_degree=_ranks(degree))
+    from .member_centrality import calculate, METHODS
+    comparison=calculate(graph,resolved,max_states=config['limits']['max_search_states'],
+                         max_cycles=config['limits']['max_chains'])
+    rankings.update({key:_ranks(comparison['values'][key]) for key in METHODS})
     curves = {}
-    for key in ('paper_member_R', 'physical_neighbor_degree'):
+    for key in ('paper_member_R', 'physical_neighbor_degree')+METHODS:
         removed=set();curve=[]
         for row in [None] + rankings[key]:
             if row:removed.add(row['member'])
@@ -340,7 +344,7 @@ def analyze(graph, config):
                    domain_validity='simulation assumptions, not real-system validation'),
         resolved_probabilities=resolved, structural_chains=structural, frozen_execution_chains=executable,
         baseline=baseline, used_members=members, unused_members=sorted(all_members-set(members)),
-        removals=removals, rankings=rankings, deletion_curves=curves,
+        removals=removals, rankings=rankings, deletion_curves=curves,structural_comparison=comparison,
         deletion_curve_policy='remove members in the initial static ranking; recomputation of adaptive rankings is not claimed',
         template_coverage={t: dict(structural_chain_count=sum(c['task_id']==t for c in structural),
                                    frozen_chain_count=sum(c['task_id']==t for c in executable)) for t in tasks})

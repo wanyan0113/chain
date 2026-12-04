@@ -1,0 +1,57 @@
+﻿method,removed_count,removed_members,paper_structure,frozen_execution
+paper_member_R,0,,0.8776666666666673,0.8776666666666673
+paper_member_R,1,physical-201,0.5800000000000004,0.5800000000000004
+paper_member_R,2,physical-201 / physical-262,0.5800000000000004,0.5800000000000004
+paper_member_R,3,physical-201 / physical-262 / physical-33,0.28733333333333355,0.28733333333333355
+paper_member_R,4,physical-201 / physical-262 / physical-33 / physical-345,0.28733333333333355,0.28733333333333355
+paper_member_R,5,physical-201 / physical-232 / physical-262 / physical-33 / physical-345,0.0,0.0
+paper_member_R,6,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345,0.0,0.0
+paper_member_R,7,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345 / physical-367,0.0,0.0
+physical_neighbor_degree,0,,0.8776666666666673,0.8776666666666673
+physical_neighbor_degree,1,physical-201,0.5800000000000004,0.5800000000000004
+physical_neighbor_degree,2,physical-201 / physical-232,0.29266666666666685,0.29266666666666685
+physical_neighbor_degree,3,physical-201 / physical-232 / physical-254,0.29266666666666685,0.29266666666666685
+physical_neighbor_degree,4,physical-201 / physical-232 / physical-254 / physical-262,0.29266666666666685,0.29266666666666685
+physical_neighbor_degree,5,physical-201 / physical-232 / physical-254 / physical-262 / physical-33,0.0,0.0
+physical_neighbor_degree,6,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345,0.0,0.0
+physical_neighbor_degree,7,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345 / physical-367,0.0,0.0
+member_degree,0,,0.8776666666666673,0.8776666666666673
+member_degree,1,physical-201,0.5800000000000004,0.5800000000000004
+member_degree,2,physical-201 / physical-232,0.29266666666666685,0.29266666666666685
+member_degree,3,physical-201 / physical-232 / physical-254,0.29266666666666685,0.29266666666666685
+member_degree,4,physical-201 / physical-232 / physical-254 / physical-262,0.29266666666666685,0.29266666666666685
+member_degree,5,physical-201 / physical-232 / physical-254 / physical-262 / physical-33,0.0,0.0
+member_degree,6,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345,0.0,0.0
+member_degree,7,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345 / physical-367,0.0,0.0
+member_strength,0,,0.8776666666666673,0.8776666666666673
+member_strength,1,physical-254,0.5903333333333337,0.5903333333333337
+member_strength,2,physical-254 / physical-262,0.29266666666666685,0.29266666666666685
+member_strength,3,physical-254 / physical-262 / physical-33,0.0,0.0
+member_strength,4,physical-232 / physical-254 / physical-262 / physical-33,0.0,0.0
+member_strength,5,physical-201 / physical-232 / physical-254 / physical-262 / physical-33,0.0,0.0
+member_strength,6,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345,0.0,0.0
+member_strength,7,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345 / physical-367,0.0,0.0
+directed_betweenness,0,,0.8776666666666673,0.8776666666666673
+directed_betweenness,1,physical-232,0.5903333333333337,0.5903333333333337
+directed_betweenness,2,physical-232 / physical-254,0.5903333333333337,0.5903333333333337
+directed_betweenness,3,physical-232 / physical-254 / physical-367,0.5903333333333337,0.5903333333333337
+directed_betweenness,4,physical-201 / physical-232 / physical-254 / physical-367,0.29266666666666685,0.29266666666666685
+directed_betweenness,5,physical-201 / physical-232 / physical-254 / physical-262 / physical-367,0.29266666666666685,0.29266666666666685
+directed_betweenness,6,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-367,0.0,0.0
+directed_betweenness,7,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345 / physical-367,0.0,0.0
+loop_betweenness,0,,0.8776666666666673,0.8776666666666673
+loop_betweenness,1,physical-201,0.5800000000000004,0.5800000000000004
+loop_betweenness,2,physical-201 / physical-232,0.29266666666666685,0.29266666666666685
+loop_betweenness,3,physical-201 / physical-232 / physical-254,0.29266666666666685,0.29266666666666685
+loop_betweenness,4,physical-201 / physical-232 / physical-254 / physical-262,0.29266666666666685,0.29266666666666685
+loop_betweenness,5,physical-201 / physical-232 / physical-254 / physical-262 / physical-33,0.0,0.0
+loop_betweenness,6,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345,0.0,0.0
+loop_betweenness,7,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345 / physical-367,0.0,0.0
+activity_loop_importance,0,,0.8776666666666673,0.8776666666666673
+activity_loop_importance,1,physical-201,0.5800000000000004,0.5800000000000004
+activity_loop_importance,2,physical-201 / physical-262,0.5800000000000004,0.5800000000000004
+activity_loop_importance,3,physical-201 / physical-262 / physical-33,0.28733333333333355,0.28733333333333355
+activity_loop_importance,4,physical-201 / physical-262 / physical-33 / physical-345,0.28733333333333355,0.28733333333333355
+activity_loop_importance,5,physical-201 / physical-232 / physical-262 / physical-33 / physical-345,0.0,0.0
+activity_loop_importance,6,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345,0.0,0.0
+activity_loop_importance,7,physical-201 / physical-232 / physical-254 / physical-262 / physical-33 / physical-345 / physical-367,0.0,0.0

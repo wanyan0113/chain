@@ -1,0 +1,209 @@
+{
+  "loop_count": 3,
+  "longest_loop_edges": 4,
+  "loop_counts": {
+    "physical-201": 1,
+    "physical-232": 1,
+    "physical-254": 1,
+    "physical-262": 1,
+    "physical-33": 1,
+    "physical-345": 1,
+    "physical-367": 1,
+    "target:job-T14": 1,
+    "target:job-T32": 1,
+    "target:job-T36": 1
+  },
+  "loop_betweenness": {
+    "physical-201": 0.3333333333333333,
+    "physical-232": 0.3333333333333333,
+    "physical-254": 0.3333333333333333,
+    "physical-262": 0.3333333333333333,
+    "physical-33": 0.3333333333333333,
+    "physical-345": 0.3333333333333333,
+    "physical-367": 0.3333333333333333,
+    "target:job-T14": 0.3333333333333333,
+    "target:job-T32": 0.3333333333333333,
+    "target:job-T36": 0.3333333333333333
+  },
+  "cycle_distance": {
+    "physical-201": {
+      "physical-201": 1,
+      "target:job-T14": 1,
+      "physical-262": 2
+    },
+    "physical-232": {
+      "physical-232": 1,
+      "physical-367": 1,
+      "target:job-T36": 2,
+      "physical-254": 3
+    },
+    "physical-254": {
+      "physical-254": 1,
+      "physical-232": 1,
+      "physical-367": 2,
+      "target:job-T36": 3
+    },
+    "physical-262": {
+      "physical-262": 1,
+      "physical-201": 1,
+      "target:job-T14": 2
+    },
+    "physical-33": {
+      "physical-33": 1,
+      "physical-345": 1,
+      "target:job-T32": 2
+    },
+    "physical-345": {
+      "physical-345": 1,
+      "physical-33": 2,
+      "target:job-T32": 1
+    },
+    "physical-367": {
+      "physical-367": 1,
+      "physical-232": 3,
+      "target:job-T36": 1,
+      "physical-254": 2
+    },
+    "target:job-T14": {
+      "target:job-T14": 1,
+      "physical-201": 2,
+      "physical-262": 1
+    },
+    "target:job-T32": {
+      "target:job-T32": 1,
+      "physical-33": 1,
+      "physical-345": 2
+    },
+    "target:job-T36": {
+      "target:job-T36": 1,
+      "physical-232": 2,
+      "physical-367": 3,
+      "physical-254": 1
+    }
+  },
+  "dependency_matrix": {
+    "physical-201": {
+      "physical-201": 1.0,
+      "target:job-T14": 1.0,
+      "physical-262": 0.5
+    },
+    "physical-232": {
+      "physical-232": 1.0,
+      "physical-367": 1.0,
+      "target:job-T36": 0.5,
+      "physical-254": 0.3333333333333333
+    },
+    "physical-254": {
+      "physical-254": 1.0,
+      "physical-232": 1.0,
+      "physical-367": 0.5,
+      "target:job-T36": 0.3333333333333333
+    },
+    "physical-262": {
+      "physical-262": 1.0,
+      "physical-201": 1.0,
+      "target:job-T14": 0.5
+    },
+    "physical-33": {
+      "physical-33": 1.0,
+      "physical-345": 1.0,
+      "target:job-T32": 0.5
+    },
+    "physical-345": {
+      "physical-345": 1.0,
+      "physical-33": 0.5,
+      "target:job-T32": 1.0
+    },
+    "physical-367": {
+      "physical-367": 1.0,
+      "physical-232": 0.3333333333333333,
+      "target:job-T36": 1.0,
+      "physical-254": 0.5
+    },
+    "target:job-T14": {
+      "target:job-T14": 1.0,
+      "physical-201": 0.5,
+      "physical-262": 1.0
+    },
+    "target:job-T32": {
+      "target:job-T32": 1.0,
+      "physical-33": 1.0,
+      "physical-345": 0.5
+    },
+    "target:job-T36": {
+      "target:job-T36": 1.0,
+      "physical-232": 0.5,
+      "physical-367": 0.3333333333333333,
+      "physical-254": 1.0
+    }
+  },
+  "dependency_matrix_storage": "sparse rows; omitted entries are zero; row i column j = 1/d_ij",
+  "relative_importance": {
+    "physical-201": 0.8333333333333333,
+    "physical-232": 0.9444444444444444,
+    "physical-254": 0.9444444444444444,
+    "physical-262": 0.8333333333333333,
+    "physical-33": 0.8333333333333333,
+    "physical-345": 0.8333333333333333,
+    "physical-367": 0.9444444444444444,
+    "target:job-T14": 0.8333333333333333,
+    "target:job-T32": 0.8333333333333333,
+    "target:job-T36": 0.9444444444444444
+  },
+  "impact_factor": {
+    "physical-201": 0.75,
+    "physical-232": 1.0,
+    "physical-254": 1.0,
+    "physical-262": 0.75,
+    "physical-33": 0.75,
+    "physical-345": 0.75,
+    "physical-367": 1.0,
+    "target:job-T14": 0.75,
+    "target:job-T32": 0.75,
+    "target:job-T36": 1.0
+  },
+  "importance": {
+    "physical-201": 1.111111111111111,
+    "physical-232": 0.9444444444444444,
+    "physical-254": 0.9444444444444444,
+    "physical-262": 1.111111111111111,
+    "physical-33": 1.111111111111111,
+    "physical-345": 1.111111111111111,
+    "physical-367": 0.9444444444444444,
+    "target:job-T14": 1.111111111111111,
+    "target:job-T32": 1.111111111111111,
+    "target:job-T36": 0.9444444444444444
+  },
+  "normalized_importance": {
+    "physical-201": 1.0,
+    "physical-232": 0.0,
+    "physical-254": 0.0,
+    "physical-262": 1.0,
+    "physical-33": 1.0,
+    "physical-345": 1.0,
+    "physical-367": 0.0,
+    "target:job-T14": 1.0,
+    "target:job-T32": 1.0,
+    "target:job-T36": 0.0
+  },
+  "status": "complete",
+  "convention": "self distance 1; absent co-cycle means infinite distance/zero dependency; no-cycle impact undefined (null), importance 0; tied min-max range maps to 0 without implying discrimination",
+  "normalization_scope": "all projected vertices including target nodes",
+  "source": {
+    "reference": "11",
+    "authors": "Li Qingwei, Liu Junxian, Chen Tao",
+    "year": 2019,
+    "doi": "10.3969/j.issn.1002-0640.2019.08.003",
+    "equations": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
+    ],
+    "orientation": "equation (4) D times lb uses d_ij; equation (6) prints d_nj, treated as an index typo",
+    "table1_discrepancy": "Fig.3 has longest elementary cycle 9 edges as stated in text; table impact values imply divisor 10. Use equation (3) edge count 9; resulting raw importance differs by factor 9/10, final min-max values agree with table rounding",
+    "projection_extension": "paper activities adapted to whole physical members and target closure; not original article case reproduction"
+  }
+}

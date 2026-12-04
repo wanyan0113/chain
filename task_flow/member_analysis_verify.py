@@ -147,7 +147,30 @@ def _verify(graph, report, budget):
             close(row['value'],values[row['member']])
             if previous is None or not math.isclose(row['value'],previous,rel_tol=0,abs_tol=1e-12):rank=i+1
             require(row['rank']==rank,'tie rank changed');previous=row['value']
+    centrality_reference=None
+    if 'structural_comparison' in report:
+        from .member_centrality import project,verify,METHODS
+        comparison=report['structural_comparison']
+        require(comparison['projection']==project(graph,report['resolved_probabilities']),'structural projection changed')
+        if len(comparison['projection']['nodes'])<=30:
+            centrality_reference=verify(comparison)
+        else:
+            centrality_reference=dict(status='not_run',reason='independent path oracle limited to 30 projected vertices')
+        for key in METHODS+('simple_cycle_share',):
+            if key not in comparison['values'] or key not in report['rankings']:continue  # historical 1.0 reports
+            values=comparison['values'][key];rows=report['rankings'][key]
+            require([r['member'] for r in rows]==sorted(values,key=lambda m:(-values[m],m)),'centrality ranking changed')
+            rank=0;previous=None
+            for i,row in enumerate(rows):
+                close(row['value'],values[row['member']])
+                if previous is None or not math.isclose(row['value'],previous,rel_tol=0,abs_tol=1e-12):rank=i+1
+                require(row['rank']==rank,'centrality tie changed');previous=row['value']
+            curve=report['deletion_curves'][key]
+            require(len(curve)==len(members)+1,'centrality curve length changed')
+            for i,point in enumerate(curve):
+                require(point['removed_members']==sorted(r['member'] for r in rows[:i]),'curve does not follow its initial ranking')
     return dict(status='passed',scope='independent_state_and_arithmetic_replay_with_bounded_permutation_search',
+                structural_comparison_reference=centrality_reference,
                 reference_mapping_count=visited,reference_search_complete=reference_complete,
                 structural_pool_verified=reference_complete,
                 structural_search_exhaustion_verified=reference_complete and report['search']['complete'],
