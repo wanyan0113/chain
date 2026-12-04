@@ -3,7 +3,7 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
-from .equipment_bridge import bridge, selected_chain_records
+from .equipment_bridge import bridge, selected_chain_records, chain_slots
 from .model import ModelError
 from .structure import digest
 from .workflow_common import write_bundle, dumps, csv_text
@@ -15,20 +15,26 @@ ROLES=(('insight','信息产品质量'),('coordination','协调产品质量'),('
 def draft_mapping(report):
     chains=selected_chain_records(report);activities=[];reviews=[];shared=defaultdict(list)
     for cid,(task,chain) in sorted(chains.items()):
-        ids={role:'N_'+digest([cid,role])[:8] for role,_ in ROLES}
-        for role,label in ROLES:
-            node=ids[role];subject=chain['artifacts'][role]
-            inputs=[] if role=='insight' else [ids['insight' if role=='coordination' else 'coordination']+':product']
-            outputs=[] if role=='manifestation' else [node+':product']
+        slots=chain_slots(chain)
+        ids={s['key']:'N_'+digest([cid,s['key']])[:8] for s in slots}
+        for index,slot in enumerate(slots):
+            role=slot['role'];label=dict(ROLES)[role]
+            node=ids[slot['key']];subject=slot['subject']
+            inputs=[] if index==0 else [ids[slots[index-1]['key']]+':product']
+            outputs=[] if index==len(slots)-1 else [node+':product']
             activities.append(dict(id=node,chain_id=cid,role=role,subject=subject,label=label+'·'+task,
                 context='待确认：'+task+'的任务产品与观测条件',state_identity_reason='待确认：按主体、功能和任务定义状态；共享装备不可自动独立复制',
                 inputs=inputs,outputs=outputs,review_status='pending',review_note='',
                 metric=dict(definition='待填写：实际产品质量指标及其测量或模拟依据',raw_range=[0,1],direction='higher_is_better',normalization='100*x')))
+            if 'step_id' in slot:
+                activities[-1].update(step_id=slot['step_id'], activity=slot['activity'])
+                activities[-1]['label']+='·'+slot['step_id']
             shared[subject,role].append(node)
-        for left,right in (('insight','coordination'),('coordination','manifestation')):
+        for a,b in zip(slots,slots[1:]):
+            left,right=a['key'],b['key']
             reviews.append(dict(id='flow_'+ids[left]+'_'+ids[right],feeder=ids[left],receiver=ids[right],product=ids[left]+':product',
                 status='pending',origin='role_template_proposal',
-                rationale='由三角色活动模板提出，尚未确认真实产品消费关系；上游连接只提供渠道证据，不自动批准'))
+                rationale='由已选链环节顺序提出，尚未确认真实产品消费关系；上游连接只提供渠道证据，不自动批准'))
     policies=[dict(subject=subject,role=role,instance_ids=sorted(ids),mode='task_conditioned_outputs',
         rationale='待确认：是否应定义不同任务产品状态',coupling='待确认：共同来源或固定条件如何保持一致',
         resource_scope='待确认：本次是否包含资源竞争与调度',review_status='pending',review_note='')
@@ -62,7 +68,7 @@ def inspect_mapping(report, mapping):
 
 def draft_bundle(report, output_dir):
     mapping=draft_mapping(report)
-    nodes=[dict(node=a['id'],chain=a['chain_id'],subject=a['subject'],role=a['role'],
+    nodes=[dict(node=a['id'],chain=a['chain_id'],subject=a['subject'],role=a['role'],step_id=a.get('step_id',''),
         indicator=a['metric']['definition'],review_status=a['review_status'],review_note=a['review_note']) for a in mapping['activities']]
     write_bundle(output_dir,{'source_report.json':dumps(report),'mapping_draft.json':dumps(mapping),
         '能力实例待审.csv':csv_text(nodes),'依赖候选待审.csv':csv_text(mapping['reviews']),

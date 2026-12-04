@@ -6,6 +6,51 @@ from .structure import digest
 from .workflow_common import make_model, text
 
 
+def chain_slots(chain):
+    """Validated execution instances; repeated roles never collapse into one node."""
+    plan = chain.get('plan', {})
+    roles = ('insight', 'coordination', 'manifestation')
+    if plan.get('mode') == 'single_unit_per_role':
+        artifacts = chain.get('artifacts', {})
+        if not isinstance(artifacts, dict) or set(artifacts) != set(roles):
+            raise ModelError('已选链须完整声明三类角色装备')
+        slots = [dict(key=r, role=r, subject=text(artifacts[r], '装备主体')) for r in roles]
+    elif plan.get('mode') == 'ordered_steps':
+        steps = plan.get('steps')
+        if not isinstance(steps, list) or not steps:
+            raise ModelError('顺序计划须声明非空环节数组')
+        slots = []
+        activity_roles = dict(observe='insight', decide='coordination', act='manifestation', assess='insight')
+        for step in steps:
+            if not isinstance(step, dict):
+                raise ModelError('环节须为对象')
+            sid = text(step.get('id'), '环节编号')
+            role = step.get('role')
+            if role not in roles or activity_roles.get(step.get('activity')) != role:
+                raise ModelError('环节活动与角色不一致')
+            slots.append(dict(key=sid, step_id=sid, role=role,
+                              subject=text(step.get('artifact'), '环节装备主体'), activity=step['activity']))
+        if len({s['key'] for s in slots}) != len(slots):
+            raise ModelError('环节编号重复')
+        if chain.get('artifacts') != {s['key']: s['subject'] for s in slots}:
+            raise ModelError('链环节装备与活动计划不一致')
+        if any(a['subject'] == b['subject'] for a, b in zip(slots, slots[1:])):
+            raise ModelError('相邻环节不可使用同一装备')
+        connections = plan.get('connections')
+        if not isinstance(connections, list) or len(connections) != len(slots)-1:
+            raise ModelError('顺序计划须完整声明相邻连接')
+        for edge, a, b in zip(connections, slots, slots[1:]):
+            if (edge.get('from'), edge.get('to')) != (a['subject'], b['subject']) or edge.get('relation') not in ('communication', 'control'):
+                raise ModelError('顺序计划连接与环节不一致')
+    else:
+        raise ModelError('仅支持单装备角色计划或单成员顺序环节计划')
+    expected = {r: list(dict.fromkeys(s['subject'] for s in slots if s['role'] == r)) for r in roles}
+    members = plan.get('members', {})
+    if not isinstance(members, dict) or any(members.get(r, []) != expected[r] for r in roles) or set(members)-set(roles):
+        raise ModelError('链角色装备与活动计划成员不一致')
+    return slots
+
+
 def selected_chain_records(report):
     """Resolve only the final selected chains; candidate chains never leak in."""
     if not isinstance(report,dict):raise ModelError('上游报告须为JSON对象')
@@ -26,13 +71,7 @@ def selected_chain_records(report):
                 if chain['id'] in chains:
                     raise ModelError('已选链编号不唯一')
                 text(task.get('task'),'任务编号')
-                if chain.get('plan',{}).get('mode')!='single_unit_per_role':raise ModelError('首版仅支持显式单装备角色计划')
-                artifacts=chain.get('artifacts',{})
-                if not isinstance(artifacts,dict) or set(artifacts)!={'insight','coordination','manifestation'}:
-                    raise ModelError('已选链须完整声明三类角色装备')
-                for role,subject in artifacts.items():
-                    text(subject,'装备主体')
-                    if chain['plan'].get('members',{}).get(role)!=[subject]:raise ModelError('链角色装备与活动计划成员不一致')
+                chain_slots(chain)
                 chains[chain['id']] = (task['task'], chain)
     if set(chains) != set(selected):
         raise ModelError('已选链引用不存在')
@@ -69,13 +108,14 @@ def bridge(report, config):
         if n in activities or item['chain_id'] not in scope:
             raise ModelError('能力实例重复或不在分析范围内')
         task, chain = chains[item['chain_id']]
-        if chain['plan']['mode'] != 'single_unit_per_role':
-            raise ModelError('首版仅支持显式单装备角色计划')
-        if chain['artifacts'].get(item['role']) != item['subject']:
+        ordered = chain['plan']['mode'] == 'ordered_steps'
+        slot_id = item.get('step_id') if ordered else item['role']
+        slot = next((s for s in chain_slots(chain) if s['key'] == slot_id), None)
+        if slot is None or slot['role'] != item['role'] or slot['subject'] != item['subject']:
             raise ModelError('能力主体不是该已选链对应角色装备')
-        key = (item['chain_id'], item['role'])
+        key = (item['chain_id'], slot_id)
         if key in bindings:
-            raise ModelError('同一链角色重复绑定；共享状态须另行审查')
+            raise ModelError('同一链角色或环节重复绑定；共享状态须另行审查')
         bindings.add(key)
         for field in ('context', 'state_identity_reason'):
             text(item[field], field)
@@ -88,10 +128,10 @@ def bridge(report, config):
                 raise ModelError('输入输出标识须为不重复数组')
             for token in item[field]: text(token, '数据产品标识')
         activities[n] = deepcopy(item)
-    expected = {(c, r) for c in scope for r in chains[c][1]['artifacts']}
+    expected = {(c, s['key']) for c in scope for s in chain_slots(chains[c][1])}
     if bindings != expected:
-        raise ModelError('范围内链角色必须完整映射')
-    # Reusing physical subjects across tasks requires an explicit state contract.
+        raise ModelError('范围内链角色或环节必须完整映射')
+    # Reusing subjects across tasks or execution steps requires a state contract.
     shared=defaultdict(list)
     for n,item in activities.items(): shared[item['subject'],item['role']].append(n)
     required={key:set(value) for key,value in shared.items() if len(value)>1}
@@ -103,7 +143,7 @@ def bridge(report, config):
         if policy['mode']!='task_conditioned_outputs': raise ModelError('首版共享主体须显式采用不同任务产品状态')
         for field in ('rationale','coupling','resource_scope'):text(policy[field],field)
         registry[key]=deepcopy(policy)
-    if set(registry)!=set(required): raise ModelError('共享装备跨任务状态尚未登记，禁止自动复制或合并')
+    if set(registry)!=set(required): raise ModelError('共享装备跨任务或环节状态尚未登记，禁止自动复制或合并')
     # Product matching proposes candidates. Missing reviews remain pending.
     rules = deepcopy(config['reviews'])
     reviewed = {(r['feeder'], r['receiver'], r.get('product')) for r in rules}
@@ -132,7 +172,9 @@ def bridge(report, config):
         if left['chain_id'] != right['chain_id']:
             raise ModelError('首版跨链状态关系须另行建模')
         chain = chains[left['chain_id']][1]
-        links = [e for e in chain['link_evidence'] if e['from'] == left['subject'] and e['to'] == right['subject'] and e.get('communicates') is True and not e.get('blocking_issue_ids')]
+        links = [e for e in chain['link_evidence']
+                 if (e.get('used_from', e['from']), e.get('used_to', e['to'])) == (left['subject'], right['subject'])
+                 and e.get('communicates') is True and not e.get('blocking_issue_ids')]
         status = rule['status']
         if status not in ('approved_assumption', 'pending', 'rejected'):
             raise ModelError('未知审查状态')
