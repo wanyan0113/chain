@@ -1,0 +1,19 @@
+{
+  "format_version": "member-recovery-comparison-1.0",
+  "observed_at_s": 17,
+  "policy": {
+    "format_version": "failure-recovery-policy-1.0",
+    "pending_assignment_policy": "failed_only",
+    "in_progress_policy": "retain_healthy_restart_failed",
+    "charge_policy": "full_cost_on_start",
+    "task_priority": "dependency_then_task_id",
+    "switch_time_s": 0.2,
+    "switch_cost": {"value": 0.5, "unit": "sim-credit/use"},
+    "max_variants_per_task": 1000,
+    "max_networks": 10000,
+    "max_schedule_checks": 100000,
+    "top_k": 3,
+    "weights": {"time": 0.3, "accuracy": 0.3, "cost": 0.4},
+    "source_refs": ["member-analysis-timed-recovery-demo-v1"]
+  }
+}

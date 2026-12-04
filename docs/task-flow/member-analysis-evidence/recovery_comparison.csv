@@ -1,0 +1,8 @@
+﻿member,recovery_status,fixed_unable_tasks,completion_time_s,completion_delay_s,recovery_latency_s,cumulative_cost,additional_cost
+physical-201,recovery_selected,job-T14,30.4,4.9,13.4,25.8,6.9
+physical-232,unaffected,,25.5,0.0,8.5,18.9,0.0
+physical-254,unaffected,,25.5,0.0,8.5,18.9,0.0
+physical-262,unaffected,,25.5,0.0,8.5,18.9,0.0
+physical-33,unaffected,,25.5,0.0,8.5,18.9,0.0
+physical-345,recovery_selected,job-T32,25.7,0.2,8.7,23.4,4.5
+physical-367,no_recovery_in_declared_candidate_set,job-T36,,,,,

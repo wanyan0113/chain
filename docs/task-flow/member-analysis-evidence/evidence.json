@@ -1,0 +1,30 @@
+{
+  "full_run_directory": "generated/关于优化/24_成员网关键节点与关联失效/正式验证",
+  "source_file_sha256": "7b67eda01ad50011fe0c4599b3371770076962cdad30e0f4099accc8443f518a",
+  "implementation_sha256": {
+    "member_analysis.py": "ed856eab36b4d86bb49ea995c29a92027a5ccc8a5a6aba5faae94f97107794e2",
+    "member_network.py": "4887bd259a33abb6cbd817e5848cb9da76155febd034a0606a44ae7efa407dc8",
+    "member_criticality.py": "9112efb498d10e9a287a6d6afe1f709b2ecbc617df629c96d0552fb6ca6f0e82",
+    "member_analysis_verify.py": "0b985c625474e27a05010058d5186b367b47e627fd39d46f941bcacec12b3cb2",
+    "criticality_recovery.py": "24fe49abcce5ef9d4613488850c8217d8e10e30326b765066519bce0205e9e42",
+    "failure_recovery.py": "c6a1d1ac8e282b947de6de6fdc98d9a1904571dc2bf6dff859a0ac54f7b84f5f",
+    "failure_recovery_verify.py": "66180515b06ad46c20ebe13c2d5f7d6a569cdecd6d7234f11177f2986894a277"
+  },
+  "files": {
+    "functional_network.json": "3ff445b956e25e6f0524975fcbe83f7d1de45e9e40cfe029b35d2b3058ac4ed4",
+    "analysis.json": "e74f4aa0a86ecd40994cc3f1d80683bbdd328a66a0eca6da7453a90e5cfe424d",
+    "recovery_comparison.json": "a9f9a15277751459c8eed0bd64e26c4ba812cd152527e97cb38ac3fb0e3c2407",
+    "member_ranking.csv": "eb56c1f5b20a6801155e902f771555c8dff19234b61c9089a9c383670d981d33",
+    "recovery_comparison.csv": "1b677e8085466b830c9116cc856bce8cd67b3d6e62c1c2699c49581b9ef9f55e",
+    "summary.md": "7da29e1080806c7650a25fa6e64792b03c3c71986f1e2d862e607b22e1549e65",
+    "exact_analysis.json": "013fbbbef8a44e3663e9e7f50d88c3d61f485dc89febab29acc293ad28b002db"
+  },
+  "full_run_manifest_sha256": "d8b8323f8b87c0d6ae51571740ef155607212158a5d8595fc8f493ab550a3258",
+  "recovery_archives": "7 complete zipped reports retained in the full generated run; independently audited before serialization",
+  "checks": {
+    "formal_file_hashes": true,
+    "archive_crc": true,
+    "implementation_hashes": true,
+    "related_tests_passed": 37
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "format_version": "member-recovery-comparison-report-1.0",
+  "graph_hash": "a333f6a4f44a3be5808b19a34a265aae4742de9c4f21c5d8c4af0ecb95534b44",
+  "normal_report_sha256": "6869bcc46c183f86edf9e2253c1c85d92b151cf09e646d9d45e6ffc347e3389c",
+  "event_time_ms": 17000,
+  "scenario": {
+    "format_version": "member-recovery-comparison-1.0",
+    "observed_at_s": 17,
+    "policy": {
+      "format_version": "failure-recovery-policy-1.0",
+      "pending_assignment_policy": "failed_only",
+      "in_progress_policy": "retain_healthy_restart_failed",
+      "charge_policy": "full_cost_on_start",
+      "task_priority": "dependency_then_task_id",
+      "switch_time_s": 0.2,
+      "switch_cost": {
+        "value": 0.5,
+        "unit": "sim-credit/use"
+      },
+      "max_variants_per_task": 1000,
+      "max_networks": 10000,
+      "max_schedule_checks": 100000,
+      "top_k": 3,
+      "weights": {
+        "time": 0.3,
+        "accuracy": 0.3,
+        "cost": 0.4
+      },
+      "source_refs": [
+        "member-analysis-timed-recovery-demo-v1"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "member": "physical-201",
+      "expanded_failed_roles": [
+        "A68",
+        "D101"
+      ],
+      "event": {
+        "format_version": "failure-event-1.0",
+        "event_id": "member-analysis-d512a3970c2cccaf7d515a70",
+        "kind": "resource_unavailable",
+        "observed_at_s": 17,
+        "failed_artifacts": [
+          "A68"
+        ],
+        "source_refs": [
+          "member-recovery-comparison"
+        ]
+      },
+      "fixed_at_same_event": {
+        "completed_before_event": [],
+        "unable_to_complete_tasks": [
+          "job-T14"
+        ],
+        "completable_tasks": [
+          "job-T32",
+          "job-T36"
+        ],
+        "weighted_completion_loss": 0.3333333333333333,
+        "interpretation": "frozen assignments with the same engine retention/handoff boundary; no replacement"
+      },
+      "recovery_status": "recovery_selected",
+      "recovery_optimality": "candidate_set_optimum",
+      "search": {
+        "variant_search_complete": true,
+        "total_configurations": 9,
+        "checked": 9,
+        "feasible": 9,
+        "rejected": {},
+        "unresolved": 0,
+        "complete": true
+      },
+      "full_network_recovered": true,
+      "partial_recovery_scope": "engine searches complete networks; absence of a full plan does not prove every task unrecoverable",
+      "verification": {
+        "status": "passed",
+        "scope": "independent_selected_ledger_and_score_audit_with_bounded_configuration_replay",
+        "reference_configurations": 9,
+        "reference_complete": true,
+        "optimality_verified": true,
+        "real_device_execution_verified": false
+      },
+      "source_candidate_pool_hash": "ad2effdb7aeb6db0fa7a8e9a449955e386ca70d4ee514681cf18c7812eedc178",
+      "selected_recovery": {
+        "configuration_id": "recovery-plan-5e79bd94582d8a5f6fbd7a86af74b2309c08bfe5e059d0054a3acfcd27863f53",
+        "completed_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "completion_time_s": 30.4,
+        "completion_delay_s": 4.9,
+        "recovery_latency_s": 13.4,
+        "cumulative_cost": 25.8,
+        "additional_cost": 6.9,
+        "scenario_score": 0.54875631137131,
+        "normal_score_not_comparable": true,
+        "weighted_completion_gain_over_fixed": 0.3333333333333333
+      }
+    },
+    {
+      "member": "physical-232",
+      "expanded_failed_roles": [
+        "A99",
+        "D132"
+      ],
+      "event": {
+        "format_version": "failure-event-1.0",
+        "event_id": "member-analysis-a7300dc069a62444deb841aa",
+        "kind": "resource_unavailable",
+        "observed_at_s": 17,
+        "failed_artifacts": [
+          "A99"
+        ],
+        "source_refs": [
+          "member-recovery-comparison"
+        ]
+      },
+      "fixed_at_same_event": {
+        "completed_before_event": [],
+        "unable_to_complete_tasks": [],
+        "completable_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "weighted_completion_loss": 0.0,
+        "interpretation": "frozen assignments with the same engine retention/handoff boundary; no replacement"
+      },
+      "recovery_status": "unaffected",
+      "recovery_optimality": "not_applicable",
+      "search": {
+        "variant_search_complete": true,
+        "total_configurations": 1,
+        "checked": 1,
+        "feasible": 1,
+        "rejected": {},
+        "unresolved": 0,
+        "complete": true
+      },
+      "full_network_recovered": true,
+      "partial_recovery_scope": "engine searches complete networks; absence of a full plan does not prove every task unrecoverable",
+      "verification": {
+        "status": "passed",
+        "scope": "independent_selected_ledger_and_score_audit_with_bounded_configuration_replay",
+        "reference_configurations": 1,
+        "reference_complete": true,
+        "optimality_verified": false,
+        "real_device_execution_verified": false
+      },
+      "source_candidate_pool_hash": "ad2effdb7aeb6db0fa7a8e9a449955e386ca70d4ee514681cf18c7812eedc178",
+      "selected_recovery": {
+        "configuration_id": "recovery-plan-1feeda223b83bdd4b20552d5a5cc1a139c272b6634f79954f43f7e1504da8d90",
+        "completed_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "completion_time_s": 25.5,
+        "completion_delay_s": 0.0,
+        "recovery_latency_s": 8.5,
+        "cumulative_cost": 18.9,
+        "additional_cost": 0.0,
+        "scenario_score": 0.5,
+        "normal_score_not_comparable": true,
+        "weighted_completion_gain_over_fixed": 0.0
+      }
+    },
+    {
+      "member": "physical-254",
+      "expanded_failed_roles": [
+        "R87"
+      ],
+      "event": {
+        "format_version": "failure-event-1.0",
+        "event_id": "member-analysis-6088746a697e0ce95b6fd92b",
+        "kind": "resource_unavailable",
+        "observed_at_s": 17,
+        "failed_artifacts": [
+          "R87"
+        ],
+        "source_refs": [
+          "member-recovery-comparison"
+        ]
+      },
+      "fixed_at_same_event": {
+        "completed_before_event": [],
+        "unable_to_complete_tasks": [],
+        "completable_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "weighted_completion_loss": 0.0,
+        "interpretation": "frozen assignments with the same engine retention/handoff boundary; no replacement"
+      },
+      "recovery_status": "unaffected",
+      "recovery_optimality": "not_applicable",
+      "search": {
+        "variant_search_complete": true,
+        "total_configurations": 1,
+        "checked": 1,
+        "feasible": 1,
+        "rejected": {},
+        "unresolved": 0,
+        "complete": true
+      },
+      "full_network_recovered": true,
+      "partial_recovery_scope": "engine searches complete networks; absence of a full plan does not prove every task unrecoverable",
+      "verification": {
+        "status": "passed",
+        "scope": "independent_selected_ledger_and_score_audit_with_bounded_configuration_replay",
+        "reference_configurations": 1,
+        "reference_complete": true,
+        "optimality_verified": false,
+        "real_device_execution_verified": false
+      },
+      "source_candidate_pool_hash": "ad2effdb7aeb6db0fa7a8e9a449955e386ca70d4ee514681cf18c7812eedc178",
+      "selected_recovery": {
+        "configuration_id": "recovery-plan-d8100fb3a8ad3abcde727e2ab50c05feea9ca92e087d92d525df6912602ec795",
+        "completed_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "completion_time_s": 25.5,
+        "completion_delay_s": 0.0,
+        "recovery_latency_s": 8.5,
+        "cumulative_cost": 18.9,
+        "additional_cost": 0.0,
+        "scenario_score": 0.5,
+        "normal_score_not_comparable": true,
+        "weighted_completion_gain_over_fixed": 0.0
+      }
+    },
+    {
+      "member": "physical-262",
+      "expanded_failed_roles": [
+        "R95"
+      ],
+      "event": {
+        "format_version": "failure-event-1.0",
+        "event_id": "member-analysis-dc8712723fcd1cd0f45a9039",
+        "kind": "resource_unavailable",
+        "observed_at_s": 17,
+        "failed_artifacts": [
+          "R95"
+        ],
+        "source_refs": [
+          "member-recovery-comparison"
+        ]
+      },
+      "fixed_at_same_event": {
+        "completed_before_event": [],
+        "unable_to_complete_tasks": [],
+        "completable_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "weighted_completion_loss": 0.0,
+        "interpretation": "frozen assignments with the same engine retention/handoff boundary; no replacement"
+      },
+      "recovery_status": "unaffected",
+      "recovery_optimality": "not_applicable",
+      "search": {
+        "variant_search_complete": true,
+        "total_configurations": 1,
+        "checked": 1,
+        "feasible": 1,
+        "rejected": {},
+        "unresolved": 0,
+        "complete": true
+      },
+      "full_network_recovered": true,
+      "partial_recovery_scope": "engine searches complete networks; absence of a full plan does not prove every task unrecoverable",
+      "verification": {
+        "status": "passed",
+        "scope": "independent_selected_ledger_and_score_audit_with_bounded_configuration_replay",
+        "reference_configurations": 1,
+        "reference_complete": true,
+        "optimality_verified": false,
+        "real_device_execution_verified": false
+      },
+      "source_candidate_pool_hash": "ad2effdb7aeb6db0fa7a8e9a449955e386ca70d4ee514681cf18c7812eedc178",
+      "selected_recovery": {
+        "configuration_id": "recovery-plan-7c3c92a7de716e121e47d17c94970da4434b726d912f4001193b09f90ce81afc",
+        "completed_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "completion_time_s": 25.5,
+        "completion_delay_s": 0.0,
+        "recovery_latency_s": 8.5,
+        "cumulative_cost": 18.9,
+        "additional_cost": 0.0,
+        "scenario_score": 0.5,
+        "normal_score_not_comparable": true,
+        "weighted_completion_gain_over_fixed": 0.0
+      }
+    },
+    {
+      "member": "physical-33",
+      "expanded_failed_roles": [
+        "C33",
+        "D33",
+        "R33"
+      ],
+      "event": {
+        "format_version": "failure-event-1.0",
+        "event_id": "member-analysis-e3349e9bebcee23aef27ee74",
+        "kind": "resource_unavailable",
+        "observed_at_s": 17,
+        "failed_artifacts": [
+          "C33"
+        ],
+        "source_refs": [
+          "member-recovery-comparison"
+        ]
+      },
+      "fixed_at_same_event": {
+        "completed_before_event": [],
+        "unable_to_complete_tasks": [],
+        "completable_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "weighted_completion_loss": 0.0,
+        "interpretation": "frozen assignments with the same engine retention/handoff boundary; no replacement"
+      },
+      "recovery_status": "unaffected",
+      "recovery_optimality": "not_applicable",
+      "search": {
+        "variant_search_complete": true,
+        "total_configurations": 1,
+        "checked": 1,
+        "feasible": 1,
+        "rejected": {},
+        "unresolved": 0,
+        "complete": true
+      },
+      "full_network_recovered": true,
+      "partial_recovery_scope": "engine searches complete networks; absence of a full plan does not prove every task unrecoverable",
+      "verification": {
+        "status": "passed",
+        "scope": "independent_selected_ledger_and_score_audit_with_bounded_configuration_replay",
+        "reference_configurations": 1,
+        "reference_complete": true,
+        "optimality_verified": false,
+        "real_device_execution_verified": false
+      },
+      "source_candidate_pool_hash": "ad2effdb7aeb6db0fa7a8e9a449955e386ca70d4ee514681cf18c7812eedc178",
+      "selected_recovery": {
+        "configuration_id": "recovery-plan-14c77cc55a3946d889ca8a231b66d45de39a015c36a5ba566ed42cd879b42fe9",
+        "completed_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "completion_time_s": 25.5,
+        "completion_delay_s": 0.0,
+        "recovery_latency_s": 8.5,
+        "cumulative_cost": 18.9,
+        "additional_cost": 0.0,
+        "scenario_score": 0.5,
+        "normal_score_not_comparable": true,
+        "weighted_completion_gain_over_fixed": 0.0
+      }
+    },
+    {
+      "member": "physical-345",
+      "expanded_failed_roles": [
+        "A112",
+        "R178"
+      ],
+      "event": {
+        "format_version": "failure-event-1.0",
+        "event_id": "member-analysis-eb8741acf03b84e1908d6230",
+        "kind": "resource_unavailable",
+        "observed_at_s": 17,
+        "failed_artifacts": [
+          "A112"
+        ],
+        "source_refs": [
+          "member-recovery-comparison"
+        ]
+      },
+      "fixed_at_same_event": {
+        "completed_before_event": [],
+        "unable_to_complete_tasks": [
+          "job-T32"
+        ],
+        "completable_tasks": [
+          "job-T14",
+          "job-T36"
+        ],
+        "weighted_completion_loss": 0.3333333333333333,
+        "interpretation": "frozen assignments with the same engine retention/handoff boundary; no replacement"
+      },
+      "recovery_status": "recovery_selected",
+      "recovery_optimality": "candidate_set_optimum",
+      "search": {
+        "variant_search_complete": true,
+        "total_configurations": 4,
+        "checked": 4,
+        "feasible": 4,
+        "rejected": {},
+        "unresolved": 0,
+        "complete": true
+      },
+      "full_network_recovered": true,
+      "partial_recovery_scope": "engine searches complete networks; absence of a full plan does not prove every task unrecoverable",
+      "verification": {
+        "status": "passed",
+        "scope": "independent_selected_ledger_and_score_audit_with_bounded_configuration_replay",
+        "reference_configurations": 4,
+        "reference_complete": true,
+        "optimality_verified": true,
+        "real_device_execution_verified": false
+      },
+      "source_candidate_pool_hash": "ad2effdb7aeb6db0fa7a8e9a449955e386ca70d4ee514681cf18c7812eedc178",
+      "selected_recovery": {
+        "configuration_id": "recovery-plan-b15022d629141384fe6d039f48004815944635e3590ca5f9fab33d9abaa2e4cd",
+        "completed_tasks": [
+          "job-T14",
+          "job-T32",
+          "job-T36"
+        ],
+        "completion_time_s": 25.7,
+        "completion_delay_s": 0.2,
+        "recovery_latency_s": 8.7,
+        "cumulative_cost": 23.4,
+        "additional_cost": 4.5,
+        "scenario_score": 0.5333333333333333,
+        "normal_score_not_comparable": true,
+        "weighted_completion_gain_over_fixed": 0.3333333333333333
+      }
+    },
+    {
+      "member": "physical-367",
+      "expanded_failed_roles": [
+        "A134",
+        "R200"
+      ],
+      "event": {
+        "format_version": "failure-event-1.0",
+        "event_id": "member-analysis-80bca996878467bc9f600039",
+        "kind": "resource_unavailable",
+        "observed_at_s": 17,
+        "failed_artifacts": [
+          "A134"
+        ],
+        "source_refs": [
+          "member-recovery-comparison"
+        ]
+      },
+      "fixed_at_same_event": {
+        "completed_before_event": [],
+        "unable_to_complete_tasks": [
+          "job-T36"
+        ],
+        "completable_tasks": [
+          "job-T14",
+          "job-T32"
+        ],
+        "weighted_completion_loss": 0.3333333333333333,
+        "interpretation": "frozen assignments with the same engine retention/handoff boundary; no replacement"
+      },
+      "recovery_status": "no_recovery_in_declared_candidate_set",
+      "recovery_optimality": "candidate_set_infeasible",
+      "search": {
+        "variant_search_complete": true,
+        "total_configurations": 0,
+        "checked": 0,
+        "feasible": 0,
+        "rejected": {},
+        "unresolved": 0,
+        "complete": true
+      },
+      "full_network_recovered": false,
+      "partial_recovery_scope": "engine searches complete networks; absence of a full plan does not prove every task unrecoverable",
+      "verification": {
+        "status": "passed",
+        "scope": "independent_selected_ledger_and_score_audit_with_bounded_configuration_replay",
+        "reference_configurations": 0,
+        "reference_complete": true,
+        "optimality_verified": true,
+        "real_device_execution_verified": false
+      },
+      "source_candidate_pool_hash": "ad2effdb7aeb6db0fa7a8e9a449955e386ca70d4ee514681cf18c7812eedc178"
+    }
+  ],
+  "normal_completion_time_s": 25.5,
+  "cost_unit": "sim-credit/use",
+  "scope": "whole-member single-outage scenarios; same event time for fixed versus recovery; existing candidate and scheduling limits apply",
+  "comparison_notes": [
+    "Stage-2A static removal in the main analysis assumes persistent loss over the whole plan.",
+    "This timed comparison instead retains completed work according to the existing recovery policy.",
+    "Different members can have different progress at the same detection time; this is not a pure topology effect.",
+    "Recovery event policies, costs and normalization are unchanged; static standby order is not used as the answer."
+  ],
+  "difficulty_comparison": {
+    "no_full_recovery_in_candidate_set": [
+      "physical-367"
+    ],
+    "unresolved": [],
+    "unaffected_at_event": [
+      "physical-232",
+      "physical-254",
+      "physical-262",
+      "physical-33"
+    ],
+    "recovered_by_largest_completion_delay": [
+      "physical-201",
+      "physical-345"
+    ],
+    "recovered_by_largest_additional_cost": [
+      "physical-201",
+      "physical-345"
+    ],
+    "interpretation": "separate delay and cost comparisons among selected recoveries; unresolved cases are not ranked as unrecoverable"
+  },
+  "result_hash": "668273953327081559cfb3e9fe73f4c5b55dbe7a3a64c05a0f5da0da09c3c43f"
+}

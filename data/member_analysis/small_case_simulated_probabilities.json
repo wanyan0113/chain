@@ -1,0 +1,18 @@
+{
+  "format_version": "member-criticality-config-1.0",
+  "task_weights": {"job-T14": 0.3333333333333333, "job-T32": 0.3333333333333333, "job-T36": 0.3333333333333333},
+  "probabilities": {
+    "by_type": {
+      "acquisition": {"value": 0.98, "origin": "synthetic_assumption", "source_refs": ["member-analysis-demo-assumptions-v1"]},
+      "information_transfer": {"value": 0.97, "origin": "synthetic_assumption", "source_refs": ["member-analysis-demo-assumptions-v1"]},
+      "command_execution": {"value": 0.96, "origin": "synthetic_assumption", "source_refs": ["member-analysis-demo-assumptions-v1"]},
+      "task_effect": {"value": 0.94, "origin": "synthetic_assumption", "source_refs": ["member-analysis-demo-assumptions-v1"]},
+      "internal_handoff": {"value": 1, "origin": "synthetic_assumption", "source_refs": ["member-analysis-demo-internal-handoff-certain-v1"]}
+    },
+    "by_edge": {}
+  },
+  "templates": "paper_seven",
+  "sampling": {"method": "monte_carlo", "samples": 1000, "seed": 20261204, "max_exact_groups": 16},
+  "limits": {"max_search_states": 100000, "max_chains": 10000, "max_chain_state_checks": 10000000},
+  "source_refs": ["member-analysis-demo-assumptions-v1", "equal-target-weights-synthetic-assumption-v1"]
+}

@@ -1,0 +1,715 @@
+{
+  "format_version": "member-functional-network-1.0",
+  "source_kind": "primary_standby",
+  "source_report_sha256": "6869bcc46c183f86edf9e2253c1c85d92b151cf09e646d9d45e6ffc347e3389c",
+  "source_run_id": "run-69cf6a0005b247b49841960a8acb8015",
+  "source_verification": {
+    "status": "passed",
+    "scope": "metrics_scores_and_resource_feasibility_with_bounded_independent_reference",
+    "reference_complete": false,
+    "reference_combinations": 1,
+    "reference_feasible": 1,
+    "reference_best_score": 0.5795591296866773,
+    "selected_matches_reference": false,
+    "optimality_verified": false,
+    "production_optimality": "candidate_set_optimum"
+  },
+  "interaction_scope": "role_pair",
+  "nodes": [
+    {
+      "id": "target-source-258681c85fc3bd822461",
+      "type": "T_source",
+      "task_id": "job-T14",
+      "physical_id": null,
+      "role_id": null
+    },
+    {
+      "id": "target-sink-258681c85fc3bd822461",
+      "type": "T_sink",
+      "task_id": "job-T14",
+      "physical_id": null,
+      "role_id": null
+    },
+    {
+      "id": "activity-b4e085af60872c8c7f5001d9",
+      "type": "S",
+      "task_id": "job-T14",
+      "physical_id": "physical-262",
+      "role_id": "R95",
+      "activity": "observe",
+      "stage_index": 0,
+      "stage_instance_id": "s1",
+      "start_s": 0.0,
+      "end_s": 8.0,
+      "source_candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:AirObserve"
+      ]
+    },
+    {
+      "id": "activity-f042f6928929665fe9d81352",
+      "type": "D",
+      "task_id": "job-T14",
+      "physical_id": "physical-201",
+      "role_id": "D101",
+      "activity": "decide",
+      "stage_index": 1,
+      "stage_instance_id": "s2",
+      "start_s": 8.0,
+      "end_s": 14.5,
+      "source_candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:Dispatch"
+      ]
+    },
+    {
+      "id": "activity-407fc945378efa0b07a3f84b",
+      "type": "I",
+      "task_id": "job-T14",
+      "physical_id": "physical-201",
+      "role_id": "A68",
+      "activity": "act",
+      "stage_index": 2,
+      "stage_instance_id": "s3",
+      "start_s": 14.5,
+      "end_s": 22.5,
+      "source_candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:AirAct"
+      ]
+    },
+    {
+      "id": "target-source-bacb27a02d0f3834e6bc",
+      "type": "T_source",
+      "task_id": "job-T32",
+      "physical_id": null,
+      "role_id": null
+    },
+    {
+      "id": "target-sink-bacb27a02d0f3834e6bc",
+      "type": "T_sink",
+      "task_id": "job-T32",
+      "physical_id": null,
+      "role_id": null
+    },
+    {
+      "id": "activity-6f8831a00789e0644e29cd22",
+      "type": "S",
+      "task_id": "job-T32",
+      "physical_id": "physical-33",
+      "role_id": "R33",
+      "activity": "observe",
+      "stage_index": 0,
+      "stage_instance_id": "s1",
+      "start_s": 0.0,
+      "end_s": 6.0,
+      "source_candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:SurfaceObserve"
+      ]
+    },
+    {
+      "id": "activity-f0c1546f40c41341311e7cc7",
+      "type": "D",
+      "task_id": "job-T32",
+      "physical_id": "physical-33",
+      "role_id": "D33",
+      "activity": "decide",
+      "stage_index": 1,
+      "stage_instance_id": "s2",
+      "start_s": 6.0,
+      "end_s": 10.5,
+      "source_candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:Dispatch"
+      ]
+    },
+    {
+      "id": "activity-5b3f475e0695c57116e724ba",
+      "type": "I",
+      "task_id": "job-T32",
+      "physical_id": "physical-345",
+      "role_id": "A112",
+      "activity": "act",
+      "stage_index": 2,
+      "stage_instance_id": "s3",
+      "start_s": 10.5,
+      "end_s": 20.5,
+      "source_candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:SurfaceAct"
+      ]
+    },
+    {
+      "id": "target-source-b50eb5d5a63d559dd520",
+      "type": "T_source",
+      "task_id": "job-T36",
+      "physical_id": null,
+      "role_id": null
+    },
+    {
+      "id": "target-sink-b50eb5d5a63d559dd520",
+      "type": "T_sink",
+      "task_id": "job-T36",
+      "physical_id": null,
+      "role_id": null
+    },
+    {
+      "id": "activity-b6db2ab2b57fc1ad07cbb4e9",
+      "type": "S",
+      "task_id": "job-T36",
+      "physical_id": "physical-254",
+      "role_id": "R87",
+      "activity": "observe",
+      "stage_index": 0,
+      "stage_instance_id": "s1",
+      "start_s": 0.0,
+      "end_s": 7.0,
+      "source_candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:AirObserve"
+      ]
+    },
+    {
+      "id": "activity-1741d4f655cbd5263af12548",
+      "type": "D",
+      "task_id": "job-T36",
+      "physical_id": "physical-232",
+      "role_id": "D132",
+      "activity": "decide",
+      "stage_index": 1,
+      "stage_instance_id": "s2",
+      "start_s": 7.0,
+      "end_s": 14.5,
+      "source_candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:Dispatch"
+      ]
+    },
+    {
+      "id": "activity-60277655754a441f7adfab05",
+      "type": "I",
+      "task_id": "job-T36",
+      "physical_id": "physical-367",
+      "role_id": "A134",
+      "activity": "act",
+      "stage_index": 2,
+      "stage_instance_id": "s3",
+      "start_s": 14.5,
+      "end_s": 25.5,
+      "source_candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:AirAct"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "relation-32e8e32a731b1854c571353e",
+      "from": "target-source-258681c85fc3bd822461",
+      "to": "activity-b4e085af60872c8c7f5001d9",
+      "kind": "acquisition",
+      "draw_group": "relation-state-3ca5b8956a3a8a6a5919c777",
+      "required_members": [
+        "physical-262"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "task_id": "job-T14",
+          "handoff_index": 0
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-bb3c44b5ed928c21be04b6bc",
+      "from": "activity-b4e085af60872c8c7f5001d9",
+      "to": "activity-f042f6928929665fe9d81352",
+      "kind": "information_transfer",
+      "draw_group": "relation-state-89d5ab7e75024c46ba976c70",
+      "required_members": [
+        "physical-201",
+        "physical-262"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "task_id": "job-T14",
+          "handoff_index": 1
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-17fc3e642ed5894b4a6db633",
+      "from": "activity-f042f6928929665fe9d81352",
+      "to": "activity-407fc945378efa0b07a3f84b",
+      "kind": "internal_handoff",
+      "draw_group": "relation-state-fea6bb4eef63699052395e79",
+      "required_members": [
+        "physical-201"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "task_id": "job-T14",
+          "handoff_index": 2
+        }
+      ],
+      "interpretation": "declared same-member internal handoff; not a separate radio message"
+    },
+    {
+      "id": "relation-42344e6f646f541e8c0ad1db",
+      "from": "activity-407fc945378efa0b07a3f84b",
+      "to": "target-sink-258681c85fc3bd822461",
+      "kind": "task_effect",
+      "draw_group": "relation-state-9f0941d45f5d46f207c3c2c6",
+      "required_members": [
+        "physical-201"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "task_id": "job-T14",
+          "handoff_index": 3
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-e97c31aba20feb8cf989adc7",
+      "from": "target-source-bacb27a02d0f3834e6bc",
+      "to": "activity-6f8831a00789e0644e29cd22",
+      "kind": "acquisition",
+      "draw_group": "relation-state-e146706d7dc0e63d34318664",
+      "required_members": [
+        "physical-33"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "task_id": "job-T32",
+          "handoff_index": 0
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-ca0194de03d5fadd4fee50c7",
+      "from": "activity-6f8831a00789e0644e29cd22",
+      "to": "activity-f0c1546f40c41341311e7cc7",
+      "kind": "internal_handoff",
+      "draw_group": "relation-state-006682d4de3452137bc67726",
+      "required_members": [
+        "physical-33"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "task_id": "job-T32",
+          "handoff_index": 1
+        }
+      ],
+      "interpretation": "declared same-member internal handoff; not a separate radio message"
+    },
+    {
+      "id": "relation-70011794f21b0dd11237e6c3",
+      "from": "activity-f0c1546f40c41341311e7cc7",
+      "to": "activity-5b3f475e0695c57116e724ba",
+      "kind": "command_execution",
+      "draw_group": "relation-state-059651f94820b3291f6f1c55",
+      "required_members": [
+        "physical-33",
+        "physical-345"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "task_id": "job-T32",
+          "handoff_index": 2
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-67efc9b98489bd7790b402b5",
+      "from": "activity-5b3f475e0695c57116e724ba",
+      "to": "target-sink-bacb27a02d0f3834e6bc",
+      "kind": "task_effect",
+      "draw_group": "relation-state-39a37cab2fe0afbaa1d356bd",
+      "required_members": [
+        "physical-345"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "task_id": "job-T32",
+          "handoff_index": 3
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-6e66ff347d4ff88dcd24da8c",
+      "from": "target-source-b50eb5d5a63d559dd520",
+      "to": "activity-b6db2ab2b57fc1ad07cbb4e9",
+      "kind": "acquisition",
+      "draw_group": "relation-state-1b4ef0ab8f19633fcd107965",
+      "required_members": [
+        "physical-254"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "task_id": "job-T36",
+          "handoff_index": 0
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-3769801c3b012fd129f5f33c",
+      "from": "activity-b6db2ab2b57fc1ad07cbb4e9",
+      "to": "activity-1741d4f655cbd5263af12548",
+      "kind": "information_transfer",
+      "draw_group": "relation-state-3e5ce3c1dbe01770f2d6808f",
+      "required_members": [
+        "physical-232",
+        "physical-254"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "task_id": "job-T36",
+          "handoff_index": 1
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-93696e59f5752bd6838f1b57",
+      "from": "activity-1741d4f655cbd5263af12548",
+      "to": "activity-60277655754a441f7adfab05",
+      "kind": "command_execution",
+      "draw_group": "relation-state-7281941bfc0f3709ee825dd2",
+      "required_members": [
+        "physical-232",
+        "physical-367"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "task_id": "job-T36",
+          "handoff_index": 2
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    },
+    {
+      "id": "relation-d61cebeb6a37e95394f34bd9",
+      "from": "activity-60277655754a441f7adfab05",
+      "to": "target-sink-b50eb5d5a63d559dd520",
+      "kind": "task_effect",
+      "draw_group": "relation-state-27c07970e07e034e5ed0795f",
+      "required_members": [
+        "physical-367"
+      ],
+      "relay_roles": [],
+      "source_refs": [
+        {
+          "candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "task_id": "job-T36",
+          "handoff_index": 3
+        }
+      ],
+      "interpretation": "functional relation, not FDNA dependence"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "job-T14",
+      "target": "T14",
+      "source": "target-source-258681c85fc3bd822461",
+      "sink": "target-sink-258681c85fc3bd822461",
+      "target_split": "same_target_source_and_sink",
+      "selected_candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b"
+    },
+    {
+      "id": "job-T32",
+      "target": "T32",
+      "source": "target-source-bacb27a02d0f3834e6bc",
+      "sink": "target-sink-bacb27a02d0f3834e6bc",
+      "target_split": "same_target_source_and_sink",
+      "selected_candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7"
+    },
+    {
+      "id": "job-T36",
+      "target": "T36",
+      "source": "target-source-b50eb5d5a63d559dd520",
+      "sink": "target-sink-b50eb5d5a63d559dd520",
+      "target_split": "same_target_source_and_sink",
+      "selected_candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+    }
+  ],
+  "executable_chains": [
+    {
+      "id": "source-chain-28cdb568279675713fdd185d",
+      "task_id": "job-T14",
+      "node_ids": [
+        "target-source-258681c85fc3bd822461",
+        "activity-b4e085af60872c8c7f5001d9",
+        "activity-f042f6928929665fe9d81352",
+        "activity-407fc945378efa0b07a3f84b",
+        "target-sink-258681c85fc3bd822461"
+      ],
+      "edge_ids": [
+        "relation-32e8e32a731b1854c571353e",
+        "relation-bb3c44b5ed928c21be04b6bc",
+        "relation-17fc3e642ed5894b4a6db633",
+        "relation-42344e6f646f541e8c0ad1db"
+      ],
+      "source_candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "validation": "source_selected_joint_constraints",
+      "execution_scope": "frozen_selected_plan_no_reassignment"
+    },
+    {
+      "id": "source-chain-21e313762c1903541bcf9d70",
+      "task_id": "job-T32",
+      "node_ids": [
+        "target-source-bacb27a02d0f3834e6bc",
+        "activity-6f8831a00789e0644e29cd22",
+        "activity-f0c1546f40c41341311e7cc7",
+        "activity-5b3f475e0695c57116e724ba",
+        "target-sink-bacb27a02d0f3834e6bc"
+      ],
+      "edge_ids": [
+        "relation-e97c31aba20feb8cf989adc7",
+        "relation-ca0194de03d5fadd4fee50c7",
+        "relation-70011794f21b0dd11237e6c3",
+        "relation-67efc9b98489bd7790b402b5"
+      ],
+      "source_candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "validation": "source_selected_joint_constraints",
+      "execution_scope": "frozen_selected_plan_no_reassignment"
+    },
+    {
+      "id": "source-chain-da4c5872a6c7385aedb11755",
+      "task_id": "job-T36",
+      "node_ids": [
+        "target-source-b50eb5d5a63d559dd520",
+        "activity-b6db2ab2b57fc1ad07cbb4e9",
+        "activity-1741d4f655cbd5263af12548",
+        "activity-60277655754a441f7adfab05",
+        "target-sink-b50eb5d5a63d559dd520"
+      ],
+      "edge_ids": [
+        "relation-6e66ff347d4ff88dcd24da8c",
+        "relation-3769801c3b012fd129f5f33c",
+        "relation-93696e59f5752bd6838f1b57",
+        "relation-d61cebeb6a37e95394f34bd9"
+      ],
+      "source_candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+      "validation": "source_selected_joint_constraints",
+      "execution_scope": "frozen_selected_plan_no_reassignment"
+    }
+  ],
+  "members": [
+    {
+      "id": "physical-122",
+      "role_ids": [
+        "C89"
+      ]
+    },
+    {
+      "id": "physical-131",
+      "role_ids": [
+        "C98"
+      ]
+    },
+    {
+      "id": "physical-156",
+      "role_ids": [
+        "A23",
+        "D56"
+      ]
+    },
+    {
+      "id": "physical-201",
+      "role_ids": [
+        "A68",
+        "D101"
+      ]
+    },
+    {
+      "id": "physical-232",
+      "role_ids": [
+        "A99",
+        "D132"
+      ]
+    },
+    {
+      "id": "physical-254",
+      "role_ids": [
+        "R87"
+      ]
+    },
+    {
+      "id": "physical-262",
+      "role_ids": [
+        "R95"
+      ]
+    },
+    {
+      "id": "physical-278",
+      "role_ids": [
+        "R111"
+      ]
+    },
+    {
+      "id": "physical-33",
+      "role_ids": [
+        "C33",
+        "D33",
+        "R33"
+      ]
+    },
+    {
+      "id": "physical-345",
+      "role_ids": [
+        "A112",
+        "R178"
+      ]
+    },
+    {
+      "id": "physical-367",
+      "role_ids": [
+        "A134",
+        "R200"
+      ]
+    },
+    {
+      "id": "physical-453",
+      "role_ids": [
+        "A220"
+      ]
+    },
+    {
+      "id": "physical-48",
+      "role_ids": [
+        "R48"
+      ]
+    },
+    {
+      "id": "physical-488",
+      "role_ids": [
+        "A255"
+      ]
+    },
+    {
+      "id": "physical-489",
+      "role_ids": [
+        "A256"
+      ]
+    }
+  ],
+  "constraints": {
+    "resource_scope": "source_selected_joint_network_only",
+    "dependencies": [],
+    "resource_groups": [
+      {
+        "id": "physical-33",
+        "capacity": 1,
+        "artifacts": [
+          "R33",
+          "D33",
+          "C33"
+        ]
+      },
+      {
+        "id": "physical-156",
+        "capacity": 1,
+        "artifacts": [
+          "D56",
+          "A23"
+        ]
+      },
+      {
+        "id": "physical-201",
+        "capacity": 1,
+        "artifacts": [
+          "D101",
+          "A68"
+        ]
+      },
+      {
+        "id": "physical-232",
+        "capacity": 1,
+        "artifacts": [
+          "D132",
+          "A99"
+        ]
+      },
+      {
+        "id": "physical-345",
+        "capacity": 1,
+        "artifacts": [
+          "R178",
+          "A112"
+        ]
+      },
+      {
+        "id": "physical-367",
+        "capacity": 1,
+        "artifacts": [
+          "R200",
+          "A134"
+        ]
+      }
+    ],
+    "network_relations": [
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+        ]
+      }
+    ]
+  },
+  "used_members": [
+    "physical-201",
+    "physical-232",
+    "physical-254",
+    "physical-262",
+    "physical-33",
+    "physical-345",
+    "physical-367"
+  ],
+  "projection_hash": "4d7bb0ddbd24290522166b8baff3ac69532f27539a6df9e17bf65bc7fb191192"
+}

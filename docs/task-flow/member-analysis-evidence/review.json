@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-04",
+  "review_verifier_sha256": "d3150053f351ac9f5b703a983891037fc1b1d0a23fc0c075f8ac7ff42961c475",
+  "checks": {
+    "analysis.json": {
+      "status": "passed",
+      "scope": "independent_state_and_arithmetic_replay_with_bounded_permutation_search",
+      "reference_mapping_count": 18,
+      "reference_search_complete": true,
+      "structural_pool_verified": true,
+      "structural_search_exhaustion_verified": true,
+      "physical_member_aggregation_verified": true,
+      "real_system_validity_verified": false
+    },
+    "exact_analysis.json": {
+      "status": "passed",
+      "scope": "independent_state_and_arithmetic_replay_with_bounded_permutation_search",
+      "reference_mapping_count": 18,
+      "reference_search_complete": true,
+      "structural_pool_verified": true,
+      "structural_search_exhaustion_verified": true,
+      "physical_member_aggregation_verified": true,
+      "real_system_validity_verified": false
+    }
+  },
+  "additional_checks": [
+    "declared template binding",
+    "sampling metadata binding",
+    "search-status consistency",
+    "complete physical member coverage"
+  ],
+  "historical_manifests": "Retained unchanged; implementation hashes describe the original run, not this later review."
+}
