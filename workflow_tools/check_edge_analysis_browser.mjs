@@ -1,0 +1,107 @@
+// Actual isolated headless Edge QA; built-in Node APIs, no user browser profile.
+import {spawn} from 'node:child_process';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const options={};for(let i=2;i<process.argv.length;i+=2)options[process.argv[i]]=process.argv[i+1];
+for(const k of ['--browser','--profile','--output-dir','--url'])assert(options[k],`Missing ${k}`);
+const base=new URL(options['--url']);assert.equal(base.hostname,'127.0.0.1');
+const output=path.resolve(options['--output-dir']),profile=path.resolve(options['--profile']);
+assert(output!==profile&&!output.startsWith(profile+path.sep)&&!profile.startsWith(output+path.sep));
+for(const directory of [output,profile]){try{assert.equal((await fs.readdir(directory)).length,0,'Use new/empty QA paths');}catch(e){if(e.code!=='ENOENT')throw e;}await fs.mkdir(directory,{recursive:true});}
+const child=spawn(options['--browser'],['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking',
+  '--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe']});
+let endpoint='',stderr='';child.stderr.on('data',b=>{stderr+=String(b);const match=stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);if(match)endpoint=match[1];});
+const sockets=[];
+async function until(fn,label,timeout=30000){const end=Date.now()+timeout;while(Date.now()<end){const value=await fn();if(value)return value;await new Promise(r=>setTimeout(r,150));}throw Error('Timed out: '+label);}
+async function connect(url){const ws=new WebSocket(url);await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});sockets.push(ws);let id=0;const pending=new Map(),events=[];
+  ws.addEventListener('message',event=>{const m=JSON.parse(event.data);if(!m.id){events.push(m);return;}const p=pending.get(m.id);if(p){pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}});
+  return {events,send(method,params={}){return new Promise((resolve,reject)=>{const current=++id,timer=setTimeout(()=>{pending.delete(current);reject(Error('CDP timeout: '+method));},15000);pending.set(current,{resolve,reject,timer});ws.send(JSON.stringify({id:current,method,params}));});}};
+}
+async function evaluate(c,expression){const r=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
+async function snap(c,name){const r=await c.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.writeFile(path.join(output,name),Buffer.from(r.data,'base64'));}
+try{
+  await until(()=>endpoint,'browser startup');const remote=new URL(endpoint);
+  const targets=await fetch(`http://${remote.host}/json/list`).then(r=>r.json());const page=targets.find(t=>t.type==='page');assert(page);
+  const c=await connect(page.webSocketDebuggerUrl);await c.send('Page.enable');await c.send('Runtime.enable');await c.send('Network.enable');
+  await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
+  await c.send('Page.navigate',{url:new URL('/#edge-analysis',base).href});
+  await until(()=>evaluate(c,"document.querySelector('#panel-edge-analysis iframe')?.contentDocument?.querySelector('#run')?.disabled===false"),'workspace FDNA entry');
+  assert.equal(await evaluate(c,"document.querySelector('#tab-edge-analysis').getAttribute('aria-selected')"),'true');
+  await snap(c,'01_workspace.png');
+  await c.send('Page.navigate',{url:new URL('/experiment-lab/edge-analysis',base).href});
+  await until(()=>evaluate(c,"document.querySelector('#run')?.disabled===false"),'initial example');
+  await snap(c,'02_input_preview.png');
+  assert.match(await evaluate(c,"document.querySelector('#binding').textContent"),/尚未运行/);
+  assert.equal(c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length,0,'Preview must not start a calculation');
+  await evaluate(c,"document.querySelector('#run').click()");
+  await until(async()=>{const text=await evaluate(c,"document.querySelector('#status').textContent");if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(text);return text.includes('分析及独立核验完成。');},'real worker calculation',60000);
+  const first=await evaluate(c,"({job:new URLSearchParams(location.search).get('job'),rows:document.querySelectorAll('#edge-table tbody tr').length,audit:document.querySelector('#audit').textContent})");
+  assert.equal(first.rows,6);assert.match(first.audit,/92 个状态/);
+  await evaluate(c,"document.querySelector('#tab-edges').scrollIntoView({block:'start'});document.querySelector('button[data-edge]').click()");
+  await until(()=>evaluate(c,"document.querySelectorAll('#edge-detail tbody tr').length===2"),'edge response and branch evidence');
+  await snap(c,'03_edge_rank_and_evidence.png');
+  await evaluate(c,"document.querySelector('#view-fraction').value='0.5';document.querySelector('#view-fraction').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#edge-table tbody tr').length"),6);
+  await evaluate(c,"document.querySelector('#tab-paths').click();document.querySelector('button[data-path]').click()");
+  await until(()=>evaluate(c,"document.querySelectorAll('#path-detail tbody tr').length===2"),'path finite response');
+  await snap(c,'04_path_diagnostics.png');
+  await evaluate(c,"document.querySelector('#tab-combinations').click()");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#pair-table tbody tr').length"),15);
+  await until(()=>evaluate(c,"document.querySelector('#curves-chart').complete&&document.querySelector('#curves-chart').naturalWidth>0"),'actual chart loaded');
+  await snap(c,'05_joint_loss.png');
+  const downloads=await evaluate(c,"Promise.all(['download-json','download-zip'].map(async id=>{const r=await fetch(document.getElementById(id).href);const data=await r.arrayBuffer();return {id,status:r.status,size:data.byteLength,signature:[...new Uint8Array(data).slice(0,2)]};}))");
+  assert(downloads.every(d=>d.status===200&&d.size>100));assert.deepEqual(downloads[1].signature,[80,75]);
+  await evaluate(c,"document.querySelector('#combo-budget').value='1';document.querySelector('#combo-budget').dispatchEvent(new Event('input',{bubbles:true}))");
+  assert.equal(await evaluate(c,"document.querySelector('#dirty').hidden"),false);
+  assert.equal(await evaluate(c,"document.querySelector('#result-config').textContent.includes('\"combination_budget\": 2')"),true,'Old result config remains frozen');
+  // Exercise real JSON file import through the visible controls.
+  await evaluate(c,"document.querySelector('#import-panel').open=true;document.querySelector('#input-kind').value='direct';document.querySelector('#input-kind').dispatchEvent(new Event('change'))");
+  const documentNode=(await c.send('DOM.getDocument')).root.nodeId;
+  const inputNode=(await c.send('DOM.querySelector',{nodeId:documentNode,selector:'#input-file'})).nodeId;
+  await c.send('DOM.setFileInputFiles',{nodeId:inputNode,files:[path.resolve('data/fdna/edge_path_analysis/input.json')]});
+  await evaluate(c,"document.querySelector('#import').click()");
+  await until(()=>evaluate(c,"document.querySelector('#status').textContent.includes('导入成功')"),'uploaded model preview');
+  assert.equal(await evaluate(c,"document.querySelectorAll('#targets input[type=checkbox]:checked').length"),0,'Uploaded model cannot invent target weights');
+  await evaluate(c,"document.querySelector('#run').click()");
+  await until(()=>evaluate(c,"document.querySelector('#status').className==='error'"),'empty business targets rejected');
+  assert.match(await evaluate(c,"document.querySelector('#status').textContent"),/请选择评价目标/);
+  // A reload restores the completed job and its bound request without recomputing.
+  await c.send('Page.navigate',{url:new URL('/experiment-lab/edge-analysis?job='+first.job,base).href});
+  await until(()=>evaluate(c,"document.querySelector('#status')?.className==='success'"),'restore bound completed result');
+  await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate(c,"document.querySelector('#tab-edges').scrollIntoView({block:'start'});document.querySelector('button[data-edge]').click()");
+  await until(()=>evaluate(c,"document.querySelectorAll('#edge-detail tbody tr').length===2"),'mobile detail');
+  const mobile=await evaluate(c,"({width:innerWidth,scrollWidth:document.documentElement.scrollWidth})");assert(mobile.scrollWidth<=mobile.width+1,'Mobile document must not overflow');
+  await snap(c,'06_mobile.png');
+  let fittedCheck=null;
+  if(options['--fitted-dir']){
+    await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
+    await evaluate(c,"document.querySelector('#import-panel').open=true;document.querySelector('#input-kind').value='fitted';document.querySelector('#input-kind').dispatchEvent(new Event('change'))");
+    const doc=(await c.send('DOM.getDocument')).root.nodeId;
+    for(const [selector,name] of [['#input-file','report.json'],['#samples-file','samples.json'],['#config-file','config.json']]){
+      const nodeId=(await c.send('DOM.querySelector',{nodeId:doc,selector})).nodeId;
+      await c.send('DOM.setFileInputFiles',{nodeId,files:[path.resolve(options['--fitted-dir'],name)]});
+    }
+    await evaluate(c,"document.querySelector('#import').click()");
+    await until(async()=>{if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(await evaluate(c,"document.querySelector('#status').textContent"));return evaluate(c,"document.querySelector('#status').textContent.includes('导入成功')");},'frozen report raw-text import');
+    await evaluate(c,"document.querySelector('#run').click()");
+    await until(async()=>{if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(await evaluate(c,"document.querySelector('#status').textContent"));return evaluate(c,"document.querySelector('#status').className==='success'");},'all frozen variants calculation',60000);
+    assert.equal(await evaluate(c,"document.querySelector('#model-select').options.length"),3);
+    await evaluate(c,"document.querySelector('#model-select').value='2';document.querySelector('#model-select').dispatchEvent(new Event('change'));document.querySelector('#model-select').scrollIntoView({block:'center'})");
+    fittedCheck=await evaluate(c,"({job:new URLSearchParams(location.search).get('job'),models:document.querySelector('#model-select').options.length,selected:document.querySelector('#model-select').selectedOptions[0].textContent,rows:document.querySelectorAll('#edge-table tbody tr').length,audit:document.querySelector('#audit').textContent})");
+    assert.match(fittedCheck.selected,/自由δ/);assert.equal(fittedCheck.rows,6);await snap(c,'07_frozen_models.png');
+  }
+  const errors=c.events.filter(e=>e.method==='Runtime.exceptionThrown');assert.deepEqual(errors,[],'No uncaught JS exception');
+  const runPosts=c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length;
+  assert.equal(runPosts,options['--fitted-dir']?2:1,'Only explicit valid run starts numerical task');
+  const report={status:'passed',method:'isolated_headless_Edge_CDP',base_url:base.href,job_id:first.job,checked_at_utc:new Date().toISOString(),
+    first_run:first,download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
+    checks:['workspace entry','preview without calculation','real subprocess and audit','edge details','fraction switch','path details','joint loss','charts','ZIP and JSON download','dirty result binding','JSON import','explicit target requirement','reload without recomputation','mobile layout','no uncaught JS exceptions'],
+    limitation:'Native browser and desktop tool runtimes could not initialize; screenshots inspected separately.'};
+  await fs.writeFile(path.join(output,'browser_check.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+}finally{
+  if(endpoint){try{const control=await connect(endpoint);await control.send('Browser.close');}catch{}}
+  if(child.exitCode===null)await new Promise(resolve=>{const timer=setTimeout(()=>{if(child.exitCode===null)child.kill();resolve();},2000);child.once('exit',()=>{clearTimeout(timer);resolve();});});
+  for(const ws of sockets)if(ws.readyState===WebSocket.OPEN)ws.close();
+}

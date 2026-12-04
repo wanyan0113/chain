@@ -163,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 status, content, mime = experiment_lab.get(path)
                 return self.send(status, content, mime)
-            except (ValueError, OSError, KeyError) as exc:
+            except (ValueError, OSError, KeyError, TypeError) as exc:
                 return self.send(400, json.dumps({'error': str(exc)}, ensure_ascii=False).encode(), 'application/json; charset=utf-8')
         embedded = parse_qs(urlsplit(self.path).query).get('embedded') == ['1']
         def page(content):
@@ -238,15 +238,22 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Host') != expected_origin.removeprefix('http://') or (origin and origin != expected_origin):
             return self.send(403, b'Forbidden', 'text/plain')
         path = urlsplit(self.path).path
-        if path == '/experiment-lab/api/run':
+        if path in ('/experiment-lab/api/run','/experiment-lab/edge-analysis/api/run','/experiment-lab/edge-analysis/api/preview'):
             from . import experiment_lab
             try:
                 size = int(self.headers.get('Content-Length', '0'))
-                if not 0 < size <= 16384:
+                is_edge=path.startswith('/experiment-lab/edge-analysis/')
+                if not 0 < size <= (8*1024*1024 if is_edge else 16384):
                     raise ValueError('实验参数大小无效')
                 payload = json.loads(self.rfile.read(size))
+                if is_edge:
+                    from . import edge_analysis_lab
+                    if not isinstance(payload,dict) or payload.get('mode')!='edge_analysis':
+                        raise ValueError('该入口仅接受能力依赖分析')
+                    if path.endswith('/preview'):
+                        return self.send(200,json.dumps(edge_analysis_lab.preview(payload),ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')
                 return self.send(202, json.dumps(experiment_lab.start(payload), ensure_ascii=False).encode(), 'application/json; charset=utf-8')
-            except (ValueError, OSError, KeyError) as exc:
+            except (ValueError, OSError, KeyError, TypeError) as exc:
                 return self.send(400, json.dumps({'error': str(exc)}, ensure_ascii=False).encode(), 'application/json; charset=utf-8')
         if path=='/fdna-results/recheck':
             try:

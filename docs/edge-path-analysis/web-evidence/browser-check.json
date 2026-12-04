@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "method": "isolated_headless_Edge_CDP",
+  "base_url": "http://127.0.0.1:8771/",
+  "job_id": "f6c5f40887704aa18fb15db615fedc5f",
+  "checked_at_utc": "2026-12-04T14:32:04.781Z",
+  "first_run": {
+    "job": "f6c5f40887704aa18fb15db615fedc5f",
+    "rows": 6,
+    "audit": "独立标量重算 92 个状态、552 个节点值；最大标量误差 1.421e-14。局部差分核验 12 项，因并列或分支切换未作导数核验 0 项；完整路径增益和差分核验 14 项。"
+  },
+  "download_checks": [
+    {
+      "id": "download-json",
+      "status": 200,
+      "size": 524444,
+      "signature": [
+        123,
+        34
+      ]
+    },
+    {
+      "id": "download-zip",
+      "status": 200,
+      "size": 251873,
+      "signature": [
+        80,
+        75
+      ]
+    }
+  ],
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "actual_run_posts": 2,
+  "fitted_report_import": {
+    "job": "7ba280c61d9443009b58ed7e12ee1cea",
+    "models": 3,
+    "selected": "冻结自由δ · g",
+    "rows": 6,
+    "audit": "独立标量重算 276 个状态、1656 个节点值；最大标量误差 1.421e-14。局部差分核验 36 项，因并列或分支切换未作导数核验 0 项；完整路径增益和差分核验 42 项。"
+  },
+  "checks": [
+    "workspace entry",
+    "preview without calculation",
+    "real subprocess and audit",
+    "edge details",
+    "fraction switch",
+    "path details",
+    "joint loss",
+    "charts",
+    "ZIP and JSON download",
+    "dirty result binding",
+    "JSON import",
+    "explicit target requirement",
+    "reload without recomputation",
+    "mobile layout",
+    "no uncaught JS exceptions"
+  ],
+  "limitation": "Native browser and desktop tool runtimes could not initialize; screenshots inspected separately."
+}

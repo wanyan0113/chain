@@ -112,6 +112,8 @@ observe对应insight（探知）、decide对应coordination（协调）、act对
 新增3/5输入恢复与诊断验证、通用DAG与多次SE数据入口、11节点18边独立模拟和依赖分析。使用说明见[应用工作流](fdna/NETWORK_WORKFLOW.md)。`generated/`保留为本地产物目录；汇报图表通过配置重建。
 
 [瓶颈边与脆弱路径分析](fdna/EDGE_PATH_ANALYSIS.md)新增固定模型下的接收端供给质量受损、共同基准边排名、限制分支、局部路径增益及边集合联合受损分析。入口为 `python -B -m fdna.edge_analysis_io`；支持显式模型或既有冻结拟合报告，并提供独立标量与差分核验、三角色和多环节选中网集成案例。有限路径损失不相加，不包含备用切换和级联失效。
+
+[网页操作说明](docs/edge-path-analysis/web.md)：综合工作台新增“瓶颈边与脆弱路径”页签，也可直接访问 `/experiment-lab/edge-analysis`。支持预设案例、模型或冻结拟合报告JSON导入、目标与受损条件设置、独立核验、交互详情和完整报告下载。
 # 主用与备用故障恢复
 
 通用入口已支持基于正常最优网的故障恢复仿真与整网备用方案排序，参见 [故障恢复说明](docs/task-flow/failure-recovery.md)。不涉及真实设备控制。

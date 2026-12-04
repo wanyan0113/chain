@@ -47,6 +47,9 @@ def expand_member_roles(artifacts, identifiers):
 def validate(payload):
     check(isinstance(payload, dict), '请求必须为对象')
     mode = payload.get('mode')
+    if mode == 'edge_analysis':
+        from .edge_analysis_lab import validate_request
+        return validate_request(payload)
     if mode == 'member_analysis':
         from .member_analysis_lab import validate_request
         return validate_request(payload)
@@ -259,6 +262,13 @@ def worker(job_id):
         state = read(path/'status.json'); state['phase'] = name; save(path/'status.json', state)
     try:
         mode = request['mode']
+        if mode == 'edge_analysis':
+            from .edge_analysis_lab import run_job
+            result=run_job(request,path,phase)
+            save(path/'summary.json',result)
+            state=read(path/'status.json');state.update(status='completed',phase='能力依赖分析及独立核验完成',finished_at=time.time())
+            save(path/'status.json',state)
+            return
         if mode == 'member_analysis':
             from .member_analysis_lab import run_job
             result=run_job(request,path,phase)
@@ -353,6 +363,9 @@ def worker(job_id):
 def get(path):
     """Return a fixed-route response; never accept filesystem paths from browsers."""
     prefix = '/experiment-lab'
+    if path == prefix+'/edge-analysis' or path.startswith(prefix+'/edge-analysis/'):
+        from . import edge_analysis_lab
+        return edge_analysis_lab.get(path)
     if path == prefix+'/member-analysis' or path.startswith(prefix+'/member-analysis/'):
         from . import member_analysis_lab
         return member_analysis_lab.get(path)
