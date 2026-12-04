@@ -49,6 +49,8 @@ function fillSettings(d){if(mode==='planning'){for(const t of d.tasks){for(const
 }
 function render(){
  if(!data)return;const d=data;
+ const analysisLink=$('open-member-analysis');
+ if(analysisLink){const source=d.job_id||(mode==='primary'?'baseline':(d.scenario==='precision'?'planning_precision':'planning_observatory'));analysisLink.href='/experiment-lab/member-analysis?normal_job='+encodeURIComponent(source);}
  $('network-title').textContent=mode==='primary'?'正常执行网络（故障前）':'选中的执行网络';
  renderInputs();
  $('source-badge').textContent=d.job_id?'本次已计算':'已保存结果';$('source-text').textContent=d.origin;$('dirty').hidden=true;

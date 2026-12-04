@@ -15,4 +15,5 @@ element('comparison-method').value='activity_loop_importance';element('compariso
 assert(element('comparison').innerHTML.includes('1.111111'));
 assert(element('activity-loop-detail').innerHTML.includes('文献[11]指标分解'));
 assert(element('activity-loop-detail').innerHTML.includes('0.750000'));
+assert(element('template-coverage').textContent.includes('来源已验证执行链：3条'));
 console.log('Member analysis UI: source data, identity, recovery, reference11 details and six deletion curves passed (DOM stub).');});

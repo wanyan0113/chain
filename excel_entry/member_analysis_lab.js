@@ -14,6 +14,7 @@ document.querySelectorAll('aside input,aside select,aside textarea').forEach(e=>
 function renderComparison(){
  if(!current)return;
  const a=current.analysis,method=$('comparison-method').value||'paper_member_R';
+ $('template-coverage').textContent='来源已验证执行链：'+a.frozen_execution_chains.length+'条；论文类型模板匹配的结构链：'+a.structural_chains.length+'条。论文模板与来源活动流程是不同统计口径，模板未覆盖不表示任务无法完成。固定网影响保留来源执行链。';
  if(!a.structural_comparison){$('comparison').textContent='这份历史报告尚未包含结构指标，请重新分析。';$('activity-loop-detail').innerHTML='';return;}
  if(!a.rankings[method]||!a.deletion_curves[method]){$('comparison').textContent='这份历史报告尚未包含所选方法，请重新分析。';$('activity-loop-detail').innerHTML='';return;}
  const rows=a.rankings[method],curve=a.deletion_curves[method];

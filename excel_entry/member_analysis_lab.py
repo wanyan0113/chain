@@ -10,6 +10,7 @@ from task_flow.joint_identity import sha
 
 ROOT=Path(__file__).resolve().parents[1]
 EVIDENCE=ROOT/'docs/task-flow/member-analysis-evidence'
+BASELINE_IDS=frozenset(('baseline','planning_observatory','planning_precision'))
 
 
 def validate_request(payload):
@@ -19,7 +20,7 @@ def validate_request(payload):
           {'mode','normal_source_hash','interaction_scope','config'}<=set(payload),'关键成员分析参数无效')
     value=deepcopy(payload);value.setdefault('normal_job','baseline');value.setdefault('include_recovery',False)
     check(value['mode']=='member_analysis','未知分析模式')
-    check(type(value['normal_job']) is str and (value['normal_job']=='baseline' or re.fullmatch('[0-9a-f]{32}',value['normal_job'])),'正常方案编号无效')
+    check(type(value['normal_job']) is str and (value['normal_job'] in BASELINE_IDS or re.fullmatch('[0-9a-f]{32}',value['normal_job'])),'正常方案编号无效')
     check(type(value['normal_source_hash']) is str and re.fullmatch('[0-9a-f]{64}',value['normal_source_hash']),'正常网来源绑定无效')
     check(value['interaction_scope'] in ('role_pair','activity_instance'),'请选择交互关系的抽样口径')
     check(type(value['include_recovery']) is bool,'恢复对照选项无效')
@@ -51,6 +52,12 @@ def load_source(identifier):
     if identifier=='baseline':
         path=lab.PRIMARY/'runs/declared-work-optimization-v1/team_optimization.json'
         normal=lab.read(path);mode='primary'
+    elif identifier in BASELINE_IDS:
+        from zipfile import ZipFile
+        precision=identifier=='planning_precision'
+        with ZipFile(lab.PRECISION_ARCHIVE if precision else lab.ARCHIVE) as archive:
+            normal=json.loads(archive.read('joint_report.json' if precision else 'network/joint_report.json'))
+        mode='planning'
     else:
         lab.check(type(identifier) is str and re.fullmatch('[0-9a-f]{32}',identifier),'正常方案编号无效')
         folder=lab.job_path(identifier);state=lab.read(folder/'status.json');request=lab.read(folder/'request.json')
@@ -62,7 +69,7 @@ def load_source(identifier):
 
 def compact_normal(normal,mode,identifier):
     from .experiment_lab import summarize
-    view=summarize(normal,mode,'关键成员分析所绑定的正常网',None if identifier=='baseline' else identifier)
+    view=summarize(normal,mode,'关键成员分析所绑定的正常网',None if identifier in BASELINE_IDS else identifier)
     return {key:deepcopy(view[key]) for key in ['mode','source_hash','job_id','tasks','members','selected','network','cost_display','weights']}
 
 
@@ -93,24 +100,26 @@ def evidence_bundle():
 def source_view(identifier='baseline'):
     from task_flow.member_network import compile_selected_network
     from task_flow.member_criticality import draft_config
+    from .experiment_lab import read
     normal,mode=load_source(identifier);view=compact_normal(normal,mode,identifier)
-    frozen,analysis,exact,recovery=evidence_bundle()
-    matched=frozen['source_report_sha256']==view['source_hash']
-    graph=frozen if matched else compile_selected_network(normal,interaction_scope='role_pair')
-    config=deepcopy(analysis['config']) if matched else draft_config(graph)
-    if not matched:
-        # Reuse only clearly declared, editable type assumptions. Unknown types
-        # and different task sets remain unfilled; never invent fitted data.
-        for kind in config['probabilities']['by_type']:
-            if kind in analysis['config']['probabilities']['by_type']:
-                config['probabilities']['by_type'][kind]=deepcopy(analysis['config']['probabilities']['by_type'][kind])
-        if set(config['task_weights'])==set(analysis['config']['task_weights']):
-            config['task_weights']=deepcopy(analysis['config']['task_weights'])
-        config['source_refs']=['web-declared-type-assumptions-review-required']
+    frozen_path=EVIDENCE/'functional_network.json'
+    matched=frozen_path.is_file() and read(frozen_path).get('source_report_sha256')==view['source_hash']
+    archived=None
+    if matched:
+        graph,analysis,exact,recovery=evidence_bundle()
+        config=deepcopy(analysis['config']);archived=dict(analysis=analysis,exact=exact,recovery=recovery)
+    else:
+        # New backgrounds do not inherit another case's probabilities or
+        # target weights, even when their type/target names happen to match.
+        graph=compile_selected_network(normal,interaction_scope='role_pair')
+        config=draft_config(graph)
     return dict(normal_job=identifier,normal_source_hash=view['source_hash'],normal=view,graph=graph,config=config,
-                archived=dict(analysis=analysis,exact=exact,recovery=recovery) if matched else None,
-                recovery_supported=normal.get('organization_mode')=='primary_standby' and
-                    'execution' in normal['source_report']['input_snapshot']['config'] if mode=='primary' else False)
+                archived=archived,recovery_supported=supports_recovery(normal))
+
+
+def supports_recovery(normal):
+    return (normal.get('organization_mode')=='primary_standby' and
+            'execution' in normal.get('source_report',{}).get('input_snapshot',{}).get('config',{}))
 
 
 def run_job(request,path,phase):
@@ -120,6 +129,8 @@ def run_job(request,path,phase):
     from task_flow.member_analysis_verify import verify_member_analysis
     normal,mode=load_source(request['normal_job'])
     check(sha(normal)==request['normal_source_hash'],'正常网来源已变化，请重新读取来源后再分析')
+    check(not request['include_recovery'] or supports_recovery(normal),
+          '此来源仅支持固定网分析；运行中恢复需要带执行时间记录的主备正常报告')
     phase('核验正常网，按物理成员和活动实例构建功能关系')
     graph=compile_selected_network(normal,interaction_scope=request['interaction_scope'])
     phase('执行关系抽样、类型链搜索及整成员固定网移除')
@@ -158,6 +169,6 @@ def get(path):
     if path==base+'/style.css':return 200,(ROOT/'excel_entry/member_analysis_lab.css').read_bytes(),'text/css; charset=utf-8'
     if path.startswith(base+'/source/'):
         identifier=path[len(base+'/source/'):]
-        check(identifier=='baseline' or re.fullmatch('[0-9a-f]{32}',identifier),'正常方案编号无效')
+        check(identifier in BASELINE_IDS or re.fullmatch('[0-9a-f]{32}',identifier),'正常方案编号无效')
         return 200,json.dumps(source_view(identifier),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
     return 404,b'Not found','text/plain'

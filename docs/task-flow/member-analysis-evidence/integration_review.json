@@ -1,0 +1,163 @@
+{
+  "status": "passed",
+  "scope": "actual web orchestration, generic engines and independent verification; no real browser clicks",
+  "rows": [
+    {
+      "source": "planning_observatory",
+      "source_sha256": "b4278db45683b2abc3f49beedb4bc388310205c39ca5ae5f27aa429eb22d1947",
+      "source_kind": "joint_planning",
+      "tasks": 3,
+      "used_members": 8,
+      "execution_chains": 3,
+      "structural_chains": 1,
+      "verification": {
+        "status": "passed",
+        "scope": "independent_state_and_arithmetic_replay_with_bounded_permutation_search",
+        "structural_comparison_reference": {
+          "status": "passed",
+          "scope": "independent shortest-layer path products and SCC cycle permutations",
+          "cycle_reference_complete": false,
+          "cycle_search_exhaustion_verified": false
+        },
+        "reference_mapping_count": 4332,
+        "reference_search_complete": true,
+        "structural_pool_verified": true,
+        "structural_search_exhaustion_verified": true,
+        "physical_member_aggregation_verified": true,
+        "real_system_validity_verified": false
+      },
+      "recovery_supported": false,
+      "recovery_rows": []
+    },
+    {
+      "source": "planning_precision",
+      "source_sha256": "3a8c4d85ec0504d25b86c4b45a43a2205e077f55016e269b41e19b2b3ef8ae4c",
+      "source_kind": "joint_planning",
+      "tasks": 3,
+      "used_members": 8,
+      "execution_chains": 3,
+      "structural_chains": 3,
+      "verification": {
+        "status": "passed",
+        "scope": "independent_state_and_arithmetic_replay_with_bounded_permutation_search",
+        "structural_comparison_reference": {
+          "status": "passed",
+          "scope": "independent shortest-layer path products and SCC cycle permutations",
+          "cycle_reference_complete": false,
+          "cycle_search_exhaustion_verified": false
+        },
+        "reference_mapping_count": 1086,
+        "reference_search_complete": true,
+        "structural_pool_verified": true,
+        "structural_search_exhaustion_verified": true,
+        "physical_member_aggregation_verified": true,
+        "real_system_validity_verified": false
+      },
+      "recovery_supported": false,
+      "recovery_rows": []
+    },
+    {
+      "source": "baseline",
+      "source_sha256": "6869bcc46c183f86edf9e2253c1c85d92b151cf09e646d9d45e6ffc347e3389c",
+      "source_kind": "primary_standby",
+      "tasks": 3,
+      "used_members": 7,
+      "execution_chains": 3,
+      "structural_chains": 3,
+      "verification": {
+        "status": "passed",
+        "scope": "independent_state_and_arithmetic_replay_with_bounded_permutation_search",
+        "structural_comparison_reference": {
+          "status": "passed",
+          "scope": "independent shortest-layer path products and SCC cycle permutations",
+          "cycle_reference_complete": true,
+          "cycle_search_exhaustion_verified": true
+        },
+        "reference_mapping_count": 18,
+        "reference_search_complete": true,
+        "structural_pool_verified": true,
+        "structural_search_exhaustion_verified": true,
+        "physical_member_aggregation_verified": true,
+        "real_system_validity_verified": false
+      },
+      "recovery_supported": true,
+      "recovery_rows": [
+        {
+          "member": "physical-201",
+          "status": "recovery_selected",
+          "verification": "passed",
+          "completion_time_s": 30.4
+        },
+        {
+          "member": "physical-232",
+          "status": "unaffected",
+          "verification": "passed",
+          "completion_time_s": 25.5
+        },
+        {
+          "member": "physical-254",
+          "status": "unaffected",
+          "verification": "passed",
+          "completion_time_s": 25.5
+        },
+        {
+          "member": "physical-262",
+          "status": "unaffected",
+          "verification": "passed",
+          "completion_time_s": 25.5
+        },
+        {
+          "member": "physical-33",
+          "status": "unaffected",
+          "verification": "passed",
+          "completion_time_s": 25.5
+        },
+        {
+          "member": "physical-345",
+          "status": "recovery_selected",
+          "verification": "passed",
+          "completion_time_s": 25.7
+        },
+        {
+          "member": "physical-367",
+          "status": "no_recovery_in_declared_candidate_set",
+          "verification": "passed",
+          "completion_time_s": null
+        }
+      ]
+    }
+  ],
+  "full_output_directory": "generated\\关于优化\\26_成员分析接入复核",
+  "sampling_note": "10 states per source for orchestration review, not a replacement for MC1000 statistical baseline; new-background probabilities .95 and equal target weights explicitly declared only in review request files",
+  "output_sha256": {
+    "review.json": "69689109b150fb2211265894d60e6acadb80e6c4f1e2c4960e31b40f5cd8d6c6",
+    "baseline\\analysis.json": "98b8245a6fafbe601d15dff4ef4d7fb2ee7a662a2102d2fb10777d3d12167729",
+    "baseline\\functional_network.json": "e61eb754f560716f658d75ee5df3d66c2c24941a9ad268696f501ca043c5384b",
+    "baseline\\recovery_comparison.json": "4192d5e30a4afdf9fb36bc037b7eaeb89e21bfad99a062ef1f3ebd5cf55a80ae",
+    "baseline\\report.json": "590ba8a2a0f503a96929296c6c4407a52becfbbe9ce82c5f9f29074e9d76949c",
+    "baseline\\request.json": "2c38cbe8895949d382a1991e91f3ee468d4bbd9200046229a884b9cfbe5dab2c",
+    "planning_observatory\\analysis.json": "62b954e047072dc9a9bdc622c5907577450747280403ce2b689abb70c331a161",
+    "planning_observatory\\functional_network.json": "5d839714ad6265c5276e318b9ea8aaacd891043db7265f320ffab1bdf3b9de49",
+    "planning_observatory\\report.json": "63f0cf5c5a62b0a37621d8ca736139ad5efa32ae265a9600a9c34f08561efbce",
+    "planning_observatory\\request.json": "ae7e536bd7a6e107cfe0a79ea4e87984457b83e0d8e34f29f0753482f37cfcd6",
+    "planning_precision\\analysis.json": "4097507e0821c24b8a52be55d4c2fb6c2f140068cebd1537206632c00ed901df",
+    "planning_precision\\functional_network.json": "a7caf72660b49ad8c832b8bd88f8b96d56ec746230154bf3679c6821428a1300",
+    "planning_precision\\report.json": "31cbdd71bee22aa31e265f444a179645a357c1e7f3dec22f9d5c12d9ef527c0d",
+    "planning_precision\\request.json": "74fde069bac4db57d2c0330532c5c9bd6bae893a12a57cd65fba71f6437f1275",
+    "baseline\\recovery\\1436faddf388ada45944ab41.zip": "3fedd23f6a95d6d7dd04128b5d448c233202d8b36f50af39f87d940c8459f6f6",
+    "baseline\\recovery\\150c893afc6cb083b96c6f5c.zip": "ed6d2bc6ed8548ac3cc81235ee0366ca2468cc77f38b47bb0ae23c913a0224eb",
+    "baseline\\recovery\\610c1dea7621a79790206d7d.zip": "9ecc34fed3f52a10311fa23d59450f944d41a37b04ec9ed69a87b3b8f79ca262",
+    "baseline\\recovery\\6f6062430cb8c66a1c205526.zip": "a16632cd12e47dee4b45f9409e7019ea29dc936acd7591ba1de78c0ea3c00923",
+    "baseline\\recovery\\d9e8b0d680c20ed291831e6f.zip": "be94ba1d67135bfa4bec05692e72be0c0a6633289569d51e78a64e91b3686914",
+    "baseline\\recovery\\f36d7811bc56c23e165c1a73.zip": "e80cf4efabf00307177548c14dde7da77f6cedc40080af3275d6a9f2db69ce1e",
+    "baseline\\recovery\\f91c1c5d1ee6dee55b0c50b8.zip": "11f53aa96c8e25dcdc6a2e4a58adcd768c8247f87fbcf240f37e3c91a9791d13"
+  },
+  "implementation_sha256": {
+    "excel_entry\\member_analysis_lab.py": "240b58eb6060beb8e9b6ef464a71b22c1ff569d150a1dd64310902a645c49d2f",
+    "excel_entry\\experiment_lab.js": "dbb7266e8fb2b91d399563df26dfa3a7caa72a83d8bb32983c261fc182fc3ffa",
+    "task_flow\\member_network.py": "4887bd259a33abb6cbd817e5848cb9da76155febd034a0606a44ae7efa407dc8",
+    "task_flow\\member_centrality.py": "2963261db6aaa1ad7b735b78686737a643afb69a4ab04cee41acc5cef68a1dee",
+    "task_flow\\member_analysis_verify.py": "88decd4b111cd217eb7e8e1e25c6aa4f46e14c547f37d889227deb3166f34342",
+    "task_flow\\criticality_recovery.py": "24fe49abcce5ef9d4613488850c8217d8e10e30326b765066519bce0205e9e42"
+  }
+}

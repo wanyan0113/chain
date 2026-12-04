@@ -16,6 +16,11 @@ vm.runInContext(`data.members[0].attributes.analysis_error.value=.2;showMemberBa
 assert.doesNotMatch(element('detail-body').innerHTML,/修改待计算/);
 assert.match(element('detail-body').innerHTML,/<small>解析误差<\/small>0.2/);
 vm.runInContext(`renderInputs=()=>{};renderTaskCoverage=()=>{};explore=()=>{};render();`,context);
+assert.match(element('open-member-analysis').href,/normal_job=planning_observatory$/);
+vm.runInContext(`data.scenario='precision';render();`,context);
+assert.match(element('open-member-analysis').href,/normal_job=planning_precision$/);
+vm.runInContext(`data.job_id='a'.repeat(32);render();data.job_id=null;`,context);
+assert.match(element('open-member-analysis').href,/normal_job=a{32}$/);
 assert.match(element('metrics').innerHTML,/整网完成时间/);
 assert.match(element('metrics').innerHTML,/17 s/);
 assert.match(element('metrics').innerHTML,/28,000 模拟元/);
