@@ -47,6 +47,9 @@ def expand_member_roles(artifacts, identifiers):
 def validate(payload):
     check(isinstance(payload, dict), '请求必须为对象')
     mode = payload.get('mode')
+    if mode == 'member_analysis':
+        from .member_analysis_lab import validate_request
+        return validate_request(payload)
     allowed = {'planning': {'mode', 'scenario', 'conditions', 'weights', 'member_changes', 'capacity_changes', 'disabled'},
                'primary': {'mode', 'disabled', 'weights'},
                'recovery': {'mode', 'normal_job', 'failed', 'observed_at_s', 'switch_time_s', 'switch_cost', 'pending_policy', 'weights'}}
@@ -256,6 +259,13 @@ def worker(job_id):
         state = read(path/'status.json'); state['phase'] = name; save(path/'status.json', state)
     try:
         mode = request['mode']
+        if mode == 'member_analysis':
+            from .member_analysis_lab import run_job
+            result=run_job(request,path,phase)
+            save(path/'summary.json',result)
+            state=read(path/'status.json');state.update(status='completed',phase='关键成员分析及验证完成',finished_at=time.time())
+            save(path/'status.json',state)
+            return
         base = (PRECISION if request.get('scenario')=='precision' else MULTI) if mode == 'planning' else PRIMARY/'declared_work_inputs'
         if mode == 'recovery':
             from task_flow.failure_recovery import run_failure_recovery
@@ -343,6 +353,9 @@ def worker(job_id):
 def get(path):
     """Return a fixed-route response; never accept filesystem paths from browsers."""
     prefix = '/experiment-lab'
+    if path == prefix+'/member-analysis' or path.startswith(prefix+'/member-analysis/'):
+        from . import member_analysis_lab
+        return member_analysis_lab.get(path)
     if path in (prefix, prefix+'/'):
         return 200, (ROOT/'excel_entry/experiment_lab.html').read_bytes(), 'text/html; charset=utf-8'
     if path == prefix+'/lab.js':
