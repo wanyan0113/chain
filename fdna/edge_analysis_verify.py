@@ -46,6 +46,7 @@ def _branches(inputs, tolerance):
 
 
 def verify(report):
+    from .node_analysis import verify_nodes
     unhashed={k:v for k,v in report.items() if k!='result_sha256'}
     if digest(unhashed)!=report['result_sha256']:
         raise ModelError('分析结果摘要不一致')
@@ -67,6 +68,8 @@ def verify(report):
             raise ModelError(label+f'独立数值差超限：{error}')
         return error
     for result in report['jobs']:
+        if 'nodes_analysis' in result:
+            audit.setdefault('node_analysis', []).append(verify_nodes(result, config))
         job=result['model_snapshot']; model=job['model']
         scenarios={s['id']:s for s in job['scenarios']}
         bases={s:reference(job,scene) for s,scene in scenarios.items()}

@@ -242,7 +242,7 @@ class EdgeAnalysisTests(unittest.TestCase):
                 self.assertEqual(main(args),0)
                 self.assertEqual(main(args),2)
             self.assertTrue((root/'out/独立核验.json').exists())
-            self.assertEqual(len(list((root/'out').glob('*.png'))),4)
+            self.assertEqual(len(list((root/'out').glob('*.png'))),5)
             manifest=json.loads((root/'out/manifest.json').read_text(encoding='utf8'))
             self.assertIn('分析报告.json',manifest)
 

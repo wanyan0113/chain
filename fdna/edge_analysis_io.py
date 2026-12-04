@@ -20,8 +20,9 @@ from .workflow_common import csv_text, dumps, write_bundle, number, text
 
 def source_provenance():
     version=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True,check=False).stdout.strip()
-    modules=['engine.py','additive.py','edge_intervention.py','edge_analysis.py','edge_analysis_io.py',
-             'edge_analysis_verify.py','branch_explanation.py','model.py','workflow_common.py']
+    modules=['engine.py','additive.py','edge_intervention.py','edge_analysis.py','node_analysis.py','edge_analysis_io.py',
+             'edge_analysis_verify.py','branch_explanation.py','model.py','workflow_common.py',
+             'team_selected_bridge.py','equipment_bridge.py','bridge_intake.py']
     return dict(git_commit=version,source_file_sha256={name:hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest() for name in modules})
 
 
@@ -137,6 +138,13 @@ def figures(report):
         ax.invert_yaxis();ax.set(title='依赖边受损的指定目标加权效能损失',xlabel='共同有效基准平均损失')
         if not rows:ax.text(.5,.5,'无共同有效基准，不能排名',transform=ax.transAxes,ha='center')
         save(fig,'边损失排名')
+        if 'nodes_analysis' in job:
+            fig,ax=plt.subplots(figsize=(8,5))
+            nodes=[r for r in job['nodes_analysis']['rankings'] if r['fraction']==report['config_snapshot']['primary_fraction']][:20]
+            ax.barh([r['id'] for r in nodes],[r['mean_loss'] for r in nodes],color='#408580')
+            ax.invert_yaxis();ax.set(title='节点输出退化的整网加权效能损失',xlabel='节点共同有效基准平均损失')
+            if not nodes:ax.text(.5,.5,'无共同有效基准，不能排名',transform=ax.transAxes,ha='center')
+            save(fig,'节点损失排名')
         fig,ax=plt.subplots(figsize=(8,5))
         for edge in rows[:8]:
             own=sorted([r for r in job['edges']['rankings'] if (r['feeder'],r['receiver'])==(edge['feeder'],edge['receiver'])],key=lambda r:r['fraction'])
@@ -190,6 +198,18 @@ def outputs(report,audit):
                 '累计受损':job['combinations']['curves']['records'],'结构对照':job['combinations']['structures']}
         tables['路径联合受损']=[dict(budget=g['budget'],**r) for g in job['paths']['joint_by_budget'] for r in g['records']]
         tables['路径联合排名']=[dict(budget=g['budget'],**r) for g in job['paths']['joint_by_budget'] for r in g['rankings']]
+        if 'nodes_analysis' in job:
+            nodes=job['nodes_analysis']
+            tables.update({'节点逐基准响应':nodes['records'],'整体关键节点排名':nodes['rankings'],
+                           '覆盖内节点排名':nodes['covered_rankings'],'节点边共同基准节点排名':nodes['node_edge_common_rankings'],
+                           '节点边共同基准边排名':nodes['node_edge_common_edge_rankings']})
+            lines += ['## 整体关键节点排名','',
+                      '将节点输出钳制为其完整基准输出乘以保留比例，暂停该节点入边递推并重算下游。不是物理成员失效或阈值级联。',
+                      f"节点共同有效基准{len(nodes['common_baselines'])}个；与边分析共同基准{len(nodes['node_edge_common_baselines'])}个。",'',
+                      '| 排名 | 能力节点 | 平均整网损失 | 最差整网损失 |','| --- | --- | ---: | ---: |']
+            for r in nodes['rankings']:
+                if r['fraction']==report['config_snapshot']['primary_fraction']:
+                    lines.append(f"| {r['rank']} | {r['id']} | {r['mean_loss']:.8g} | {r['worst_loss']:.8g} |")
         for name,rows in tables.items():result[prefix+name+'.csv']=csv_text(rows)
         result[prefix+'模型与来源.json']=dumps(job['model_snapshot'])
         lines += [f"## 模型 {job['id']}",'',

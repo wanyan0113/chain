@@ -88,8 +88,9 @@ function render(){
   $('pair-table').classList.remove('empty');$('pair-table').innerHTML=model.pair_rankings.length?table(['排名','同时受损的两条边','平均损失','最差损失'],model.pair_rankings.slice(0,50).map(r=>'<tr>'+cells([r.rank,r.edges.map(([a,b])=>a+' → '+b).join(' / '),num(r.mean_loss),num(r.worst_loss)])+'</tr>')):'没有共同有效基准，不能生成双边组合排名。';
   $('ranking-chart').src=chartUrl('ranking');$('response-chart').src=chartUrl('response');$('path-chart').src=chartUrl('path');$('curves-chart').src=chartUrl('curves');$('edge-charts').hidden=false;$('path-chart').hidden=false;$('curves-chart').hidden=false;
   const audit=current.verification;$('audit').textContent='独立标量重算 '+audit.scalar_state_checks+' 个状态、'+audit.scalar_value_checks+' 个节点值；最大标量误差 '+audit.max_scalar_error.toExponential(3)+'。局部差分核验 '+audit.local_difference_checks+' 项，因并列或分支切换未作导数核验 '+audit.local_difference_skipped+' 项；完整路径增益和差分核验 '+audit.path_sum_difference_checks+' 项。';
+  if(audit.node_analysis)$('audit').textContent+=' 节点干预独立重算 '+audit.node_analysis.reduce((n,a)=>n+a.states,0)+' 个状态、'+audit.node_analysis.reduce((n,a)=>n+a.values,0)+' 个节点值，最大误差 '+Math.max(...audit.node_analysis.map(a=>a.max_error)).toExponential(3)+'。';
   $('result-config').textContent=JSON.stringify(current.config,null,2);$('downloads').hidden=false;$('download-json').href=BASE+'/jobs/'+current.job_id+'/report.json';$('download-zip').href=BASE+'/jobs/'+current.job_id+'/bundle.zip';
-  $('edge-detail').textContent='';$('path-detail').textContent='';renderEdges();renderPaths();
+  $('edge-detail').textContent='';$('path-detail').textContent='';renderEdges();renderPaths();renderNodes(true);
 }
 function renderEdges(){
   const model=currentModel();if(!model)return;detailToken++;$('edge-detail').textContent='';
@@ -103,6 +104,22 @@ async function selectEdge(id){
     const branches=new Map(value.branches.map(b=>[b.sample,b]));
     $('edge-detail').innerHTML='<h3>'+esc(value.edge.join(' → '))+' · 输入保留 '+esc(value.fraction*100)+'%</h3>'+table(['基准','基准效能','受损后效能','损失','前后限制分支','状态'],value.responses.map(r=>{const b=branches.get(r.sample);return '<tr>'+cells([r.sample,num(r.J_base),num(r.J_after),num(r.loss),(b?.before.binding_candidates.join(' / ')||'—')+' → '+(b?.after.binding_candidates.join(' / ')||'—'),r.valid?(r.extrapolated?'有效 · 有外推':r.coverage_checked?'有效 · 已核验覆盖':'有效 · 覆盖未核验'):'缺失或越界，未纳入排名'])+'</tr>';}).join(''))+'<p class="hint">SOD是联合均值限制；COD可对应具体供给边。并列分支不强行指定唯一导数。完整约束余量和逐目标损失见报告下载。</p>';
   }catch(e){if(token===detailToken)$('edge-detail').textContent=e.message;}
+}
+function renderNodes(reset=false){
+  const data=currentModel()?.nodes_analysis;if(!data||!data.rankings){$('node-table').textContent='此历史任务未包含节点分析，请重新运行。';return;}
+  if(reset){$('node-fraction').innerHTML=current.config.retained_fractions.map(v=>'<option value="'+esc(v)+'">'+esc(v*100)+'%</option>').join('');$('node-chart').src=chartUrl('nodes');$('node-chart').hidden=false;$('node-fraction').disabled=false;$('node-fraction').value=String(current.config.primary_fraction);}
+  detailToken++;$('node-detail').textContent='';
+  $('node-validity').textContent='节点共同有效基准 '+data.common_baselines.length+' 个；覆盖内 '+data.covered_baselines.length+' 个；与边分析交集 '+data.node_edge_common_baselines.length+' 个。节点与边干预并非同一成本，不应直接据损失比较优劣。';
+  $('node-exclusions').textContent=JSON.stringify({common_baselines:data.common_baselines,covered_baselines:data.covered_baselines,node_edge_common_baselines:data.node_edge_common_baselines,exclusions:data.exclusions},null,2);
+  const fraction=Number($('node-fraction').value),rows=(data[$('node-population').value]||[]).filter(r=>r.fraction===fraction);
+  const ids=currentModel().nodes.map(n=>n.id).sort();
+  $('node-table').innerHTML=rows.length?table(['并列名次','能力节点','平均整网损失','最差损失','基准排名范围','首位频率'],rows.map(r=>'<tr><td>'+esc(r.rank)+'</td><td><button class="row-button" data-node-index="'+ids.indexOf(r.id)+'">'+esc(currentModel().nodes.find(n=>n.id===r.id)?.label||r.id)+' · '+esc(r.id)+'</button></td>'+cells([num(r.mean_loss),num(r.worst_loss),r.min_rank+'–'+r.max_rank,num(r.top_rank_frequency)])+'</tr>')):'该范围没有共同有效基准，不能排名。';
+}
+async function selectNode(index){
+  const token=++detailToken;$('node-detail').textContent='读取节点响应…';
+  try{const fraction=Number($('node-fraction').value),position=current.config.retained_fractions.indexOf(fraction),value=await api(BASE+'/jobs/'+current.job_id+'/node/'+modelIndex+'/'+index+'/'+position);if(token!==detailToken)return;
+    $('node-detail').innerHTML='<h3>'+esc(value.node)+' · 输出保留 '+esc(fraction*100)+'%</h3>'+table(['基准','钳制输出','基准效能','退化后效能','整网损失','状态'],value.responses.map(r=>'<tr>'+cells([r.sample,num(r.forced_value),num(r.J_base),num(r.J_after),num(r.loss),r.valid?(r.extrapolated?'有效 · 有外推':r.coverage_checked?'有效 · 覆盖已核验':'有效 · 覆盖未核验'):'无效，未纳入排名'])+'</tr>'))+'<h4>成员与环节映射</h4><pre>'+esc(JSON.stringify(value.mapping||'未关联映射',null,2))+'</pre><h4>逐节点SE损失与排除依据</h4><pre>'+esc(JSON.stringify(value.responses.map(r=>({sample:r.sample,per_node_loss:r.per_node_loss,reasons:r.reasons,baseline_reasons:r.baseline_reasons})),null,2))+'</pre>';
+  }catch(e){if(token===detailToken)$('node-detail').textContent=e.message;}
 }
 function renderPaths(){
   const model=currentModel();if(!model)return;detailToken++;$('path-detail').textContent='';
@@ -139,7 +156,7 @@ function init(){
   $('input-kind').onchange=()=>{$('fitted-files').hidden=$('input-kind').value!=='fitted';$('main-file-label').textContent=$('input-kind').value==='fitted'?'冻结拟合报告 JSON':'模型与场景文件';pendingImport=true;$('run').disabled=true;dirty();};
   for(const id of ['input-file','samples-file','mapping-file','config-file'])$(id).onchange=()=>{pendingImport=true;$('run').disabled=true;dirty();status('文件选择已改变，请点击“确认导入并预览”。');};
   document.querySelectorAll('aside input,aside select,aside textarea').forEach(e=>e.addEventListener('input',()=>{dirty();if(e.id==='fractions')updateFractions();if(e.id==='baseline-policy')$('baseline-count-label').hidden=e.value!=='evenly_spaced_holdout';weightEnabling();}));
-  $('model-select').onchange=()=>{modelIndex=Number($('model-select').value);render();};$('view-fraction').onchange=renderEdges;$('covered-only').onchange=renderEdges;$('path-budget').onchange=renderPaths;
+  $('model-select').onchange=()=>{modelIndex=Number($('model-select').value);render();};$('view-fraction').onchange=renderEdges;$('covered-only').onchange=renderEdges;$('path-budget').onchange=renderPaths;$('node-fraction').onchange=()=>renderNodes();$('node-population').onchange=()=>renderNodes();$('node-table').onclick=e=>{const b=e.target.closest('button[data-node-index]');if(b)selectNode(b.dataset.nodeIndex);};
   $('edge-table').onclick=e=>{const button=e.target.closest('button[data-edge]');if(button)selectEdge(button.dataset.edge);};$('path-table').onclick=e=>{const button=e.target.closest('button[data-path]');if(button)selectPath(button.dataset.path);};
   const tabs=[...document.querySelectorAll('[data-tab]')];tabs.forEach((tab,i)=>{tab.onclick=()=>selectTab(tab.dataset.tab);tab.onkeydown=e=>{let next;if(e.key==='ArrowRight')next=tabs[(i+1)%tabs.length];if(e.key==='ArrowLeft')next=tabs[(i+tabs.length-1)%tabs.length];if(e.key==='Home')next=tabs[0];if(e.key==='End')next=tabs.at(-1);if(next){e.preventDefault();selectTab(next.dataset.tab);next.focus();}};});
   const job=new URLSearchParams(location.search).get('job');if(job){if(!/^[0-9a-f]{32}$/.test(job)){status('任务编号无效，请加载示例或导入数据。','error');return;}setBusy(true);poll(job);}else loadExample();

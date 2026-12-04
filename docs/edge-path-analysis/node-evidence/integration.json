@@ -1,0 +1,538 @@
+{
+  "status": "passed",
+  "source_report": "formation_generator\\selected_small_case\\runs\\declared-work-optimization-v1\\team_optimization.json",
+  "source_file_sha256": "7b67eda01ad50011fe0c4599b3371770076962cdad30e0f4099accc8443f518a",
+  "upstream_verification": {
+    "status": "passed",
+    "scope": "metrics_scores_and_resource_feasibility_with_bounded_independent_reference",
+    "reference_complete": true,
+    "reference_combinations": 94080,
+    "reference_feasible": 5118,
+    "reference_best_score": 0.6262585267336361,
+    "selected_matches_reference": true,
+    "optimality_verified": true,
+    "production_optimality": "candidate_set_optimum"
+  },
+  "knowledge_engine": "HermiT + explicit-rules",
+  "upstream_mode": "archived_generated_report_independently_reverified; not a fresh full optimization run",
+  "selected_stages": [
+    {
+      "task": "job-T14",
+      "chain": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "steps": [
+        {
+          "id": "s1",
+          "activity": "observe",
+          "role": "insight",
+          "artifact": "R95"
+        },
+        {
+          "id": "s2",
+          "activity": "decide",
+          "role": "coordination",
+          "artifact": "D101"
+        },
+        {
+          "id": "s3",
+          "activity": "act",
+          "role": "manifestation",
+          "artifact": "A68"
+        }
+      ]
+    },
+    {
+      "task": "job-T32",
+      "chain": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "steps": [
+        {
+          "id": "s1",
+          "activity": "observe",
+          "role": "insight",
+          "artifact": "R33"
+        },
+        {
+          "id": "s2",
+          "activity": "decide",
+          "role": "coordination",
+          "artifact": "D33"
+        },
+        {
+          "id": "s3",
+          "activity": "act",
+          "role": "manifestation",
+          "artifact": "A112"
+        }
+      ]
+    },
+    {
+      "task": "job-T36",
+      "chain": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+      "steps": [
+        {
+          "id": "s1",
+          "activity": "observe",
+          "role": "insight",
+          "artifact": "R87"
+        },
+        {
+          "id": "s2",
+          "activity": "decide",
+          "role": "coordination",
+          "artifact": "D132"
+        },
+        {
+          "id": "s3",
+          "activity": "act",
+          "role": "manifestation",
+          "artifact": "A134"
+        }
+      ]
+    }
+  ],
+  "nodes": 9,
+  "edges": 6,
+  "audit": {
+    "status": "passed",
+    "scalar_state_checks": 92,
+    "scalar_value_checks": 828,
+    "non_descendant_checks": 636,
+    "monotonicity_checks": 810,
+    "intact_checks": 12,
+    "local_difference_checks": 12,
+    "local_difference_skipped": 0,
+    "path_product_checks": 12,
+    "path_sum_difference_checks": 12,
+    "path_sum_difference_skipped": 0,
+    "max_scalar_error": 1.4210854715202004e-14,
+    "max_difference_error": 4.833966560369163e-11,
+    "max_path_sum_error": 8.584721822302299e-11,
+    "result_sha256": "fc54468b0c31ea336fcb3f2cd5bd2ef1d0a24826292d9ce7349b29232d8cea49",
+    "node_analysis": [
+      {
+        "status": "passed",
+        "states": 90,
+        "values": 810,
+        "max_error": 1.4210854715202004e-14
+      }
+    ]
+  },
+  "node_ranking": [
+    {
+      "id": "N_22c4205a",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.2733333333333333,
+      "worst_loss": 0.29733333333333334,
+      "p10": 0.2541333333333333,
+      "p50": 0.2733333333333333,
+      "p90": 0.2925333333333333,
+      "min_rank": 1,
+      "max_rank": 1,
+      "top_rank_frequency": 1.0,
+      "reachable_targets": [
+        "N_22c4205a"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 82.0,
+        "N_26b17b96": 0.0,
+        "N_39741b2d": 0.0,
+        "N_3ad380f1": 0.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 0.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 0.0
+      },
+      "rank": 1
+    },
+    {
+      "id": "N_26b17b96",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.2733333333333333,
+      "worst_loss": 0.29733333333333334,
+      "p10": 0.2541333333333333,
+      "p50": 0.2733333333333333,
+      "p90": 0.2925333333333333,
+      "min_rank": 1,
+      "max_rank": 1,
+      "top_rank_frequency": 1.0,
+      "reachable_targets": [
+        "N_26b17b96"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 0.0,
+        "N_26b17b96": 82.0,
+        "N_39741b2d": 0.0,
+        "N_3ad380f1": 0.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 0.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 0.0
+      },
+      "rank": 1
+    },
+    {
+      "id": "N_f36e9d92",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.2733333333333333,
+      "worst_loss": 0.29733333333333334,
+      "p10": 0.2541333333333333,
+      "p50": 0.2733333333333333,
+      "p90": 0.2925333333333333,
+      "min_rank": 1,
+      "max_rank": 1,
+      "top_rank_frequency": 1.0,
+      "reachable_targets": [
+        "N_f36e9d92"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 0.0,
+        "N_26b17b96": 0.0,
+        "N_39741b2d": 0.0,
+        "N_3ad380f1": 0.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 0.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 82.0
+      },
+      "rank": 1
+    },
+    {
+      "id": "N_39741b2d",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.14,
+      "worst_loss": 0.16400000000000003,
+      "p10": 0.12079999999999999,
+      "p50": 0.14,
+      "p90": 0.15920000000000004,
+      "min_rank": 4,
+      "max_rank": 4,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_26b17b96"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 0.0,
+        "N_26b17b96": 42.0,
+        "N_39741b2d": 70.0,
+        "N_3ad380f1": 0.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 0.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 0.0
+      },
+      "rank": 4
+    },
+    {
+      "id": "N_3ad380f1",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.14,
+      "worst_loss": 0.16400000000000003,
+      "p10": 0.12079999999999999,
+      "p50": 0.14,
+      "p90": 0.15920000000000004,
+      "min_rank": 4,
+      "max_rank": 4,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_22c4205a"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 42.0,
+        "N_26b17b96": 0.0,
+        "N_39741b2d": 0.0,
+        "N_3ad380f1": 70.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 0.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 0.0
+      },
+      "rank": 4
+    },
+    {
+      "id": "N_973995ae",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.14,
+      "worst_loss": 0.16400000000000003,
+      "p10": 0.12079999999999999,
+      "p50": 0.14,
+      "p90": 0.15920000000000004,
+      "min_rank": 4,
+      "max_rank": 4,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_f36e9d92"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 0.0,
+        "N_26b17b96": 0.0,
+        "N_39741b2d": 0.0,
+        "N_3ad380f1": 0.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 70.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 42.0
+      },
+      "rank": 4
+    },
+    {
+      "id": "N_4bf04ed7",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.05999999999999994,
+      "worst_loss": 0.08399999999999996,
+      "p10": 0.04079999999999993,
+      "p50": 0.05999999999999994,
+      "p90": 0.07919999999999996,
+      "min_rank": 7,
+      "max_rank": 7,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_f36e9d92"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 0.0,
+        "N_26b17b96": 0.0,
+        "N_39741b2d": 0.0,
+        "N_3ad380f1": 0.0,
+        "N_4bf04ed7": 50.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 30.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 18.0
+      },
+      "rank": 7
+    },
+    {
+      "id": "N_87bb8a96",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.05999999999999994,
+      "worst_loss": 0.08399999999999996,
+      "p10": 0.04079999999999993,
+      "p50": 0.05999999999999994,
+      "p90": 0.07919999999999996,
+      "min_rank": 7,
+      "max_rank": 7,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_26b17b96"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 0.0,
+        "N_26b17b96": 18.0,
+        "N_39741b2d": 30.0,
+        "N_3ad380f1": 0.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 50.0,
+        "N_973995ae": 0.0,
+        "N_aa0066af": 0.0,
+        "N_f36e9d92": 0.0
+      },
+      "rank": 7
+    },
+    {
+      "id": "N_aa0066af",
+      "fraction": 0.0,
+      "count": 2,
+      "mean_loss": 0.05999999999999994,
+      "worst_loss": 0.08399999999999996,
+      "p10": 0.04079999999999993,
+      "p50": 0.05999999999999994,
+      "p90": 0.07919999999999996,
+      "min_rank": 7,
+      "max_rank": 7,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_22c4205a"
+      ],
+      "per_node_mean_loss": {
+        "N_22c4205a": 18.0,
+        "N_26b17b96": 0.0,
+        "N_39741b2d": 0.0,
+        "N_3ad380f1": 30.0,
+        "N_4bf04ed7": 0.0,
+        "N_87bb8a96": 0.0,
+        "N_973995ae": 0.0,
+        "N_aa0066af": 50.0,
+        "N_f36e9d92": 0.0
+      },
+      "rank": 7
+    }
+  ],
+  "common_baselines": [
+    "s0",
+    "s1"
+  ],
+  "node_edge_common_baselines": [
+    "s0",
+    "s1"
+  ],
+  "other_cases": {
+    "status": "passed",
+    "cases": [
+      {
+        "case": "three_role",
+        "status": "complete",
+        "nodes": 6,
+        "edges": 4,
+        "chain_lengths": [
+          3,
+          3
+        ],
+        "audit": {
+          "status": "passed",
+          "scalar_state_checks": 54,
+          "scalar_value_checks": 324,
+          "non_descendant_checks": 220,
+          "monotonicity_checks": 312,
+          "intact_checks": 8,
+          "local_difference_checks": 8,
+          "local_difference_skipped": 0,
+          "path_product_checks": 8,
+          "path_sum_difference_checks": 8,
+          "path_sum_difference_skipped": 0,
+          "max_scalar_error": 1.4210854715202004e-14,
+          "max_difference_error": 4.833966560369163e-11,
+          "max_path_sum_error": 8.584721822302299e-11,
+          "result_sha256": "3d580d33e3e40eb07289f717795c19f2b839acdc2e42c2139ec97de8b39b7353",
+          "node_analysis": [
+            {
+              "status": "passed",
+              "states": 60,
+              "values": 360,
+              "max_error": 1.4210854715202004e-14
+            }
+          ]
+        },
+        "linked_to_source": true
+      },
+      {
+        "case": "ordered_steps",
+        "status": "complete",
+        "nodes": 12,
+        "edges": 9,
+        "chain_lengths": [
+          3,
+          4,
+          5
+        ],
+        "audit": {
+          "status": "passed",
+          "scalar_state_checks": 170,
+          "scalar_value_checks": 2040,
+          "non_descendant_checks": 1532,
+          "monotonicity_checks": 2016,
+          "intact_checks": 18,
+          "local_difference_checks": 18,
+          "local_difference_skipped": 0,
+          "path_product_checks": 18,
+          "path_sum_difference_checks": 18,
+          "path_sum_difference_skipped": 0,
+          "max_scalar_error": 2.842170943040401e-14,
+          "max_difference_error": 4.833966560369163e-11,
+          "max_path_sum_error": 8.584721822302299e-11,
+          "result_sha256": "a31f2e8d890cee78b02a6c14a9554db35496caeb55a94957ff54c85b4929dab8",
+          "node_analysis": [
+            {
+              "status": "passed",
+              "states": 120,
+              "values": 1440,
+              "max_error": 2.842170943040401e-14
+            }
+          ]
+        },
+        "linked_to_source": true
+      },
+      {
+        "case": "generic_dag",
+        "status": "complete",
+        "nodes": 6,
+        "edges": 6,
+        "audit": {
+          "status": "passed",
+          "scalar_state_checks": 92,
+          "scalar_value_checks": 552,
+          "non_descendant_checks": 348,
+          "monotonicity_checks": 540,
+          "intact_checks": 12,
+          "local_difference_checks": 12,
+          "local_difference_skipped": 0,
+          "path_product_checks": 16,
+          "path_sum_difference_checks": 14,
+          "path_sum_difference_skipped": 0,
+          "max_scalar_error": 1.4210854715202004e-14,
+          "max_difference_error": 4.833966560369163e-11,
+          "max_path_sum_error": 8.511960580825928e-11,
+          "result_sha256": "a9eb6dc7af30b297f907e44097b1ab03bd20c358b0d69909dc8b38b6576fd97d",
+          "node_analysis": [
+            {
+              "status": "passed",
+              "states": 60,
+              "values": 360,
+              "max_error": 1.4210854715202004e-14
+            }
+          ]
+        },
+        "linked_to_source": false
+      },
+      {
+        "case": "frozen_fits",
+        "status": "complete",
+        "models": 3,
+        "audit": {
+          "status": "passed",
+          "scalar_state_checks": 276,
+          "scalar_value_checks": 1656,
+          "non_descendant_checks": 1044,
+          "monotonicity_checks": 1620,
+          "intact_checks": 36,
+          "local_difference_checks": 36,
+          "local_difference_skipped": 0,
+          "path_product_checks": 48,
+          "path_sum_difference_checks": 42,
+          "path_sum_difference_skipped": 0,
+          "max_scalar_error": 1.4210854715202004e-14,
+          "max_difference_error": 9.522488353397307e-11,
+          "max_path_sum_error": 9.522488353397307e-11,
+          "result_sha256": "4551ac0e25f3d58472bd1225ba4899024c00968c7d4805cba5f9ef75b1f7ffa0",
+          "node_analysis": [
+            {
+              "status": "passed",
+              "states": 60,
+              "values": 360,
+              "max_error": 1.4210854715202004e-14
+            },
+            {
+              "status": "passed",
+              "states": 60,
+              "values": 360,
+              "max_error": 1.4210854715202004e-14
+            },
+            {
+              "status": "passed",
+              "states": 60,
+              "values": 360,
+              "max_error": 1.4210854715202004e-14
+            }
+          ]
+        },
+        "linked_to_source": false
+      }
+    ],
+    "data_kind": "simulated",
+    "real_dependencies_verified": false
+  },
+  "data_kind": "simulated",
+  "limitation": "Actual repository-generated member plan and original ontology evidence; product mappings, FDNA coefficients and SE baselines are explicit synthetic assumptions, not measured business validation."
+}

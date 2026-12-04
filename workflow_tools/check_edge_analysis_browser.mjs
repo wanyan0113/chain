@@ -38,6 +38,14 @@ try{
   await until(async()=>{const text=await evaluate(c,"document.querySelector('#status').textContent");if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(text);return text.includes('分析及独立核验完成。');},'real worker calculation',60000);
   const first=await evaluate(c,"({job:new URLSearchParams(location.search).get('job'),rows:document.querySelectorAll('#edge-table tbody tr').length,audit:document.querySelector('#audit').textContent})");
   assert.equal(first.rows,6);assert.match(first.audit,/92 个状态/);
+  await evaluate(c,"document.querySelector('#tab-nodes').click();document.querySelector('#tab-nodes').scrollIntoView({block:'start'});document.querySelector('button[data-node-index]').click()");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#node-table tbody tr').length"),6);
+  await until(()=>evaluate(c,"document.querySelectorAll('#node-detail tbody tr').length===2"),'node responses and downstream losses');
+  await until(()=>evaluate(c,"document.querySelector('#node-chart').complete&&document.querySelector('#node-chart').naturalWidth>0"),'node ranking chart');
+  await snap(c,'08_node_ranking.png');
+  await evaluate(c,"document.querySelector('#node-fraction').value='0.5';document.querySelector('#node-fraction').dispatchEvent(new Event('change'));document.querySelector('#node-population').value='node_edge_common_rankings';document.querySelector('#node-population').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#node-table tbody tr').length"),6);
+  await evaluate(c,"document.querySelector('#tab-edges').click()");
   await evaluate(c,"document.querySelector('#tab-edges').scrollIntoView({block:'start'});document.querySelector('button[data-edge]').click()");
   await until(()=>evaluate(c,"document.querySelectorAll('#edge-detail tbody tr').length===2"),'edge response and branch evidence');
   await snap(c,'03_edge_rank_and_evidence.png');
@@ -74,6 +82,10 @@ try{
   await until(()=>evaluate(c,"document.querySelectorAll('#edge-detail tbody tr').length===2"),'mobile detail');
   const mobile=await evaluate(c,"({width:innerWidth,scrollWidth:document.documentElement.scrollWidth})");assert(mobile.scrollWidth<=mobile.width+1,'Mobile document must not overflow');
   await snap(c,'06_mobile.png');
+  await evaluate(c,"document.querySelector('#tab-nodes').click();document.querySelector('#tab-nodes').scrollIntoView({block:'start'});document.querySelector('button[data-node-index]').click()");
+  await until(()=>evaluate(c,"document.querySelectorAll('#node-detail tbody tr').length===2"),'mobile node details');
+  assert(await evaluate(c,"document.documentElement.scrollWidth<=innerWidth+1"),'Node detail must not overflow mobile page');
+  await snap(c,'09_mobile_nodes.png');
   let fittedCheck=null;
   if(options['--fitted-dir']){
     await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
@@ -92,12 +104,23 @@ try{
     fittedCheck=await evaluate(c,"({job:new URLSearchParams(location.search).get('job'),models:document.querySelector('#model-select').options.length,selected:document.querySelector('#model-select').selectedOptions[0].textContent,rows:document.querySelectorAll('#edge-table tbody tr').length,audit:document.querySelector('#audit').textContent})");
     assert.match(fittedCheck.selected,/自由δ/);assert.equal(fittedCheck.rows,6);await snap(c,'07_frozen_models.png');
   }
+  await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
+  await evaluate(c,"document.querySelector('#example').value='selected';document.querySelector('#load-example').click()");
+  await until(()=>evaluate(c,"!document.querySelector('#run').disabled&&document.querySelector('#source-label').textContent.includes('十五实体')"),'business example preview');
+  await evaluate(c,"document.querySelector('#run').click()");
+  await until(async()=>{if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(await evaluate(c,"document.querySelector('#status').textContent"));return evaluate(c,"document.querySelector('#status').className==='success'");},'selected business plan calculation',60000);
+  await evaluate(c,"document.querySelector('#tab-nodes').click();document.querySelector('#tab-nodes').scrollIntoView({block:'start'});document.querySelector('button[data-node-index]').click()");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#node-table tbody tr').length"),9);
+  await until(()=>evaluate(c,"document.querySelector('#node-detail').textContent.includes('step_id')"),'selected plan member mapping');
+  await snap(c,'10_selected_business_nodes.png');
+  const business=await evaluate(c,"({job:new URLSearchParams(location.search).get('job'),nodeRows:document.querySelectorAll('#node-table tbody tr').length,mapped:document.querySelector('#binding').textContent.includes('已关联成员')})");
+  assert(business.mapped);
   const errors=c.events.filter(e=>e.method==='Runtime.exceptionThrown');assert.deepEqual(errors,[],'No uncaught JS exception');
   const runPosts=c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length;
-  assert.equal(runPosts,options['--fitted-dir']?2:1,'Only explicit valid run starts numerical task');
+  assert.equal(runPosts,options['--fitted-dir']?3:2,'Only explicit valid run starts numerical task');
   const report={status:'passed',method:'isolated_headless_Edge_CDP',base_url:base.href,job_id:first.job,checked_at_utc:new Date().toISOString(),
-    first_run:first,download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
-    checks:['workspace entry','preview without calculation','real subprocess and audit','edge details','fraction switch','path details','joint loss','charts','ZIP and JSON download','dirty result binding','JSON import','explicit target requirement','reload without recomputation','mobile layout','no uncaught JS exceptions'],
+    first_run:first,business_case:business,download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
+    checks:['node rankings and details','node fractions and common populations','mobile node layout','selected business plan and member mapping','workspace entry','preview without calculation','real subprocess and audit','edge details','fraction switch','path details','joint loss','charts','ZIP and JSON download','dirty result binding','JSON import','explicit target requirement','reload without recomputation','mobile layout','no uncaught JS exceptions'],
     limitation:'Native browser and desktop tool runtimes could not initialize; screenshots inspected separately.'};
   await fs.writeFile(path.join(output,'browser_check.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{

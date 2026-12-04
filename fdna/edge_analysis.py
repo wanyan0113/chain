@@ -477,6 +477,7 @@ def combination_analysis(session, single):
 
 
 def analyze(jobs, config, provenance=None):
+    from .node_analysis import analyze_nodes
     if not isinstance(jobs,list) or not jobs:
         raise ModelError('分析须至少登记一个冻结模型')
     if len({j['id'] for j in jobs}) != len(jobs):
@@ -489,13 +490,14 @@ def analyze(jobs, config, provenance=None):
         single = edge_rankings(session)
         paths = path_analysis(session,search)
         joint = combination_analysis(session,single)
+        nodes_analysis = analyze_nodes(session, single['common_baselines'])
         for metric in joint['structures']:
             edge=[metric['feeder'],metric['receiver']]
             metric['enumerated_target_path_coverage']=sum(edge in p['edges'] for p in paths['paths'])
             metric['path_coverage_complete']=paths['search_complete']
         # Include every cached full-state recomputation for independent audit.
         reports.append(dict(id=job['id'], model_snapshot=deepcopy(job), weights=session.weights,
-                            edges=single, paths=paths, combinations=joint,
+                            edges=single, paths=paths, combinations=joint, nodes_analysis=nodes_analysis,
                             states=list(session.cache.values())))
     result = dict(format_version='fdna-edge-analysis-1.0', status='complete', config_snapshot=deepcopy(config),
                   provenance=deepcopy(provenance or {}), jobs=reports, computation=counter,
@@ -505,6 +507,8 @@ def analyze(jobs, config, provenance=None):
                           '局部路径增益只在唯一活动分支的小扰动范围内成立。',
                           '路径联合受损响应不等于路径独占贡献，有限损失不可直接相加。'])
     if any(j['edges']['status']!='rankable' for j in reports):
+        result['status']='not_rankable'
+    if any(j['nodes_analysis']['status']!='rankable' for j in reports):
         result['status']='not_rankable'
     if any(not j['paths']['search_complete'] for j in reports):
         result['path_status']='truncated'

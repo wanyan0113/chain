@@ -36,6 +36,10 @@ def register_simulated_mapping(report):
 
 def bundle_for_network(network, mapping=None):
     model=make_model(network)
+    if mapping is not None:
+        for node in model['nodes']:
+            instance=mapping['capability_instances'][node['id']]
+            node['label']=instance['label']+' / '+instance['subject']
     for e in model['edges']:e.update(alpha=.6,beta=80.)
     roots=sorted(set(network['nodes'])-{e['receiver'] for e in network['edges']})
     targets=sorted(set(network['nodes'])-{e['feeder'] for e in network['edges']})

@@ -116,4 +116,6 @@ observe对应insight（探知）、decide对应coordination（协调）、act对
 [网页操作说明](docs/edge-path-analysis/web.md)：综合工作台新增“瓶颈边与脆弱路径”页签，也可直接访问 `/experiment-lab/edge-analysis`。支持预设案例、模型或冻结拟合报告JSON导入、目标与受损条件设置、独立核验、交互详情和完整报告下载。
 # 主用与备用故障恢复
 
+[整体关键节点排名与实际案例验证](docs/edge-path-analysis/node-analysis.md)：节点输出退化按与边分析一致的目标和权重计算整网损失，支持共同基准、排名稳定性、逐节点响应、独立核验及网页查看。新增十五实体已选三任务计划预设，其FDNA映射与参数明确采用模拟假设。
+
 通用入口已支持基于正常最优网的故障恢复仿真与整网备用方案排序，参见 [故障恢复说明](docs/task-flow/failure-recovery.md)。不涉及真实设备控制。

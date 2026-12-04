@@ -16,7 +16,7 @@ from fdna.workflow_common import make_model, write_bundle
 ROOT=Path(__file__).resolve().parents[1]
 PREFIX='/experiment-lab/edge-analysis'
 MAX_UPLOAD=8*1024*1024
-CHARTS={'ranking':'边损失排名','response':'受损响应曲线','curves':'累计受损曲线','path':'路径证据示意'}
+CHARTS={'ranking':'边损失排名','response':'受损响应曲线','curves':'累计受损曲线','path':'路径证据示意','nodes':'节点损失排名'}
 
 
 def check(ok,message):
@@ -38,10 +38,11 @@ def json_upload(value):
 
 def example(name):
     from .experiment_lab import read
-    check(name in ('diamond','ordered'),'未知能力网示例')
-    if name=='diamond':
-        bundle=read(ROOT/'data/fdna/edge_path_analysis/input.json')
-        config=read(ROOT/'data/fdna/edge_path_analysis/config.json')
+    check(name in ('diamond','ordered','selected'),'未知能力网示例')
+    if name in ('diamond','selected'):
+        folder=ROOT/('data/fdna/edge_path_analysis' if name=='diamond' else 'data/fdna/selected_business_analysis')
+        bundle=read(folder/'input.json')
+        config=read(folder/'config.json')
     else:
         edges=[dict(feeder=a,receiver=b) for a,b in [('O','C1'),('C1','C2'),('C2','F')]]
         model=make_model(dict(id='ordered_four_web',nodes=['O','C1','C2','F'],edges=edges))
@@ -92,7 +93,8 @@ def prepare(payload,require_config=True):
             check(count<=12,'网页每个模型最多选取12个基准，请调整基准策略')
             E=len(j['model']['edges'])
             # A necessary lower bound; the engine enforces the exact shared budget.
-            check((E*(E-1)//2+E)*count<=config['max_evaluations'],'完整双边分析超出重算预算，请减少基准或使用命令行')
+            F=len(config['retained_fractions']);N=len(j['model']['nodes'])
+            check((E*(E-1)//2+E+N*F)*count<=config['max_evaluations'],'节点与完整双边分析超出重算预算，请减少基准或使用命令行')
     return jobs,sha
 
 
@@ -127,6 +129,7 @@ def summarize(report,audit,job_id):
             nodes=[dict(id=n['id'],label=n['label']) for n in source['model']['nodes']],
             edges=[dict(feeder=e['feeder'],receiver=e['receiver']) for e in source['model']['edges']],
             weights=j['weights'],rankings=branches['rankings'],covered_rankings=branches['covered_rankings'],
+            nodes_analysis={k:v for k,v in j.get('nodes_analysis',{}).items() if k!='records'},
             common_baselines=branches['common_baselines'],covered_baselines=branches['covered_baselines'],
             available_baselines=branches['available_baselines'],exclusions=branches['exclusions'],
             binding_frequencies=branches['binding_frequencies'],stability=branches['stability'],
@@ -146,7 +149,7 @@ def summarize(report,audit,job_id):
 def run_job(request,path,phase):
     from .experiment_lab import save
     jobs,sha=prepare(request)
-    phase('按冻结模型重算单边、路径及组合受损')
+    phase('按冻结模型重算节点、单边、路径及组合受损')
     web_files=['edge_analysis_lab.py','edge_analysis_lab.html','edge_analysis_lab.js','edge_analysis_lab.css','app.py','experiment_lab.py']
     web_hashes={name:hashlib.sha256((ROOT/'excel_entry'/name).read_bytes()).hexdigest() for name in web_files}
     report=analyze(jobs,request['config'],dict(**source_provenance(),web_source_sha256=sha,
@@ -176,9 +179,9 @@ def get(path):
     if suffix in static:
         filename,mime=static[suffix]
         return 200,(ROOT/'excel_entry'/filename).read_bytes(),mime
-    match=re.fullmatch(r'/examples/(diamond|ordered)',suffix)
+    match=re.fullmatch(r'/examples/(diamond|ordered|selected)',suffix)
     if match:return 200,json.dumps(example(match[1]),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
-    match=re.fullmatch(r'/jobs/([0-9a-f]{32})/(report\.json|request\.json|bundle\.zip|charts/[1-3]/(?:ranking|response|curves|path)|edge/[0-2]/edge-[0-9a-f]{16}/[0-7]|path/[0-2]/path-[0-9a-f]{16})',suffix)
+    match=re.fullmatch(r'/jobs/([0-9a-f]{32})/(report\.json|request\.json|bundle\.zip|charts/[1-3]/(?:ranking|response|curves|path|nodes)|edge/[0-2]/edge-[0-9a-f]{16}/[0-7]|node/[0-2]/[0-9]+/[0-7]|path/[0-2]/path-[0-9a-f]{16})',suffix)
     if not match:return 404,b'Not found','text/plain'
     job_id,resource=match.groups();root=lab.job_path(job_id)
     check(lab.read(root/'request.json').get('mode')=='edge_analysis','该任务不是能力依赖分析')
@@ -194,7 +197,13 @@ def get(path):
     report=lab.read(root/'report.json');parts=resource.split('/');index=int(parts[1])
     check(index<len(report['jobs']),'未知模型版本')
     j=report['jobs'][index]
-    if parts[0]=='edge':
+    if parts[0]=='node':
+        nodes=sorted(n['id'] for n in j['model_snapshot']['model']['nodes'])
+        position=int(parts[2]);fraction_index=int(parts[3])
+        check(position<len(nodes) and fraction_index<len(report['config_snapshot']['retained_fractions']),'未知能力节点或档位')
+        node=nodes[position];fraction=report['config_snapshot']['retained_fractions'][fraction_index]
+        value=dict(node=node,fraction=fraction,mapping=j['model_snapshot'].get('mapping',{}).get('sidecar',{}).get('capability_instances',{}).get(node),responses=[r for r in j.get('nodes_analysis',{}).get('records',[]) if r['id']==node and r['fraction']==fraction])
+    elif parts[0]=='edge':
         edge=next(((e['feeder'],e['receiver']) for e in j['model_snapshot']['model']['edges'] if edge_id(e['feeder'],e['receiver'])==parts[2]),None)
         check(edge is not None,'未知依赖边')
         fractions=report['config_snapshot']['retained_fractions'];position=int(parts[3])

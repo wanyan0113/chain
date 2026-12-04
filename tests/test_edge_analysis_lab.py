@@ -87,7 +87,7 @@ class EdgeAnalysisWebTests(unittest.TestCase):
             self.assertEqual(result['verification']['status'],'passed')
             self.assertEqual(result['source_sha256'],request['source_sha256'])
             report=lab.read(job/'report.json');self.assertEqual(verify(report)['status'],'passed')
-            for resource in ('report.json','request.json','bundle.zip','charts/1/ranking','charts/1/response','charts/1/curves','charts/1/path'):
+            for resource in ('report.json','request.json','bundle.zip','charts/1/ranking','charts/1/response','charts/1/curves','charts/1/path','charts/1/nodes'):
                 code,body,mime=lab.get(web.PREFIX+'/jobs/'+job.name+'/'+resource)
                 self.assertEqual(code,200);self.assertTrue(body)
                 if resource=='bundle.zip':
@@ -99,6 +99,11 @@ class EdgeAnalysisWebTests(unittest.TestCase):
             path=result['models'][0]['paths'][0]['id']
             detail=json.loads(web.get(web.PREFIX+'/jobs/'+job.name+'/path/0/'+path)[1])
             self.assertTrue(detail['joint']);self.assertTrue(detail['local'])
+            self.assertTrue(result['models'][0]['nodes_analysis']['rankings'])
+            detail=json.loads(web.get(web.PREFIX+'/jobs/'+job.name+'/node/0/0/0')[1])
+            self.assertTrue(detail['responses'])
+            self.assertEqual(detail['fraction'],request['config']['retained_fractions'][0])
+            with self.assertRaisesRegex(ValueError,'未知能力节点'):web.get(web.PREFIX+'/jobs/'+job.name+'/node/0/999/0')
             lab.save(job/'status.json',dict(status='running'))
             with self.assertRaisesRegex(ValueError,'尚未完成'):web.get(web.PREFIX+'/jobs/'+job.name+'/bundle.zip')
 
@@ -122,7 +127,7 @@ class EdgeAnalysisWebTests(unittest.TestCase):
             self.assertFalse((job/'summary.json').exists())
 
     def test_fixed_routes_and_no_traversal(self):
-        for suffix in ('','/app.js','/style.css','/examples/diamond','/examples/ordered'):
+        for suffix in ('','/app.js','/style.css','/examples/diamond','/examples/ordered','/examples/selected'):
             code,body,_=lab.get(web.PREFIX+suffix);self.assertEqual(code,200);self.assertTrue(body)
         for suffix in ('/../../README.md','/jobs/../bundle.zip','/jobs/'+'a'*32+'/charts/1/../report.json','/jobs/'+'a'*32+'/charts/0/ranking'):
             self.assertEqual(web.get(web.PREFIX+suffix)[0],404)
