@@ -1,0 +1,117 @@
+{
+  "format_version": "task-flow-1.0",
+  "request_id": "observatory-1",
+  "catalog_id": "observatory-attribute-v1",
+  "catalog_version": "1.0",
+  "catalog_sha256": "500f78b39a3f1308676febb51d1935364229002ff005f617fbf409e683f402ef",
+  "static_facts": [
+    {
+      "fact": {
+        "predicate": "needs_analysis",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": true
+    },
+    {
+      "fact": {
+        "predicate": "needs_tune",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "needs_audit",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    }
+  ],
+  "initial_state": [
+    {
+      "fact": {
+        "predicate": "observed",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "analyzed",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "decided",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "stable",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "tuned",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "audited",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "value": false
+    }
+  ],
+  "ontology_evidence": [],
+  "goal": {
+    "test": {
+      "fact": {
+        "predicate": "stable",
+        "args": [
+          "North-Rift"
+        ]
+      },
+      "op": "eq",
+      "value": true
+    }
+  },
+  "required_activities": [],
+  "forbidden_conditions": [],
+  "activity_limits": {},
+  "search": {
+    "mode": "first_feasible",
+    "max_length": 7,
+    "max_nodes": 50000,
+    "timeout_ms": 20000
+  },
+  "source_refs": [
+    "observatory-attribute-simulation-v1"
+  ]
+}

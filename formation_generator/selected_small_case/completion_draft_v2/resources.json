@@ -1,0 +1,712 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+  "resources": [
+    {
+      "physical_uid": 33,
+      "label": "感知魔像#33",
+      "manned": true,
+      "nodes": [
+        {
+          "node_id": "R33",
+          "layer": "R",
+          "original_capability_value": 0.798796983055011,
+          "original_type": "感知魔像",
+          "original_position": [
+            135.9,
+            18.4
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Detect"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "observe"
+          ]
+        },
+        {
+          "node_id": "D33",
+          "layer": "D",
+          "original_capability_value": 0.8978780199613884,
+          "original_type": "感知魔像",
+          "original_position": [
+            131.8,
+            107.2
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Coordinate",
+            "urn:small-case-draft:Analyze"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "coordinate",
+            "analyze"
+          ]
+        },
+        {
+          "node_id": "C33",
+          "layer": "C",
+          "original_capability_value": 0.7580854902810247,
+          "original_type": "感知魔像",
+          "original_position": [
+            165.7,
+            43.0
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Relay"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "relay"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-33",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 48,
+      "label": "探知灵体#48",
+      "manned": true,
+      "nodes": [
+        {
+          "node_id": "R48",
+          "layer": "R",
+          "original_capability_value": 0.2357919289089232,
+          "original_type": "探知灵体",
+          "original_position": [
+            36.8,
+            67.5
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Detect"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "observe"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-48",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 122,
+      "label": "传讯灵偶#122",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "C89",
+          "layer": "C",
+          "original_capability_value": 0.5670862651290545,
+          "original_type": "传讯灵偶",
+          "original_position": [
+            177.3,
+            175.0
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Relay"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "relay"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-122",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 131,
+      "label": "传讯灵偶#131",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "C98",
+          "layer": "C",
+          "original_capability_value": 0.5453127047398532,
+          "original_type": "传讯灵偶",
+          "original_position": [
+            9.3,
+            44.6
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Relay"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "relay"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-131",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 156,
+      "label": "御风灵骑#156",
+      "manned": true,
+      "nodes": [
+        {
+          "node_id": "D56",
+          "layer": "D",
+          "original_capability_value": 0.5652510878785714,
+          "original_type": "御风灵骑",
+          "original_position": [
+            49.8,
+            34.2
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Coordinate",
+            "urn:small-case-draft:Analyze"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "coordinate",
+            "analyze"
+          ]
+        },
+        {
+          "node_id": "A23",
+          "layer": "A",
+          "original_capability_value": 0.5597718642755976,
+          "original_type": "御风灵骑",
+          "original_position": [
+            194.9,
+            179.4
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-156",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 201,
+      "label": "御风灵骑#201",
+      "manned": true,
+      "nodes": [
+        {
+          "node_id": "D101",
+          "layer": "D",
+          "original_capability_value": 0.7137304373450548,
+          "original_type": "御风灵骑",
+          "original_position": [
+            47.7,
+            110.1
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Coordinate",
+            "urn:small-case-draft:Analyze"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "coordinate",
+            "analyze"
+          ]
+        },
+        {
+          "node_id": "A68",
+          "layer": "A",
+          "original_capability_value": 0.6307018110104048,
+          "original_type": "御风灵骑",
+          "original_position": [
+            74.9,
+            61.0
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-201",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 232,
+      "label": "御风灵骑#232",
+      "manned": true,
+      "nodes": [
+        {
+          "node_id": "D132",
+          "layer": "D",
+          "original_capability_value": 0.6012612044050772,
+          "original_type": "御风灵骑",
+          "original_position": [
+            26.2,
+            81.5
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Coordinate",
+            "urn:small-case-draft:Analyze"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "coordinate",
+            "analyze"
+          ]
+        },
+        {
+          "node_id": "A99",
+          "layer": "A",
+          "original_capability_value": 0.7690176917293343,
+          "original_type": "御风灵骑",
+          "original_position": [
+            18.1,
+            80.3
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-232",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 254,
+      "label": "浮游探知灵体#254",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "R87",
+          "layer": "R",
+          "original_capability_value": 0.35814487184687366,
+          "original_type": "浮游探知灵体",
+          "original_position": [
+            78.3,
+            135.5
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Detect"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "observe"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-254",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 262,
+      "label": "浮游探知灵体#262",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "R95",
+          "layer": "R",
+          "original_capability_value": 0.5123483544794187,
+          "original_type": "浮游探知灵体",
+          "original_position": [
+            158.7,
+            118.2
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Detect"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "observe"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-262",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 278,
+      "label": "浮游探知灵体#278",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "R111",
+          "layer": "R",
+          "original_capability_value": 0.36728826067052106,
+          "original_type": "浮游探知灵体",
+          "original_position": [
+            135.3,
+            180.7
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Detect"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "observe"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-278",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 345,
+      "label": "探知具现灵偶#345",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "R178",
+          "layer": "R",
+          "original_capability_value": 0.2707801493836656,
+          "original_type": "探知具现灵偶",
+          "original_position": [
+            175.2,
+            118.1
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Detect"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "observe"
+          ]
+        },
+        {
+          "node_id": "A112",
+          "layer": "A",
+          "original_capability_value": 0.2945346687969066,
+          "original_type": "探知具现灵偶",
+          "original_position": [
+            5.3,
+            132.5
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-345",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 367,
+      "label": "探知具现灵偶#367",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "R200",
+          "layer": "R",
+          "original_capability_value": 0.3983239883701568,
+          "original_type": "探知具现灵偶",
+          "original_position": [
+            125.9,
+            135.4
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Detect"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "observe"
+          ]
+        },
+        {
+          "node_id": "A134",
+          "layer": "A",
+          "original_capability_value": 0.2553120388399376,
+          "original_type": "探知具现灵偶",
+          "original_position": [
+            174.9,
+            20.7
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-367",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 453,
+      "label": "巡游法印#453",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "A220",
+          "layer": "A",
+          "original_capability_value": 0.7424361525097557,
+          "original_type": "巡游法印",
+          "original_position": [
+            25.1,
+            198.8
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-453",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 488,
+      "label": "巡游法印#488",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "A255",
+          "layer": "A",
+          "original_capability_value": 0.5650404873034521,
+          "original_type": "巡游法印",
+          "original_position": [
+            74.2,
+            139.4
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-488",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    },
+    {
+      "physical_uid": 489,
+      "label": "巡游法印#489",
+      "manned": false,
+      "nodes": [
+        {
+          "node_id": "A256",
+          "layer": "A",
+          "original_capability_value": 0.8404798177339081,
+          "original_type": "巡游法印",
+          "original_position": [
+            74.3,
+            130.8
+          ],
+          "proposed_capabilities": [
+            "urn:small-case-draft:Manifest"
+          ],
+          "capability_origin": "synthetic_role_mapping; Analyze on D is a simulation assumption, not inferred from caps",
+          "available": true,
+          "capacity": 1,
+          "cooldown_s": 0,
+          "supported_activities": [
+            "act"
+          ]
+        }
+      ],
+      "shared_resource_group": "physical-489",
+      "physical_capacity": 1,
+      "available": true,
+      "consumable": false,
+      "inventory_policy": "not_applicable_nonconsumable",
+      "cooldown_s": 0,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ]
+    }
+  ],
+  "physical_reservation_policy": "Sum of active role reservations per physical UID <= physical_capacity; relay work is included. Same role and overlapping messages must consume declared capacity, not be silently deduplicated. All resources reusable is a simulation assumption."
+}

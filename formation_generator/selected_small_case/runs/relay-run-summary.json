@@ -1,0 +1,516 @@
+{
+  "report": "formation_generator\\selected_small_case\\runs\\relay-optimization-v1\\team_optimization.json",
+  "report_sha256": "e6c831e49c8f1e6dc505f8bb821240789cba4fc364cd5c75068eef8a3954b805",
+  "status": "selected",
+  "weights": {
+    "time": 0.3,
+    "accuracy": 0.3,
+    "cost": 0.4
+  },
+  "network": {
+    "id": "joint-web-1",
+    "chains": [
+      "team-chain-29844c35ee5774a4bb03b843e8049850d1658a5de6f392efa67ce8ae42144388",
+      "team-chain-1355b0f33b9b94a39b72e89d636a4853dd9cf2bc83329ddb00329ca6cb80693a",
+      "team-chain-ebfe94650e9af896529d045b32f32eb275d37276813bee966716cbd2b346d28b"
+    ],
+    "score": 0.6418749986956479,
+    "objective": "mean_of_per_task_normalized_chain_scores",
+    "relations": [
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-29844c35ee5774a4bb03b843e8049850d1658a5de6f392efa67ce8ae42144388",
+          "team-chain-1355b0f33b9b94a39b72e89d636a4853dd9cf2bc83329ddb00329ca6cb80693a"
+        ]
+      },
+      {
+        "kind": "resource_sharing",
+        "chains": [
+          "team-chain-29844c35ee5774a4bb03b843e8049850d1658a5de6f392efa67ce8ae42144388",
+          "team-chain-1355b0f33b9b94a39b72e89d636a4853dd9cf2bc83329ddb00329ca6cb80693a"
+        ],
+        "artifacts": [
+          "C89"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-29844c35ee5774a4bb03b843e8049850d1658a5de6f392efa67ce8ae42144388",
+          "team-chain-ebfe94650e9af896529d045b32f32eb275d37276813bee966716cbd2b346d28b"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-1355b0f33b9b94a39b72e89d636a4853dd9cf2bc83329ddb00329ca6cb80693a",
+          "team-chain-ebfe94650e9af896529d045b32f32eb275d37276813bee966716cbd2b346d28b"
+        ]
+      },
+      {
+        "kind": "resource_sharing",
+        "chains": [
+          "team-chain-1355b0f33b9b94a39b72e89d636a4853dd9cf2bc83329ddb00329ca6cb80693a",
+          "team-chain-ebfe94650e9af896529d045b32f32eb275d37276813bee966716cbd2b346d28b"
+        ],
+        "artifacts": [
+          "C98"
+        ]
+      }
+    ],
+    "makespan_s": 25.78,
+    "cost_per_execution": 19.92,
+    "cost_unit": "sim-credit/use"
+  },
+  "chains": [
+    {
+      "candidate_id": "team-chain-29844c35ee5774a4bb03b843e8049850d1658a5de6f392efa67ce8ae42144388",
+      "task": "job-T14",
+      "members": [
+        [
+          "R33"
+        ],
+        [
+          "D101"
+        ],
+        [
+          "A68"
+        ]
+      ],
+      "metrics": {
+        "time": 20.56,
+        "accuracy": 0.79524,
+        "cost": 6.34,
+        "cost_unit": "sim-credit/use"
+      },
+      "evaluation": {
+        "normalized": {
+          "time": 0.7648902821316614,
+          "accuracy": 0.2532679738562084,
+          "cost": 0.8743169398907105
+        },
+        "score": 0.6551742527526452
+      },
+      "execution": {
+        "schedule": [
+          {
+            "start_s": 0.0,
+            "end_s": 6.0
+          },
+          {
+            "start_s": 6.06,
+            "end_s": 12.56
+          },
+          {
+            "start_s": 12.56,
+            "end_s": 20.56
+          }
+        ],
+        "messages": [
+          {
+            "stage_index": 1,
+            "from_member": "R33",
+            "to_member": "D101",
+            "route": {
+              "via": [
+                "C89"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            },
+            "start_s": 6.0,
+            "end_s": 6.06,
+            "relay_cost": 0.14
+          },
+          {
+            "stage_index": 2,
+            "from_member": "D101",
+            "to_member": "A68",
+            "route": {
+              "via": [],
+              "latency_s": 0,
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            },
+            "start_s": 12.56,
+            "end_s": 12.56,
+            "relay_cost": 0.0
+          }
+        ],
+        "chosen_routes": [
+          [],
+          [
+            {
+              "via": [
+                "C89"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            }
+          ],
+          [
+            {
+              "via": [],
+              "latency_s": 0,
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            }
+          ]
+        ],
+        "timing_policy": "serial_member_timed",
+        "elapsed_s": 20.56,
+        "relay_cost": 0.14
+      }
+    },
+    {
+      "candidate_id": "team-chain-1355b0f33b9b94a39b72e89d636a4853dd9cf2bc83329ddb00329ca6cb80693a",
+      "task": "job-T32",
+      "members": [
+        [
+          "R95"
+        ],
+        [
+          "D33"
+        ],
+        [
+          "A112"
+        ]
+      ],
+      "metrics": {
+        "time": 22.6,
+        "accuracy": 0.83904,
+        "cost": 6.720000000000001,
+        "cost_unit": "sim-credit/use"
+      },
+      "evaluation": {
+        "normalized": {
+          "time": 0.6843971631205672,
+          "accuracy": 0.5699898155482634,
+          "cost": 0.7890625
+        },
+        "score": 0.6919410936006493
+      },
+      "execution": {
+        "schedule": [
+          {
+            "start_s": 0.0,
+            "end_s": 8.0
+          },
+          {
+            "start_s": 8.06,
+            "end_s": 12.56
+          },
+          {
+            "start_s": 12.6,
+            "end_s": 22.6
+          }
+        ],
+        "messages": [
+          {
+            "stage_index": 1,
+            "from_member": "R95",
+            "to_member": "D33",
+            "route": {
+              "via": [
+                "C89"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            },
+            "start_s": 8.0,
+            "end_s": 8.06,
+            "relay_cost": 0.14
+          },
+          {
+            "stage_index": 2,
+            "from_member": "D33",
+            "to_member": "A112",
+            "route": {
+              "via": [
+                "C98"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            },
+            "start_s": 12.56,
+            "end_s": 12.6,
+            "relay_cost": 0.18
+          }
+        ],
+        "chosen_routes": [
+          [],
+          [
+            {
+              "via": [
+                "C89"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            }
+          ],
+          [
+            {
+              "via": [
+                "C98"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            }
+          ]
+        ],
+        "timing_policy": "serial_member_timed",
+        "elapsed_s": 22.6,
+        "relay_cost": 0.32
+      }
+    },
+    {
+      "candidate_id": "team-chain-ebfe94650e9af896529d045b32f32eb275d37276813bee966716cbd2b346d28b",
+      "task": "job-T36",
+      "members": [
+        [
+          "R87"
+        ],
+        [
+          "D132"
+        ],
+        [
+          "A134"
+        ]
+      ],
+      "metrics": {
+        "time": 25.78,
+        "accuracy": 0.82156,
+        "cost": 6.859999999999999,
+        "cost_unit": "sim-credit/use"
+      },
+      "evaluation": {
+        "normalized": {
+          "time": 0.30942622950819665,
+          "accuracy": 0.35294600361070033,
+          "cost": 0.9494949494949497
+        },
+        "score": 0.578509649733649
+      },
+      "execution": {
+        "schedule": [
+          {
+            "start_s": 0.0,
+            "end_s": 7.0
+          },
+          {
+            "start_s": 7.14,
+            "end_s": 14.64
+          },
+          {
+            "start_s": 14.78,
+            "end_s": 25.78
+          }
+        ],
+        "messages": [
+          {
+            "stage_index": 1,
+            "from_member": "R87",
+            "to_member": "D132",
+            "route": {
+              "via": [
+                "C98",
+                "C33"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            },
+            "start_s": 7.0,
+            "end_s": 7.14,
+            "relay_cost": 0.28
+          },
+          {
+            "stage_index": 2,
+            "from_member": "D132",
+            "to_member": "A134",
+            "route": {
+              "via": [
+                "C33",
+                "C98"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            },
+            "start_s": 14.64,
+            "end_s": 14.78,
+            "relay_cost": 0.28
+          }
+        ],
+        "chosen_routes": [
+          [],
+          [
+            {
+              "via": [
+                "C98",
+                "C33"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            }
+          ],
+          [
+            {
+              "via": [
+                "C33",
+                "C98"
+              ],
+              "source_refs": [
+                "small-case-source-relay-v1"
+              ]
+            }
+          ]
+        ],
+        "timing_policy": "serial_member_timed",
+        "elapsed_s": 25.78,
+        "relay_cost": 0.56
+      }
+    }
+  ],
+  "network_search": {
+    "algorithm": "branch_and_bound",
+    "candidate_combinations": 58406040,
+    "counts_scope": "visited_complete_candidates",
+    "evaluated": 249830,
+    "feasible": 1472,
+    "nodes": 434466,
+    "pruned_constraints": 403627,
+    "pruned_bound": 29632,
+    "rejections": [
+      {
+        "code": "CAPACITY",
+        "resource": "A134",
+        "count": 4758
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "A23",
+        "count": 73780
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "A255",
+        "count": 660
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "A99",
+        "count": 48008
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "C33",
+        "count": 26494
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "C89",
+        "count": 89695
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "C98",
+        "count": 61329
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "D101",
+        "count": 216192
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "D132",
+        "count": 269
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "D33",
+        "count": 92224
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "D56",
+        "count": 1020
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "R178",
+        "count": 44816
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "R33",
+        "count": 21204
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "R87",
+        "count": 10750
+      },
+      {
+        "code": "CAPACITY",
+        "resource": "R95",
+        "count": 75500
+      },
+      {
+        "code": "GROUP_CAPACITY",
+        "resource": "physical-156",
+        "count": 88698
+      },
+      {
+        "code": "GROUP_CAPACITY",
+        "resource": "physical-201",
+        "count": 218090
+      },
+      {
+        "code": "GROUP_CAPACITY",
+        "resource": "physical-232",
+        "count": 53777
+      },
+      {
+        "code": "GROUP_CAPACITY",
+        "resource": "physical-33",
+        "count": 269858
+      },
+      {
+        "code": "GROUP_CAPACITY",
+        "resource": "physical-345",
+        "count": 44816
+      },
+      {
+        "code": "GROUP_CAPACITY",
+        "resource": "physical-367",
+        "count": 4758
+      }
+    ],
+    "optimality": "proven",
+    "search_complete": true,
+    "termination_reason": "search_exhausted"
+  },
+  "independent_verification": {
+    "status": "passed",
+    "scope": "metrics_scores_and_resource_feasibility_with_bounded_independent_reference",
+    "reference_complete": false,
+    "reference_combinations": 100000,
+    "reference_feasible": 48,
+    "reference_best_score": 0.5537803738732042,
+    "selected_matches_reference": false,
+    "optimality_verified": false,
+    "production_optimality": "candidate_set_optimum"
+  }
+}

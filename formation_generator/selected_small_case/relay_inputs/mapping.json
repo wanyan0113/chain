@@ -1,0 +1,96 @@
+{
+  "format_version": "task-flow-team-mapping-1.0",
+  "mapping_id": "declared-work-v1",
+  "version": "1.0",
+  "entries": [
+    {
+      "catalog_id": "declared-air",
+      "activity_id": "observe",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "observe",
+      "role": "insight",
+      "min_level": 0,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "declared-air",
+      "activity_id": "decide",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "decide",
+      "role": "coordination",
+      "min_level": 0,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "declared-air",
+      "activity_id": "act",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "act",
+      "role": "manifestation",
+      "min_level": 0,
+      "incoming_relation": "control",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "declared-surface",
+      "activity_id": "observe",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "observe",
+      "role": "insight",
+      "min_level": 0,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "declared-surface",
+      "activity_id": "decide",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "decide",
+      "role": "coordination",
+      "min_level": 0,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "declared-surface",
+      "activity_id": "act",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "act",
+      "role": "manifestation",
+      "min_level": 0,
+      "incoming_relation": "control",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    }
+  ],
+  "communication_model": "directed",
+  "allow_nonadjacent_reuse": false,
+  "evaluation": {
+    "mode": "feasibility_only",
+    "source_refs": [
+      "declared-work-simulation-v1"
+    ]
+  },
+  "source_refs": [
+    "declared-work-simulation-v1"
+  ]
+}

@@ -1,0 +1,207 @@
+@prefix a: <urn:precision-route-attributes:> .
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+a:CommandProcessor a owl:Class ;
+    rdfs:label "CommandProcessor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:Dispatch> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:command_channels ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 4.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:response_latency ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 2.0 ] ) ] ] ) ] .
+
+a:CuedLocator a owl:Class ;
+    rdfs:label "CuedLocator" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:CuedLocate> ;
+            owl:onProperty kw:hasCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:PreciseLocation> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:InsightArtifact [ a owl:Restriction ;
+                        owl:onProperty a:detection_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 30.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:measurement_error ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 0.02 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:field_of_view ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 10.0 ] ) ] ] ) ] .
+
+a:DirectLocator a owl:Class ;
+    rdfs:label "DirectLocator" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:DirectLocate> ;
+            owl:onProperty kw:hasCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:PreciseLocation> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:InsightArtifact [ a owl:Restriction ;
+                        owl:onProperty a:detection_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 60.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:measurement_error ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 0.01 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:max_tracks ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 4.0 ] ) ] ] ) ] .
+
+a:EffectUnit a owl:Class ;
+    rdfs:label "EffectUnit" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:Execute> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ManifestationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:max_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 40.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:resonance ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 5.0 ] ) ] ] ) ] .
+
+a:Ontology a owl:Ontology ;
+    rdfs:label "Ontology" ;
+    owl:versionInfo "1.0" .
+
+a:PrecisionMission a owl:Class ;
+    rdfs:label "PrecisionMission" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:PreciseLocation> ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:Dispatch> ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:Execute> ;
+            owl:onProperty kw:requiresCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ArcaneMission [ a owl:Restriction ;
+                        owl:onProperty kw:hasTarget ;
+                        owl:someValuesFrom a:FixedTarget ] [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty a:needs_precision ] ) ] .
+
+a:ReviewPlanner a owl:Class ;
+    rdfs:label "ReviewPlanner" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:ReviewOrder> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:processing_rate ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 8.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:review_channels ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 2.0 ] ) ] ] ) ] .
+
+a:WideSearcher a owl:Class ;
+    rdfs:label "WideSearcher" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:precision-route-capability:CoarseSearch> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:InsightArtifact [ a owl:Restriction ;
+                        owl:onProperty a:detection_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 50.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:max_tracks ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 8.0 ] ) ] ] ) ] .
+
+a:FixedTarget a owl:Class ;
+    rdfs:label "FixedTarget" ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:Target [ a owl:Restriction ;
+                        owl:hasValue "固定模拟目标"^^xsd:string ;
+                        owl:onProperty kw:targetType ] ) ] .
+
+a:command_channels a owl:DatatypeProperty ;
+    rdfs:label "command_channels" .
+
+a:field_of_view a owl:DatatypeProperty ;
+    rdfs:label "field_of_view" .
+
+a:max_range a owl:DatatypeProperty ;
+    rdfs:label "max_range" .
+
+a:needs_precision a owl:DatatypeProperty ;
+    rdfs:label "needs_precision" .
+
+a:processing_rate a owl:DatatypeProperty ;
+    rdfs:label "processing_rate" .
+
+a:resonance a owl:DatatypeProperty ;
+    rdfs:label "resonance" .
+
+a:response_latency a owl:DatatypeProperty ;
+    rdfs:label "response_latency" .
+
+a:review_channels a owl:DatatypeProperty ;
+    rdfs:label "review_channels" .
+
+<urn:precision-route-capability:CoarseSearch> a kw:InsightCapability,
+        owl:NamedIndividual ;
+    rdfs:label "CoarseSearch" .
+
+<urn:precision-route-capability:CuedLocate> a kw:InsightCapability,
+        owl:NamedIndividual ;
+    rdfs:label "CuedLocate" .
+
+<urn:precision-route-capability:DirectLocate> a kw:InsightCapability,
+        owl:NamedIndividual ;
+    rdfs:label "DirectLocate" .
+
+<urn:precision-route-capability:ReviewOrder> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "ReviewOrder" .
+
+a:max_tracks a owl:DatatypeProperty ;
+    rdfs:label "max_tracks" .
+
+a:measurement_error a owl:DatatypeProperty ;
+    rdfs:label "measurement_error" .
+
+<urn:precision-route-capability:Dispatch> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "Dispatch" .
+
+<urn:precision-route-capability:Execute> a kw:ManifestationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "Execute" .
+
+a:detection_range a owl:DatatypeProperty ;
+    rdfs:label "detection_range" .
+
+<urn:precision-route-capability:PreciseLocation> a kw:InsightCapability,
+        owl:NamedIndividual ;
+    rdfs:label "PreciseLocation" .
+

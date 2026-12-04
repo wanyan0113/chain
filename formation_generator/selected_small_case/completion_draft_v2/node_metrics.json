@@ -1,0 +1,507 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+  "records": [
+    {
+      "physical_uid": 33,
+      "node_id": "R33",
+      "activity": "observe",
+      "member_duration_s": 6.0,
+      "cost": {
+        "value": 1.0,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.88,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 33,
+      "node_id": "D33",
+      "activity": "coordinate",
+      "member_duration_s": 4.5,
+      "cost": {
+        "value": 1.5,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.94,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 33,
+      "node_id": "D33",
+      "activity": "analyze",
+      "member_duration_s": 6.0,
+      "cost": {
+        "value": 1.2,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.93,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 33,
+      "node_id": "C33",
+      "activity": "relay",
+      "member_duration_s": 0.1,
+      "cost": {
+        "value": 0.1,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.97,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic per-message relay latency in seconds"
+    },
+    {
+      "physical_uid": 48,
+      "node_id": "R48",
+      "activity": "observe",
+      "member_duration_s": 11.0,
+      "cost": {
+        "value": 1.1,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.885,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 122,
+      "node_id": "C89",
+      "activity": "relay",
+      "member_duration_s": 0.04,
+      "cost": {
+        "value": 0.14,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.974,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic per-message relay latency in seconds"
+    },
+    {
+      "physical_uid": 131,
+      "node_id": "C98",
+      "activity": "relay",
+      "member_duration_s": 0.06,
+      "cost": {
+        "value": 0.16,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.976,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic per-message relay latency in seconds"
+    },
+    {
+      "physical_uid": 156,
+      "node_id": "D56",
+      "activity": "coordinate",
+      "member_duration_s": 9.0,
+      "cost": {
+        "value": 1.9,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.96,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 156,
+      "node_id": "D56",
+      "activity": "analyze",
+      "member_duration_s": 5.0,
+      "cost": {
+        "value": 1.6,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.95,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 156,
+      "node_id": "A23",
+      "activity": "act",
+      "member_duration_s": 8.5,
+      "cost": {
+        "value": 3.4,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.84,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 201,
+      "node_id": "D101",
+      "activity": "coordinate",
+      "member_duration_s": 8.5,
+      "cost": {
+        "value": 1.5,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.94,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 201,
+      "node_id": "D101",
+      "activity": "analyze",
+      "member_duration_s": 10.0,
+      "cost": {
+        "value": 1.2,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.93,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 201,
+      "node_id": "A68",
+      "activity": "act",
+      "member_duration_s": 8.0,
+      "cost": {
+        "value": 3.0,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.82,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 232,
+      "node_id": "D132",
+      "activity": "coordinate",
+      "member_duration_s": 8.5,
+      "cost": {
+        "value": 1.6,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.945,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 232,
+      "node_id": "D132",
+      "activity": "analyze",
+      "member_duration_s": 10.0,
+      "cost": {
+        "value": 1.3,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.935,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 232,
+      "node_id": "A99",
+      "activity": "act",
+      "member_duration_s": 8.0,
+      "cost": {
+        "value": 3.1,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.825,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 254,
+      "node_id": "R87",
+      "activity": "observe",
+      "member_duration_s": 6.5,
+      "cost": {
+        "value": 1.2,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.89,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 262,
+      "node_id": "R95",
+      "activity": "observe",
+      "member_duration_s": 7.5,
+      "cost": {
+        "value": 1.3,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.895,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 278,
+      "node_id": "R111",
+      "activity": "observe",
+      "member_duration_s": 9.0,
+      "cost": {
+        "value": 1.4,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.9,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 345,
+      "node_id": "R178",
+      "activity": "observe",
+      "member_duration_s": 7.5,
+      "cost": {
+        "value": 1.0,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.88,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 345,
+      "node_id": "A112",
+      "activity": "act",
+      "member_duration_s": 10.0,
+      "cost": {
+        "value": 3.0,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.82,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 367,
+      "node_id": "R200",
+      "activity": "observe",
+      "member_duration_s": 8.5,
+      "cost": {
+        "value": 1.1,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.885,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 367,
+      "node_id": "A134",
+      "activity": "act",
+      "member_duration_s": 11.0,
+      "cost": {
+        "value": 3.1,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.825,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 453,
+      "node_id": "A220",
+      "activity": "act",
+      "member_duration_s": 10.0,
+      "cost": {
+        "value": 3.2,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.83,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 488,
+      "node_id": "A255",
+      "activity": "act",
+      "member_duration_s": 12.0,
+      "cost": {
+        "value": 3.3,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.835,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    },
+    {
+      "physical_uid": 489,
+      "node_id": "A256",
+      "activity": "act",
+      "member_duration_s": 10.5,
+      "cost": {
+        "value": 3.4,
+        "unit": "demo-credit/use"
+      },
+      "quality_factor": 0.84,
+      "quality_semantics": "synthetic_dimensionless_stage_quality_factor; not calibrated success probability",
+      "comparison_scale_id": "small-case-synthetic-quality-v2",
+      "population": "selected-small-case synthetic missions",
+      "origin": "synthetic_simulation",
+      "source_refs": [
+        "sim_v2"
+      ],
+      "time_note": "Synthetic member execution duration; selected group reserves max member time plus explicit fusion time"
+    }
+  ],
+  "scope": "Every supported activity on every retained role node, including all C relays. Unsupported activity-node pairs are inapplicable, not missing.",
+  "source_refs": [
+    "source_subset",
+    "sim_v2"
+  ]
+}

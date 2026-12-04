@@ -1,0 +1,57 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "weights": {
+    "time": 0.3,
+    "accuracy": 0.3,
+    "cost": 0.4
+  },
+  "weight_source_refs": [
+    "img_20",
+    "engineering_v1"
+  ],
+  "aggregation": {
+    "stage_time": "Proposed: max(member_duration_s)+explicit fusion duration; integration with the existing generic time contract is pending.",
+    "stage_cost": "sum(member.cost)+fusion_cost",
+    "stage_quality": "min explicit member quality for contributing members, materialized per complete flow/stage plan",
+    "chain_time": "Elapsed time from declared task start to last stage end, including explicit serial transmissions",
+    "chain_cost": "Activity execution costs plus explicit per-message per-relay costs",
+    "chain_quality": "product(stage_quality); assumed dimensionless factors, not calibrated success probability",
+    "normalization": "Per-task across all flows, min-max; reverse time/cost; constant metric gets 0.5",
+    "network_objective": "Mean selected chain score; retain all candidates until resource-constrained joint selection"
+  },
+  "registry_status": "Proposal only. Formal metric records must use the existing generic input/registry contracts. No dedicated runtime or generated registry is retained.",
+  "source_refs": [
+    "img_10_11",
+    "sim_v2",
+    "engineering_v1"
+  ],
+  "optional_activity_metrics_status": "Analyze metrics supplied for all D nodes as synthetic simulation; activity applicability still depends on task facts.",
+  "schedule_status": "Proposed member-timed serial policy only; no implementation or schedule feasibility claim.",
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+  "node_metrics_file": "node_metrics.json",
+  "team_quality_policy": {
+    "id": "explicit_synthetic_min_member_quality_v2",
+    "scope": "A proposed deterministic simulation policy, not current runtime behavior or image rule. Applies to every task/flow/stage/membership/assignment/hub context.",
+    "member_count": [
+      1,
+      2
+    ],
+    "stage_quality": "min(quality_factor of all contributing members for this activity)",
+    "fusion_duration_s": 0,
+    "fusion_cost": {
+      "value": 0,
+      "unit": "demo-credit/use"
+    },
+    "origin": "synthetic_simulation",
+    "note": "No unsupported redundancy benefit. Additional members may reduce quality or increase cost. This policy must be materialized into complete plan_key records after planning; it is not silently executed by the current team evaluator."
+  },
+  "relay_evaluation_policy": {
+    "proposal": "Include explicitly chosen relay latency and per-message relay cost only under a declared generic evaluation policy; do not automatically multiply relay quality into stage quality.",
+    "implementation_status": "not_integrated_into_existing_generic_entry",
+    "origin": "engineering_assumption"
+  },
+  "cost_unit": "demo-credit/use",
+  "proposed_score_profile": "activity_plus_explicit_relay_time_cost_stage_quality_v2"
+}

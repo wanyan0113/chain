@@ -1,0 +1,558 @@
+{
+  "format_version": "task-flow-1.0",
+  "catalog_id": "precision-routes-v1",
+  "version": "1.0",
+  "objects": {
+    "target": [
+      "Precision-East"
+    ]
+  },
+  "facts": [
+    {
+      "id": "coarse",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "review_ordered",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "precise",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "decided",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "completed",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    }
+  ],
+  "derived_rules": [],
+  "activities": [
+    {
+      "id": "direct_locate",
+      "version": "1.0",
+      "type": "observe",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "coarse",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "precise",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "precise",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:precision-route-capability:DirectLocate",
+        "urn:precision-route-capability:PreciseLocation"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "coarse_search",
+      "version": "1.0",
+      "type": "observe",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "coarse",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "precise",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "coarse",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:precision-route-capability:CoarseSearch"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "order_review",
+      "version": "1.0",
+      "type": "decide",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "coarse",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "precise",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "review_ordered",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "review_ordered",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:precision-route-capability:ReviewOrder"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "cued_review",
+      "version": "1.0",
+      "type": "observe",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "coarse",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "review_ordered",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "precise",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "precise",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:precision-route-capability:CuedLocate",
+        "urn:precision-route-capability:PreciseLocation"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "decide",
+      "version": "1.0",
+      "type": "decide",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "precise",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "decided",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "decided",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:precision-route-capability:Dispatch"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "execute",
+      "version": "1.0",
+      "type": "act",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "precise",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "decided",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "completed",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "completed",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:precision-route-capability:Execute"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "uri": "urn:precision-route-capability:CoarseSearch",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:precision-route-capability:CuedLocate",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:precision-route-capability:DirectLocate",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:precision-route-capability:Dispatch",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:precision-route-capability:Execute",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:precision-route-capability:PreciseLocation",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:precision-route-capability:ReviewOrder",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    }
+  ],
+  "source_refs": [
+    "precision-routes-simulation-v1"
+  ]
+}

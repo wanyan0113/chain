@@ -1,0 +1,96 @@
+{
+  "format_version": "task-flow-design-1.0",
+  "mapping_id": "precision-routes-v1",
+  "version": "1.0",
+  "communication_model": "directed",
+  "allow_nonadjacent_reuse": false,
+  "evaluation": {
+    "mode": "sequential_product_v2",
+    "source_refs": [
+      "TFDO-DESIGN-1.0 explicit raw metric policy"
+    ]
+  },
+  "entries": [
+    {
+      "catalog_id": "precision-routes-v1",
+      "activity_id": "direct_locate",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "observe",
+      "role": "insight",
+      "min_level": 0.8,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "precision-routes-v1",
+      "activity_id": "coarse_search",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "observe",
+      "role": "insight",
+      "min_level": 0.8,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "precision-routes-v1",
+      "activity_id": "order_review",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "decide",
+      "role": "coordination",
+      "min_level": 0.8,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "precision-routes-v1",
+      "activity_id": "cued_review",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "observe",
+      "role": "insight",
+      "min_level": 0.8,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "precision-routes-v1",
+      "activity_id": "decide",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "decide",
+      "role": "coordination",
+      "min_level": 0.8,
+      "incoming_relation": "communication",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "catalog_id": "precision-routes-v1",
+      "activity_id": "execute",
+      "activity_version": "1.0",
+      "target_parameter": "target",
+      "activity": "act",
+      "role": "manifestation",
+      "min_level": 0.8,
+      "incoming_relation": "control",
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    }
+  ],
+  "source_refs": [
+    "precision-routes-simulation-v1"
+  ]
+}

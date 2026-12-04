@@ -1,0 +1,255 @@
+{
+  "format_version": "task-flow-1.0",
+  "catalog_id": "declared-surface",
+  "version": "1.0",
+  "objects": {
+    "target": [
+      "T32"
+    ]
+  },
+  "facts": [
+    {
+      "id": "observed",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "id": "decided",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "id": "completed",
+      "arguments": [
+        "target"
+      ],
+      "kind": "mutable",
+      "type": "boolean",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    }
+  ],
+  "derived_rules": [],
+  "activities": [
+    {
+      "id": "observe",
+      "version": "1.0",
+      "type": "observe",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "observed",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "observed",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:SurfaceObserve"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "id": "decide",
+      "version": "1.0",
+      "type": "decide",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "observed",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "decided",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "decided",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:Dispatch"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "id": "act",
+      "version": "1.0",
+      "type": "act",
+      "parameters": {
+        "target": "target"
+      },
+      "applicable_when": {
+        "all": []
+      },
+      "preconditions": {
+        "all": [
+          {
+            "test": {
+              "fact": {
+                "predicate": "decided",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "test": {
+              "fact": {
+                "predicate": "completed",
+                "args": [
+                  {
+                    "param": "target"
+                  }
+                ]
+              },
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "effects": [
+        {
+          "fact": {
+            "predicate": "completed",
+            "args": [
+              {
+                "param": "target"
+              }
+            ]
+          },
+          "set": {
+            "value": true
+          }
+        }
+      ],
+      "required_capabilities": [
+        "urn:declared-work:demo-v1:SurfaceAct"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "uri": "urn:declared-work:demo-v1:SurfaceObserve",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:declared-work:demo-v1:Dispatch",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    },
+    {
+      "uri": "urn:declared-work:demo-v1:SurfaceAct",
+      "mapping_status": "unmapped",
+      "source_refs": [
+        "declared-work-simulation-v1"
+      ]
+    }
+  ],
+  "source_refs": [
+    "declared-work-simulation-v1"
+  ]
+}

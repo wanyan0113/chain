@@ -1,0 +1,145 @@
+{
+  "origin": "synthetic_assumption",
+  "member_rules": [
+    {
+      "class_uri": "urn:precision-route-attributes:DirectLocator",
+      "role": "InsightArtifact",
+      "conditions": [
+        {
+          "field": "detection_range",
+          "op": "ge",
+          "value": 60,
+          "unit": "demo-range"
+        },
+        {
+          "field": "measurement_error",
+          "op": "le",
+          "value": 0.01,
+          "unit": "1"
+        },
+        {
+          "field": "max_tracks",
+          "op": "ge",
+          "value": 4,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:precision-route-capability:DirectLocate",
+        "urn:precision-route-capability:PreciseLocation"
+      ]
+    },
+    {
+      "class_uri": "urn:precision-route-attributes:WideSearcher",
+      "role": "InsightArtifact",
+      "conditions": [
+        {
+          "field": "detection_range",
+          "op": "ge",
+          "value": 50,
+          "unit": "demo-range"
+        },
+        {
+          "field": "max_tracks",
+          "op": "ge",
+          "value": 8,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:precision-route-capability:CoarseSearch"
+      ]
+    },
+    {
+      "class_uri": "urn:precision-route-attributes:CuedLocator",
+      "role": "InsightArtifact",
+      "conditions": [
+        {
+          "field": "detection_range",
+          "op": "ge",
+          "value": 30,
+          "unit": "demo-range"
+        },
+        {
+          "field": "measurement_error",
+          "op": "le",
+          "value": 0.02,
+          "unit": "1"
+        },
+        {
+          "field": "field_of_view",
+          "op": "le",
+          "value": 10,
+          "unit": "degree"
+        }
+      ],
+      "capabilities": [
+        "urn:precision-route-capability:CuedLocate",
+        "urn:precision-route-capability:PreciseLocation"
+      ]
+    },
+    {
+      "class_uri": "urn:precision-route-attributes:ReviewPlanner",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "processing_rate",
+          "op": "ge",
+          "value": 8,
+          "unit": "demo-info/s"
+        },
+        {
+          "field": "review_channels",
+          "op": "ge",
+          "value": 2,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:precision-route-capability:ReviewOrder"
+      ]
+    },
+    {
+      "class_uri": "urn:precision-route-attributes:CommandProcessor",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "command_channels",
+          "op": "ge",
+          "value": 4,
+          "unit": "1"
+        },
+        {
+          "field": "response_latency",
+          "op": "le",
+          "value": 2,
+          "unit": "s"
+        }
+      ],
+      "capabilities": [
+        "urn:precision-route-capability:Dispatch"
+      ]
+    },
+    {
+      "class_uri": "urn:precision-route-attributes:EffectUnit",
+      "role": "ManifestationArtifact",
+      "conditions": [
+        {
+          "field": "max_range",
+          "op": "ge",
+          "value": 40,
+          "unit": "demo-range"
+        },
+        {
+          "field": "resonance",
+          "op": "ge",
+          "value": 5,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:precision-route-capability:Execute"
+      ]
+    }
+  ]
+}

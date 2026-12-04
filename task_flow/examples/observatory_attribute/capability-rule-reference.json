@@ -1,0 +1,188 @@
+{
+  "origin": "synthetic_assumption",
+  "member_rules": [
+    {
+      "class_uri": "urn:observatory-attributes:WideSensor",
+      "role": "InsightArtifact",
+      "conditions": [
+        {
+          "field": "detection_range",
+          "op": "ge",
+          "value": 40,
+          "unit": "demo-range"
+        },
+        {
+          "field": "max_tracks",
+          "op": "ge",
+          "value": 4,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:arcane-rift-demo:WideSurvey"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:PreciseSensor",
+      "role": "InsightArtifact",
+      "conditions": [
+        {
+          "field": "detection_range",
+          "op": "ge",
+          "value": 20,
+          "unit": "demo-range"
+        },
+        {
+          "field": "measurement_error",
+          "op": "le",
+          "value": 0.02,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:arcane-rift-demo:FineScan"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:AnalysisProcessor",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "processing_rate",
+          "op": "ge",
+          "value": 10,
+          "unit": "demo-info/s"
+        },
+        {
+          "field": "analysis_error",
+          "op": "le",
+          "value": 0.05,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:arcane-rift-demo:ResonanceAnalysis"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:PrecisionProcessor",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "processing_rate",
+          "op": "ge",
+          "value": 10,
+          "unit": "demo-info/s"
+        },
+        {
+          "field": "analysis_error",
+          "op": "le",
+          "value": 0.02,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:arcane-rift-demo:PrimaryChannel"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:FastProcessor",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "processing_rate",
+          "op": "ge",
+          "value": 10,
+          "unit": "demo-info/s"
+        },
+        {
+          "field": "response_latency",
+          "op": "le",
+          "value": 4,
+          "unit": "s"
+        }
+      ],
+      "capabilities": [
+        "urn:arcane-rift-demo:BackupChannel"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:CommandProcessor",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "command_channels",
+          "op": "ge",
+          "value": 2,
+          "unit": "1"
+        },
+        {
+          "field": "response_latency",
+          "op": "le",
+          "value": 2,
+          "unit": "s"
+        }
+      ],
+      "capabilities": [
+        "urn:arcane-rift-demo:Dispatch"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:CalibrationProcessor",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "calibration_resolution",
+          "op": "le",
+          "value": 0.05,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:observatory-semantic-demo:PhaseTune"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:InspectionProcessor",
+      "role": "CoordinationArtifact",
+      "conditions": [
+        {
+          "field": "inspection_channels",
+          "op": "ge",
+          "value": 2,
+          "unit": "1"
+        },
+        {
+          "field": "inspection_error",
+          "op": "le",
+          "value": 0.02,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:observatory-semantic-demo:SafetyAudit"
+      ]
+    },
+    {
+      "class_uri": "urn:observatory-attributes:EffectUnit",
+      "role": "ManifestationArtifact",
+      "conditions": [
+        {
+          "field": "max_range",
+          "op": "ge",
+          "value": 20,
+          "unit": "demo-range"
+        },
+        {
+          "field": "resonance",
+          "op": "ge",
+          "value": 5,
+          "unit": "1"
+        }
+      ],
+      "capabilities": [
+        "urn:arcane-rift-demo:Stabilize"
+      ]
+    }
+  ]
+}

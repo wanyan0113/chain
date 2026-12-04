@@ -1,0 +1,165 @@
+{
+  "format_version": "declared-work-run-summary-1.0",
+  "run_date": "2026-11-29",
+  "execution": "completed_normal_pipeline",
+  "new_data_added": false,
+  "code_changes": [
+    "task_flow/contracts.py",
+    "task_flow/team_optimization.py"
+  ],
+  "tests": {
+    "count": 88,
+    "status": "passed"
+  },
+  "ontology": [
+    {
+      "task": "job-T14",
+      "status": "passed"
+    },
+    {
+      "task": "job-T32",
+      "status": "passed"
+    },
+    {
+      "task": "job-T36",
+      "status": "passed"
+    }
+  ],
+  "candidate_counts": {
+    "job-T14": 56,
+    "job-T32": 60,
+    "job-T36": 28
+  },
+  "feasible_networks": 5118,
+  "candidate_search_complete": true,
+  "network_search_complete": true,
+  "selected": [
+    {
+      "task": "job-T14",
+      "candidate_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "stages": [
+        {
+          "activity": "observe",
+          "member": "R95"
+        },
+        {
+          "activity": "decide",
+          "member": "D101"
+        },
+        {
+          "activity": "act",
+          "member": "A68"
+        }
+      ],
+      "metrics": {
+        "time": 22.5,
+        "accuracy": 0.8037,
+        "cost": 6.3,
+        "cost_unit": "sim-credit/use"
+      },
+      "score": 0.5810620915032678
+    },
+    {
+      "task": "job-T32",
+      "candidate_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "stages": [
+        {
+          "activity": "observe",
+          "member": "R33"
+        },
+        {
+          "activity": "decide",
+          "member": "D33"
+        },
+        {
+          "activity": "act",
+          "member": "A112"
+        }
+      ],
+      "metrics": {
+        "time": 20.5,
+        "accuracy": 0.830208,
+        "cost": 6.3,
+        "cost_unit": "sim-credit/use"
+      },
+      "score": 0.7181454770881146
+    },
+    {
+      "task": "job-T36",
+      "candidate_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+      "stages": [
+        {
+          "activity": "observe",
+          "member": "R87"
+        },
+        {
+          "activity": "decide",
+          "member": "D132"
+        },
+        {
+          "activity": "act",
+          "member": "A134"
+        }
+      ],
+      "metrics": {
+        "time": 25.5,
+        "accuracy": 0.82156,
+        "cost": 6.3,
+        "cost_unit": "sim-credit/use"
+      },
+      "score": 0.579568011609526
+    }
+  ],
+  "network": {
+    "id": "joint-web-1",
+    "chains": [
+      "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+    ],
+    "score": 0.6262585267336361,
+    "objective": "mean_of_per_task_normalized_chain_scores",
+    "relations": [
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+        ]
+      }
+    ],
+    "makespan_s": 25.5,
+    "cost_per_execution": 18.9,
+    "cost_unit": "sim-credit/use"
+  },
+  "independent_verification": {
+    "status": "passed",
+    "scope": "metrics_scores_and_resource_feasibility_with_bounded_independent_reference",
+    "reference_complete": true,
+    "reference_combinations": 94080,
+    "reference_feasible": 5118,
+    "reference_best_score": 0.6262585267336361,
+    "selected_matches_reference": true,
+    "optimality_verified": true,
+    "production_optimality": "candidate_set_optimum"
+  },
+  "scope": "declared synthetic input and generated candidate set; no device execution or fault event",
+  "report_hashes": {
+    "formation_generator/selected_small_case/runs/declared-work-feasibility-v1/team_report.json": "0028c7f3de91867fce05152c1acf10b2c6b902bf70847226678e5a86934f8bad",
+    "formation_generator/selected_small_case/runs/declared-work-optimization-v1/team_optimization.json": "7b67eda01ad50011fe0c4599b3371770076962cdad30e0f4099accc8443f518a"
+  }
+}

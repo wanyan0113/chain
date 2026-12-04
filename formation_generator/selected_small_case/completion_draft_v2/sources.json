@@ -1,0 +1,75 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "sources": {
+    "source_subset": {
+      "kind": "original_data",
+      "path": "../network_n15_t3_seed770000.json"
+    },
+    "img_1_6": {
+      "kind": "image_reference",
+      "files": [
+        "联想截图_20261027150715.png",
+        "联想截图_20261027150727.png",
+        "联想截图_20261027150738.png",
+        "联想截图_20261027150745.png",
+        "联想截图_20261027150754.png",
+        "联想截图_20261027150801.png"
+      ],
+      "supports": "Reference images only; optional rules and evaluation structure, not mandatory task sequence or transferred numeric values."
+    },
+    "img_9": {
+      "kind": "image_reference",
+      "supports": "Reference images only; optional rules and evaluation structure, not mandatory task sequence or transferred numeric values.",
+      "files": [
+        "联想截图_20261027150830.png"
+      ]
+    },
+    "img_10_11": {
+      "kind": "image_reference",
+      "files": [
+        "联想截图_20261027150837.png",
+        "联想截图_20261027150849.png"
+      ],
+      "supports": "Reference images only; optional rules and evaluation structure, not mandatory task sequence or transferred numeric values."
+    },
+    "img_18_19": {
+      "kind": "image_reference",
+      "files": [
+        "联想截图_20261027151000.png",
+        "联想截图_20261027151006.png"
+      ],
+      "supports": "Reference images only; optional rules and evaluation structure, not mandatory task sequence or transferred numeric values."
+    },
+    "img_20": {
+      "kind": "image_reference",
+      "supports": "Reference images only; optional rules and evaluation structure, not mandatory task sequence or transferred numeric values.",
+      "files": [
+        "联想截图_20261027151015.png"
+      ]
+    },
+    "sim_v1": {
+      "kind": "synthetic_simulation",
+      "description": "Earlier draft assumptions, superseded by sim_v2 where inconsistent; engineering proposals are not image-derived facts."
+    },
+    "engineering_v1": {
+      "kind": "expert_assumption",
+      "description": "Earlier draft assumptions, superseded by sim_v2 where inconsistent; engineering proposals are not image-derived facts."
+    },
+    "sim_v2": {
+      "kind": "synthetic_simulation",
+      "description": "Synthetic heterogeneous member durations, reusable capacities, costs and quality factors, minimum-member team quality, baseline task requirements and deterministic serial member/route timing. Not measured."
+    },
+    "kc_model_source": {
+      "kind": "code_reference",
+      "path": "../../kc/model.py",
+      "symbols": [
+        "LayeredNetwork._dist_full",
+        "LayeredNetwork.relays"
+      ],
+      "supports": "same physical d1, shared relay d2, two relay d3 and connected C backbone assumption"
+    }
+  },
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94"
+}

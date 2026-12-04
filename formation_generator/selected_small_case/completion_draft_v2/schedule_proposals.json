@@ -1,0 +1,55 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+  "templates": [
+    {
+      "id": "baseline_three_stage",
+      "applicable_when": {
+        "requires_separate_analysis": false
+      },
+      "illustrative_activities": [
+        "observe",
+        "coordinate",
+        "act"
+      ]
+    },
+    {
+      "id": "optional_analysis_four_stage",
+      "applicable_when": {
+        "requires_separate_analysis": true
+      },
+      "illustrative_activities": [
+        "observe",
+        "analyze",
+        "coordinate",
+        "act"
+      ]
+    }
+  ],
+  "task_start_s": {
+    "T14": 0,
+    "T32": 0,
+    "T36": 0
+  },
+  "origin": "synthetic_simulation",
+  "relay_reservation_policy": "Every selected endpoint and C role reserves the actual whole message interval plus its cooldown. Different roles sharing a UID can conflict. No unmodeled direct interunit links.",
+  "communication_schedule_status": "Proposed timing semantics only; no communication schedule generated or verified.",
+  "source_refs": [
+    "sim_v2"
+  ],
+  "policy": {
+    "id": "member_timed_serial_v2",
+    "origin": "synthetic_simulation",
+    "task_start": "Declared task_start_s, unchanged across alternatives. No free start-time scheduling.",
+    "stage_order": "Logical planner output, not a fixed sequence imposed by the timing adapter.",
+    "message_order": "Previous hub to current hub first, then current non-hub members to hub in node-id order. Each message serial, no queue-delay guessing.",
+    "message_duration": "sum(selected C relay member_duration_s), exact milliseconds; same-physical local transfer has zero modeled latency.",
+    "stage_duration": "max(selected member_duration_s)+explicit fusion time",
+    "resource_occupancy": "Reserve real endpoint and relay nodes per message, then all group members for full stage interval; apply cooldown and shared physical UID capacity.",
+    "local_transfer": "Same-physical transfer has zero modeled duration and no separate relay reservation. No simultaneous activity or relay use is granted.",
+    "scope": "Deterministic earliest serial construction for a chosen flow/group/route, not an optimized schedule or arbitrary parallel activity DAG.",
+    "implementation_status": "proposal_only_not_integrated"
+  }
+}

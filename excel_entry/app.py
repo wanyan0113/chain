@@ -158,6 +158,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == '/experiment-lab' or path.startswith('/experiment-lab/'):
+            from . import experiment_lab
+            try:
+                status, content, mime = experiment_lab.get(path)
+                return self.send(status, content, mime)
+            except (ValueError, OSError, KeyError) as exc:
+                return self.send(400, json.dumps({'error': str(exc)}, ensure_ascii=False).encode(), 'application/json; charset=utf-8')
         embedded = parse_qs(urlsplit(self.path).query).get('embedded') == ['1']
         def page(content):
             if embedded:
@@ -231,6 +238,16 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Host') != expected_origin.removeprefix('http://') or (origin and origin != expected_origin):
             return self.send(403, b'Forbidden', 'text/plain')
         path = urlsplit(self.path).path
+        if path == '/experiment-lab/api/run':
+            from . import experiment_lab
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 0 < size <= 16384:
+                    raise ValueError('实验参数大小无效')
+                payload = json.loads(self.rfile.read(size))
+                return self.send(202, json.dumps(experiment_lab.start(payload), ensure_ascii=False).encode(), 'application/json; charset=utf-8')
+            except (ValueError, OSError, KeyError) as exc:
+                return self.send(400, json.dumps({'error': str(exc)}, ensure_ascii=False).encode(), 'application/json; charset=utf-8')
         if path=='/fdna-results/recheck':
             try:
                 size=int(self.headers.get('Content-Length','0'))

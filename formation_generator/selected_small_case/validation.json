@@ -1,0 +1,120 @@
+{
+  "targets": 3,
+  "tasks": 9,
+  "units": 15,
+  "shapes": {
+    "recon": [
+      3,
+      7
+    ],
+    "cmd": [
+      8,
+      4
+    ],
+    "strike": [
+      3,
+      8
+    ],
+    "comm": [
+      19,
+      3
+    ]
+  },
+  "witness_rings": [
+    {
+      "target": "T14",
+      "R": "R33",
+      "D": "D33",
+      "A": "A99",
+      "resource_valid_ring_count": 35
+    },
+    {
+      "target": "T32",
+      "R": "R87",
+      "D": "D33",
+      "A": "A112",
+      "resource_valid_ring_count": 33
+    },
+    {
+      "target": "T36",
+      "R": "R33",
+      "D": "D33",
+      "A": "A23",
+      "resource_valid_ring_count": 28
+    }
+  ],
+  "witness_plan": {
+    "M": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "nodes": [
+      [
+        "R33"
+      ],
+      [
+        "D33"
+      ],
+      [
+        "A99"
+      ],
+      [
+        "R87"
+      ],
+      [
+        "D33"
+      ],
+      [
+        "A112"
+      ],
+      [
+        "R33"
+      ],
+      [
+        "D33"
+      ],
+      [
+        "A23"
+      ]
+    ],
+    "res": [
+      [
+        136.36
+      ],
+      [
+        59.25081004019652
+      ],
+      [
+        66.64
+      ],
+      [
+        43.61
+      ],
+      [
+        46.465108926259376
+      ],
+      [
+        42.77
+      ],
+      [
+        58.52
+      ],
+      [
+        18.866705302273104
+      ],
+      [
+        93.52
+      ]
+    ]
+  },
+  "kc_violations": [],
+  "strict_retained_relay_check": true,
+  "scope": "Feasible under existing kc.chain constraints only; not design/task_flow integration or schedule/capacity validation."
+}

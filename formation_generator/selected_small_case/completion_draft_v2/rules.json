@@ -1,0 +1,128 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "rules": [
+    {
+      "id": "coverage_R",
+      "predicate": "recon[target,R] > 0",
+      "source_refs": [
+        "source_subset"
+      ],
+      "implementation_status": "proposed",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": true
+    },
+    {
+      "id": "coverage_A",
+      "predicate": "strike[target,A] > 0",
+      "source_refs": [
+        "source_subset"
+      ],
+      "implementation_status": "proposed",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": true
+    },
+    {
+      "id": "control",
+      "predicate": "cmd[A,D] > 0 means D controls A, never reverse",
+      "source_refs": [
+        "source_subset"
+      ],
+      "implementation_status": "proposed",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": true
+    },
+    {
+      "id": "relay",
+      "predicate": "Use connections.json route alternatives: same physical unit d=1; common C d=2; distinct C pair d=3 only under the explicitly inherited connected-backbone assumption. Missing C incidence cannot fall back to reachable. Select actual relay roles and reserve capacity.",
+      "source_refs": [
+        "source_subset",
+        "engineering_v1"
+      ],
+      "implementation_status": "proposal_requires_generic_support",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": true
+    },
+    {
+      "id": "team_capability",
+      "predicate": "Union covers every capability; 1..2 distinct role nodes AND distinct physical UIDs within a stage. Every observing contributor must cover the target; every acting contributor must cover the target. No sum(caps) inference.",
+      "source_refs": [
+        "engineering_v1"
+      ],
+      "implementation_status": "proposed",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": true
+    },
+    {
+      "id": "team_internal",
+      "predicate": "Every non-hub member has a selected path to hub; previous hub has selected path to next hub. For coordination->manifestation every contributing controller must have cmd[A,D]>0 to every executor; communication cannot replace control. Analysis->coordination requires communication, not D->A control.",
+      "source_refs": [
+        "engineering_v1"
+      ],
+      "implementation_status": "proposal_requires_generic_support",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": true
+    },
+    {
+      "id": "physical_resource",
+      "predicate": "Integer-millisecond [start,end+cooldown) reservations checked per node and physical UID; relay endpoints and selected C nodes count. Same-physical zero-latency handoff does not grant overlapping role execution.",
+      "source_refs": [
+        "engineering_v1"
+      ],
+      "implementation_status": "proposal_requires_generic_support",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": true
+    },
+    {
+      "id": "image_observe",
+      "predicate": "Supported target type includes target_type AND observation_range > target_distance",
+      "source_refs": [
+        "img_18_19"
+      ],
+      "implementation_status": "blocked_missing_physical_fields",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": false
+    },
+    {
+      "id": "image_act",
+      "predicate": "Supported type AND min_range < distance < max_range AND effect > impedance AND speed_limit > target_speed AND min_height < target_height < max_height AND min_launch_height < platform_height < max_launch_height",
+      "source_refs": [
+        "img_18_19"
+      ],
+      "implementation_status": "blocked_missing_physical_fields",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": false
+    },
+    {
+      "id": "image_communication",
+      "predicate": "Communication relation AND spatial_distance < communication_range, with consistent explicit units.",
+      "source_refs": [
+        "img_9",
+        "img_18_19"
+      ],
+      "implementation_status": "blocked_missing_units_and_ranges",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": false
+    },
+    {
+      "id": "image_parallel_load",
+      "predicate": "Concurrent shared observer covers all targets AND max_marks > sum(target_count); shared controller max_targets > sum(target_count); declared disposable resource cannot be reused across the plan.",
+      "source_refs": [
+        "img_18_19"
+      ],
+      "implementation_status": "team_mode_extension_required",
+      "unknown_policy": "Missing required facts remain unknown and block relevant optimality claims.",
+      "enabled_in_draft": false
+    }
+  ],
+  "active_profile": "original_matrix_topology_plus_explicit_synthetic_stage_metrics; physical image constraints inactive",
+  "excluded_inferences": [
+    "No coordinate-to-km conversion",
+    "No caps-to-quality conversion",
+    "No copying image case numerical parameters",
+    "No automatic repair of contradictory image ranges",
+    "No assertion of image physical or Table10 compliance when inactive"
+  ],
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94"
+}

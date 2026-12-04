@@ -1,0 +1,31 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+  "data_ready_scope": "All retained role nodes have synthetic supported-activity metrics and explicit topology/route alternatives. Not a runtime-ready or physically validated case.",
+  "runtime_ready": false,
+  "blockers": [
+    {
+      "id": "generic_input_contract",
+      "kind": "data_integration",
+      "detail": "Map draft data to the existing jobs/catalog/request/scene/mapping/config and metric contracts. No separate entry point per case."
+    },
+    {
+      "id": "generic_capability_gaps",
+      "kind": "shared_implementation_if_needed",
+      "detail": "Any missing routed communication or variable-member timing support must be implemented as a reusable capability in common modules, with compatibility and verification; not special-case logic."
+    },
+    {
+      "id": "runtime_validation",
+      "kind": "not_run",
+      "detail": "No ontology, planning, chain/network search or optimization has been run on this completed draft."
+    },
+    {
+      "id": "domain_validation",
+      "kind": "domain_data",
+      "detail": "Synthetic values and proposed quality/timing policies remain unvalidated; optional physical and Table10 rules are not certified."
+    }
+  ],
+  "integration_status": "Data-only review draft. Use the original generic entries and contracts; no case-specific execution code is retained."
+}

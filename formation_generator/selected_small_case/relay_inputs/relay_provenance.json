@@ -1,0 +1,1522 @@
+{
+  "format_version": "small-case-relay-input-1.0",
+  "origin": "source_topology_and_declared_simulation",
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+  "incidence": {
+    "R33": [
+      "C33",
+      "C89",
+      "C98"
+    ],
+    "R48": [
+      "C98"
+    ],
+    "R87": [
+      "C98"
+    ],
+    "R95": [
+      "C33",
+      "C89",
+      "C98"
+    ],
+    "R111": [
+      "C98"
+    ],
+    "R178": [
+      "C33",
+      "C89",
+      "C98"
+    ],
+    "R200": [
+      "C33",
+      "C89"
+    ],
+    "D33": [
+      "C89",
+      "C98"
+    ],
+    "D56": [
+      "C33"
+    ],
+    "D101": [
+      "C33",
+      "C89"
+    ],
+    "D132": [
+      "C33"
+    ],
+    "A23": [
+      "C33",
+      "C89",
+      "C98"
+    ],
+    "A68": [
+      "C33",
+      "C98"
+    ],
+    "A99": [
+      "C89",
+      "C98"
+    ],
+    "A112": [
+      "C98"
+    ],
+    "A134": [
+      "C98"
+    ],
+    "A220": [
+      "C89"
+    ],
+    "A255": [
+      "C89"
+    ],
+    "A256": [
+      "C89"
+    ]
+  },
+  "backbone": {
+    "all_C_pairs_connected": true,
+    "source": "inherited source kc backbone assumption; not measured from comm matrix"
+  },
+  "relay_metrics": [
+    {
+      "artifact": "C33",
+      "duration_s": 0.1,
+      "cost": {
+        "value": 0.1,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "small-case-source-relay-v1"
+      ]
+    },
+    {
+      "artifact": "C89",
+      "duration_s": 0.06,
+      "cost": {
+        "value": 0.14,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "small-case-source-relay-v1"
+      ]
+    },
+    {
+      "artifact": "C98",
+      "duration_s": 0.04,
+      "cost": {
+        "value": 0.18,
+        "unit": "sim-credit/use"
+      },
+      "source_refs": [
+        "small-case-source-relay-v1"
+      ]
+    }
+  ],
+  "excluded_alias_paths": [
+    {
+      "left": "R33",
+      "right": "R48",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R87",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R95",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R95",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R95",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R95",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R95",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R111",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R178",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R178",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R178",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R178",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R178",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R200",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R200",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R200",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "R200",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D33",
+      "via": [
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D33",
+      "via": [
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D33",
+      "via": [
+        "C89",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D33",
+      "via": [
+        "C98",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D56",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D56",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D56",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D101",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D101",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D101",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D101",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D132",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D132",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "D132",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A23",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A23",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A23",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A23",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A23",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A68",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A68",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A68",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A68",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A99",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A99",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A112",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A134",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A220",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A255",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R33",
+      "right": "A256",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R48",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R87",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R95",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R95",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R95",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R95",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R95",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R95",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R95",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R111",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "A112",
+      "via": [
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "A112",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R178",
+      "right": "A112",
+      "via": [
+        "C89",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "A134",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "R200",
+      "right": "A134",
+      "via": [
+        "C89",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R33",
+      "via": [
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R33",
+      "via": [
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R95",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R95",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R178",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R178",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R200",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "R200",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "D56",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "D56",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "D101",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "D101",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "D132",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "D132",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "A23",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "A23",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "A68",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D33",
+      "right": "A68",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "A23",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "A23",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D56",
+      "right": "A23",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "A68",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "A68",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "A68",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D101",
+      "right": "A68",
+      "via": [
+        "C89",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D132",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D132",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D132",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D132",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D132",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D132",
+      "right": "A99",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "D132",
+      "right": "A99",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "D56",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "D56",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A23",
+      "right": "D56",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "R33",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "R33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "D33",
+      "via": [
+        "C33",
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "D101",
+      "via": [
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "D101",
+      "via": [
+        "C33",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "D101",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A68",
+      "right": "D101",
+      "via": [
+        "C98",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A99",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A99",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A99",
+      "right": "D132",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A99",
+      "right": "D132",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A112",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A112",
+      "right": "R178",
+      "via": [
+        "C98"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A112",
+      "right": "R178",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A112",
+      "right": "R178",
+      "via": [
+        "C98",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A134",
+      "right": "R33",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A134",
+      "right": "R200",
+      "via": [
+        "C98",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A134",
+      "right": "R200",
+      "via": [
+        "C98",
+        "C89"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A220",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A255",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    },
+    {
+      "left": "A256",
+      "right": "R33",
+      "via": [
+        "C89",
+        "C33"
+      ],
+      "reason": "physical_alias_capacity_conflict"
+    }
+  ],
+  "paths": 812,
+  "pairs": 342,
+  "quality_policy": "relay has no activity output quality; add time and per-message cost, not a quality multiplier",
+  "preliminary_network_sampling": {
+    "network_nodes": 100,
+    "networks": 1,
+    "scope": "not exhaustive; scored optimizer searches all generated candidates"
+  }
+}

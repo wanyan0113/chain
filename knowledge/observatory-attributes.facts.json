@@ -1,0 +1,181 @@
+{
+  "mappings": [
+    {
+      "id": "detection_range",
+      "kind": "artifact",
+      "field": "detection_range",
+      "property": "urn:observatory-attributes:detection_range",
+      "datatype": "decimal",
+      "unit": "demo-range",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "measurement_error",
+      "kind": "artifact",
+      "field": "measurement_error",
+      "property": "urn:observatory-attributes:measurement_error",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "max_tracks",
+      "kind": "artifact",
+      "field": "max_tracks",
+      "property": "urn:observatory-attributes:max_tracks",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "processing_rate",
+      "kind": "artifact",
+      "field": "processing_rate",
+      "property": "urn:observatory-attributes:processing_rate",
+      "datatype": "decimal",
+      "unit": "demo-info/s",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "analysis_error",
+      "kind": "artifact",
+      "field": "analysis_error",
+      "property": "urn:observatory-attributes:analysis_error",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "response_latency",
+      "kind": "artifact",
+      "field": "response_latency",
+      "property": "urn:observatory-attributes:response_latency",
+      "datatype": "decimal",
+      "unit": "s",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "command_channels",
+      "kind": "artifact",
+      "field": "command_channels",
+      "property": "urn:observatory-attributes:command_channels",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "calibration_resolution",
+      "kind": "artifact",
+      "field": "calibration_resolution",
+      "property": "urn:observatory-attributes:calibration_resolution",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "inspection_channels",
+      "kind": "artifact",
+      "field": "inspection_channels",
+      "property": "urn:observatory-attributes:inspection_channels",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "inspection_error",
+      "kind": "artifact",
+      "field": "inspection_error",
+      "property": "urn:observatory-attributes:inspection_error",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "max_range",
+      "kind": "artifact",
+      "field": "max_range",
+      "property": "urn:observatory-attributes:max_range",
+      "datatype": "decimal",
+      "unit": "demo-range",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "resonance",
+      "kind": "artifact",
+      "field": "resonance",
+      "property": "urn:observatory-attributes:resonance",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "needs_analysis",
+      "kind": "task",
+      "field": "needs_analysis",
+      "property": "urn:observatory-attributes:needs_analysis",
+      "datatype": "boolean",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "needs_tune",
+      "kind": "task",
+      "field": "needs_tune",
+      "property": "urn:observatory-attributes:needs_tune",
+      "datatype": "boolean",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    },
+    {
+      "id": "needs_audit",
+      "kind": "task",
+      "field": "needs_audit",
+      "property": "urn:observatory-attributes:needs_audit",
+      "datatype": "boolean",
+      "required": true,
+      "source_refs": [
+        "observatory-attribute-simulation-v1"
+      ]
+    }
+  ]
+}

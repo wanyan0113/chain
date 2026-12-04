@@ -1,0 +1,285 @@
+@prefix a: <urn:observatory-attributes:> .
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+a:AnalysisMission a owl:Class ;
+    rdfs:label "AnalysisMission" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:ResonanceAnalysis> ;
+            owl:onProperty kw:requiresCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( a:StabilizationMission [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty a:needs_analysis ] ) ] .
+
+a:AnalysisProcessor a owl:Class ;
+    rdfs:label "AnalysisProcessor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:ResonanceAnalysis> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:processing_rate ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 10.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:analysis_error ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 0.05 ] ) ] ] ) ] .
+
+a:CalibrationMission a owl:Class ;
+    rdfs:label "CalibrationMission" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:observatory-semantic-demo:PhaseTune> ;
+            owl:onProperty kw:requiresCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( a:StabilizationMission [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty a:needs_tune ] ) ] .
+
+a:CalibrationProcessor a owl:Class ;
+    rdfs:label "CalibrationProcessor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:observatory-semantic-demo:PhaseTune> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:calibration_resolution ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 0.05 ] ) ] ] ) ] .
+
+a:CommandProcessor a owl:Class ;
+    rdfs:label "CommandProcessor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:Dispatch> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:command_channels ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 2.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:response_latency ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 2.0 ] ) ] ] ) ] .
+
+a:EffectUnit a owl:Class ;
+    rdfs:label "EffectUnit" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:Stabilize> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ManifestationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:max_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 20.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:resonance ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 5.0 ] ) ] ] ) ] .
+
+a:FastProcessor a owl:Class ;
+    rdfs:label "FastProcessor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:BackupChannel> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:processing_rate ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 10.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:response_latency ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 4.0 ] ) ] ] ) ] .
+
+a:InspectionMission a owl:Class ;
+    rdfs:label "InspectionMission" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:observatory-semantic-demo:SafetyAudit> ;
+            owl:onProperty kw:requiresCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( a:StabilizationMission [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty a:needs_audit ] ) ] .
+
+a:InspectionProcessor a owl:Class ;
+    rdfs:label "InspectionProcessor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:observatory-semantic-demo:SafetyAudit> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:inspection_channels ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 2.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:inspection_error ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 0.02 ] ) ] ] ) ] .
+
+a:Ontology a owl:Ontology ;
+    rdfs:label "Ontology" ;
+    owl:versionInfo "1.0" .
+
+a:PreciseSensor a owl:Class ;
+    rdfs:label "PreciseSensor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:FineScan> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:InsightArtifact [ a owl:Restriction ;
+                        owl:onProperty a:detection_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 20.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:measurement_error ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 0.02 ] ) ] ] ) ] .
+
+a:PrecisionProcessor a owl:Class ;
+    rdfs:label "PrecisionProcessor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:PrimaryChannel> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:onProperty a:processing_rate ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 10.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:analysis_error ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:maxInclusive 0.02 ] ) ] ] ) ] .
+
+a:WideSensor a owl:Class ;
+    rdfs:label "WideSensor" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:WideSurvey> ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:InsightArtifact [ a owl:Restriction ;
+                        owl:onProperty a:detection_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 40.0 ] ) ] ] [ a owl:Restriction ;
+                        owl:onProperty a:max_tracks ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minInclusive 4.0 ] ) ] ] ) ] .
+
+<urn:arcane-rift-demo:BackupChannel> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "BackupChannel" .
+
+<urn:arcane-rift-demo:FineScan> a kw:InsightCapability,
+        owl:NamedIndividual ;
+    rdfs:label "FineScan" .
+
+<urn:arcane-rift-demo:PrimaryChannel> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "PrimaryChannel" .
+
+a:RiftTarget a owl:Class ;
+    rdfs:label "RiftTarget" ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:Target [ a owl:Restriction ;
+                        owl:hasValue "裂隙"^^xsd:string ;
+                        owl:onProperty kw:targetType ] ) ] .
+
+a:calibration_resolution a owl:DatatypeProperty ;
+    rdfs:label "calibration_resolution" .
+
+a:command_channels a owl:DatatypeProperty ;
+    rdfs:label "command_channels" .
+
+a:inspection_channels a owl:DatatypeProperty ;
+    rdfs:label "inspection_channels" .
+
+a:inspection_error a owl:DatatypeProperty ;
+    rdfs:label "inspection_error" .
+
+a:max_range a owl:DatatypeProperty ;
+    rdfs:label "max_range" .
+
+a:max_tracks a owl:DatatypeProperty ;
+    rdfs:label "max_tracks" .
+
+a:measurement_error a owl:DatatypeProperty ;
+    rdfs:label "measurement_error" .
+
+a:needs_analysis a owl:DatatypeProperty ;
+    rdfs:label "needs_analysis" .
+
+a:needs_audit a owl:DatatypeProperty ;
+    rdfs:label "needs_audit" .
+
+a:needs_tune a owl:DatatypeProperty ;
+    rdfs:label "needs_tune" .
+
+a:resonance a owl:DatatypeProperty ;
+    rdfs:label "resonance" .
+
+<urn:arcane-rift-demo:Dispatch> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "Dispatch" .
+
+<urn:arcane-rift-demo:ResonanceAnalysis> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "ResonanceAnalysis" .
+
+<urn:arcane-rift-demo:Stabilize> a kw:ManifestationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "Stabilize" .
+
+<urn:arcane-rift-demo:WideSurvey> a kw:InsightCapability,
+        owl:NamedIndividual ;
+    rdfs:label "WideSurvey" .
+
+a:analysis_error a owl:DatatypeProperty ;
+    rdfs:label "analysis_error" .
+
+a:detection_range a owl:DatatypeProperty ;
+    rdfs:label "detection_range" .
+
+a:response_latency a owl:DatatypeProperty ;
+    rdfs:label "response_latency" .
+
+<urn:observatory-semantic-demo:PhaseTune> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "PhaseTune" .
+
+<urn:observatory-semantic-demo:SafetyAudit> a kw:CoordinationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "SafetyAudit" .
+
+a:StabilizationMission a owl:Class ;
+    rdfs:label "StabilizationMission" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:WideSurvey> ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:Dispatch> ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue <urn:arcane-rift-demo:Stabilize> ;
+            owl:onProperty kw:requiresCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ArcaneMission [ a owl:Restriction ;
+                        owl:onProperty kw:hasTarget ;
+                        owl:someValuesFrom a:RiftTarget ] ) ] .
+
+a:processing_rate a owl:DatatypeProperty ;
+    rdfs:label "processing_rate" .
+

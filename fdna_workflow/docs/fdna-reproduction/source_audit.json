@@ -1,0 +1,334 @@
+{
+  "format_version": "1.0",
+  "review_date": "2026-11-13",
+  "purpose": "Stage 1 source audit; not executable model or reproduction result",
+  "sources": {
+    "P1": {
+      "path": "C:\\Users\\Lenovo\\Desktop\\FDNA\\文稿\\基于杀伤链和FDNA的能力依赖关系分析_王玉帅.pdf",
+      "sha256": "210ab50b6d97c68f0c402336ef05fb6ca5bb659f84f42d663d66b11a1093f5e5",
+      "kind": "original_journal_pdf"
+    },
+    "W1": {
+      "path": "C:\\Users\\Lenovo\\Desktop\\链\\新建 DOCX 文档 (2).docx",
+      "sha256": "9d658b56cd5fd609a380f9e105c5250628e0b5ede7551ce7f8fe31363ee22186",
+      "kind": "user_magic_scenario_docx"
+    }
+  },
+  "page_numbering": {
+    "pdf_page_count": 14,
+    "journal_page_offset": 1075
+  },
+  "locators": {
+    "eq1_eq2": {
+      "pdf_page": 4,
+      "journal_page": 1079
+    },
+    "eq3_eq4": {
+      "pdf_page": 5,
+      "journal_page": 1080
+    },
+    "eq5_eq9": {
+      "pdf_page": 6,
+      "journal_page": 1081
+    },
+    "table2_table3": {
+      "pdf_page": 8,
+      "journal_page": 1083
+    },
+    "table4_table6_figure6_eq10_eq11": {
+      "pdf_page": 9,
+      "journal_page": 1084
+    },
+    "eq12_table7": {
+      "pdf_page": 10,
+      "journal_page": 1085
+    },
+    "table7": {
+      "pdf_page": 10,
+      "journal_page": 1085
+    },
+    "figure7_figure8": {
+      "pdf_page": 11,
+      "journal_page": 1086
+    },
+    "figure9": {
+      "pdf_page": 12,
+      "journal_page": 1087
+    }
+  },
+  "node_ids_verified_against_table3": [
+    "S1",
+    "D2",
+    "S3",
+    "D4",
+    "S5",
+    "S6",
+    "F7",
+    "S8",
+    "F9",
+    "S10",
+    "F11"
+  ],
+  "reported_parameters_verified_against_table7": [
+    {
+      "feeder": "S1",
+      "receiver": "S5",
+      "alpha": 0.21,
+      "beta": 34,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "D2",
+      "receiver": "S5",
+      "alpha": 0.18,
+      "beta": 56,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "D4",
+      "receiver": "S5",
+      "alpha": 0.43,
+      "beta": 62,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S1",
+      "receiver": "S6",
+      "alpha": 0.18,
+      "beta": 48,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "D2",
+      "receiver": "S6",
+      "alpha": 0.23,
+      "beta": 59,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "D4",
+      "receiver": "S6",
+      "alpha": 0.51,
+      "beta": 57,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S5",
+      "receiver": "F7",
+      "alpha": 0.33,
+      "beta": 38,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S6",
+      "receiver": "F7",
+      "alpha": 0.37,
+      "beta": 42,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S3",
+      "receiver": "F9",
+      "alpha": 0.12,
+      "beta": 43,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S5",
+      "receiver": "F9",
+      "alpha": 0.03,
+      "beta": 68,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S6",
+      "receiver": "F9",
+      "alpha": 0.06,
+      "beta": 69,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S8",
+      "receiver": "F9",
+      "alpha": 0.43,
+      "beta": 26,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S10",
+      "receiver": "F9",
+      "alpha": 0.17,
+      "beta": 75,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S3",
+      "receiver": "F11",
+      "alpha": 0.11,
+      "beta": 49,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S5",
+      "receiver": "F11",
+      "alpha": 0.04,
+      "beta": 64,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S6",
+      "receiver": "F11",
+      "alpha": 0.08,
+      "beta": 65,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S8",
+      "receiver": "F11",
+      "alpha": 0.15,
+      "beta": 81,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    },
+    {
+      "feeder": "S10",
+      "receiver": "F11",
+      "alpha": 0.39,
+      "beta": 33,
+      "source": "P1",
+      "locator": "table7",
+      "status": "reported_rounded_parameter"
+    }
+  ],
+  "reported_pseudo_r_squared": {
+    "S5": 0.65,
+    "S6": 0.72,
+    "F7": 0.77,
+    "F9": 0.63,
+    "F11": 0.61
+  },
+  "derived_structure": {
+    "indegrees": {
+      "S1": 0,
+      "D2": 0,
+      "S3": 0,
+      "D4": 0,
+      "S5": 3,
+      "S6": 3,
+      "F7": 2,
+      "S8": 0,
+      "F9": 5,
+      "S10": 0,
+      "F11": 5
+    },
+    "zero_indegree_nodes": [
+      "S1",
+      "D2",
+      "S3",
+      "D4",
+      "S8",
+      "S10"
+    ],
+    "one_valid_topological_order": [
+      "S1",
+      "D2",
+      "S3",
+      "D4",
+      "S8",
+      "S10",
+      "S5",
+      "S6",
+      "F7",
+      "F9",
+      "F11"
+    ]
+  },
+  "unknowns": {
+    "delta_per_receiver": {
+      "S5": null,
+      "S6": null,
+      "F7": null,
+      "F9": null,
+      "F11": null
+    },
+    "delta_shared_or_per_receiver": null,
+    "case_output_clipping_policy": null,
+    "original_experiment_samples_available": false,
+    "original_normalization_formula": null,
+    "original_optimizer_configuration": null,
+    "original_pseudo_r_squared_definition": null,
+    "figure8_figure9_complete_protocol": null
+  },
+  "issue_ids": [
+    "ISSUE-01",
+    "ISSUE-02",
+    "ISSUE-03",
+    "ISSUE-04",
+    "ISSUE-05",
+    "ISSUE-06",
+    "ISSUE-07",
+    "ISSUE-08",
+    "ISSUE-09",
+    "ISSUE-10",
+    "ISSUE-11",
+    "ISSUE-12",
+    "ISSUE-13",
+    "ISSUE-14",
+    "ISSUE-15"
+  ],
+  "checks": {
+    "pdf_word_table7_parameter_pairs_equal": true,
+    "parameter_pairs_compared": 18,
+    "parameter_numeric_values_compared": 36,
+    "pdf_word_table7_pseudo_r_squared_equal": true,
+    "pseudo_r_squared_values_compared": 5,
+    "unique_edges_and_known_endpoints": true,
+    "indegrees_match_3_3_2_5_5": true,
+    "acyclic": true,
+    "critical_pages_visually_reviewed": [
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "fdna_computation_implemented": false,
+    "original_experiments_reproduced": false
+  }
+}

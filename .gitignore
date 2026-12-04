@@ -4,6 +4,12 @@ __pycache__/
 /tmp/
 **/generated/
 
+# Local worktrees, simulator output and manually retained input backup.
+/.publish/
+/fdna_sim/out/
+/selected_small_case备份/
+/formation_generator/selected_small_case/runs/relay-demo-*/
+
 # Local article experiments; keep outside the shared implementation.
 /experiments/__init__.py
 /experiments/article_pair/

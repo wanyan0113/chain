@@ -1,0 +1,165 @@
+[
+  {
+    "scenario": "time_weight",
+    "job": "b06a0ecf11364561a77833b77351f8bc",
+    "status": "selected",
+    "verification": "passed",
+    "failed": null,
+    "network": {
+      "id": "joint-web-1",
+      "chains": [
+        "team-chain-82b8e6d7ef3e43ab396bd32232bdba3b58bd86355b9009f38a30371c9cec882f",
+        "team-chain-b9d9694a22f021c3c2f5b529ddc6ca900e0dd2931aa8ba331b9fcc21d8c7f696",
+        "team-chain-773b8ba445f774bad58baffa9430a85912fd26e44967501f72c7a85cf4be8e26"
+      ],
+      "score": 0.6966672163563558,
+      "objective": "mean_of_per_task_normalized_chain_scores",
+      "relations": [
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-82b8e6d7ef3e43ab396bd32232bdba3b58bd86355b9009f38a30371c9cec882f",
+            "team-chain-b9d9694a22f021c3c2f5b529ddc6ca900e0dd2931aa8ba331b9fcc21d8c7f696"
+          ]
+        },
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-82b8e6d7ef3e43ab396bd32232bdba3b58bd86355b9009f38a30371c9cec882f",
+            "team-chain-773b8ba445f774bad58baffa9430a85912fd26e44967501f72c7a85cf4be8e26"
+          ]
+        },
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-b9d9694a22f021c3c2f5b529ddc6ca900e0dd2931aa8ba331b9fcc21d8c7f696",
+            "team-chain-773b8ba445f774bad58baffa9430a85912fd26e44967501f72c7a85cf4be8e26"
+          ]
+        }
+      ],
+      "makespan_s": 23.5,
+      "cost_per_execution": 22.7,
+      "cost_unit": "sim-credit/use"
+    }
+  },
+  {
+    "scenario": "cost_weight",
+    "job": "0e9f467d12fd4cf189e4e7fb0c5f08b5",
+    "status": "selected",
+    "verification": "passed",
+    "failed": null,
+    "network": {
+      "id": "joint-web-1",
+      "chains": [
+        "team-chain-57e6d7c2cd342da459009f03a3cc77d57a9f4a98e5f7075cabdf9e58b5d9fa94",
+        "team-chain-0319fc347fd9c726b8e316b4190cb547c4365bc67f5314904e9b426e6012e216",
+        "team-chain-618a9467d02de9e8e3d4b0d21eae4d9f808307afe4221b7e477328564d9f2fc7"
+      ],
+      "score": 0.8282643459358591,
+      "objective": "mean_of_per_task_normalized_chain_scores",
+      "relations": [
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-57e6d7c2cd342da459009f03a3cc77d57a9f4a98e5f7075cabdf9e58b5d9fa94",
+            "team-chain-0319fc347fd9c726b8e316b4190cb547c4365bc67f5314904e9b426e6012e216"
+          ]
+        },
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-57e6d7c2cd342da459009f03a3cc77d57a9f4a98e5f7075cabdf9e58b5d9fa94",
+            "team-chain-618a9467d02de9e8e3d4b0d21eae4d9f808307afe4221b7e477328564d9f2fc7"
+          ]
+        },
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-0319fc347fd9c726b8e316b4190cb547c4365bc67f5314904e9b426e6012e216",
+            "team-chain-618a9467d02de9e8e3d4b0d21eae4d9f808307afe4221b7e477328564d9f2fc7"
+          ]
+        }
+      ],
+      "makespan_s": 26.0,
+      "cost_per_execution": 18.0,
+      "cost_unit": "sim-credit/use"
+    }
+  },
+  {
+    "scenario": "disable_201",
+    "job": "caabefee5dc54fb0bdfcb9fce87ab88b",
+    "status": "selected",
+    "verification": "passed",
+    "failed": null,
+    "network": {
+      "id": "joint-web-1",
+      "chains": [
+        "team-chain-3c4cb4e893d3df764006e35cad93159f443f18f26978ca2132dbb243990ad8eb",
+        "team-chain-bb30daee9e8cdce40199b51bf4d9e33404e8fe5e2f1dd392c03678c274de8687",
+        "team-chain-7d048dad3dd1a0ca0fdea1e80ad9b7181faf14fbf076f512559a9dc2355c0cb3"
+      ],
+      "score": 0.6062589202425773,
+      "objective": "mean_of_per_task_normalized_chain_scores",
+      "relations": [
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-3c4cb4e893d3df764006e35cad93159f443f18f26978ca2132dbb243990ad8eb",
+            "team-chain-bb30daee9e8cdce40199b51bf4d9e33404e8fe5e2f1dd392c03678c274de8687"
+          ]
+        },
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-3c4cb4e893d3df764006e35cad93159f443f18f26978ca2132dbb243990ad8eb",
+            "team-chain-7d048dad3dd1a0ca0fdea1e80ad9b7181faf14fbf076f512559a9dc2355c0cb3"
+          ]
+        },
+        {
+          "kind": "parallel",
+          "chains": [
+            "team-chain-bb30daee9e8cdce40199b51bf4d9e33404e8fe5e2f1dd392c03678c274de8687",
+            "team-chain-7d048dad3dd1a0ca0fdea1e80ad9b7181faf14fbf076f512559a9dc2355c0cb3"
+          ]
+        }
+      ],
+      "makespan_s": 25.5,
+      "cost_per_execution": 19.4,
+      "cost_unit": "sim-credit/use"
+    }
+  },
+  {
+    "scenario": "fault_201",
+    "job": "6096b759438c4d0cbad7f07482475006",
+    "status": "recovery_selected",
+    "verification": "passed",
+    "failed": [
+      "A68",
+      "D101"
+    ],
+    "network": null
+  },
+  {
+    "scenario": "fault_33",
+    "job": "fac411d7c2b14b0ebcd34713f0558bea",
+    "status": "recovery_selected",
+    "verification": "passed",
+    "failed": [
+      "C33",
+      "D33",
+      "R33"
+    ],
+    "network": null
+  },
+  {
+    "scenario": "weighted_fault",
+    "job": "5dfe1d8f04e3433bb0327b1de95e4b85",
+    "status": "recovery_selected",
+    "verification": "passed",
+    "failed": [
+      "A68",
+      "D101"
+    ],
+    "network": null
+  }
+]

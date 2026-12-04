@@ -1,0 +1,1771 @@
+@prefix d: <urn:declared-work:demo-v1:> .
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/arcaneweb> a owl:Ontology ;
+    rdfs:label "奥术网络设计本体"@zh ;
+    rdfs:comment "0.8：撤下自设示例，删除未在本批文章表格中单独定义的十个通用能力字段；保留文章概念、分类、属性、结构与公式说明。未新增实例、游戏机制或执行规则。"@zh,
+        "西幻魔法背景，中文显示名称采用奥术网、法术链、法器等术语。"@zh ;
+    owl:versionInfo "0.8.1" .
+
+kw:AirInsightCapability a kw:InsightTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "空中灵视探知能力"@zh .
+
+kw:AirManifestationCapability a kw:ManifestationTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "对空具现能力"@zh .
+
+kw:AreaManifestationCapability a kw:ManifestationTargetQuantityCapability,
+        owl:NamedIndividual ;
+    rdfs:label "范围具现能力"@zh .
+
+kw:ArtifactCooperationRuleDescription a kw:DesignRuleDescription,
+        owl:NamedIndividual ;
+    rdfs:label "法器协同规则说明"@zh ;
+    kw:sourceSection "2.1.2；式（3）" ;
+    rdfs:comment "描述协同条件的合取；成对条件成立不自动证明整条链有序、连通或不存在资源冲突。"@zh .
+
+kw:AstralInsightCapability a kw:InsightTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "星界灵视探知能力"@zh .
+
+kw:AstralManifestationCapability a kw:ManifestationAltitudeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "星界具现能力"@zh .
+
+kw:BeastManifestationCapability a kw:ManifestationTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "对大型灵兽具现能力"@zh .
+
+kw:BranchRelation a owl:Class ;
+    rdfs:label "分支法阵"@zh ;
+    rdfs:subClassOf kw:ChainRelation .
+
+kw:CapabilityArtifactRuleDescription a kw:DesignRuleDescription,
+        owl:NamedIndividual ;
+    rdfs:label "能力—法器映射规则说明"@zh ;
+    kw:sourceSection "2.1.1；式（2）" ;
+    rdfs:comment "描述能力需求与法器属性条件的映射；本目录不进行法器筛选。"@zh .
+
+kw:ChainCooperationRuleDescription a kw:DesignRuleDescription,
+        owl:NamedIndividual ;
+    rdfs:label "法术链协同规则说明"@zh ;
+    kw:sourceSection "2.1.3" ;
+    rdfs:comment "来源描述并行、串行、分支和资源共享。本体中的关系实例只记录组合，不自动验证容量、占用时间或消耗性资源约束。"@zh .
+
+kw:CoordinationPlatform a owl:Class ;
+    rdfs:label "协调平台"@zh ;
+    rdfs:comment "扩展子类：浮空艇群组协调中枢等承载协调节点的平台。论文表 2 把这类协调机构也归入协调法器。"@zh ;
+    rdfs:subClassOf kw:ArtifactPlatform,
+        kw:CoordinationArtifact .
+
+kw:CrystalVessel a owl:Class ;
+    rdfs:label "魔晶载体"@zh ;
+    kw:sourceSection "项目扩展：可消耗挂载物" ;
+    rdfs:comment "扩展类：魔晶载体、辉光载体等一次性或可消耗的具现挂载。魔晶载体可以通过 mountedOn 关联承载平台，但本类不强制所有实例都已挂载。"@zh ;
+    rdfs:subClassOf kw:ManifestationArtifact .
+
+kw:DecisionMission a owl:Class ;
+    rdfs:label "决断任务（D 决断）"@zh ;
+    kw:correspondsToPhase kw:DecidePhase ;
+    kw:sourceSection "1.4" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:requiresCapability ;
+            owl:someValuesFrom kw:DecisionCapability ],
+        kw:CoordinationMission .
+
+kw:DeepCreatureManifestationCapability a kw:ManifestationTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "对深水灵兽具现能力"@zh .
+
+kw:Formula01 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（1）条件—能力表达"@zh ;
+    kw:formulaText "(t_i^1 AND t_i^2 AND ... AND t_i^n) -> c_i" ;
+    kw:semanticNote "按截图合取含义记录。截图中的交集符号用于条件同时成立；并非完整的一阶逻辑或可执行 OWL 规则语法。"@zh ;
+    kw:sourceSection "2.1.1；式（1）" .
+
+kw:Formula02 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（2）条件—资源表达"@zh ;
+    kw:formulaText "(c_i^1 AND c_i^2 AND ... AND c_i^n) -> w_i" ;
+    kw:sourceSection "2.1.1；式（2）" .
+
+kw:Formula03 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（3）协同条件表达"@zh ;
+    kw:formulaText "(w_ij^1 AND w_ij^2 AND ... AND w_ij^n) -> l_k" ;
+    kw:semanticNote "截图写法省略了整条链的参与者量化和全局条件；不能把任意一对资源满足条件等同于链构造完成。"@zh ;
+    kw:sourceSection "2.1.2；式（3）" .
+
+kw:Formula04 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（4）总时间"@zh ;
+    kw:formulaText "T = T_o + T_d + T_a" ;
+    kw:semanticNote "三个阶段耗时相加；来源暂不考虑传讯类法器。只在阶段不重叠且计量口径一致时按该式解释。"@zh ;
+    kw:sourceSection "评估指标；式（4）" .
+
+kw:Formula05 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（5）总精度"@zh ;
+    kw:formulaText "A = A_o * A_d * A_a" ;
+    kw:semanticNote "来源采用阶段精度乘积。阶段指标的标度、获取方式和合成适用性须另行定义，不能自动解释为经过验证的联合概率。"@zh ;
+    kw:sourceSection "评估指标；式（5）" .
+
+kw:Formula06 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（6）总成本"@zh ;
+    kw:formulaText "C = C_o + C_d + C_a" ;
+    kw:semanticNote "按一致币种和使用成本口径求和；多条链共享资源时，截图没有给出网络级成本去重规则。"@zh ;
+    kw:sourceSection "评估指标；式（6）" .
+
+kw:Formula07 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（7）时间归一化"@zh ;
+    kw:formulaText "T_prime = 1 - (T - min(T)) / (max(T) - min(T))" ;
+    kw:sourceSection "评估指标；式（7）" .
+
+kw:Formula08 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（8）精度归一化"@zh ;
+    kw:formulaText "A_prime = (A - min(A)) / (max(A) - min(A))" ;
+    kw:sourceSection "评估指标；式（8）" .
+
+kw:Formula09 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（9）成本归一化"@zh ;
+    kw:formulaText "C_prime = 1 - (C - min(C)) / (max(C) - min(C))" ;
+    kw:sourceSection "评估指标；式（9）" .
+
+kw:Formula10 a kw:FormulaDescription,
+        owl:NamedIndividual ;
+    rdfs:label "式（10）加权评分"@zh ;
+    kw:formulaText "P = w_1 * T_prime + w_2 * A_prime + w_3 * C_prime" ;
+    kw:semanticNote "来源要求每个权重属于 [0,1] 且权重和为 1；三个归一化值须使用同一比较集合。截图未规定 max=min 时的处理，本体不自行设定得分。"@zh ;
+    kw:sourceSection "评估指标；式（10）" .
+
+kw:GroundInsightCapability a kw:InsightTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "地面灵视探知能力"@zh .
+
+kw:GroundManifestationCapability a kw:ManifestationTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "对地具现能力"@zh .
+
+kw:HighAltitudeManifestationCapability a kw:ManifestationAltitudeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "高空具现能力"@zh .
+
+kw:InformationRelayCapability a kw:CommunicationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "魔法信息中继能力"@zh .
+
+kw:InsightMission a owl:Class ;
+    rdfs:label "灵视探知任务（O1 探知）"@zh ;
+    kw:correspondsToPhase kw:ObservePhase ;
+    kw:sourceSection "1.4" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:requiresCapability ;
+            owl:someValuesFrom kw:InsightCapability ],
+        kw:ArcaneMission .
+
+kw:InsightPlatform a owl:Class ;
+    rdfs:label "灵视探知平台"@zh ;
+    rdfs:comment "扩展子类：感知魔像、探知魔像、星界探知镜等承载灵视探知挂载的平台。论文表 2 把这类单元平台也归入灵视探知法器。"@zh ;
+    rdfs:subClassOf kw:ArtifactPlatform,
+        kw:InsightArtifact .
+
+kw:InterferenceResistantTransmissionCapability a kw:CommunicationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "抗共鸣扰动传讯能力"@zh .
+
+kw:JudgmentMission a owl:Class ;
+    rdfs:label "占卜任务（O2 研判）"@zh ;
+    kw:correspondsToPhase kw:OrientPhase ;
+    kw:sourceSection "1.4" ;
+    rdfs:altLabel "研判任务"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:requiresCapability ;
+            owl:someValuesFrom kw:JudgmentCapability ],
+        kw:CoordinationMission .
+
+kw:LongRangeInsightCapability a kw:InsightRangeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "远程感知能力"@zh .
+
+kw:LongRangeManifestationCapability a kw:ManifestationRangeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "远程具现能力"@zh .
+
+kw:LowAltitudeManifestationCapability a kw:ManifestationAltitudeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "低空具现能力"@zh .
+
+kw:ManifestationMission a owl:Class ;
+    rdfs:label "具现任务（A 施法）"@zh ;
+    kw:correspondsToPhase kw:ActPhase ;
+    kw:sourceSection "1.4" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:requiresCapability ;
+            owl:someValuesFrom kw:ManifestationCapability ],
+        kw:ArcaneMission .
+
+kw:ManifestationPlatform a owl:Class ;
+    rdfs:label "具现平台"@zh ;
+    rdfs:comment "扩展子类：御风灵舟、守护法阵、浮空艇等可释放或投掷魔晶载体的平台。平台归入具现法器是论文的建模方式；魔晶载体是消耗性挂载。"@zh ;
+    rdfs:subClassOf kw:ArtifactPlatform,
+        kw:ManifestationArtifact .
+
+kw:MediumRangeInsightCapability a kw:InsightRangeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "中程感知能力"@zh .
+
+kw:MediumRangeManifestationCapability a kw:ManifestationRangeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "中程具现能力"@zh .
+
+kw:MultiArtifactOrchestrationCapability a kw:OrchestrationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "多法器协同统筹能力"@zh .
+
+kw:MultiTargetEvaluationCapability a kw:EvaluationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "多目标解析能力"@zh .
+
+kw:ParallelRelation a owl:Class ;
+    rdfs:label "并列法阵"@zh ;
+    rdfs:subClassOf kw:ChainRelation .
+
+kw:RapidEvaluationCapability a kw:EvaluationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "快速解析能力"@zh .
+
+kw:RapidResponseCoordinationCapability a kw:OrchestrationCapability,
+        owl:NamedIndividual ;
+    rdfs:label "快速响应能力"@zh .
+
+kw:SerialRelation a owl:Class ;
+    rdfs:label "串联法阵"@zh ;
+    rdfs:subClassOf kw:ChainRelation .
+
+kw:ShortRangeInsightCapability a kw:InsightRangeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "近程感知能力"@zh .
+
+kw:ShortRangeManifestationCapability a kw:ManifestationRangeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "近程具现能力"@zh .
+
+kw:SinglePointManifestationCapability a kw:ManifestationTargetQuantityCapability,
+        owl:NamedIndividual ;
+    rdfs:label "单体具现能力"@zh .
+
+kw:TaskCapabilityRuleDescription a kw:DesignRuleDescription,
+        owl:NamedIndividual ;
+    rdfs:label "任务—能力映射规则说明"@zh ;
+    kw:semanticNote "用户于2026-10-27更正2.1.1示例的笔误：目标距离近时，需要近程具现能力；不采用原文的远程表述。近程的数值阈值仍须显式配置。可执行规则由独立design模块加载，本条注释本身不执行推理。"@zh ;
+    kw:sourceSection "2.1.1；式（1）" ;
+    rdfs:comment "描述任务属性条件与所需能力之间的条件关系；条件阈值未在截图中完整给出。"@zh .
+
+kw:UnderwaterInsightCapability a kw:InsightTargetTypeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "水下灵视探知能力"@zh .
+
+kw:UnderwaterManifestationCapability a kw:ManifestationAltitudeCapability,
+        owl:NamedIndividual ;
+    rdfs:label "水下具现能力"@zh .
+
+kw:altitudeFt a owl:DatatypeProperty ;
+    rdfs:label "浮空势位（尺）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "ft" ;
+    rdfs:comment "沿用原版法器海拔的参照面和英尺单位；“浮空势位”为背景化显示名称，不改为相对地面的离地高度，也不限定法器必须处于悬浮状态。"@zh ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:decimal .
+
+kw:artifactCategory a owl:DatatypeProperty ;
+    rdfs:label "法器分类"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:string .
+
+kw:artifactId a owl:DatatypeProperty ;
+    rdfs:label "法器标识"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:string .
+
+kw:artifactName a owl:DatatypeProperty ;
+    rdfs:label "法器名称"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:string .
+
+kw:artifactShortName a owl:DatatypeProperty ;
+    rdfs:label "法器简称"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:string .
+
+kw:artifactStatus a owl:DatatypeProperty ;
+    rdfs:label "法器状态"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:string .
+
+kw:attunementProbability a owl:DatatypeProperty ;
+    rdfs:label "灵性锁定率（0-1）"@zh ;
+    kw:semanticNote "灵性锁定概率与式（5）的阶段精度不是已声明的同一指标。"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "1" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:azimuthCoverageDeg a owl:DatatypeProperty ;
+    rdfs:label "方位感知区（度）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:azimuthResolutionDeg a owl:DatatypeProperty ;
+    rdfs:label "方位角感知误差（度）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:capabilitySupportsMission a owl:ObjectProperty ;
+    rdfs:label "支撑行动任务"@zh ;
+    rdfs:domain kw:ArcaneCapability ;
+    rdfs:range kw:ArcaneMission ;
+    owl:inverseOf kw:requiresCapability .
+
+kw:chainId a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "法术链编号"@zh ;
+    rdfs:domain kw:SpellChain ;
+    rdfs:range xsd:string .
+
+kw:chainRelation a owl:ObjectProperty ;
+    rdfs:label "参与的法阵组合"@zh ;
+    rdfs:comment "法术链指向法阵组合关系实例的反向链接，与 relatedChain 互逆。"@zh ;
+    rdfs:domain kw:SpellChain ;
+    rdfs:range kw:ChainRelation ;
+    owl:inverseOf kw:relatedChain .
+
+kw:climbSpeedKn a owl:DatatypeProperty ;
+    rdfs:label "升空速度（迅捷度）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "kn" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:communicationBandwidthMbps a owl:DatatypeProperty ;
+    rdfs:label "传音频段（Mbps）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "Mbps" ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:communicationPowerW a owl:DatatypeProperty ;
+    rdfs:label "传讯功率（瓦）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "W" ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:constrainedBy a owl:ObjectProperty ;
+    rdfs:label "受元素态势约束"@zh ;
+    rdfs:comment "图 1 的态势→法术关系；法术能力受当前元素场域态势约束。"@zh ;
+    rdfs:domain kw:ArcaneCapability ;
+    rdfs:range kw:ElementalFieldSituation ;
+    owl:inverseOf kw:situationConstrainsCapability .
+
+kw:containsTarget a owl:ObjectProperty ;
+    rdfs:label "态势包含目标"@zh ;
+    rdfs:domain kw:ElementalFieldSituation ;
+    rdfs:range kw:Target .
+
+kw:coordinationToManifestationCommunication a owl:ObjectProperty ;
+    rdfs:label "协调-具现传讯"@zh ;
+    rdfs:comment "对应论文图 3 中协调法器与具现法器之间的传讯关系。"@zh ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range kw:ManifestationArtifact ;
+    rdfs:subPropertyOf kw:communicatesWith .
+
+kw:correspondsToPhase a owl:AnnotationProperty ;
+    rdfs:label "对应 OODA 阶段"@zh ;
+    rdfs:comment "类或术语的阶段标注；不是实例执行顺序，也不自动传播到实例。"@zh .
+
+kw:cost a owl:DatatypeProperty ;
+    rdfs:label "附魔造价（使用成本）"@zh ;
+    kw:semanticNote "使用成本。表 3 在具现法器行列出附魔造价，本项目将成本提升到法器父类以统一描述。币种和计价基准须由实例数据明确，不能默认是采购价。"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:decimal .
+
+kw:detectionPrecision a owl:DatatypeProperty ;
+    rdfs:label "灵视探知精度（0-1）"@zh ;
+    kw:semanticNote "项目扩展的 0—1 汇总指标；表 3 的距离/角度误差不能未经定义就直接转换为此指标。标注本身不约束数值范围。"@zh ;
+    kw:unitSymbol "1" ;
+    rdfs:comment "论文表 3 的灵视探知精度由距离/方位/俯仰感知误差表示；本属性是便于比较的汇总值（扩展）。"@zh ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:detectionRangeNm a owl:DatatypeProperty ;
+    rdfs:label "灵视探知距离（里）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "nmi" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:detects a owl:ObjectProperty ;
+    rdfs:label "感知目标"@zh ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range kw:Target .
+
+kw:distanceResolutionM a owl:DatatypeProperty ;
+    rdfs:label "距离感知误差（米）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "m" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:disturbanceRadiusM a owl:DatatypeProperty ;
+    rdfs:label "扰动半径（米）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "m" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:disturbanceRate a owl:DatatypeProperty ;
+    rdfs:label "扰动率（0-1）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "1" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:elevationCoverageDeg a owl:DatatypeProperty ;
+    rdfs:label "俯仰感知区（度）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:elevationResolutionDeg a owl:DatatypeProperty ;
+    rdfs:label "俯仰角感知误差（度）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:evaluationAreaKm2 a owl:DatatypeProperty ;
+    rdfs:label "解析区域（平方千米）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "km2" ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:evaluationTimeS a owl:DatatypeProperty ;
+    rdfs:label "解析耗时（秒）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "s" ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:finishStartPrecedes a owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "前置施法完毕"@zh ;
+    kw:semanticNote "用于具体任务实例的完成—开始依赖。OODA 阶段循环不等于 nextNode 或依赖图必须成环；截图中引用的图 5 图形本轮未提供。"@zh ;
+    kw:sourceSection "1.4 时序表达（项目扩展属性）" ;
+    rdfs:comment "对应论文图 5：前一环节完成后，后一环节开始。该属性只表达直接时序，不自动计算持续时间。"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range kw:ArcaneMission ;
+    owl:inverseOf kw:startsAfterCompletionOf .
+
+kw:flightAltitudeFt a owl:DatatypeProperty ;
+    rdfs:label "飞行高度（尺）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "ft" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:flightSpeedKn a owl:DatatypeProperty ;
+    rdfs:label "飞行极速（迅捷度）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "kn" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:formulaText a owl:AnnotationProperty ;
+    rdfs:label "公式文本"@zh ;
+    rdfs:comment "来源中的数学表达式的文本记录；不是 SWRL、SPARQL 或可执行代码。"@zh .
+
+kw:fromChain a owl:ObjectProperty ;
+    rdfs:label "起始法术链"@zh ;
+    rdfs:comment "用于串联法阵和分支法阵，表示有向关系的起点。"@zh ;
+    rdfs:domain kw:ChainRelation ;
+    rdfs:range kw:SpellChain ;
+    rdfs:subPropertyOf kw:relatedChain .
+
+kw:hasPayload a owl:ObjectProperty ;
+    rdfs:label "挂载魔晶 / 搭载物"@zh ;
+    rdfs:comment "扩展关系：mountedOn 的逆关系，仅用于可分离的物理挂载物；常驻协调节点使用 hosts。"@zh ;
+    rdfs:domain kw:ArtifactPlatform ;
+    rdfs:range kw:Artifact ;
+    owl:inverseOf kw:mountedOn .
+
+kw:hasRelation a owl:ObjectProperty ;
+    rdfs:label "包含法阵组合"@zh ;
+    rdfs:domain kw:ArcaneWeb ;
+    rdfs:range kw:ChainRelation ;
+    owl:inverseOf kw:relationInWeb .
+
+kw:hasSequentialStep a owl:ObjectProperty ;
+    rdfs:label "包含顺序任务环节"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range kw:SequentialStepMission .
+
+kw:hasSituation a owl:ObjectProperty ;
+    rdfs:label "任务所处环境"@zh ;
+    rdfs:comment "图 1 中行动任务与元素场域态势共同决定所需法术的任务侧入口。"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range kw:ElementalFieldSituation .
+
+kw:hasSubMission a owl:ObjectProperty ;
+    rdfs:label "包含子任务"@zh ;
+    rdfs:comment "扩展：行动任务分解关系。"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range kw:ArcaneMission .
+
+kw:hosts a owl:ObjectProperty ;
+    rdfs:label "承载节点"@zh ;
+    rdfs:comment "扩展关系：承载平台提供常驻或集成节点（如灵视探知魔像上的联合统筹中枢）；不等同于可分离的物理挂载物。"@zh ;
+    rdfs:domain kw:ArtifactPlatform ;
+    rdfs:range kw:Artifact .
+
+kw:insightIntervalS a owl:DatatypeProperty ;
+    rdfs:label "灵视探知时间间隔（秒）"@zh ;
+    kw:semanticNote "采样或灵视探知间隔不自动等于式（4）的阶段总耗时。"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "s" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:insightTargetType a owl:DatatypeProperty ;
+    rdfs:label "灵视探知目标类型"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:string .
+
+kw:insightToCoordinationCommunication a owl:ObjectProperty ;
+    rdfs:label "灵视探知-协调传讯"@zh ;
+    rdfs:comment "对应论文图 3 中灵视探知法器与协调法器之间的传讯关系。"@zh ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range kw:CoordinationArtifact ;
+    rdfs:subPropertyOf kw:communicatesWith .
+
+kw:judgmentToDecisionCommunication a owl:ObjectProperty ;
+    rdfs:label "占卜-决断传讯"@zh ;
+    rdfs:comment "对应论文图 3 中占卜法器与决断法器之间的传讯关系。"@zh ;
+    rdfs:domain kw:JudgmentArtifact ;
+    rdfs:range kw:DecisionArtifact ;
+    rdfs:subPropertyOf kw:communicatesWith .
+
+kw:latitudeDeg a owl:DatatypeProperty ;
+    rdfs:label "星象坐标（纬）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:decimal .
+
+kw:longitudeDeg a owl:DatatypeProperty ;
+    rdfs:label "星象坐标（经）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:decimal .
+
+kw:manaRechargeTimeS a owl:DatatypeProperty ;
+    rdfs:label "魔力回充耗时（秒）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "s" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:manifestationPotency a owl:DatatypeProperty ;
+    rdfs:label "共鸣效值"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:manifestationTargetType a owl:DatatypeProperty ;
+    rdfs:label "具现目标类型"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:string .
+
+kw:maxActivationAltitudeFt a owl:DatatypeProperty ;
+    rdfs:label "最大激发基准"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "ft" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:maxCommDistanceNm a owl:DatatypeProperty ;
+    rdfs:label "最大传讯距离（里）"@zh ;
+    kw:unitSymbol "nmi" ;
+    rdfs:comment "论文 2.1.2 法器协同规则所需的扩展属性。"@zh ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:decimal .
+
+kw:maxEvaluationTargets a owl:DatatypeProperty ;
+    rdfs:label "单次解析目标数"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range xsd:integer .
+
+kw:maxInsightMarks a owl:DatatypeProperty ;
+    rdfs:label "最大神识标记数"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:InsightArtifact ;
+    rdfs:range xsd:integer .
+
+kw:maxRangeNm a owl:DatatypeProperty ;
+    rdfs:label "最大魔力触及距离（里）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "nmi" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:maxTargetAltitudeFt a owl:DatatypeProperty ;
+    rdfs:label "目标高位弦长"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "ft" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:maxTargetSpeedKn a owl:DatatypeProperty ;
+    rdfs:label "目标飞行极速"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "kn" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:minActivationAltitudeFt a owl:DatatypeProperty ;
+    rdfs:label "最小激发基准"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "ft" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:minRangeNm a owl:DatatypeProperty ;
+    rdfs:label "最小魔力触及距离（里）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "nmi" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:minTargetAltitudeFt a owl:DatatypeProperty ;
+    rdfs:label "目标低位弦长"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "ft" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:missionCode a owl:DatatypeProperty ;
+    rdfs:label "任务代号"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:string .
+
+kw:missionLocation a owl:DatatypeProperty ;
+    rdfs:label "任务地点"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:string .
+
+kw:missionMetrics a owl:DatatypeProperty ;
+    rdfs:label "任务指标"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:string .
+
+kw:missionName a owl:DatatypeProperty ;
+    rdfs:label "任务名称"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:string .
+
+kw:missionShortName a owl:DatatypeProperty ;
+    rdfs:label "任务简称"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:string .
+
+kw:missionTargetAltitudeFt a owl:DatatypeProperty ;
+    rdfs:label "目标高度（尺）"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    kw:unitSymbol "ft" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:decimal .
+
+kw:missionTargetImpedanceThreshold a owl:DatatypeProperty ;
+    rdfs:label "目标阻抗阈值"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:comment "任务侧的目标阻抗指标，沿用原版 missionTargetImpedanceThreshold 的数值尺度和计算口径；“目标阻抗阈值”为背景化显示名称，不额外引入特定元素抗性或新的计算公式。"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:decimal .
+
+kw:missionTargetLatitudeDeg a owl:DatatypeProperty ;
+    rdfs:label "目标星象坐标（纬）"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:decimal .
+
+kw:missionTargetLongitudeDeg a owl:DatatypeProperty ;
+    rdfs:label "目标星象坐标（经）"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:decimal .
+
+kw:missionTargetSpeedKn a owl:DatatypeProperty ;
+    rdfs:label "目标速度（迅捷度）"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    kw:unitSymbol "kn" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:decimal .
+
+kw:missionTargetType a owl:DatatypeProperty ;
+    rdfs:label "目标类型"@zh ;
+    kw:semanticNote "来源类别编码与显示名称分开；背景化显示名不自动改变来源类别编码。"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:string .
+
+kw:missionTime a owl:DatatypeProperty ;
+    rdfs:label "任务时间"@zh ;
+    kw:semanticNote "任务时间使用 xsd:dateTime；它是时间点，不是持续时间。"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:dateTime .
+
+kw:missionType a owl:DatatypeProperty ;
+    rdfs:label "任务类型"@zh ;
+    kw:sourceSection "1.4 表 5；截图 20261023222331" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:string .
+
+kw:multiCastCount a owl:DatatypeProperty ;
+    rdfs:label "多重施法连发数"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:integer .
+
+kw:nextNode a owl:FunctionalProperty,
+        owl:IrreflexiveProperty,
+        owl:ObjectProperty ;
+    rdfs:label "下一节点"@zh ;
+    rdfs:comment "单后继关系。OWL 不能保证后继属于同一条法术链、无环或与 nodeOrder 一致，这些需由 SHACL 或程序校验。"@zh ;
+    rdfs:domain kw:ChainNode ;
+    rdfs:range kw:ChainNode ;
+    owl:inverseOf kw:previousNode .
+
+kw:nodeOrder a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "法阵节点顺序"@zh ;
+    kw:semanticNote "序号为整数不代表唯一、从 1 开始或连续；这些是实例数据校验要求。"@zh ;
+    rdfs:comment "只记录单个法阵节点的序号；同一法术链内序号唯一、连续等约束不适合用 OWL 表达，需由 SHACL 或程序检查。"@zh ;
+    rdfs:domain kw:ChainNode ;
+    rdfs:range xsd:integer .
+
+kw:nodeRole a owl:DatatypeProperty ;
+    rdfs:label "节点职能"@zh ;
+    rdfs:domain kw:ChainNode ;
+    rdfs:range xsd:string .
+
+kw:orchestrates a owl:ObjectProperty ;
+    rdfs:label "统筹法器"@zh ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range kw:Artifact .
+
+kw:relationEndTime a owl:DatatypeProperty ;
+    rdfs:label "法阵解除时间"@zh ;
+    rdfs:domain kw:ChainRelation ;
+    rdfs:range xsd:dateTime .
+
+kw:relationStartTime a owl:DatatypeProperty ;
+    rdfs:label "法阵生效时间"@zh ;
+    rdfs:domain kw:ChainRelation ;
+    rdfs:range xsd:dateTime .
+
+kw:relayDelayMs a owl:DatatypeProperty ;
+    rdfs:label "魔力共鸣延迟（毫秒）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "ms" ;
+    rdfs:domain kw:CoordinationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:requirementConstrainsArtifact a owl:ObjectProperty ;
+    rdfs:label "需求约束法器"@zh ;
+    rdfs:comment "图 1 中施法需求参与决定所需法器；协同关系仍由第二章规则处理。"@zh ;
+    rdfs:domain kw:InvocationRequirement ;
+    rdfs:range kw:Artifact .
+
+kw:requirementConstrainsCapability a owl:ObjectProperty ;
+    rdfs:label "需求约束法术"@zh ;
+    rdfs:comment "图 1 中施法需求参与决定所需法术。"@zh ;
+    rdfs:domain kw:InvocationRequirement ;
+    rdfs:range kw:ArcaneCapability .
+
+kw:requirementForMission a owl:ObjectProperty ;
+    rdfs:label "面向行动任务"@zh ;
+    rdfs:comment "表 1 将施法需求定义为完成可能担负任务的基本要求；该属性把需求挂到行动任务上。"@zh ;
+    rdfs:domain kw:InvocationRequirement ;
+    rdfs:range kw:ArcaneMission .
+
+kw:responseTimeS a owl:DatatypeProperty ;
+    rdfs:label "吟唱耗时（秒）"@zh ;
+    kw:semanticNote "响应时间是单项参数，不自动等于式（4）的完整施法阶段耗时。"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "s" ;
+    rdfs:domain kw:ManifestationArtifact ;
+    rdfs:range xsd:decimal .
+
+kw:satisfiesRequirement a owl:ObjectProperty ;
+    rdfs:label "满足施法需求"@zh ;
+    rdfs:comment "扩展：只表达设计结果与施法需求的关联，不是自动判定满足。"@zh ;
+    rdfs:domain kw:ArcaneWeb ;
+    rdfs:range kw:InvocationRequirement .
+
+kw:semanticNote a owl:AnnotationProperty ;
+    rdfs:label "建模口径说明"@zh .
+
+kw:sourceSection a owl:AnnotationProperty ;
+    rdfs:label "参考章节"@zh ;
+    rdfs:comment "用户提供的截图中的章节或表号；属于来源定位，不表示逐字转录。"@zh .
+
+kw:speedKn a owl:DatatypeProperty ;
+    rdfs:label "飞行极速（迅捷度）"@zh ;
+    kw:sourceSection "1.2 表 3；截图 20261023222313" ;
+    kw:unitSymbol "kn" ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range xsd:decimal .
+
+kw:stepActivity a owl:DatatypeProperty ;
+    rdfs:label "环节活动"@zh ;
+    rdfs:domain kw:SequentialStepMission ;
+    rdfs:range xsd:string .
+
+kw:stepIndex a owl:DatatypeProperty ;
+    rdfs:label "模板内环节次序"@zh ;
+    rdfs:domain kw:SequentialStepMission ;
+    rdfs:range xsd:integer .
+
+kw:stepTarget a owl:ObjectProperty ;
+    rdfs:label "顺序环节目标"@zh ;
+    rdfs:comment "独立于整体任务hasTarget，避免把整体任务的全部角色能力要求施加到每一个环节。"@zh ;
+    rdfs:domain kw:SequentialStepMission ;
+    rdfs:range kw:Target .
+
+kw:supportsMission a owl:ObjectProperty ;
+    rdfs:label "支撑行动任务"@zh ;
+    rdfs:domain kw:ArcaneWeb ;
+    rdfs:range kw:ArcaneMission .
+
+kw:targetAltitudeFt a owl:DatatypeProperty ;
+    rdfs:label "目标高度（尺）"@zh ;
+    kw:unitSymbol "ft" ;
+    rdfs:domain kw:Target ;
+    rdfs:range xsd:decimal .
+
+kw:targetDistanceNm a owl:DatatypeProperty ;
+    rdfs:label "目标距离（里）"@zh ;
+    kw:unitSymbol "nmi" ;
+    rdfs:comment "扩展：表 5 之外补充的目标距离字段。"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range xsd:decimal .
+
+kw:targetImpedanceThreshold a owl:DatatypeProperty ;
+    rdfs:label "目标阻抗阈值"@zh ;
+    rdfs:comment "目标侧的阻抗指标，沿用原版 targetImpedanceThreshold 的数值尺度和计算口径；“目标阻抗阈值”为背景化显示名称，不额外引入特定元素抗性或新的计算公式。"@zh ;
+    rdfs:domain kw:Target ;
+    rdfs:range xsd:decimal .
+
+kw:targetLatitudeDeg a owl:DatatypeProperty ;
+    rdfs:label "目标星象坐标（纬）"@zh ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:Target ;
+    rdfs:range xsd:decimal .
+
+kw:targetLongitudeDeg a owl:DatatypeProperty ;
+    rdfs:label "目标星象坐标（经）"@zh ;
+    kw:unitSymbol "deg" ;
+    rdfs:domain kw:Target ;
+    rdfs:range xsd:decimal .
+
+kw:targetSpeedKn a owl:DatatypeProperty ;
+    rdfs:label "目标速度（迅捷度）"@zh ;
+    kw:unitSymbol "kn" ;
+    rdfs:domain kw:Target ;
+    rdfs:range xsd:decimal .
+
+kw:toChain a owl:ObjectProperty ;
+    rdfs:label "目标法术链"@zh ;
+    rdfs:comment "用于串联法阵和分支法阵，表示有向关系的终点。"@zh ;
+    rdfs:domain kw:ChainRelation ;
+    rdfs:range kw:SpellChain ;
+    rdfs:subPropertyOf kw:relatedChain .
+
+kw:unitSymbol a owl:AnnotationProperty ;
+    rdfs:label "单位符号"@zh ;
+    rdfs:comment "描述数据属性的单位；不执行单位换算。1 表示无量纲。"@zh .
+
+<urn:arcane-scene:artifact:A112> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A112"@zh ;
+    d:is_controller false ;
+    d:max_range 150.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air false ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:A134> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A134"@zh ;
+    d:is_controller false ;
+    d:max_range 140.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:A220> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A220"@zh ;
+    d:is_controller false ;
+    d:max_range 210.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface false .
+
+<urn:arcane-scene:artifact:A23> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A23"@zh ;
+    d:is_controller false ;
+    d:max_range 180.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:A255> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A255"@zh ;
+    d:is_controller false ;
+    d:max_range 175.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:A256> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A256"@zh ;
+    d:is_controller false ;
+    d:max_range 190.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air false ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:A68> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A68"@zh ;
+    d:is_controller false ;
+    d:max_range 155.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface false .
+
+<urn:arcane-scene:artifact:A99> a kw:ManifestationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：A99"@zh ;
+    d:is_controller false ;
+    d:max_range 200.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:C33> a kw:CoordinationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：C33"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air false ;
+    d:supports_surface false .
+
+<urn:arcane-scene:artifact:C89> a kw:CoordinationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：C89"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air false ;
+    d:supports_surface false .
+
+<urn:arcane-scene:artifact:C98> a kw:CoordinationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：C98"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air false ;
+    d:supports_surface false .
+
+<urn:arcane-scene:artifact:D101> a kw:CoordinationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：D101"@zh ;
+    d:is_controller true ;
+    d:max_range 0.0 ;
+    d:processing_limit 70.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:D132> a kw:CoordinationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：D132"@zh ;
+    d:is_controller true ;
+    d:max_range 0.0 ;
+    d:processing_limit 65.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:D33> a kw:CoordinationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：D33"@zh ;
+    d:is_controller true ;
+    d:max_range 0.0 ;
+    d:processing_limit 85.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:D56> a kw:CoordinationArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：D56"@zh ;
+    d:is_controller true ;
+    d:max_range 0.0 ;
+    d:processing_limit 55.0 ;
+    d:sensor_range 0.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:R111> a kw:InsightArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：R111"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 125.0 ;
+    d:supports_air true ;
+    d:supports_surface false .
+
+<urn:arcane-scene:artifact:R178> a kw:InsightArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：R178"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 190.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:R200> a kw:InsightArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：R200"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 220.0 ;
+    d:supports_air false ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:R33> a kw:InsightArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：R33"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 210.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:R48> a kw:InsightArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：R48"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 140.0 ;
+    d:supports_air false ;
+    d:supports_surface true .
+
+<urn:arcane-scene:artifact:R87> a kw:InsightArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：R87"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 180.0 ;
+    d:supports_air true ;
+    d:supports_surface false .
+
+<urn:arcane-scene:artifact:R95> a kw:InsightArtifact,
+        owl:NamedIndividual ;
+    rdfs:label "法器：R95"@zh ;
+    d:is_controller false ;
+    d:max_range 0.0 ;
+    d:processing_limit 0.0 ;
+    d:sensor_range 160.0 ;
+    d:supports_air true ;
+    d:supports_surface true .
+
+<urn:arcane-scene:task:job-T14> a kw:ArcaneMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务：job-T14"@zh ;
+    kw:hasSequentialStep <urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s1%22%5D>,
+        <urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s2%22%5D>,
+        <urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s3%22%5D> ;
+    kw:hasTarget <urn:arcane-scene:target:T14> .
+
+<urn:arcane-scene:task:job-T32> a kw:ArcaneMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务：job-T32"@zh ;
+    kw:hasSequentialStep <urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s1%22%5D>,
+        <urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s2%22%5D>,
+        <urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s3%22%5D> ;
+    kw:hasTarget <urn:arcane-scene:target:T32> .
+
+<urn:arcane-scene:task:job-T36> a kw:ArcaneMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务：job-T36"@zh ;
+    kw:hasSequentialStep <urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s1%22%5D>,
+        <urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s2%22%5D>,
+        <urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s3%22%5D> ;
+    kw:hasTarget <urn:arcane-scene:target:T36> .
+
+d:Controller a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue d:Dispatch ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:CoordinationArtifact [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty d:is_controller ] [ a owl:Restriction ;
+                        owl:onProperty d:processing_limit ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minExclusive 0.0 ] ) ] ] ) ] .
+
+d:Ontology a owl:Ontology ;
+    owl:versionInfo "1.0" .
+
+d:airEffector a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue d:AirAct ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ManifestationArtifact [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty d:supports_air ] [ a owl:Restriction ;
+                        owl:onProperty d:max_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minExclusive 0.0 ] ) ] ] ) ] .
+
+d:airMission a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue d:Dispatch ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue d:AirAct ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue d:AirObserve ;
+            owl:onProperty kw:requiresCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ArcaneMission [ a owl:Restriction ;
+                        owl:onProperty kw:hasTarget ;
+                        owl:someValuesFrom d:airTarget ] ) ] .
+
+d:airSensor a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue d:AirObserve ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:InsightArtifact [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty d:supports_air ] [ a owl:Restriction ;
+                        owl:onProperty d:sensor_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minExclusive 0.0 ] ) ] ] ) ] .
+
+d:surfaceEffector a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue d:SurfaceAct ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ManifestationArtifact [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty d:supports_surface ] [ a owl:Restriction ;
+                        owl:onProperty d:max_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minExclusive 0.0 ] ) ] ] ) ] .
+
+d:surfaceMission a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue d:SurfaceObserve ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue d:Dispatch ;
+            owl:onProperty kw:requiresCapability ],
+        [ a owl:Restriction ;
+            owl:hasValue d:SurfaceAct ;
+            owl:onProperty kw:requiresCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:ArcaneMission [ a owl:Restriction ;
+                        owl:onProperty kw:hasTarget ;
+                        owl:someValuesFrom d:surfaceTarget ] ) ] .
+
+d:surfaceSensor a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:hasValue d:SurfaceObserve ;
+            owl:onProperty kw:hasCapability ] ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:InsightArtifact [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty d:supports_surface ] [ a owl:Restriction ;
+                        owl:onProperty d:sensor_range ;
+                        owl:someValuesFrom [ a rdfs:Datatype ;
+                                owl:onDatatype xsd:decimal ;
+                                owl:withRestrictions ( [ xsd:minExclusive 0.0 ] ) ] ] ) ] .
+
+kw:CoordinationChainNode a owl:Class ;
+    rdfs:label "协调链节点"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:nodeArtifact ;
+            owl:someValuesFrom kw:CoordinationArtifact ],
+        kw:ChainNode .
+
+kw:DecisionArtifact a owl:Class ;
+    rdfs:label "决断法器"@zh ;
+    kw:correspondsToPhase kw:DecidePhase ;
+    kw:sourceSection "1.2 OODA 细分" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:hasCapability ;
+            owl:someValuesFrom kw:DecisionCapability ],
+        kw:CoordinationArtifact .
+
+kw:InsightChainNode a owl:Class ;
+    rdfs:label "灵视探知链节点"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:nodeArtifact ;
+            owl:someValuesFrom kw:InsightArtifact ],
+        kw:ChainNode .
+
+kw:JudgmentArtifact a owl:Class ;
+    rdfs:label "占卜法器"@zh ;
+    kw:correspondsToPhase kw:OrientPhase ;
+    kw:sourceSection "1.2 OODA 细分" ;
+    rdfs:altLabel "研判法器"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:hasCapability ;
+            owl:someValuesFrom kw:JudgmentCapability ],
+        kw:CoordinationArtifact .
+
+kw:ManifestationChainNode a owl:Class ;
+    rdfs:label "具现链节点"@zh ;
+    rdfs:comment "节点法器取具现法器，既可以是释放平台，也可以是魔晶载体。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:nodeArtifact ;
+            owl:someValuesFrom kw:ManifestationArtifact ],
+        kw:ChainNode .
+
+kw:chainTarget a owl:ObjectProperty ;
+    rdfs:label "锁定目标"@zh ;
+    rdfs:domain kw:SpellChain ;
+    rdfs:range kw:Target .
+
+kw:hasChain a owl:ObjectProperty ;
+    rdfs:label "奥术网包含法术链"@zh ;
+    rdfs:domain kw:ArcaneWeb ;
+    rdfs:range kw:SpellChain .
+
+kw:mountedOn a owl:ObjectProperty ;
+    rdfs:label "附魔于 / 挂载于"@zh ;
+    rdfs:comment "扩展关系：表示可分离的物理挂载关系，例如探知挂件、魔晶载体支架。标签中的“附魔于”仅为该物理挂载关系的背景化称呼，不另行表示赋予魔法效果的过程。"@zh ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range kw:ArtifactPlatform .
+
+kw:previousNode a owl:ObjectProperty ;
+    rdfs:label "上一节点"@zh ;
+    rdfs:domain kw:ChainNode ;
+    rdfs:range kw:ChainNode .
+
+kw:realizedBy a owl:ObjectProperty ;
+    rdfs:label "由法器释放"@zh ;
+    rdfs:domain kw:ArcaneCapability ;
+    rdfs:range kw:Artifact .
+
+kw:relationInWeb a owl:ObjectProperty ;
+    rdfs:label "所属奥术网"@zh ;
+    rdfs:domain kw:ChainRelation ;
+    rdfs:range kw:ArcaneWeb .
+
+kw:situationConstrainsCapability a owl:ObjectProperty ;
+    rdfs:label "态势约束法术"@zh ;
+    rdfs:comment "图 1 的反向读法；与 constrainedBy 互逆。"@zh ;
+    rdfs:domain kw:ElementalFieldSituation ;
+    rdfs:range kw:ArcaneCapability .
+
+kw:startsAfterCompletionOf a owl:ObjectProperty ;
+    rdfs:label "在上一环节结束后启动"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range kw:ArcaneMission .
+
+<urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s1%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T14\",\"planned-1\",\"s1\"]"@zh ;
+    kw:requiresCapability d:AirObserve ;
+    kw:stepActivity "observe"^^xsd:string ;
+    kw:stepIndex 1 ;
+    kw:stepTarget <urn:arcane-scene:target:T14> .
+
+<urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s2%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T14\",\"planned-1\",\"s2\"]"@zh ;
+    kw:requiresCapability d:Dispatch ;
+    kw:stepActivity "decide"^^xsd:string ;
+    kw:stepIndex 2 ;
+    kw:stepTarget <urn:arcane-scene:target:T14> .
+
+<urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s3%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T14\",\"planned-1\",\"s3\"]"@zh ;
+    kw:requiresCapability d:AirAct ;
+    kw:stepActivity "act"^^xsd:string ;
+    kw:stepIndex 3 ;
+    kw:stepTarget <urn:arcane-scene:target:T14> .
+
+<urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s1%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T32\",\"planned-1\",\"s1\"]"@zh ;
+    kw:requiresCapability d:AirObserve ;
+    kw:stepActivity "observe"^^xsd:string ;
+    kw:stepIndex 1 ;
+    kw:stepTarget <urn:arcane-scene:target:T32> .
+
+<urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s2%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T32\",\"planned-1\",\"s2\"]"@zh ;
+    kw:requiresCapability d:Dispatch ;
+    kw:stepActivity "decide"^^xsd:string ;
+    kw:stepIndex 2 ;
+    kw:stepTarget <urn:arcane-scene:target:T32> .
+
+<urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s3%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T32\",\"planned-1\",\"s3\"]"@zh ;
+    kw:requiresCapability d:AirAct ;
+    kw:stepActivity "act"^^xsd:string ;
+    kw:stepIndex 3 ;
+    kw:stepTarget <urn:arcane-scene:target:T32> .
+
+<urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s1%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T36\",\"planned-1\",\"s1\"]"@zh ;
+    kw:requiresCapability d:AirObserve ;
+    kw:stepActivity "observe"^^xsd:string ;
+    kw:stepIndex 1 ;
+    kw:stepTarget <urn:arcane-scene:target:T36> .
+
+<urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s2%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T36\",\"planned-1\",\"s2\"]"@zh ;
+    kw:requiresCapability d:Dispatch ;
+    kw:stepActivity "decide"^^xsd:string ;
+    kw:stepIndex 2 ;
+    kw:stepTarget <urn:arcane-scene:target:T36> .
+
+<urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s3%22%5D> a kw:SequentialStepMission,
+        owl:NamedIndividual ;
+    rdfs:label "任务环节：[\"job-T36\",\"planned-1\",\"s3\"]"@zh ;
+    kw:requiresCapability d:AirAct ;
+    kw:stepActivity "act"^^xsd:string ;
+    kw:stepIndex 3 ;
+    kw:stepTarget <urn:arcane-scene:target:T36> .
+
+d:airTarget a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:Target [ a owl:Restriction ;
+                        owl:hasValue "air"^^xsd:string ;
+                        owl:onProperty kw:targetType ] ) ] .
+
+d:is_controller a owl:DatatypeProperty .
+
+d:processing_limit a owl:DatatypeProperty .
+
+d:surfaceTarget a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( kw:Target [ a owl:Restriction ;
+                        owl:hasValue "surface"^^xsd:string ;
+                        owl:onProperty kw:targetType ] ) ] .
+
+kw:CommunicationCapability a owl:Class ;
+    rdfs:label "传讯能力"@zh ;
+    kw:semanticNote "表 4 分类维度：传讯能力。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4",
+        "1.3 表 4；截图 20261023222320" ;
+    rdfs:subClassOf kw:CoordinationCapability .
+
+kw:CoordinationMission a owl:Class ;
+    rdfs:label "协调任务"@zh ;
+    kw:semanticNote "0.7 将具体任务的后继关系从类的存在性限制中移出。类型表示任务职责，不强制每个任务都有后续具现任务。"@zh ;
+    kw:sourceSection "1.4" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:requiresCapability ;
+            owl:someValuesFrom kw:CoordinationCapability ],
+        kw:ArcaneMission .
+
+kw:DecisionCapability a owl:Class ;
+    rdfs:label "决断能力"@zh ;
+    kw:correspondsToPhase kw:DecidePhase ;
+    kw:sourceSection "1.3 OODA 细分" ;
+    rdfs:subClassOf kw:CoordinationCapability .
+
+kw:EvaluationCapability a owl:Class ;
+    rdfs:label "解析能力"@zh ;
+    kw:semanticNote "表 4 分类维度：解析能力。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh,
+        "解析能力按表 4 保留在协调能力下。与 JudgmentCapability 相关，但截图未给出等价或包含公理，故不自动合并。"@zh ;
+    kw:sourceSection "1.3 表 4",
+        "1.3 表 4；截图 20261023222326" ;
+    rdfs:subClassOf kw:CoordinationCapability .
+
+kw:JudgmentCapability a owl:Class ;
+    rdfs:label "占卜能力"@zh ;
+    kw:correspondsToPhase kw:OrientPhase ;
+    kw:sourceSection "1.3 OODA 细分" ;
+    rdfs:altLabel "研判能力"@zh ;
+    rdfs:subClassOf kw:CoordinationCapability .
+
+kw:ManifestationTargetQuantityCapability a owl:Class ;
+    rdfs:label "具现目标数量能力"@zh ;
+    kw:semanticNote "表 4 分类维度：目标数量。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4；截图 20261023222320" ;
+    rdfs:subClassOf kw:ManifestationCapability .
+
+kw:OrchestrationCapability a owl:Class ;
+    rdfs:label "统筹能力"@zh ;
+    kw:semanticNote "表 4 分类维度：统筹能力。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4",
+        "1.3 表 4；截图 20261023222320" ;
+    rdfs:subClassOf kw:CoordinationCapability .
+
+kw:hasTarget a owl:ObjectProperty ;
+    rdfs:label "任务目标"@zh ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range kw:Target .
+
+kw:targetType a owl:DatatypeProperty ;
+    rdfs:label "目标类型"@zh ;
+    rdfs:domain kw:Target ;
+    rdfs:range xsd:string .
+
+d:SurfaceAct a kw:ManifestationCapability,
+        owl:NamedIndividual .
+
+d:SurfaceObserve a kw:InsightCapability,
+        owl:NamedIndividual .
+
+d:max_range a owl:DatatypeProperty .
+
+d:sensor_range a owl:DatatypeProperty .
+
+d:supports_air a owl:DatatypeProperty .
+
+d:supports_surface a owl:DatatypeProperty .
+
+kw:ActPhase a kw:OODAPhase,
+        owl:NamedIndividual ;
+    rdfs:label "A 施法（Act）"@zh .
+
+kw:DecidePhase a kw:OODAPhase,
+        owl:NamedIndividual ;
+    rdfs:label "D 决断（Decide）"@zh .
+
+kw:InsightRangeCapability a owl:Class ;
+    rdfs:label "感知距离能力"@zh ;
+    kw:semanticNote "表 4 分类维度：感知距离。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4；截图 20261023222326" ;
+    rdfs:subClassOf kw:InsightCapability .
+
+kw:ManifestationRangeCapability a owl:Class ;
+    rdfs:label "具现距离能力"@zh ;
+    kw:semanticNote "表 4 分类维度：具现距离。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4；截图 20261023222320" ;
+    rdfs:subClassOf kw:ManifestationCapability .
+
+kw:ObservePhase a kw:OODAPhase,
+        owl:NamedIndividual ;
+    rdfs:label "O1 探知（Observe）"@zh .
+
+kw:OrientPhase a kw:OODAPhase,
+        owl:NamedIndividual ;
+    rdfs:label "O2 研判（Orient）"@zh .
+
+kw:communicatesWith a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "魔法共鸣"@zh ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range kw:Artifact .
+
+kw:hasChainNode a owl:ObjectProperty ;
+    rdfs:label "包含有序法阵节点"@zh ;
+    rdfs:comment "法术链成员关系的唯一入口；节点顺序由 nodeOrder 和 nextNode 表达。"@zh ;
+    rdfs:domain kw:SpellChain ;
+    rdfs:range kw:ChainNode .
+
+kw:nodeArtifact a owl:ObjectProperty ;
+    rdfs:label "节点法器"@zh ;
+    rdfs:domain kw:ChainNode ;
+    rdfs:range kw:Artifact .
+
+kw:DesignRuleDescription a owl:Class ;
+    rdfs:label "设计规则说明"@zh .
+
+kw:ElementalFieldSituation a owl:Class ;
+    rdfs:label "元素场域态势"@zh ;
+    kw:semanticNote "目前只表达态势与任务、能力和目标的关联，未提供元素种类、魔力场或环境数值模型。"@zh ;
+    kw:sourceSection "1.1 表 1" ;
+    rdfs:comment "元素场域中魔力分布及元素环境的当前状态和发展变化趋势。"@zh .
+
+kw:InsightTargetTypeCapability a owl:Class ;
+    rdfs:label "灵视探知目标类型能力"@zh ;
+    kw:semanticNote "表 4 分类维度：目标类型。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4；截图 20261023222326" ;
+    rdfs:subClassOf kw:InsightCapability .
+
+kw:InvocationRequirement a owl:Class ;
+    rdfs:label "施法需求"@zh ;
+    kw:semanticNote "需求关系的存在不代表已通过满足性判定；截图未定义结构化阈值字段，本轮不自行编造阈值。"@zh ;
+    kw:sourceSection "1.1 表 1" ;
+    rdfs:comment "在一定的时期，为完成可能担负的行动任务，对魔法力量建设的基本要求。暂时只建立需求与行动任务、法术、法器的关系。"@zh .
+
+kw:ManifestationAltitudeCapability a owl:Class ;
+    rdfs:label "具现高度能力"@zh ;
+    kw:semanticNote "表 4 分类维度：具现高度。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4；截图 20261023222320" ;
+    rdfs:subClassOf kw:ManifestationCapability .
+
+kw:ManifestationTargetTypeCapability a owl:Class ;
+    rdfs:label "具现目标类型能力"@zh ;
+    kw:semanticNote "表 4 分类维度：目标类型。当前以能力类别及具名分类词项表达，不由类别名称推导数值阈值。"@zh ;
+    kw:sourceSection "1.3 表 4；截图 20261023222320" ;
+    rdfs:subClassOf kw:ManifestationCapability .
+
+kw:OODAPhase a owl:Class ;
+    rdfs:label "OODA 阶段"@zh ;
+    kw:sourceSection "第一部分 OODA 扩展说明" ;
+    rdfs:comment "用于文献阶段对照的词表。阶段循环与一次任务执行的依赖图分开表达。"@zh .
+
+kw:relatedChain a owl:ObjectProperty ;
+    rdfs:label "关联法术链"@zh ;
+    rdfs:comment "法阵组合关系实例的参与法术链集合。并列法阵用它列出全部参与者。"@zh ;
+    rdfs:domain kw:ChainRelation ;
+    rdfs:range kw:SpellChain .
+
+<urn:arcane-scene:target:T14> a kw:Target,
+        owl:NamedIndividual ;
+    rdfs:label "目标：T14"@zh ;
+    kw:targetType "air"^^xsd:string .
+
+<urn:arcane-scene:target:T32> a kw:Target,
+        owl:NamedIndividual ;
+    rdfs:label "目标：T32"@zh ;
+    kw:targetType "surface"^^xsd:string .
+
+<urn:arcane-scene:target:T36> a kw:Target,
+        owl:NamedIndividual ;
+    rdfs:label "目标：T36"@zh ;
+    kw:targetType "air"^^xsd:string .
+
+kw:ArcaneWeb a owl:Class ;
+    rdfs:label "奥术网"@zh ;
+    kw:sourceSection "2.1 步骤 3（项目结构化扩展）" ;
+    rdfs:comment "1.6/2.x 扩展：多条法术链通过共享节点和法阵组合关系形成的分布式施法网络。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:hasChain ;
+            owl:someValuesFrom kw:SpellChain ] .
+
+d:AirAct a kw:ManifestationCapability,
+        owl:NamedIndividual .
+
+d:AirObserve a kw:InsightCapability,
+        owl:NamedIndividual .
+
+kw:ArtifactPlatform a owl:Class ;
+    rdfs:label "承载平台"@zh ;
+    kw:sourceSection "项目扩展：承载平台" ;
+    rdfs:comment "扩展类：承载感知装置、协调节点或魔晶载体的云翼灵兽、浮空艇、符文载具、施法台等平台。"@zh ;
+    rdfs:subClassOf kw:Artifact .
+
+kw:InsightCapability a owl:Class ;
+    rdfs:label "灵视探知能力"@zh ;
+    kw:correspondsToPhase kw:ObservePhase ;
+    kw:sourceSection "1.3 表 4" ;
+    rdfs:subClassOf kw:ArcaneCapability .
+
+d:Dispatch a kw:CoordinationCapability,
+        owl:NamedIndividual .
+
+kw:CoordinationCapability a owl:Class ;
+    rdfs:label "协调能力"@zh ;
+    kw:sourceSection "1.3 表 4" ;
+    rdfs:subClassOf kw:ArcaneCapability .
+
+kw:ManifestationCapability a owl:Class ;
+    rdfs:label "具现能力"@zh ;
+    kw:correspondsToPhase kw:ActPhase ;
+    kw:sourceSection "1.3 表 4" ;
+    rdfs:subClassOf kw:ArcaneCapability .
+
+kw:ArcaneCapability a owl:Class ;
+    rdfs:label "法术能力"@zh ;
+    kw:sourceSection "1.1 表 1；1.3 表 4" ;
+    rdfs:comment "法器执行行动任务的本领，是法器体系的固有属性，与型号、法术参数等有关。"@zh .
+
+kw:FormulaDescription a owl:Class ;
+    rdfs:label "公式说明"@zh ;
+    kw:semanticNote "本批截图只提供式（1）至式（10），未定义 SE、α/β 或状态更新方程；这些不列入本批资料的实现范围。"@zh .
+
+kw:SpellChain a owl:Class ;
+    rdfs:label "法术链"@zh ;
+    kw:sourceSection "2.1 步骤 2（项目结构化扩展）" ;
+    rdfs:comment "1.6/2.x 扩展：由交互目标、灵视探知、协调、具现节点构成的闭合施法链路。第 6 节的 someValuesFrom 公理只要求存在相应角色节点和目标，不校验节点顺序、连通性、闭环和资源冲突。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:hasChainNode ;
+            owl:someValuesFrom kw:CoordinationChainNode ],
+        [ a owl:Restriction ;
+            owl:onProperty kw:hasChainNode ;
+            owl:someValuesFrom kw:InsightChainNode ],
+        [ a owl:Restriction ;
+            owl:onProperty kw:hasChainNode ;
+            owl:someValuesFrom kw:ManifestationChainNode ],
+        [ a owl:Restriction ;
+            owl:onProperty kw:chainTarget ;
+            owl:someValuesFrom kw:Target ] .
+
+kw:hasCapability a owl:ObjectProperty ;
+    rdfs:label "具备法术"@zh ;
+    kw:semanticNote "表示法器具有某项能力，不自动推导其数值性能满足某个任务。"@zh ;
+    kw:sourceSection "1.1；2.1.1" ;
+    rdfs:comment "定义域故意设为 Artifact：承载平台和挂载物都可以具备法术。若只想让功能单元具备法术，应另建 FunctionalArtifact 子类，而不是依赖注释。"@zh ;
+    rdfs:domain kw:Artifact ;
+    rdfs:range kw:ArcaneCapability ;
+    owl:inverseOf kw:realizedBy .
+
+kw:ChainNode a owl:Class ;
+    rdfs:label "法术链节点"@zh ;
+    kw:semanticNote "同一法器参与不同链时，应分别建立节点，再通过 nodeArtifact 指向同一法器；避免共享节点导致顺序混淆。"@zh ;
+    kw:sourceSection "项目扩展：链内参与节点" ;
+    rdfs:comment "1.6 扩展：用于表达节点顺序、职能和法器关联；本文件中它是法术链结构的唯一权威表示。"@zh .
+
+kw:ChainRelation a owl:Class ;
+    rdfs:label "法阵组合关系"@zh ;
+    kw:sourceSection "2.1.3（项目结构化扩展）" ;
+    rdfs:comment "2.1.3 扩展：以具体关系实例表达并列、串联、分支等法阵组合。并列法阵用 relatedChain 列出参与者，有向法阵用 fromChain/toChain 表示方向；不再使用法术链到法术链的直接属性。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
+            owl:onClass kw:SpellChain ;
+            owl:onProperty kw:relatedChain ] .
+
+kw:requiresCapability a owl:ObjectProperty ;
+    rdfs:label "需要法术"@zh ;
+    kw:semanticNote "表示任务所需能力；声明该关系与由规则计算该关系是两个步骤。"@zh ;
+    kw:sourceSection "1.1；2.1.1" ;
+    rdfs:domain kw:ArcaneMission ;
+    rdfs:range kw:ArcaneCapability .
+
+kw:SequentialStepMission a owl:Class ;
+    rdfs:label "顺序任务环节"@zh ;
+    rdfs:comment "在探知、协调、具现主线上按配置建立顺序环节，同一角色可重复出现；每个环节分配一个执行实例，不强制评估，不声明联合效果公式。"@zh ;
+    rdfs:subClassOf kw:ArcaneMission .
+
+kw:Target a owl:Class ;
+    rdfs:label "交互目标"@zh ;
+    rdfs:comment "1.6/2.x 扩展：行动任务需要感知、跟踪、具现或解析的对方对象。"@zh .
+
+kw:CoordinationArtifact a owl:Class ;
+    rdfs:label "协调法器"@zh ;
+    kw:semanticNote "协调层覆盖研判和决断两个阶段；父类本身不绑定单一阶段。"@zh ;
+    kw:sourceSection "1.2 表 2、表 3" ;
+    rdfs:comment "各类协调机构，是奥术网的核心，对一切魔法活动执行决断；包括联合统筹中枢、浮空艇群组协调中枢等。"@zh,
+        "表示各类协调机构，是奥术网的核心，对魔法活动执行决断。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:hasCapability ;
+            owl:someValuesFrom kw:CoordinationCapability ],
+        kw:Artifact .
+
+kw:InsightArtifact a owl:Class ;
+    rdfs:label "灵视探知法器"@zh ;
+    kw:correspondsToPhase kw:ObservePhase ;
+    kw:sourceSection "1.2 表 2、表 3" ;
+    rdfs:comment "灵视探知类单元平台，承担发现、搜集共鸣空间信息参数并回传的任务；包括感知魔像、探知魔像、探知法阵、星界探知镜等。感知挂载和灵视探知平台都归入此类。"@zh,
+        "表示灵视探知监视类单元平台，承担发现、搜集共鸣空间信息参数并回传的任务。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:hasCapability ;
+            owl:someValuesFrom kw:InsightCapability ],
+        kw:Artifact .
+
+kw:Artifact a owl:Class ;
+    rdfs:label "法器"@zh ;
+    kw:semanticNote "灵视探知、协调、具现是功能角色，可由同一实体兼任，不设为两两互斥；平台/挂载物是另一分类维度。"@zh ;
+    kw:sourceSection "1.1 表 1；1.2 表 2、表 3" ;
+    rdfs:comment "为遂行一定的行动任务、具有一定魔法功能的法器系统，是奥术网的最小组成功能要素。"@zh .
+
+kw:ManifestationArtifact a owl:Class ;
+    rdfs:label "具现法器"@zh ;
+    kw:correspondsToPhase kw:ActPhase ;
+    kw:sourceSection "1.2 表 2、表 3" ;
+    rdfs:comment "功能角色类：表示可执行魔法抵消和魔力消解任务的功能单元，在协调节点的协调安排和灵视探知节点的信息传输下，对交互目标进行扰动或具现。既包括具现平台，也包括魔晶载体，不限定为承载平台。原版表 3 的具现属性以本类为定义域；CrystalVessel 作为子类继承相关属性的适用范围。"@zh,
+        "表示可执行魔法抵消和魔力消解任务的功能单元，在协调节点的协调安排和灵视探知节点的信息传输下，对交互目标进行扰动或具现。"@zh ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty kw:hasCapability ;
+            owl:someValuesFrom kw:ManifestationCapability ],
+        kw:Artifact .
+
+kw:ArcaneMission a owl:Class ;
+    rdfs:label "行动任务"@zh ;
+    kw:sourceSection "1.1 表 1；1.4 表 5" ;
+    rdfs:comment "奥术网为实现行动目标需要完成的各种任务的统称，包括探知、研判、决断、施法等。"@zh .
+

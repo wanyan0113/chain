@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="330" viewBox="0 0 1050 330">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#637e74"/></marker></defs>
+<rect width="1050" height="330" fill="white"/>
+<g font-family="Microsoft YaHei, sans-serif" fill="#253b33" text-anchor="middle" font-size="16">
+<g fill="#f0f5f1" stroke="#9ab7a6"><rect x="10" y="30" width="180" height="80" rx="8"/><rect x="225" y="30" width="180" height="80" rx="8"/><rect x="440" y="30" width="180" height="80" rx="8"/><rect x="655" y="30" width="180" height="80" rx="8"/><rect x="870" y="30" width="170" height="80" rx="8"/></g>
+<text x="100" y="62">任务条件与目标</text><text x="100" y="90" font-size="13">初始状态与活动规则</text>
+<text x="315" y="62">本体推理与规划</text><text x="315" y="90" font-size="13">能力需求与候选流程</text>
+<text x="530" y="62">成员适配与成链</text><text x="530" y="90" font-size="13">属性 能力 连接约束</text>
+<text x="745" y="62">跨流程联合选网</text><text x="745" y="90" font-size="13">时段及共享物理资源</text>
+<text x="955" y="62">正常主用与备用</text><text x="955" y="90" font-size="13">故障后恢复排序</text>
+<g stroke="#637e74" stroke-width="2" marker-end="url(#arrow)"><path d="M190 70H220"/><path d="M405 70H435"/><path d="M620 70H650"/><path d="M835 70H865"/></g>
+<g fill="#f2f5f9" stroke="#a7b7c6"><rect x="300" y="195" width="220" height="80" rx="8"/><rect x="565" y="195" width="220" height="80" rx="8"/></g>
+<path d="M745 110V160H410V190" fill="none" stroke="#637e74" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+<path d="M520 235H558" stroke="#637e74" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="410" y="227">已登记能力依赖网</text><text x="410" y="254" font-size="13">另需观测SE及参数拟合数据</text>
+<text x="675" y="227">FDNA拟合与传播分析</text><text x="675" y="254" font-size="13">预测对照和稳定性解释</text>
+<text x="525" y="310" font-size="13" fill="#6b7c74">下方为独立分析路径 当前未反馈至上方正常选网评分</text>
+</g></svg>

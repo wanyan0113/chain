@@ -1,0 +1,258 @@
+{
+  "format_version": "small-case-review-draft-2.0",
+  "status": "review_only_not_runtime_input",
+  "execution": "not_run",
+  "namespace_note": "urn:small-case-draft: identifiers are proposed and not yet registered in runtime ontology.",
+  "activities": [
+    {
+      "id": "observe",
+      "role": "insight",
+      "applicable_when": {
+        "pending": true
+      },
+      "preconditions_all": [
+        "pending"
+      ],
+      "effects_true": [
+        "observed"
+      ],
+      "required_capabilities": [
+        "urn:small-case-draft:Detect"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "engineering_v1"
+      ]
+    },
+    {
+      "id": "analyze",
+      "role": "coordination",
+      "applicable_when": {
+        "requires_separate_analysis": true
+      },
+      "preconditions_all": [
+        "observed"
+      ],
+      "effects_true": [
+        "analyzed"
+      ],
+      "required_capabilities": [
+        "urn:small-case-draft:Analyze"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "engineering_v1"
+      ]
+    },
+    {
+      "id": "coordinate",
+      "role": "coordination",
+      "applicable_when": {},
+      "preconditions_all": [
+        "observed"
+      ],
+      "conditional_preconditions": [
+        {
+          "when": {
+            "requires_separate_analysis": true
+          },
+          "require": {
+            "analyzed": true
+          }
+        },
+        {
+          "when": {
+            "requires_separate_analysis": false
+          },
+          "require": {}
+        }
+      ],
+      "effects_true": [
+        "coordinated"
+      ],
+      "required_capabilities": [
+        "urn:small-case-draft:Coordinate"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "engineering_v1"
+      ]
+    },
+    {
+      "id": "act",
+      "role": "manifestation",
+      "applicable_when": {},
+      "preconditions_all": [
+        "coordinated"
+      ],
+      "effects_true": [
+        "completed"
+      ],
+      "required_capabilities": [
+        "urn:small-case-draft:Manifest"
+      ],
+      "max_occurrences": 1,
+      "source_refs": [
+        "engineering_v1"
+      ]
+    }
+  ],
+  "search": {
+    "min_steps": 3,
+    "max_steps": 8,
+    "max_steps_note": "Review proposal search bound, not task length. Current catalog can express only 3 or 4 stages; new activities require explicit definitions.",
+    "max_members_per_stage": 2,
+    "flow_budget_per_task": 100,
+    "source_refs": [
+      "engineering_v1"
+    ]
+  },
+  "tasks": [
+    {
+      "task_id": "job-T14",
+      "target": "T14",
+      "original_position": [
+        80.7,
+        22.0
+      ],
+      "effective_demands": {
+        "RT": 136.36,
+        "IC": 53.2,
+        "AF": 66.64
+      },
+      "raw_demands_reference": {
+        "RT": 194.8,
+        "IC": 76.0,
+        "AF": 95.2
+      },
+      "demand_policy": "Use already-scaled problem.demands; no second 0.7 scaling; no conversion to quality or cost.",
+      "initial_state": {
+        "pending": true,
+        "observed": false,
+        "analyzed": false,
+        "coordinated": false,
+        "completed": false
+      },
+      "goal": {
+        "completed": true
+      },
+      "target_type": "synthetic_generic_target",
+      "target_count": 1,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ],
+      "requirement_facts": {
+        "requires_separate_analysis": false
+      },
+      "requirement_note": "Explicit synthetic baseline: no separate-analysis requirement. This is not inferred from original workload. Set true only under an explicit task requirement/rule; the optional activity is then enabled.",
+      "schedule_status": "Timing proposal only; formal schedule data must conform to the existing generic entry. No dedicated runtime."
+    },
+    {
+      "task_id": "job-T32",
+      "target": "T32",
+      "original_position": [
+        183.2,
+        140.7
+      ],
+      "effective_demands": {
+        "RT": 43.61,
+        "IC": 41.72,
+        "AF": 42.77
+      },
+      "raw_demands_reference": {
+        "RT": 62.3,
+        "IC": 59.6,
+        "AF": 61.1
+      },
+      "demand_policy": "Use already-scaled problem.demands; no second 0.7 scaling; no conversion to quality or cost.",
+      "initial_state": {
+        "pending": true,
+        "observed": false,
+        "analyzed": false,
+        "coordinated": false,
+        "completed": false
+      },
+      "goal": {
+        "completed": true
+      },
+      "target_type": "synthetic_generic_target",
+      "target_count": 1,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ],
+      "requirement_facts": {
+        "requires_separate_analysis": false
+      },
+      "requirement_note": "Explicit synthetic baseline: no separate-analysis requirement. This is not inferred from original workload. Set true only under an explicit task requirement/rule; the optional activity is then enabled.",
+      "schedule_status": "Timing proposal only; formal schedule data must conform to the existing generic entry. No dedicated runtime."
+    },
+    {
+      "task_id": "job-T36",
+      "target": "T36",
+      "original_position": [
+        144.5,
+        12.5
+      ],
+      "effective_demands": {
+        "RT": 58.52,
+        "IC": 16.94,
+        "AF": 93.52
+      },
+      "raw_demands_reference": {
+        "RT": 83.6,
+        "IC": 24.2,
+        "AF": 133.6
+      },
+      "demand_policy": "Use already-scaled problem.demands; no second 0.7 scaling; no conversion to quality or cost.",
+      "initial_state": {
+        "pending": true,
+        "observed": false,
+        "analyzed": false,
+        "coordinated": false,
+        "completed": false
+      },
+      "goal": {
+        "completed": true
+      },
+      "target_type": "synthetic_generic_target",
+      "target_count": 1,
+      "source_refs": [
+        "source_subset",
+        "sim_v2"
+      ],
+      "requirement_facts": {
+        "requires_separate_analysis": false
+      },
+      "requirement_note": "Explicit synthetic baseline: no separate-analysis requirement. This is not inferred from original workload. Set true only under an explicit task requirement/rule; the optional activity is then enabled.",
+      "schedule_status": "Timing proposal only; formal schedule data must conform to the existing generic entry. No dedicated runtime."
+    }
+  ],
+  "revision": "task-driven-flow-review-v2",
+  "flow_policy": {
+    "baseline_roles": [
+      "insight",
+      "coordination",
+      "manifestation"
+    ],
+    "baseline_example": [
+      "observe",
+      "coordinate",
+      "act"
+    ],
+    "fixed_sequence": false,
+    "selection": "Search applicable activities using explicit preconditions and effects until the task goal is satisfied; chain length is an output.",
+    "extension_policy": "Add activities only when explicit task facts and rules require or permit them. Images are references, not mandatory sequences.",
+    "unknown_policy": "Unknown requirement facts stay unknown; do not silently choose the short or extended route.",
+    "scope": "Bounded serial planning proposal, not arbitrary workflow synthesis or automatic scheduling.",
+    "optional_analysis_rule": {
+      "when": {
+        "requires_separate_analysis": true
+      },
+      "requires_before_coordinate": "analyzed"
+    }
+  },
+  "source_sha256": "58dbcf02716c059c0d989bf900cedf739a5c97f58b4169cd7e43803d53369a94",
+  "schedule_status": "Timing proposal only; formal schedule data must conform to the existing generic entry. No dedicated runtime."
+}

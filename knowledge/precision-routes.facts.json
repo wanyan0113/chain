@@ -1,0 +1,135 @@
+{
+  "mappings": [
+    {
+      "id": "detection_range",
+      "kind": "artifact",
+      "field": "detection_range",
+      "property": "urn:precision-route-attributes:detection_range",
+      "datatype": "decimal",
+      "unit": "demo-range",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "measurement_error",
+      "kind": "artifact",
+      "field": "measurement_error",
+      "property": "urn:precision-route-attributes:measurement_error",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "max_tracks",
+      "kind": "artifact",
+      "field": "max_tracks",
+      "property": "urn:precision-route-attributes:max_tracks",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "field_of_view",
+      "kind": "artifact",
+      "field": "field_of_view",
+      "property": "urn:precision-route-attributes:field_of_view",
+      "datatype": "decimal",
+      "unit": "degree",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "processing_rate",
+      "kind": "artifact",
+      "field": "processing_rate",
+      "property": "urn:precision-route-attributes:processing_rate",
+      "datatype": "decimal",
+      "unit": "demo-info/s",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "review_channels",
+      "kind": "artifact",
+      "field": "review_channels",
+      "property": "urn:precision-route-attributes:review_channels",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "response_latency",
+      "kind": "artifact",
+      "field": "response_latency",
+      "property": "urn:precision-route-attributes:response_latency",
+      "datatype": "decimal",
+      "unit": "s",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "command_channels",
+      "kind": "artifact",
+      "field": "command_channels",
+      "property": "urn:precision-route-attributes:command_channels",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "max_range",
+      "kind": "artifact",
+      "field": "max_range",
+      "property": "urn:precision-route-attributes:max_range",
+      "datatype": "decimal",
+      "unit": "demo-range",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "resonance",
+      "kind": "artifact",
+      "field": "resonance",
+      "property": "urn:precision-route-attributes:resonance",
+      "datatype": "decimal",
+      "unit": "1",
+      "required": false,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    },
+    {
+      "id": "needs_precision",
+      "kind": "task",
+      "field": "needs_precision",
+      "property": "urn:precision-route-attributes:needs_precision",
+      "datatype": "boolean",
+      "required": true,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ]
+    }
+  ]
+}

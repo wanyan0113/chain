@@ -1,0 +1,108 @@
+{
+  "format_version": "task-flow-1.0",
+  "request_id": "precision-2",
+  "catalog_id": "precision-routes-v1",
+  "catalog_version": "1.0",
+  "catalog_sha256": "3f2f32a8ac321311cf2bf2593722083b9395830b318fe62889bf596151f09788",
+  "static_facts": [],
+  "initial_state": [
+    {
+      "fact": {
+        "predicate": "coarse",
+        "args": [
+          "Precision-East"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "review_ordered",
+        "args": [
+          "Precision-East"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "precise",
+        "args": [
+          "Precision-East"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "decided",
+        "args": [
+          "Precision-East"
+        ]
+      },
+      "value": false
+    },
+    {
+      "fact": {
+        "predicate": "completed",
+        "args": [
+          "Precision-East"
+        ]
+      },
+      "value": false
+    }
+  ],
+  "ontology_evidence": [],
+  "goal": {
+    "all": [
+      {
+        "test": {
+          "fact": {
+            "predicate": "precise",
+            "args": [
+              "Precision-East"
+            ]
+          },
+          "op": "eq",
+          "value": true
+        }
+      },
+      {
+        "test": {
+          "fact": {
+            "predicate": "decided",
+            "args": [
+              "Precision-East"
+            ]
+          },
+          "op": "eq",
+          "value": true
+        }
+      },
+      {
+        "test": {
+          "fact": {
+            "predicate": "completed",
+            "args": [
+              "Precision-East"
+            ]
+          },
+          "op": "eq",
+          "value": true
+        }
+      }
+    ]
+  },
+  "required_activities": [],
+  "forbidden_conditions": [],
+  "activity_limits": {},
+  "search": {
+    "mode": "first_feasible",
+    "max_length": 5,
+    "max_nodes": 50000,
+    "timeout_ms": 20000
+  },
+  "source_refs": [
+    "precision-routes-simulation-v1"
+  ]
+}

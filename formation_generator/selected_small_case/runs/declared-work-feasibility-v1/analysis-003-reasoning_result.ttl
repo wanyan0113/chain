@@ -1,0 +1,338 @@
+@prefix ns1: <http://example.org/arcaneweb#> .
+
+ns1:ActPhase a ns1:OODAPhase .
+
+ns1:AirInsightCapability a ns1:ArcaneCapability,
+        ns1:InsightCapability,
+        ns1:InsightTargetTypeCapability .
+
+ns1:AirManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationTargetTypeCapability .
+
+ns1:AreaManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationTargetQuantityCapability .
+
+ns1:ArtifactCooperationRuleDescription a ns1:DesignRuleDescription .
+
+ns1:AstralInsightCapability a ns1:ArcaneCapability,
+        ns1:InsightCapability,
+        ns1:InsightTargetTypeCapability .
+
+ns1:AstralManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationAltitudeCapability,
+        ns1:ManifestationCapability .
+
+ns1:BeastManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationTargetTypeCapability .
+
+ns1:CapabilityArtifactRuleDescription a ns1:DesignRuleDescription .
+
+ns1:ChainCooperationRuleDescription a ns1:DesignRuleDescription .
+
+ns1:DecidePhase a ns1:OODAPhase .
+
+ns1:DeepCreatureManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationTargetTypeCapability .
+
+ns1:Formula01 a ns1:FormulaDescription .
+
+ns1:Formula02 a ns1:FormulaDescription .
+
+ns1:Formula03 a ns1:FormulaDescription .
+
+ns1:Formula04 a ns1:FormulaDescription .
+
+ns1:Formula05 a ns1:FormulaDescription .
+
+ns1:Formula06 a ns1:FormulaDescription .
+
+ns1:Formula07 a ns1:FormulaDescription .
+
+ns1:Formula08 a ns1:FormulaDescription .
+
+ns1:Formula09 a ns1:FormulaDescription .
+
+ns1:Formula10 a ns1:FormulaDescription .
+
+ns1:GroundInsightCapability a ns1:ArcaneCapability,
+        ns1:InsightCapability,
+        ns1:InsightTargetTypeCapability .
+
+ns1:GroundManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationTargetTypeCapability .
+
+ns1:HighAltitudeManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationAltitudeCapability,
+        ns1:ManifestationCapability .
+
+ns1:InformationRelayCapability a ns1:ArcaneCapability,
+        ns1:CommunicationCapability,
+        ns1:CoordinationCapability .
+
+ns1:InterferenceResistantTransmissionCapability a ns1:ArcaneCapability,
+        ns1:CommunicationCapability,
+        ns1:CoordinationCapability .
+
+ns1:LongRangeInsightCapability a ns1:ArcaneCapability,
+        ns1:InsightCapability,
+        ns1:InsightRangeCapability .
+
+ns1:LongRangeManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationRangeCapability .
+
+ns1:LowAltitudeManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationAltitudeCapability,
+        ns1:ManifestationCapability .
+
+ns1:MediumRangeInsightCapability a ns1:ArcaneCapability,
+        ns1:InsightCapability,
+        ns1:InsightRangeCapability .
+
+ns1:MediumRangeManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationRangeCapability .
+
+ns1:MultiArtifactOrchestrationCapability a ns1:ArcaneCapability,
+        ns1:CoordinationCapability,
+        ns1:OrchestrationCapability .
+
+ns1:MultiTargetEvaluationCapability a ns1:ArcaneCapability,
+        ns1:CoordinationCapability,
+        ns1:EvaluationCapability .
+
+ns1:ObservePhase a ns1:OODAPhase .
+
+ns1:OrientPhase a ns1:OODAPhase .
+
+ns1:RapidEvaluationCapability a ns1:ArcaneCapability,
+        ns1:CoordinationCapability,
+        ns1:EvaluationCapability .
+
+ns1:RapidResponseCoordinationCapability a ns1:ArcaneCapability,
+        ns1:CoordinationCapability,
+        ns1:OrchestrationCapability .
+
+ns1:ShortRangeInsightCapability a ns1:ArcaneCapability,
+        ns1:InsightCapability,
+        ns1:InsightRangeCapability .
+
+ns1:ShortRangeManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationRangeCapability .
+
+ns1:SinglePointManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationCapability,
+        ns1:ManifestationTargetQuantityCapability .
+
+ns1:TaskCapabilityRuleDescription a ns1:DesignRuleDescription .
+
+ns1:UnderwaterInsightCapability a ns1:ArcaneCapability,
+        ns1:InsightCapability,
+        ns1:InsightTargetTypeCapability .
+
+ns1:UnderwaterManifestationCapability a ns1:ArcaneCapability,
+        ns1:ManifestationAltitudeCapability,
+        ns1:ManifestationCapability .
+
+<urn:arcane-scene:artifact:A112> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:surfaceEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:SurfaceAct> .
+
+<urn:arcane-scene:artifact:A134> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:airEffector>,
+        <urn:declared-work:demo-v1:surfaceEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirAct>,
+        <urn:declared-work:demo-v1:SurfaceAct> .
+
+<urn:arcane-scene:artifact:A220> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:airEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirAct> .
+
+<urn:arcane-scene:artifact:A23> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:airEffector>,
+        <urn:declared-work:demo-v1:surfaceEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirAct>,
+        <urn:declared-work:demo-v1:SurfaceAct> .
+
+<urn:arcane-scene:artifact:A255> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:airEffector>,
+        <urn:declared-work:demo-v1:surfaceEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirAct>,
+        <urn:declared-work:demo-v1:SurfaceAct> .
+
+<urn:arcane-scene:artifact:A256> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:surfaceEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:SurfaceAct> .
+
+<urn:arcane-scene:artifact:A68> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:airEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirAct> .
+
+<urn:arcane-scene:artifact:A99> a ns1:Artifact,
+        ns1:ManifestationArtifact,
+        <urn:declared-work:demo-v1:airEffector>,
+        <urn:declared-work:demo-v1:surfaceEffector> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirAct>,
+        <urn:declared-work:demo-v1:SurfaceAct> .
+
+<urn:arcane-scene:artifact:C33> a ns1:Artifact,
+        ns1:CoordinationArtifact .
+
+<urn:arcane-scene:artifact:C89> a ns1:Artifact,
+        ns1:CoordinationArtifact .
+
+<urn:arcane-scene:artifact:C98> a ns1:Artifact,
+        ns1:CoordinationArtifact .
+
+<urn:arcane-scene:artifact:D101> a ns1:Artifact,
+        ns1:CoordinationArtifact,
+        <urn:declared-work:demo-v1:Controller> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:artifact:D132> a ns1:Artifact,
+        ns1:CoordinationArtifact,
+        <urn:declared-work:demo-v1:Controller> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:artifact:D33> a ns1:Artifact,
+        ns1:CoordinationArtifact,
+        <urn:declared-work:demo-v1:Controller> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:artifact:D56> a ns1:Artifact,
+        ns1:CoordinationArtifact,
+        <urn:declared-work:demo-v1:Controller> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:artifact:R111> a ns1:Artifact,
+        ns1:InsightArtifact,
+        <urn:declared-work:demo-v1:airSensor> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirObserve> .
+
+<urn:arcane-scene:artifact:R178> a ns1:Artifact,
+        ns1:InsightArtifact,
+        <urn:declared-work:demo-v1:airSensor>,
+        <urn:declared-work:demo-v1:surfaceSensor> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirObserve>,
+        <urn:declared-work:demo-v1:SurfaceObserve> .
+
+<urn:arcane-scene:artifact:R200> a ns1:Artifact,
+        ns1:InsightArtifact,
+        <urn:declared-work:demo-v1:surfaceSensor> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:SurfaceObserve> .
+
+<urn:arcane-scene:artifact:R33> a ns1:Artifact,
+        ns1:InsightArtifact,
+        <urn:declared-work:demo-v1:airSensor>,
+        <urn:declared-work:demo-v1:surfaceSensor> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirObserve>,
+        <urn:declared-work:demo-v1:SurfaceObserve> .
+
+<urn:arcane-scene:artifact:R48> a ns1:Artifact,
+        ns1:InsightArtifact,
+        <urn:declared-work:demo-v1:surfaceSensor> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:SurfaceObserve> .
+
+<urn:arcane-scene:artifact:R87> a ns1:Artifact,
+        ns1:InsightArtifact,
+        <urn:declared-work:demo-v1:airSensor> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirObserve> .
+
+<urn:arcane-scene:artifact:R95> a ns1:Artifact,
+        ns1:InsightArtifact,
+        <urn:declared-work:demo-v1:airSensor>,
+        <urn:declared-work:demo-v1:surfaceSensor> ;
+    ns1:hasCapability <urn:declared-work:demo-v1:AirObserve>,
+        <urn:declared-work:demo-v1:SurfaceObserve> .
+
+<urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s1%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirObserve> .
+
+<urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s2%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:step:%5B%22job-T14%22%2C%22planned-1%22%2C%22s3%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirAct> .
+
+<urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s1%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirObserve> .
+
+<urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s2%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:step:%5B%22job-T32%22%2C%22planned-1%22%2C%22s3%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirAct> .
+
+<urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s1%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirObserve> .
+
+<urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s2%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:step:%5B%22job-T36%22%2C%22planned-1%22%2C%22s3%22%5D> a ns1:ArcaneMission,
+        ns1:SequentialStepMission ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirAct> .
+
+<urn:arcane-scene:target:T14> a ns1:Target,
+        <urn:declared-work:demo-v1:airTarget> .
+
+<urn:arcane-scene:target:T32> a ns1:Target,
+        <urn:declared-work:demo-v1:surfaceTarget> .
+
+<urn:arcane-scene:target:T36> a ns1:Target,
+        <urn:declared-work:demo-v1:airTarget> .
+
+<urn:arcane-scene:task:job-T14> a ns1:ArcaneMission,
+        <urn:declared-work:demo-v1:airMission> ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirAct>,
+        <urn:declared-work:demo-v1:AirObserve>,
+        <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:arcane-scene:task:job-T32> a ns1:ArcaneMission,
+        <urn:declared-work:demo-v1:surfaceMission> ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:Dispatch>,
+        <urn:declared-work:demo-v1:SurfaceAct>,
+        <urn:declared-work:demo-v1:SurfaceObserve> .
+
+<urn:arcane-scene:task:job-T36> a ns1:ArcaneMission,
+        <urn:declared-work:demo-v1:airMission> ;
+    ns1:requiresCapability <urn:declared-work:demo-v1:AirAct>,
+        <urn:declared-work:demo-v1:AirObserve>,
+        <urn:declared-work:demo-v1:Dispatch> .
+
+<urn:declared-work:demo-v1:SurfaceObserve> a ns1:ArcaneCapability,
+        ns1:InsightCapability .
+
+<urn:declared-work:demo-v1:SurfaceAct> a ns1:ArcaneCapability,
+        ns1:ManifestationCapability .
+
+<urn:declared-work:demo-v1:AirObserve> a ns1:ArcaneCapability,
+        ns1:InsightCapability .
+
+<urn:declared-work:demo-v1:Dispatch> a ns1:ArcaneCapability,
+        ns1:CoordinationCapability .
+
+<urn:declared-work:demo-v1:AirAct> a ns1:ArcaneCapability,
+        ns1:ManifestationCapability .
+

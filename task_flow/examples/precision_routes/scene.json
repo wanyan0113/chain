@@ -1,0 +1,2255 @@
+{
+  "format_version": "1.0",
+  "scope": "Same task conditions and completion standard; direct precision versus coarse-search/cued-review routes. All performance and resource values are declared simulation assumptions.",
+  "policies": {
+    "equal_metric_score": 0.5,
+    "cost_unit": "demo-credit/use",
+    "max_chain_combinations": 10000,
+    "max_network_combinations": 100000,
+    "article_table10": true,
+    "network_search_method": "branch_and_bound",
+    "max_network_search_nodes": 100000
+  },
+  "weights": {
+    "time": 0.3,
+    "accuracy": 0.3,
+    "cost": 0.4
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "target": "Precision-North",
+      "start_s": 0,
+      "attributes": {
+        "target_type": "固定模拟目标",
+        "target_count": {
+          "value": 1,
+          "unit": "1"
+        },
+        "impedance": {
+          "value": 2,
+          "unit": "1"
+        },
+        "target_speed": {
+          "value": 0,
+          "unit": "demo-speed"
+        },
+        "target_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "pos_x": {
+          "value": 20,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 15,
+          "unit": "demo-range"
+        },
+        "needs_precision": true
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "T2",
+      "target": "Precision-East",
+      "start_s": 0,
+      "attributes": {
+        "target_type": "固定模拟目标",
+        "target_count": {
+          "value": 1,
+          "unit": "1"
+        },
+        "impedance": {
+          "value": 2,
+          "unit": "1"
+        },
+        "target_speed": {
+          "value": 0,
+          "unit": "demo-speed"
+        },
+        "target_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "pos_x": {
+          "value": 25,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 20,
+          "unit": "demo-range"
+        },
+        "needs_precision": true
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "T3",
+      "target": "Precision-Core",
+      "start_s": 0,
+      "attributes": {
+        "target_type": "固定模拟目标",
+        "target_count": {
+          "value": 1,
+          "unit": "1"
+        },
+        "impedance": {
+          "value": 2,
+          "unit": "1"
+        },
+        "target_speed": {
+          "value": 0,
+          "unit": "demo-speed"
+        },
+        "target_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "pos_x": {
+          "value": 30,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 15,
+          "unit": "demo-range"
+        },
+        "needs_precision": true
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "R-Direct",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_observe": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "detection_range": {
+          "value": 80,
+          "unit": "demo-range"
+        },
+        "measurement_error": {
+          "value": 0.005,
+          "unit": "1"
+        },
+        "max_tracks": {
+          "value": 4,
+          "unit": "1"
+        },
+        "field_of_view": {
+          "value": 45,
+          "unit": "degree"
+        },
+        "physical_id": "physical-R-Direct"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "observe": {
+          "duration_s": 4,
+          "accuracy": 0.995,
+          "cost": {
+            "value": 5,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "insight"
+    },
+    {
+      "id": "R-Search",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_observe": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "detection_range": {
+          "value": 70,
+          "unit": "demo-range"
+        },
+        "measurement_error": {
+          "value": 0.06,
+          "unit": "1"
+        },
+        "max_tracks": {
+          "value": 12,
+          "unit": "1"
+        },
+        "field_of_view": {
+          "value": 90,
+          "unit": "degree"
+        },
+        "physical_id": "physical-R-Search"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "observe": {
+          "duration_s": 3,
+          "accuracy": 0.99,
+          "cost": {
+            "value": 1,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 2,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "insight"
+    },
+    {
+      "id": "R-Review",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_observe": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "detection_range": {
+          "value": 40,
+          "unit": "demo-range"
+        },
+        "measurement_error": {
+          "value": 0.01,
+          "unit": "1"
+        },
+        "max_tracks": {
+          "value": 4,
+          "unit": "1"
+        },
+        "field_of_view": {
+          "value": 6,
+          "unit": "degree"
+        },
+        "physical_id": "physical-R-Review"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "observe": {
+          "duration_s": 3,
+          "accuracy": 0.995,
+          "cost": {
+            "value": 1.5,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 2,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "insight"
+    },
+    {
+      "id": "D-Review",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_decide": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "max_processing_targets": {
+          "value": 4,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "processing_rate": {
+          "value": 12,
+          "unit": "demo-info/s"
+        },
+        "review_channels": {
+          "value": 2,
+          "unit": "1"
+        },
+        "response_latency": {
+          "value": 1,
+          "unit": "s"
+        },
+        "command_channels": {
+          "value": 2,
+          "unit": "1"
+        },
+        "physical_id": "physical-D-Review"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "decide": {
+          "duration_s": 2,
+          "accuracy": 0.995,
+          "cost": {
+            "value": 0.5,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 2,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "coordination"
+    },
+    {
+      "id": "D-Command",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_decide": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "max_processing_targets": {
+          "value": 4,
+          "unit": "1"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "processing_rate": {
+          "value": 4,
+          "unit": "demo-info/s"
+        },
+        "review_channels": {
+          "value": 1,
+          "unit": "1"
+        },
+        "response_latency": {
+          "value": 1,
+          "unit": "s"
+        },
+        "command_channels": {
+          "value": 4,
+          "unit": "1"
+        },
+        "physical_id": "physical-D-Command"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "decide": {
+          "duration_s": 1,
+          "accuracy": 0.995,
+          "cost": {
+            "value": 1,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 3,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "coordination"
+    },
+    {
+      "id": "A-Fast",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_act": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "max_target_speed": {
+          "value": 10,
+          "unit": "demo-speed"
+        },
+        "min_target_altitude": {
+          "value": 0,
+          "unit": "demo-height"
+        },
+        "max_target_altitude": {
+          "value": 100,
+          "unit": "demo-height"
+        },
+        "min_activation_altitude": {
+          "value": 0,
+          "unit": "demo-height"
+        },
+        "max_activation_altitude": {
+          "value": 100,
+          "unit": "demo-height"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "max_range": {
+          "value": 60,
+          "unit": "demo-range"
+        },
+        "resonance": {
+          "value": 10,
+          "unit": "1"
+        },
+        "physical_id": "physical-A-Fast"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "act": {
+          "duration_s": 2,
+          "accuracy": 0.99,
+          "cost": {
+            "value": 3,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 1,
+      "consumable": true,
+      "inventory": 1,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "manifestation"
+    },
+    {
+      "id": "A-Balanced",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_act": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "max_target_speed": {
+          "value": 10,
+          "unit": "demo-speed"
+        },
+        "min_target_altitude": {
+          "value": 0,
+          "unit": "demo-height"
+        },
+        "max_target_altitude": {
+          "value": 100,
+          "unit": "demo-height"
+        },
+        "min_activation_altitude": {
+          "value": 0,
+          "unit": "demo-height"
+        },
+        "max_activation_altitude": {
+          "value": 100,
+          "unit": "demo-height"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "max_range": {
+          "value": 60,
+          "unit": "demo-range"
+        },
+        "resonance": {
+          "value": 10,
+          "unit": "1"
+        },
+        "physical_id": "physical-A-Balanced"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "act": {
+          "duration_s": 3,
+          "accuracy": 0.985,
+          "cost": {
+            "value": 2.5,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 1,
+      "consumable": true,
+      "inventory": 1,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "manifestation"
+    },
+    {
+      "id": "A-Economy",
+      "available": true,
+      "attributes": {
+        "target_types": [
+          "固定模拟目标"
+        ],
+        "level_act": {
+          "value": 0.9,
+          "unit": "1"
+        },
+        "min_range": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "max_target_speed": {
+          "value": 10,
+          "unit": "demo-speed"
+        },
+        "min_target_altitude": {
+          "value": 0,
+          "unit": "demo-height"
+        },
+        "max_target_altitude": {
+          "value": 100,
+          "unit": "demo-height"
+        },
+        "min_activation_altitude": {
+          "value": 0,
+          "unit": "demo-height"
+        },
+        "max_activation_altitude": {
+          "value": 100,
+          "unit": "demo-height"
+        },
+        "pos_x": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "pos_y": {
+          "value": 0,
+          "unit": "demo-range"
+        },
+        "platform_height": {
+          "value": 50,
+          "unit": "demo-height"
+        },
+        "max_range": {
+          "value": 60,
+          "unit": "demo-range"
+        },
+        "resonance": {
+          "value": 10,
+          "unit": "1"
+        },
+        "physical_id": "physical-A-Economy"
+      },
+      "metrics": null,
+      "activity_metrics": {
+        "act": {
+          "duration_s": 4,
+          "accuracy": 0.98,
+          "cost": {
+            "value": 2,
+            "unit": "demo-credit/use"
+          }
+        }
+      },
+      "capacity": 1,
+      "consumable": true,
+      "inventory": 1,
+      "cooldown_s": 0,
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": [],
+      "role": "manifestation"
+    }
+  ],
+  "task_rules": [],
+  "artifact_rules": [
+    {
+      "id": "entailed-DirectLocate",
+      "role": "insight",
+      "capability": "urn:precision-route-capability:DirectLocate",
+      "when": [
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "urn:precision-route-capability:DirectLocate"
+        }
+      ],
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "entailed-PreciseLocation",
+      "role": "insight",
+      "capability": "urn:precision-route-capability:PreciseLocation",
+      "when": [
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "urn:precision-route-capability:PreciseLocation"
+        }
+      ],
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "entailed-CoarseSearch",
+      "role": "insight",
+      "capability": "urn:precision-route-capability:CoarseSearch",
+      "when": [
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "urn:precision-route-capability:CoarseSearch"
+        }
+      ],
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "entailed-CuedLocate",
+      "role": "insight",
+      "capability": "urn:precision-route-capability:CuedLocate",
+      "when": [
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "urn:precision-route-capability:CuedLocate"
+        }
+      ],
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "entailed-ReviewOrder",
+      "role": "coordination",
+      "capability": "urn:precision-route-capability:ReviewOrder",
+      "when": [
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "urn:precision-route-capability:ReviewOrder"
+        }
+      ],
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "entailed-Dispatch",
+      "role": "coordination",
+      "capability": "urn:precision-route-capability:Dispatch",
+      "when": [
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "urn:precision-route-capability:Dispatch"
+        }
+      ],
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "entailed-Execute",
+      "role": "manifestation",
+      "capability": "urn:precision-route-capability:Execute",
+      "when": [
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "urn:precision-route-capability:Execute"
+        }
+      ],
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "contexts": [
+    {
+      "task": "T1",
+      "artifact": "R-Direct",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T1",
+      "artifact": "R-Search",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T1",
+      "artifact": "R-Review",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T1",
+      "artifact": "D-Review",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T1",
+      "artifact": "D-Command",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T1",
+      "artifact": "A-Fast",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T1",
+      "artifact": "A-Balanced",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T1",
+      "artifact": "A-Economy",
+      "attributes": {
+        "target_distance": {
+          "value": 25.0,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "R-Direct",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "R-Search",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "R-Review",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "D-Review",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "D-Command",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "A-Fast",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "A-Balanced",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T2",
+      "artifact": "A-Economy",
+      "attributes": {
+        "target_distance": {
+          "value": 32.015621,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "R-Direct",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "R-Search",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "R-Review",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "D-Review",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "D-Command",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "A-Fast",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "A-Balanced",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "task": "T3",
+      "artifact": "A-Economy",
+      "attributes": {
+        "target_distance": {
+          "value": 33.54102,
+          "unit": "demo-range"
+        },
+        "platform_altitude": {
+          "value": 50,
+          "unit": "demo-height"
+        }
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "links": [
+    {
+      "from": "R-Direct",
+      "to": "R-Search",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Direct",
+      "to": "R-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Direct",
+      "to": "D-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Direct",
+      "to": "D-Command",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Direct",
+      "to": "A-Fast",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Direct",
+      "to": "A-Balanced",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Direct",
+      "to": "A-Economy",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Search",
+      "to": "R-Direct",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Search",
+      "to": "R-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Search",
+      "to": "D-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Search",
+      "to": "D-Command",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Search",
+      "to": "A-Fast",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Search",
+      "to": "A-Balanced",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Search",
+      "to": "A-Economy",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Review",
+      "to": "R-Direct",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Review",
+      "to": "R-Search",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Review",
+      "to": "D-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Review",
+      "to": "D-Command",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Review",
+      "to": "A-Fast",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Review",
+      "to": "A-Balanced",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "R-Review",
+      "to": "A-Economy",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Review",
+      "to": "R-Direct",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Review",
+      "to": "R-Search",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Review",
+      "to": "R-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Review",
+      "to": "D-Command",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Review",
+      "to": "A-Fast",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Review",
+      "to": "A-Balanced",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Review",
+      "to": "A-Economy",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Command",
+      "to": "R-Direct",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Command",
+      "to": "R-Search",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Command",
+      "to": "R-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Command",
+      "to": "D-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Command",
+      "to": "A-Fast",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Command",
+      "to": "A-Balanced",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "D-Command",
+      "to": "A-Economy",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Fast",
+      "to": "R-Direct",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Fast",
+      "to": "R-Search",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Fast",
+      "to": "R-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Fast",
+      "to": "D-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Fast",
+      "to": "D-Command",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Fast",
+      "to": "A-Balanced",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Fast",
+      "to": "A-Economy",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Balanced",
+      "to": "R-Direct",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Balanced",
+      "to": "R-Search",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Balanced",
+      "to": "R-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Balanced",
+      "to": "D-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Balanced",
+      "to": "D-Command",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Balanced",
+      "to": "A-Fast",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Balanced",
+      "to": "A-Economy",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Economy",
+      "to": "R-Direct",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Economy",
+      "to": "R-Search",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Economy",
+      "to": "R-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Economy",
+      "to": "D-Review",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Economy",
+      "to": "D-Command",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Economy",
+      "to": "A-Fast",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "A-Economy",
+      "to": "A-Balanced",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 0,
+        "unit": "demo-range"
+      },
+      "max_distance": {
+        "value": 60,
+        "unit": "demo-range"
+      },
+      "source_refs": [
+        "precision-routes-simulation-v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "dependencies": [],
+  "resource_groups": [],
+  "knowledge": {
+    "ontology_files": [
+      "precision-routes.ttl"
+    ],
+    "fact_mappings_file": "precision-routes.facts.json",
+    "source_refs": [
+      "precision-routes-simulation-v1"
+    ]
+  }
+}
