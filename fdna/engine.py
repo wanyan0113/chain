@@ -7,12 +7,14 @@ import json
 import math
 
 from .model import ModelError, inspect_model, validate_model
+from .edge_intervention import prepare as prepare_edges, supply
 
 MODEL = 'fdna_base_eq1_eq2'
 
 
-def evaluate(model, scenario, *, intervention=None):
+def evaluate(model, scenario, *, intervention=None, edge_intervention=None):
     validate_model(model)
+    fractions = prepare_edges(model, edge_intervention)
     if not isinstance(scenario, dict) or set(scenario) != {'id', 'basis', 'node_values'}:
         raise ModelError('推演须且仅含id、basis与node_values')
     if any(not isinstance(scenario[key], str) or not scenario[key].strip() for key in ('id', 'basis')):
@@ -55,7 +57,10 @@ def evaluate(model, scenario, *, intervention=None):
         else:
             for edge in incoming[node]:
                 feeder_value = results[edge['feeder']]['value']
+                feeder_value, evidence, edge_blockers = supply(edge, feeder_value, fractions)
+                blockers.extend(edge_blockers)
                 term = {**deepcopy(edge), 'operability': feeder_value, 'sod': None, 'cod': None}
+                term.update(evidence)
                 if feeder_value is None:
                     blockers.append({'code': 'UNKNOWN_FEEDER', 'feeder': edge['feeder']})
                 if edge['alpha'] is None or edge['beta'] is None:
@@ -89,6 +94,8 @@ def evaluate(model, scenario, *, intervention=None):
     snapshot = {'case': model, 'scenario': scenario, 'model': MODEL}
     if intervention is not None:
         snapshot['intervention'] = intervention
+    if edge_intervention is not None:
+        snapshot['edge_intervention'] = edge_intervention
     report = {
         'format_version': '1.0', 'model': MODEL, 'case': model['id'], 'scenario': deepcopy(scenario),
         'input_sha256': hashlib.sha256(json.dumps(snapshot, ensure_ascii=False, sort_keys=True,
@@ -107,4 +114,7 @@ def evaluate(model, scenario, *, intervention=None):
         report['intervention_snapshot'] = deepcopy(intervention)
         report['scope'] = '基础式显式节点干预：固定指定节点，暂停其入边方程并重算下游；不代表原文扫描约定已确定。'
         report['policies']['intermediate_override'] = 'explicit_clamp_suspend_incoming_recompute_descendants'
+    if edge_intervention is not None:
+        report['edge_intervention_snapshot'] = deepcopy(edge_intervention)
+        report['policies']['edge_input'] = 'receiver_specific_quality_multiplier_keep_equations_and_parameters'
     return report

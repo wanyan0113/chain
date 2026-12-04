@@ -1,0 +1,13 @@
+{
+  "tests": 350,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "success": true,
+  "excluded": [
+    {
+      "test": "test_fdna.FdnaTests.test_case_matches_revised_document_tables_and_stage1_audit",
+      "reason": "local source Word hash already differs from HEAD model declaration"
+    }
+  ]
+}

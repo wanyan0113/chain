@@ -5,6 +5,7 @@ import math
 from .engine import evaluate
 from .model import ModelError, _finite
 from .structure import digest
+from .edge_intervention import prepare as prepare_edges, supply
 
 ADDITIVE_MODEL = 'fdna_additive_delta'
 
@@ -24,9 +25,13 @@ def validate_extension(model, extension):
         raise ModelError('δ须为有限数值或null')
 
 
-def evaluate_additive(model, scenario, extension, *, intervention=None):
+def evaluate_additive(model, scenario, extension, *, intervention=None, edge_intervention=None):
     base = evaluate(model, scenario, intervention=intervention)
     validate_extension(model, extension)
+    fractions = prepare_edges(model, edge_intervention)
+    if edge_intervention is not None:
+        base['edge_intervention_snapshot'] = deepcopy(edge_intervention)
+        base['policies']['edge_input'] = 'receiver_specific_quality_multiplier_keep_equations_and_parameters'
     values, results = {}, []
     for original in base['nodes']:
         node = deepcopy(original)
@@ -41,7 +46,10 @@ def evaluate_additive(model, scenario, extension, *, intervention=None):
         for old in node['terms']:
             term = deepcopy(old)
             value = values[term['feeder']]
+            value, evidence, edge_blockers = supply(term, value, fractions)
+            blockers.extend(edge_blockers)
             term.update(operability=value, sod=None, cod=None)
+            term.update(evidence)
             if value is None:
                 blockers.append({'code': 'UNKNOWN_FEEDER', 'feeder': term['feeder']})
             if term['alpha'] is None or term['beta'] is None:
@@ -68,7 +76,8 @@ def evaluate_additive(model, scenario, extension, *, intervention=None):
     return {**base, 'model': ADDITIVE_MODEL, 'nodes': results,
             'status': 'blocked' if any(v is None for v in values.values()) else 'complete',
             'input_sha256': digest({'case': model, 'scenario': scenario, 'extension': extension,
-                                    **({'intervention': intervention} if intervention is not None else {})}),
+                                    **({'intervention': intervention} if intervention is not None else {}),
+                                    **({'edge_intervention': edge_intervention} if edge_intervention is not None else {})}),
             'scope': '按显式逐接受节点δ求取min(SoD,CoD)+δ；不裁剪效能，不代表原文δ已知。',
             'extension_snapshot': deepcopy(extension),
             'outside_se_range': [key for key, v in values.items() if v is not None and not 0 <= v <= 100],

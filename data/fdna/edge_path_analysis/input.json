@@ -1,0 +1,277 @@
+{
+  "id": "multi_root_diamond",
+  "model": {
+    "format_version": "1.0",
+    "id": "workflow_multi_root_diamond",
+    "label": "给定网络的未知参数拟合",
+    "scope": "仅依据给定拓扑建立模型；不读取表7或生成机制参数作为真值。",
+    "sources": [
+      {
+        "id": "equations",
+        "kind": "literature",
+        "reference": "DOI:10.16182/j.issn1004731x.joss.23-1542，仅引用式(1)—(2)",
+        "sha256": "210ab50b6d97c68f0c402336ef05fb6ca5bb659f84f42d663d66b11a1093f5e5",
+        "locators": {
+          "eq1_eq2": "第1079页式(1)—(2)；参数与样本均为人工方法检查"
+        }
+      }
+    ],
+    "subjects": [
+      {
+        "id": "__workflow_subject__A",
+        "label": "节点主体A",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__B",
+        "label": "节点主体B",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__C",
+        "label": "节点主体C",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__T",
+        "label": "节点主体T",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__U",
+        "label": "节点主体U",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__X",
+        "label": "节点主体X",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "targets": [],
+    "chains": [],
+    "reported_fit": [],
+    "gaps": [],
+    "nodes": [
+      {
+        "id": "A",
+        "label": "A",
+        "subject": "__workflow_subject__A",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "B",
+        "label": "B",
+        "subject": "__workflow_subject__B",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "C",
+        "label": "C",
+        "subject": "__workflow_subject__C",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "T",
+        "label": "T",
+        "subject": "__workflow_subject__T",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "U",
+        "label": "U",
+        "subject": "__workflow_subject__U",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "X",
+        "label": "X",
+        "subject": "__workflow_subject__X",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "feeder": "A",
+        "receiver": "B",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "X",
+        "receiver": "B",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "A",
+        "receiver": "C",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "B",
+        "receiver": "T",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "C",
+        "receiver": "T",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "B",
+        "receiver": "U",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "case_extension": {
+      "delta": {
+        "B": null,
+        "C": null,
+        "T": null,
+        "U": null
+      },
+      "delta_scope": null,
+      "output_policy": null,
+      "source_refs": [
+        "equations:eq1_eq2"
+      ]
+    }
+  },
+  "basis": "Synthetic acceptance parameters alpha=.6 beta=80; fixed local conditions, not fitted real dependencies",
+  "data_kind": "simulated",
+  "scenarios": [
+    {
+      "id": "s0",
+      "basis": "prespecified common root quality baseline",
+      "node_values": {
+        "A": 30.0,
+        "X": 30.0
+      }
+    },
+    {
+      "id": "s1",
+      "basis": "prespecified common root quality baseline",
+      "node_values": {
+        "A": 70.0,
+        "X": 70.0
+      }
+    }
+  ],
+  "training_ranges": {
+    "T": {
+      "B": [
+        0.0,
+        100.0
+      ],
+      "C": [
+        0.0,
+        100.0
+      ]
+    },
+    "U": {
+      "B": [
+        0.0,
+        100.0
+      ]
+    },
+    "B": {
+      "A": [
+        0.0,
+        100.0
+      ],
+      "X": [
+        0.0,
+        100.0
+      ]
+    },
+    "C": {
+      "A": [
+        0.0,
+        100.0
+      ]
+    }
+  }
+}
