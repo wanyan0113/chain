@@ -1,0 +1,937 @@
+{
+  "status": "passed",
+  "data_kind": "simulated",
+  "source_document_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+  "source_report_sha256": "bf42a227b7ee0b16ef4e77dfaf66ead21f0f4624a398f92ea1c87ec215101cd8",
+  "owl": {
+    "engine": "HermiT",
+    "status": "passed"
+  },
+  "rdf_validation": {
+    "ERROR": 0,
+    "WARN": 0,
+    "INFO": 11
+  },
+  "selection": {
+    "status": "passed",
+    "candidate_counts": {
+      "T1": 2,
+      "T2": 2,
+      "T3": 2
+    },
+    "reference_combinations": 8,
+    "reference_feasible": 8,
+    "reference_best_score": 1.0
+  },
+  "inferred_requirements": {
+    "T1": {
+      "insight": [
+        "http://example.org/arcaneweb#AirInsightCapability"
+      ],
+      "coordination": [
+        "http://example.org/arcaneweb#RapidResponseCoordinationCapability"
+      ],
+      "manifestation": [
+        "http://example.org/arcaneweb#ShortRangeManifestationCapability"
+      ]
+    },
+    "T2": {
+      "insight": [
+        "http://example.org/arcaneweb#AirInsightCapability"
+      ],
+      "coordination": [
+        "http://example.org/arcaneweb#RapidResponseCoordinationCapability"
+      ],
+      "manifestation": [
+        "http://example.org/arcaneweb#ShortRangeManifestationCapability"
+      ]
+    },
+    "T3": {
+      "insight": [
+        "http://example.org/arcaneweb#AirInsightCapability"
+      ],
+      "coordination": [
+        "http://example.org/arcaneweb#RapidResponseCoordinationCapability"
+      ],
+      "manifestation": [
+        "http://example.org/arcaneweb#ShortRangeManifestationCapability"
+      ]
+    }
+  },
+  "network_relations": [
+    {
+      "kind": "serial",
+      "from": "chain-1-1",
+      "to": "chain-2-1"
+    },
+    {
+      "kind": "serial",
+      "from": "chain-1-1",
+      "to": "chain-3-1"
+    },
+    {
+      "kind": "serial",
+      "from": "chain-2-1",
+      "to": "chain-3-1"
+    },
+    {
+      "kind": "branch",
+      "from": "chain-1-1",
+      "to": [
+        "chain-2-1",
+        "chain-3-1"
+      ]
+    }
+  ],
+  "selected": [
+    {
+      "task": "T1",
+      "chain": "chain-1-1",
+      "members": {
+        "insight": "O1",
+        "coordination": "C1",
+        "manifestation": "F1"
+      }
+    },
+    {
+      "task": "T2",
+      "chain": "chain-2-1",
+      "members": {
+        "insight": "O2",
+        "coordination": "C2",
+        "manifestation": "F2"
+      }
+    },
+    {
+      "task": "T3",
+      "chain": "chain-3-1",
+      "members": {
+        "insight": "O3",
+        "coordination": "C3",
+        "manifestation": "F3"
+      }
+    }
+  ],
+  "capability_graph": {
+    "nodes": 9,
+    "edges": 9,
+    "weak_components": 1,
+    "branch_node": "N_23cb433b",
+    "merge_node": "N_e83d6e5c",
+    "cross_chain_edges": [
+      {
+        "id": "deliver_T1_T2",
+        "feeder": "N_23cb433b",
+        "receiver": "N_cd1557da",
+        "product": "T1:completed_product",
+        "status": "approved_assumption",
+        "origin": "explicit_cross_task_product_contract",
+        "rationale": "Synthetic T2 coordination consumes the completed T1 product through declared direct communication",
+        "cross_chain": {
+          "before_task": "T1",
+          "after_task": "T2",
+          "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+          "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed"
+        },
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "F1",
+            "to": "C2",
+            "communicates": true,
+            "controls": false,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_three_task_confluence_v1"
+            ],
+            "blocking_issue_ids": []
+          }
+        ],
+        "exported": true,
+        "cross_chain_evidence": {
+          "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+          "before_task": "T1",
+          "after_task": "T2",
+          "producer_complete_s": 3,
+          "consumer_start_s": 6,
+          "gap_s": 1,
+          "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed",
+          "semantics": "explicit task-conditioned product delivery; no state merging or implicit dependency inference"
+        }
+      },
+      {
+        "id": "deliver_T1_T3",
+        "feeder": "N_23cb433b",
+        "receiver": "N_e83d6e5c",
+        "product": "T1:completed_product",
+        "status": "approved_assumption",
+        "origin": "explicit_cross_task_product_contract",
+        "rationale": "Synthetic T3 coordination consumes the completed T1 product through declared direct communication",
+        "cross_chain": {
+          "before_task": "T1",
+          "after_task": "T3",
+          "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+          "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed"
+        },
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "F1",
+            "to": "C3",
+            "communicates": true,
+            "controls": false,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_three_task_confluence_v1"
+            ],
+            "blocking_issue_ids": []
+          }
+        ],
+        "exported": true,
+        "cross_chain_evidence": {
+          "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+          "before_task": "T1",
+          "after_task": "T3",
+          "producer_complete_s": 3,
+          "consumer_start_s": 12,
+          "gap_s": 1,
+          "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed",
+          "semantics": "explicit task-conditioned product delivery; no state merging or implicit dependency inference"
+        }
+      },
+      {
+        "id": "deliver_T2_T3",
+        "feeder": "N_ef14d068",
+        "receiver": "N_e83d6e5c",
+        "product": "T2:completed_product",
+        "status": "approved_assumption",
+        "origin": "explicit_cross_task_product_contract",
+        "rationale": "Synthetic T3 coordination consumes the completed T2 product through declared direct communication",
+        "cross_chain": {
+          "before_task": "T2",
+          "after_task": "T3",
+          "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+          "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed"
+        },
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "F2",
+            "to": "C3",
+            "communicates": true,
+            "controls": false,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_three_task_confluence_v1"
+            ],
+            "blocking_issue_ids": []
+          }
+        ],
+        "exported": true,
+        "cross_chain_evidence": {
+          "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+          "before_task": "T2",
+          "after_task": "T3",
+          "producer_complete_s": 9,
+          "consumer_start_s": 12,
+          "gap_s": 1,
+          "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed",
+          "semantics": "explicit task-conditioned product delivery; no state merging or implicit dependency inference"
+        }
+      }
+    ]
+  },
+  "audit": {
+    "status": "passed",
+    "scalar_state_checks": 273,
+    "scalar_value_checks": 2457,
+    "non_descendant_checks": 1410,
+    "monotonicity_checks": 2430,
+    "intact_checks": 27,
+    "local_difference_checks": 27,
+    "local_difference_skipped": 0,
+    "path_product_checks": 54,
+    "path_sum_difference_checks": 45,
+    "path_sum_difference_skipped": 0,
+    "max_scalar_error": 1.4210854715202004e-14,
+    "max_difference_error": 6.421030374070824e-11,
+    "max_path_sum_error": 7.015837910628875e-11,
+    "result_sha256": "468550b5687d4b86471355eef977837565536dec4ca1fa1f2b960885d516325d",
+    "structure": [
+      {
+        "status": "passed",
+        "method": "independent_Floyd_distances_and_shortest_path_factorization",
+        "node_checks": 9,
+        "value_checks": 360,
+        "max_error": 5.551115123125783e-17,
+        "result_sha256": "4172d38d2f04bdfae3d2c58f5b7c551d2c1b70375818481d59dbba71a5df9f65"
+      }
+    ],
+    "node_analysis": [
+      {
+        "status": "passed",
+        "states": 135,
+        "values": 1215,
+        "max_error": 1.4210854715202004e-14
+      }
+    ]
+  },
+  "computation": {
+    "evaluations": 408,
+    "structure_computations": 1
+  },
+  "path_count": 18,
+  "branch_propagation": [
+    {
+      "sample": "baseline-0",
+      "whole_network_loss": 0.5451,
+      "task2_SE_loss": 55.7,
+      "task3_SE_loss": 49.2
+    },
+    {
+      "sample": "baseline-1",
+      "whole_network_loss": 0.5945750000000001,
+      "task2_SE_loss": 42.7,
+      "task3_SE_loss": 60.05500000000001
+    },
+    {
+      "sample": "baseline-2",
+      "whole_network_loss": 0.561425,
+      "task2_SE_loss": 58.95,
+      "task3_SE_loss": 39.45
+    }
+  ],
+  "direct_cross_edge_responses": [
+    {
+      "id": "edge-bad6558ef296c120@0.0",
+      "sample": "baseline-0",
+      "changes": [
+        [
+          "N_23cb433b",
+          "N_e83d6e5c",
+          0.0
+        ]
+      ],
+      "valid": true,
+      "J_base": 0.7851,
+      "J_after": 0.5391,
+      "loss": 0.246,
+      "relative_loss": 0.3133358807795185,
+      "per_target": {
+        "N_23cb433b": {
+          "before": 66.0,
+          "after": 66.0,
+          "loss": 0.0
+        },
+        "N_c7e882da": {
+          "before": 79.2,
+          "after": 30.0,
+          "loss": 49.2
+        },
+        "N_ef14d068": {
+          "before": 85.7,
+          "after": 85.7,
+          "loss": 0.0
+        }
+      },
+      "attainment_before": null,
+      "attainment_after": null,
+      "baseline_reasons": [],
+      "reasons": [],
+      "extrapolated": false,
+      "coverage_checked": true
+    },
+    {
+      "id": "edge-bad6558ef296c120@0.0",
+      "sample": "baseline-1",
+      "changes": [
+        [
+          "N_23cb433b",
+          "N_e83d6e5c",
+          0.0
+        ]
+      ],
+      "valid": true,
+      "J_base": 0.8345750000000001,
+      "J_after": 0.5343,
+      "loss": 0.30027500000000007,
+      "relative_loss": 0.35979390707845316,
+      "per_target": {
+        "N_23cb433b": {
+          "before": 83.1,
+          "after": 83.1,
+          "loss": 0.0
+        },
+        "N_c7e882da": {
+          "before": 90.055,
+          "after": 30.0,
+          "loss": 60.05500000000001
+        },
+        "N_ef14d068": {
+          "before": 72.7,
+          "after": 72.7,
+          "loss": 0.0
+        }
+      },
+      "attainment_before": null,
+      "attainment_after": null,
+      "baseline_reasons": [],
+      "reasons": [],
+      "extrapolated": false,
+      "coverage_checked": true
+    },
+    {
+      "id": "edge-bad6558ef296c120@0.0",
+      "sample": "baseline-2",
+      "changes": [
+        [
+          "N_23cb433b",
+          "N_e83d6e5c",
+          0.0
+        ]
+      ],
+      "valid": true,
+      "J_base": 0.8014249999999999,
+      "J_after": 0.6041749999999999,
+      "loss": 0.19725000000000004,
+      "relative_loss": 0.24612409146208322,
+      "per_target": {
+        "N_23cb433b": {
+          "before": 93.6625,
+          "after": 93.6625,
+          "loss": 0.0
+        },
+        "N_c7e882da": {
+          "before": 69.45,
+          "after": 30.0,
+          "loss": 39.45
+        },
+        "N_ef14d068": {
+          "before": 88.95,
+          "after": 88.95,
+          "loss": 0.0
+        }
+      },
+      "attainment_before": null,
+      "attainment_after": null,
+      "baseline_reasons": [],
+      "reasons": [],
+      "extrapolated": false,
+      "coverage_checked": true
+    }
+  ],
+  "node_primary_ranking": [
+    {
+      "id": "N_23cb433b",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.5670333333333334,
+      "worst_loss": 0.5945750000000001,
+      "p10": 0.548365,
+      "p50": 0.561425,
+      "p90": 0.587945,
+      "min_rank": 1,
+      "max_rank": 1,
+      "top_rank_frequency": 1.0,
+      "reachable_targets": [
+        "N_23cb433b",
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 80.92083333333333,
+        "N_2816ed31": 0.0,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 49.568333333333335,
+        "N_cd1557da": 61.0,
+        "N_e83d6e5c": 56.56666666666666,
+        "N_ef14d068": 52.45000000000001,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 1
+    },
+    {
+      "id": "N_ef14d068",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.49519166666666664,
+      "worst_loss": 0.518375,
+      "p10": 0.4719,
+      "p50": 0.5031,
+      "p90": 0.51532,
+      "min_rank": 2,
+      "max_rank": 2,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 0.0,
+        "N_2816ed31": 0.0,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 49.568333333333335,
+        "N_cd1557da": 0.0,
+        "N_e83d6e5c": 56.56666666666666,
+        "N_ef14d068": 82.45,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 2
+    },
+    {
+      "id": "N_c7e882da",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.3978416666666667,
+      "worst_loss": 0.4502750000000001,
+      "p10": 0.357,
+      "p50": 0.396,
+      "p90": 0.4394200000000001,
+      "min_rank": 3,
+      "max_rank": 4,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_c7e882da"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 0.0,
+        "N_2816ed31": 0.0,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 79.56833333333334,
+        "N_cd1557da": 0.0,
+        "N_e83d6e5c": 0.0,
+        "N_ef14d068": 0.0,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 3
+    },
+    {
+      "id": "N_2816ed31",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.38703333333333334,
+      "worst_loss": 0.4145750000000001,
+      "p10": 0.368365,
+      "p50": 0.38142499999999996,
+      "p90": 0.40794500000000006,
+      "min_rank": 3,
+      "max_rank": 4,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_23cb433b",
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 62.92083333333333,
+        "N_2816ed31": 70.75,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 31.56833333333334,
+        "N_cd1557da": 43.0,
+        "N_e83d6e5c": 38.56666666666667,
+        "N_ef14d068": 34.45,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 4
+    },
+    {
+      "id": "N_cd1557da",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.3511916666666666,
+      "worst_loss": 0.37437500000000007,
+      "p10": 0.32789999999999997,
+      "p50": 0.35910000000000003,
+      "p90": 0.37132000000000004,
+      "min_rank": 5,
+      "max_rank": 5,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 0.0,
+        "N_2816ed31": 0.0,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 31.56833333333334,
+        "N_cd1557da": 73.0,
+        "N_e83d6e5c": 38.56666666666667,
+        "N_ef14d068": 64.45,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 5
+    },
+    {
+      "id": "N_e83d6e5c",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.30784166666666674,
+      "worst_loss": 0.36027500000000007,
+      "p10": 0.267,
+      "p50": 0.30600000000000005,
+      "p90": 0.34942000000000006,
+      "min_rank": 6,
+      "max_rank": 6,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_c7e882da"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 0.0,
+        "N_2816ed31": 0.0,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 61.568333333333335,
+        "N_cd1557da": 0.0,
+        "N_e83d6e5c": 68.56666666666666,
+        "N_ef14d068": 0.0,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 6
+    },
+    {
+      "id": "N_67cf45de",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.2178416666666667,
+      "worst_loss": 0.27027500000000004,
+      "p10": 0.17700000000000002,
+      "p50": 0.21600000000000008,
+      "p90": 0.25942000000000004,
+      "min_rank": 7,
+      "max_rank": 9,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_c7e882da"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 0.0,
+        "N_2816ed31": 0.0,
+        "N_67cf45de": 55.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 43.568333333333335,
+        "N_cd1557da": 0.0,
+        "N_e83d6e5c": 50.56666666666666,
+        "N_ef14d068": 0.0,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 7
+    },
+    {
+      "id": "N_f88fcc2e",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.20719166666666664,
+      "worst_loss": 0.230375,
+      "p10": 0.18389999999999992,
+      "p50": 0.21509999999999996,
+      "p90": 0.22732,
+      "min_rank": 8,
+      "max_rank": 9,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 0.0,
+        "N_2816ed31": 0.0,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 0.0,
+        "N_c7e882da": 13.568333333333337,
+        "N_cd1557da": 55.0,
+        "N_e83d6e5c": 20.566666666666666,
+        "N_ef14d068": 46.45000000000001,
+        "N_f88fcc2e": 58.333333333333336
+      },
+      "rank": 8
+    },
+    {
+      "id": "N_783a8615",
+      "fraction": 0.0,
+      "count": 3,
+      "mean_loss": 0.20703333333333326,
+      "worst_loss": 0.23457499999999998,
+      "p10": 0.18836499999999992,
+      "p50": 0.20142499999999985,
+      "p90": 0.22794499999999995,
+      "min_rank": 7,
+      "max_rank": 9,
+      "top_rank_frequency": 0.0,
+      "reachable_targets": [
+        "N_23cb433b",
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "per_node_mean_loss": {
+        "N_23cb433b": 44.92083333333333,
+        "N_2816ed31": 52.75,
+        "N_67cf45de": 0.0,
+        "N_783a8615": 58.333333333333336,
+        "N_c7e882da": 13.568333333333337,
+        "N_cd1557da": 25.0,
+        "N_e83d6e5c": 20.566666666666666,
+        "N_ef14d068": 16.450000000000003,
+        "N_f88fcc2e": 0.0
+      },
+      "rank": 9
+    }
+  ],
+  "edge_primary_ranking": [
+    {
+      "id": "edge-5dbccbb99eb41720@0.0",
+      "count": 3,
+      "mean_loss": 0.38703333333333334,
+      "worst_loss": 0.4145750000000001,
+      "p10": 0.368365,
+      "p50": 0.38142499999999996,
+      "p90": 0.40794500000000006,
+      "per_target_mean": {
+        "N_23cb433b": 62.92083333333333,
+        "N_c7e882da": 31.56833333333334,
+        "N_ef14d068": 34.45
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.38703333333333334,
+      "feeder": "N_2816ed31",
+      "receiver": "N_23cb433b",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_23cb433b",
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "edge-d0ab0279e026deb8@0.0",
+      "count": 3,
+      "mean_loss": 0.3511916666666666,
+      "worst_loss": 0.37437500000000007,
+      "p10": 0.32789999999999997,
+      "p50": 0.35910000000000003,
+      "p90": 0.37132000000000004,
+      "per_target_mean": {
+        "N_23cb433b": 0.0,
+        "N_c7e882da": 31.56833333333334,
+        "N_ef14d068": 64.45
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.3511916666666666,
+      "feeder": "N_cd1557da",
+      "receiver": "N_ef14d068",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "edge-3a29b0d25fd927ee@0.0",
+      "count": 3,
+      "mean_loss": 0.30784166666666674,
+      "worst_loss": 0.36027500000000007,
+      "p10": 0.267,
+      "p50": 0.30600000000000005,
+      "p90": 0.34942000000000006,
+      "per_target_mean": {
+        "N_23cb433b": 0.0,
+        "N_c7e882da": 61.568333333333335,
+        "N_ef14d068": 0.0
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.30784166666666674,
+      "feeder": "N_e83d6e5c",
+      "receiver": "N_c7e882da",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_c7e882da"
+      ],
+      "rank": 3
+    },
+    {
+      "id": "edge-3bd08bc809526124@0.0",
+      "count": 3,
+      "mean_loss": 0.25519166666666665,
+      "worst_loss": 0.27837500000000004,
+      "p10": 0.23189999999999997,
+      "p50": 0.2631,
+      "p90": 0.27532,
+      "per_target_mean": {
+        "N_23cb433b": 0.0,
+        "N_c7e882da": 19.56833333333334,
+        "N_ef14d068": 52.45000000000001
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.25519166666666665,
+      "feeder": "N_23cb433b",
+      "receiver": "N_cd1557da",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "rank": 4
+    },
+    {
+      "id": "edge-767ec752058a4483@0.0",
+      "count": 3,
+      "mean_loss": 0.2478416666666667,
+      "worst_loss": 0.30027500000000007,
+      "p10": 0.20700000000000002,
+      "p50": 0.246,
+      "p90": 0.28942000000000007,
+      "per_target_mean": {
+        "N_23cb433b": 0.0,
+        "N_c7e882da": 49.568333333333335,
+        "N_ef14d068": 0.0
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.2478416666666667,
+      "feeder": "N_ef14d068",
+      "receiver": "N_e83d6e5c",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_c7e882da"
+      ],
+      "rank": 5
+    },
+    {
+      "id": "edge-bad6558ef296c120@0.0",
+      "count": 3,
+      "mean_loss": 0.2478416666666667,
+      "worst_loss": 0.30027500000000007,
+      "p10": 0.20700000000000002,
+      "p50": 0.246,
+      "p90": 0.28942000000000007,
+      "per_target_mean": {
+        "N_23cb433b": 0.0,
+        "N_c7e882da": 49.568333333333335,
+        "N_ef14d068": 0.0
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.2478416666666667,
+      "feeder": "N_23cb433b",
+      "receiver": "N_e83d6e5c",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_c7e882da"
+      ],
+      "rank": 5
+    },
+    {
+      "id": "edge-4629a0339e0869b9@0.0",
+      "count": 3,
+      "mean_loss": 0.2178416666666667,
+      "worst_loss": 0.27027500000000004,
+      "p10": 0.17700000000000002,
+      "p50": 0.21600000000000008,
+      "p90": 0.25942000000000004,
+      "per_target_mean": {
+        "N_23cb433b": 0.0,
+        "N_c7e882da": 43.568333333333335,
+        "N_ef14d068": 0.0
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.2178416666666667,
+      "feeder": "N_67cf45de",
+      "receiver": "N_e83d6e5c",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_c7e882da"
+      ],
+      "rank": 7
+    },
+    {
+      "id": "edge-be0b6da54b976795@0.0",
+      "count": 3,
+      "mean_loss": 0.20719166666666664,
+      "worst_loss": 0.230375,
+      "p10": 0.18389999999999992,
+      "p50": 0.21509999999999996,
+      "p90": 0.22732,
+      "per_target_mean": {
+        "N_23cb433b": 0.0,
+        "N_c7e882da": 13.568333333333337,
+        "N_ef14d068": 46.45000000000001
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.20719166666666664,
+      "feeder": "N_f88fcc2e",
+      "receiver": "N_cd1557da",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "rank": 8
+    },
+    {
+      "id": "edge-a8b498bb39a969f6@0.0",
+      "count": 3,
+      "mean_loss": 0.20703333333333326,
+      "worst_loss": 0.23457499999999998,
+      "p10": 0.18836499999999992,
+      "p50": 0.20142499999999985,
+      "p90": 0.22794499999999995,
+      "per_target_mean": {
+        "N_23cb433b": 44.92083333333333,
+        "N_c7e882da": 13.568333333333337,
+        "N_ef14d068": 16.450000000000003
+      },
+      "covered_count": 3,
+      "covered_mean_loss": 0.20703333333333326,
+      "feeder": "N_783a8615",
+      "receiver": "N_2816ed31",
+      "fraction": 0.0,
+      "reachable_targets": [
+        "N_23cb433b",
+        "N_c7e882da",
+        "N_ef14d068"
+      ],
+      "rank": 9
+    }
+  ],
+  "mandatory_source_contract_without_document": {
+    "status": "blocked",
+    "issues": [
+      "跨链产品契约需要绑定原始设计输入source_document"
+    ],
+    "counts": {
+      "pending_instances": 0,
+      "pending_shared_policies": 0,
+      "pending_candidates": 0
+    },
+    "source_bound": true,
+    "note": "ready仅表示声明与结构通过校验，不表示真实依赖已验证，也不保证SE数据能唯一识别参数。"
+  },
+  "limitation": "Fresh actual OWL and generated optimization; product delivery, FDNA coefficients and SE are explicitly simulated, not empirical causality."
+}

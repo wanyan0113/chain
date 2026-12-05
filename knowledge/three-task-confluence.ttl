@@ -1,0 +1,36 @@
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix cf: <urn:arcane-knowledge:confluence:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+cf:ontology a owl:Ontology ; rdfs:label "三任务裂隙标定、调校与封缄合成案例"@zh ;
+  owl:versionInfo "1.0" ;
+  rdfs:comment "仅供端到端技术验收。任务能力及成员角色由HermiT推导；产品交付不是OWL自动推得。"@zh .
+
+cf:RiftTarget a owl:Class ; rdfs:label "共振裂隙目标"@zh ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:Target [ a owl:Restriction ; owl:onProperty kw:targetType ; owl:hasValue "共振裂隙"^^xsd:string ]
+  ) ] .
+
+cf:RiftMission a owl:Class ; rdfs:label "共振裂隙处置任务"@zh ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:ArcaneMission [ a owl:Restriction ; owl:onProperty kw:hasTarget ; owl:someValuesFrom cf:RiftTarget ]
+  ) ] ;
+  rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue kw:AirInsightCapability ],
+    [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue kw:RapidResponseCoordinationCapability ],
+    [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue kw:ShortRangeManifestationCapability ] .
+
+cf:SurveyUnit a owl:Class ; rdfs:label "裂隙探知单元"@zh ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:InsightArtifact [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue kw:AirInsightCapability ]
+  ) ] .
+cf:CoordinatorUnit a owl:Class ; rdfs:label "裂隙协调单元"@zh ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:CoordinationArtifact [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue kw:RapidResponseCoordinationCapability ]
+  ) ] .
+cf:EffectUnit a owl:Class ; rdfs:label "裂隙具现单元"@zh ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:ManifestationArtifact [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue kw:ShortRangeManifestationCapability ]
+  ) ] .

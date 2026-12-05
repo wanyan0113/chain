@@ -126,6 +126,28 @@ try{
   await evaluate(c,"document.querySelector('#tab-structure').click();document.querySelector('#tab-structure').scrollIntoView({block:'start'})");
   assert.equal(await evaluate(c,"document.querySelectorAll('#structure-table tbody tr').length"),9);
   await snap(c,'12_business_structure.png');
+  let confluence=null;
+  if(options['--confluence']){
+    await evaluate(c,"document.querySelector('#example').value='confluence';document.querySelector('#load-example').click()");
+    await until(()=>evaluate(c,"!document.querySelector('#run').disabled&&document.querySelector('#source-label').textContent.includes('三任务分叉汇合')"),'confluence generated input');
+    await evaluate(c,"document.querySelector('#run').click()");
+    await until(async()=>{if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(await evaluate(c,"document.querySelector('#status').textContent"));return evaluate(c,"document.querySelector('#status').className==='success'");},'confluence numerical worker',60000);
+    const id=await evaluate(c,"new URLSearchParams(location.search).get('job')");
+    const report=await fetch(new URL('/experiment-lab/edge-analysis/jobs/'+id+'/report.json',base)).then(r=>r.json());
+    const own=report.jobs[0];assert.equal(own.structure.graph_summary.weak_components.length,1);assert.equal(own.model_snapshot.model.edges.length,9);
+    assert.equal(own.model_snapshot.mapping.sidecar.candidates.filter(c=>c.cross_chain_evidence&&c.exported).length,3);
+    assert(await evaluate(c,"document.querySelectorAll('#network path[data-skip=true]').length>=1"),'Long shortcut must be visibly curved rather than hidden under the chain');
+    await evaluate(c,"document.querySelector('#network').scrollIntoView({block:'center'})");await snap(c,'15_confluence_network.png');
+    await evaluate(c,"document.querySelector('#tab-nodes').click();document.querySelector('#tab-nodes').scrollIntoView({block:'start'});document.querySelector('button[data-node-index]').click()");
+    await until(()=>evaluate(c,"document.querySelectorAll('#node-detail tbody tr').length===3"),'confluence downstream node evidence');
+    await snap(c,'16_confluence_node.png');
+    await evaluate(c,"document.querySelector('#tab-paths').click();document.querySelector('button[data-path]').click()");
+    await until(()=>evaluate(c,"document.querySelectorAll('#path-detail tbody tr').length===3"),'confluence path evidence');
+    await snap(c,'17_confluence_path.png');
+    await evaluate(c,"document.querySelector('#tab-structure').click();document.querySelector('#tab-structure').scrollIntoView({block:'start'})");
+    await snap(c,'18_confluence_structure.png');
+    confluence={job:id,nodes:own.model_snapshot.model.nodes.length,edges:9,components:1,paths:own.paths.paths.length,cross_chain_edges:3};
+  }
   await evaluate(c,"document.querySelector('#import-panel').open=true;document.querySelector('#input-kind').value='topology';document.querySelector('#input-kind').dispatchEvent(new Event('change'))");
   const structureDoc=(await c.send('DOM.getDocument')).root.nodeId;
   for(const selector of ['#config-file','#samples-file','#mapping-file']){
@@ -156,9 +178,9 @@ try{
   await snap(c,'14_structure_mobile.png');
   const errors=c.events.filter(e=>e.method==='Runtime.exceptionThrown');assert.deepEqual(errors,[],'No uncaught JS exception');
   const runPosts=c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length;
-  assert.equal(runPosts,options['--fitted-dir']?4:3,'Only explicit runs start tasks, including one standalone structure task');
+  assert.equal(runPosts,(options['--fitted-dir']?4:3)+(options['--confluence']?1:0),'Only explicit runs start tasks, including one standalone structure task');
   const report={status:'passed',method:'isolated_headless_Edge_CDP',base_url:base.href,job_id:first.job,checked_at_utc:new Date().toISOString(),
-    first_run:first,business_case:business,standalone_structure:{job:structuralJob,fdna_executed:false,download_status:structuralZip.status},download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
+    first_run:first,business_case:business,confluence,standalone_structure:{job:structuralJob,fdna_executed:false,download_status:structuralZip.status},download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
     checks:['unweighted structural metrics and FDNA comparison','upstream closeness and comparison fraction/population switches','structural node highlighting','independent topology task without FDNA','standalone downloads and reload','structure mobile layout','node rankings and details','node fractions and common populations','mobile node layout','selected business plan and member mapping','workspace entry','preview without calculation','real subprocess and audit','edge details','fraction switch','path details','joint loss','charts','ZIP and JSON download','dirty result binding','JSON import','explicit target requirement','reload without recomputation','mobile layout','no uncaught JS exceptions'],
     limitation:'Native browser and desktop tool runtimes could not initialize; screenshots inspected separately.'};
   await fs.writeFile(path.join(output,'browser_check.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));

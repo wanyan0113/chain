@@ -78,7 +78,43 @@ def selected_chain_records(report):
     return chains
 
 
-def bridge(report, config):
+def cross_chain_evidence(report, config, rule, left, right, chains, source_document):
+    """Reviewed product delivery across selected chains; never infer from sharing."""
+    contract=rule.get('cross_chain')
+    if config.get('format_version')!='bridge-review-1' or not isinstance(contract,dict):
+        raise ModelError('跨链状态关系须显式登记cross_chain产品契约并使用审查格式')
+    required={'before_task','after_task','source_input_sha256','availability_basis'}
+    if set(contract)!=required:raise ModelError('跨链产品契约字段缺失或未知')
+    if not isinstance(source_document,dict):raise ModelError('跨链产品契约需要绑定原始设计输入source_document')
+    from design.engine import validate_document
+    validate_document(source_document)
+    source_sha=digest(source_document)
+    if source_sha!=report.get('input_sha256') or contract['source_input_sha256']!=source_sha:
+        raise ModelError('跨链源设计输入摘要不一致')
+    before,first=chains[left['chain_id']];after,second=chains[right['chain_id']]
+    if (contract['before_task'],contract['after_task'])!=(before,after):raise ModelError('跨链契约任务与实例归属不一致')
+    text(contract['availability_basis'],'跨任务产品保持与交付依据')
+    dependencies=[d for d in source_document.get('dependencies',[]) if (d['before'],d['after'])==(before,after)]
+    if len(dependencies)!=1:raise ModelError('跨链消费须有唯一、显式的上游任务先后约束')
+    if not any(r.get('kind')=='serial' and (r.get('from'),r.get('to'))==(left['chain_id'],right['chain_id']) for r in report['network'].get('relations',[])):
+        raise ModelError('跨链先后约束不在最终已选网关系中')
+    from .workflow_common import number
+    end=first.get('end_s');start=second.get('start_s');gap=dependencies[0]['gap_s']
+    number(end,'供给任务完成时间',0);number(start,'接收任务开始时间',0);number(gap,'产品交付间隔',0)
+    if start<end+gap:raise ModelError('跨链产品尚未完成或未满足交付间隔')
+    links=[]
+    for link in source_document['links']:
+        if (link['from'],link['to'])!=(left['subject'],right['subject']):continue
+        if (link.get('communicates') is True and not link.get('blocking_issue_ids') and
+                link['distance']['unit']==link['max_distance']['unit'] and
+                0<=link['distance']['value']<link['max_distance']['value']):links.append(deepcopy(link))
+    return links,dict(source_input_sha256=source_sha,before_task=before,after_task=after,
+                      producer_complete_s=end,consumer_start_s=start,gap_s=gap,
+                      availability_basis=contract['availability_basis'],
+                      semantics='explicit task-conditioned product delivery; no state merging or implicit dependency inference')
+
+
+def bridge(report, config, *, source_document=None):
     if not isinstance(config,dict):raise ModelError('能力映射须为JSON对象')
     version=config.get('format_version')
     if version is not None and version!='bridge-review-1':raise ModelError('未知桥接审查格式')
@@ -169,10 +205,14 @@ def bridge(report, config):
         if claim in claims:raise ModelError('同一产品依赖有重复或冲突审查记录')
         claims.add(claim)
         matched = bool(token and token in left['outputs'] and token in right['inputs'])
-        if left['chain_id'] != right['chain_id']:
-            raise ModelError('首版跨链状态关系须另行建模')
         chain = chains[left['chain_id']][1]
-        links = [e for e in chain['link_evidence']
+        crossing=left['chain_id']!=right['chain_id']
+        cross_evidence=None
+        if crossing:
+            links,cross_evidence=cross_chain_evidence(report,config,rule,left,right,chains,source_document)
+        else:
+            if 'cross_chain' in rule:raise ModelError('同链依赖不能声明跨链契约')
+            links = [e for e in chain['link_evidence']
                  if (e.get('used_from', e['from']), e.get('used_to', e['to'])) == (left['subject'], right['subject'])
                  and e.get('communicates') is True and not e.get('blocking_issue_ids')]
         status = rule['status']
@@ -186,7 +226,8 @@ def bridge(report, config):
             if (a, b) in pairs: raise ModelError('重复导出依赖边')
             pairs.add((a, b)); edges.append(dict(feeder=a, receiver=b))
         candidates.append(dict(**deepcopy(rule), product_matched=matched,
-                               equipment_link_evidence=deepcopy(links), exported=export))
+                               equipment_link_evidence=deepcopy(links), exported=export,
+                               **({'cross_chain_evidence':cross_evidence} if crossing else {})))
     network = dict(id=config['id'], nodes=sorted(activities), edges=sorted(edges, key=lambda e:(e['feeder'],e['receiver'])))
     make_model(network)  # rejects cycles, unknown references and empty edge sets
     return network, dict(source_report_sha256=digest(report), scope_chain_ids=sorted(scope),

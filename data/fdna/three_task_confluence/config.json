@@ -1,0 +1,33 @@
+{
+  "targets": {
+    "N_23cb433b": 0.2,
+    "N_ef14d068": 0.3,
+    "N_c7e882da": 0.5
+  },
+  "weight_basis": "explicit simulated task output priorities T1=.2 T2=.3 T3=.5",
+  "retained_fractions": [
+    1.0,
+    0.75,
+    0.5,
+    0.25,
+    0.0
+  ],
+  "primary_fraction": 0.0,
+  "baseline_policy": "all_holdout",
+  "path_sources": [
+    "N_67cf45de",
+    "N_783a8615",
+    "N_f88fcc2e"
+  ],
+  "max_paths": 1000,
+  "max_path_states": 10000,
+  "combination_budget": 2,
+  "combination_fraction": 0.0,
+  "random_seed": 20261204,
+  "random_repetitions": 3,
+  "max_evaluations": 20000,
+  "tolerance": 1e-08,
+  "tie_tolerance": 1e-10,
+  "branch_tolerance": 1e-08,
+  "difference_step": 0.0001
+}

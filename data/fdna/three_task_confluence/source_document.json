@@ -1,0 +1,825 @@
+{
+  "format_version": "1.0",
+  "scope": "合成案例：三个任务的标定产品分叉复用，封缄协调汇聚标定及调校产品；每环节一个成员。",
+  "policies": {
+    "equal_metric_score": 0.5,
+    "cost_unit": "demo-credit/use",
+    "max_chain_combinations": 1000,
+    "max_network_combinations": 1000
+  },
+  "weights": {
+    "time": 0.3,
+    "accuracy": 0.4,
+    "cost": 0.3
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "target": "rift-sector-1",
+      "start_s": 0,
+      "attributes": {
+        "target_type": "共振裂隙",
+        "phase": "calibrate"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "T2",
+      "target": "rift-sector-2",
+      "start_s": 6,
+      "attributes": {
+        "target_type": "共振裂隙",
+        "phase": "stabilize"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "T3",
+      "target": "rift-sector-3",
+      "start_s": 12,
+      "attributes": {
+        "target_type": "共振裂隙",
+        "phase": "seal"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "O1",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:SurveyUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "calibrate",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "C1",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:CoordinatorUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "calibrate",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "C1b",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:CoordinatorUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "calibrate",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 2,
+        "accuracy": 0.85,
+        "cost": {
+          "value": 2,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "F1",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:EffectUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "calibrate",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "O2",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:SurveyUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "stabilize",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "C2",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:CoordinatorUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "stabilize",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "C2b",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:CoordinatorUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "stabilize",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 2,
+        "accuracy": 0.85,
+        "cost": {
+          "value": 2,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "F2",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:EffectUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "stabilize",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "O3",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:SurveyUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "seal",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "C3",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:CoordinatorUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "seal",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "C3b",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:CoordinatorUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "seal",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 2,
+        "accuracy": 0.85,
+        "cost": {
+          "value": 2,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "F3",
+      "ontology_types": [
+        "urn:arcane-knowledge:confluence:EffectUnit"
+      ],
+      "available": true,
+      "attributes": {
+        "phase": "seal",
+        "target_types": [
+          "共振裂隙"
+        ]
+      },
+      "metrics": {
+        "duration_s": 1,
+        "accuracy": 0.96,
+        "cost": {
+          "value": 1,
+          "unit": "demo-credit/use"
+        }
+      },
+      "capacity": 1,
+      "consumable": false,
+      "inventory": 0,
+      "cooldown_s": 0,
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "contexts": [],
+  "links": [
+    {
+      "from": "O1",
+      "to": "C1",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "C1",
+      "to": "F1",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "O1",
+      "to": "C1b",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "C1b",
+      "to": "F1",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "O2",
+      "to": "C2",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "C2",
+      "to": "F2",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "O2",
+      "to": "C2b",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "C2b",
+      "to": "F2",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "O3",
+      "to": "C3",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "C3",
+      "to": "F3",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "O3",
+      "to": "C3b",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "C3b",
+      "to": "F3",
+      "communicates": true,
+      "controls": true,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "F1",
+      "to": "C2",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "F1",
+      "to": "C2b",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "F1",
+      "to": "C3",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "F1",
+      "to": "C3b",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "F2",
+      "to": "C3",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "from": "F2",
+      "to": "C3b",
+      "communicates": true,
+      "controls": false,
+      "distance": {
+        "value": 2,
+        "unit": "nmi"
+      },
+      "max_distance": {
+        "value": 20,
+        "unit": "nmi"
+      },
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "dependencies": [
+    {
+      "before": "T1",
+      "after": "T2",
+      "gap_s": 1
+    },
+    {
+      "before": "T1",
+      "after": "T3",
+      "gap_s": 1
+    },
+    {
+      "before": "T2",
+      "after": "T3",
+      "gap_s": 1
+    }
+  ],
+  "resource_groups": [],
+  "task_rules": [],
+  "artifact_rules": [
+    {
+      "id": "phase-and-inferred-insight",
+      "role": "insight",
+      "capability": "http://example.org/arcaneweb#AirInsightCapability",
+      "when": [
+        {
+          "field": "artifact.phase",
+          "op": "eq",
+          "ref": "task.phase"
+        },
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "http://example.org/arcaneweb#AirInsightCapability"
+        }
+      ],
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "phase-and-inferred-coordination",
+      "role": "coordination",
+      "capability": "http://example.org/arcaneweb#RapidResponseCoordinationCapability",
+      "when": [
+        {
+          "field": "artifact.phase",
+          "op": "eq",
+          "ref": "task.phase"
+        },
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "http://example.org/arcaneweb#RapidResponseCoordinationCapability"
+        }
+      ],
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    },
+    {
+      "id": "phase-and-inferred-manifestation",
+      "role": "manifestation",
+      "capability": "http://example.org/arcaneweb#ShortRangeManifestationCapability",
+      "when": [
+        {
+          "field": "artifact.phase",
+          "op": "eq",
+          "ref": "task.phase"
+        },
+        {
+          "field": "artifact.ontology_capabilities",
+          "op": "contains",
+          "value": "http://example.org/arcaneweb#ShortRangeManifestationCapability"
+        }
+      ],
+      "source_refs": [
+        "synthetic_three_task_confluence_v1"
+      ],
+      "blocking_issue_ids": []
+    }
+  ],
+  "knowledge": {
+    "ontology_files": [
+      "three-task-confluence.ttl"
+    ],
+    "source_refs": [
+      "synthetic_three_task_confluence_v1"
+    ]
+  }
+}

@@ -44,13 +44,13 @@ def draft_mapping(report):
         review_gate=dict(status='pending',reviewed_by='',note='模板仅为待审提案，不能直接当作真实依赖或进入拟合'))
 
 
-def inspect_mapping(report, mapping):
+def inspect_mapping(report, mapping, *, source_document=None):
     result=dict(status='blocked',issues=[],counts={})
     if not isinstance(mapping,dict):
         result['issues']=['映射须为JSON对象'];return result
     try:
         if mapping.get('format_version')!='bridge-review-1':raise ModelError('新接入入口需要bridge-review-1审查格式；旧手工案例仍可从原演示入口运行')
-        network,side=bridge(report,mapping)
+        network,side=bridge(report,mapping,source_document=source_document)
     except (ModelError,KeyError,TypeError,ValueError) as exc:
         result['issues']=[str(exc)]
     else:
@@ -77,13 +77,16 @@ def draft_bundle(report, output_dir):
     return mapping
 
 
-def compile_bundle(report, mapping, output_dir):
-    result=inspect_mapping(report,mapping)
+def compile_bundle(report, mapping, output_dir, *, source_document=None):
+    result=inspect_mapping(report,mapping,source_document=source_document)
     if result['status']!='ready':raise ModelError('映射不可导出：'+'；'.join(result['issues']))
-    network,side=bridge(report,mapping)
-    write_bundle(output_dir,{'source_report.json':dumps(report),'mapping.json':dumps(mapping),
+    network,side=bridge(report,mapping,source_document=source_document)
+    files={'source_report.json':dumps(report),'mapping.json':dumps(mapping),
         '输入_拓扑.json':dumps(network),'衔接依据与审查.json':dumps(side),'preflight.json':dumps(result),
-        '依赖候选审查.csv':csv_text(side['candidates'])})
+        '依赖候选审查.csv':csv_text(side['candidates'])}
+    if source_document is not None:
+        files['source_document.json']=dumps(source_document)
+    write_bundle(output_dir,files)
     return result
 
 
@@ -91,15 +94,17 @@ def main():
     parser=argparse.ArgumentParser(description='已选装备报告的能力映射草稿、审查校验和拓扑导出')
     parser.add_argument('command',choices=['draft','check','compile']);parser.add_argument('--report',type=Path,required=True)
     parser.add_argument('--mapping',type=Path);parser.add_argument('--output-dir',type=Path,required=True)
+    parser.add_argument('--source-document',type=Path,help='跨链产品契约绑定的原始设计输入')
     args=parser.parse_args()
     if args.command!='draft' and args.mapping is None:parser.error('check/compile需要--mapping')
     report=json.loads(args.report.read_text(encoding='utf-8'))
     if args.command=='draft':
         value=draft_bundle(report,args.output_dir);print(dumps(inspect_mapping(report,value)));return 0
     mapping=json.loads(args.mapping.read_text(encoding='utf-8'))
-    result=inspect_mapping(report,mapping)
+    source_document=json.loads(args.source_document.read_text(encoding='utf-8')) if args.source_document else None
+    result=inspect_mapping(report,mapping,source_document=source_document)
     if args.command=='check':write_bundle(args.output_dir,{'preflight.json':dumps(result)})
-    elif result['status']=='ready':compile_bundle(report,mapping,args.output_dir)
+    elif result['status']=='ready':compile_bundle(report,mapping,args.output_dir,source_document=source_document)
     else:
         print(dumps(result));return 2
     print(dumps(result));return 0 if result['status']=='ready' else 2

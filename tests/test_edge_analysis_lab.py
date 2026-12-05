@@ -24,7 +24,7 @@ class EdgeAnalysisWebTests(unittest.TestCase):
 
     def test_examples_preview_and_validation_do_not_run_analysis(self):
         with patch.object(web,'analyze',side_effect=AssertionError('no implicit calculation')):
-            for name in ('diamond','ordered'):
+            for name in ('diamond','ordered','confluence'):
                 example=web.example(name);p=web.validate_request(example['request'])
                 self.assertEqual(p['source_sha256'],example['preview']['source_sha256'])
                 self.assertLessEqual(p['config']['max_paths'],250)
@@ -127,7 +127,7 @@ class EdgeAnalysisWebTests(unittest.TestCase):
             self.assertFalse((job/'summary.json').exists())
 
     def test_fixed_routes_and_no_traversal(self):
-        for suffix in ('','/app.js','/style.css','/examples/diamond','/examples/ordered','/examples/selected'):
+        for suffix in ('','/app.js','/style.css','/examples/diamond','/examples/ordered','/examples/selected','/examples/confluence'):
             code,body,_=lab.get(web.PREFIX+suffix);self.assertEqual(code,200);self.assertTrue(body)
         for suffix in ('/../../README.md','/jobs/../bundle.zip','/jobs/'+'a'*32+'/charts/1/../report.json','/jobs/'+'a'*32+'/charts/0/ranking'):
             self.assertEqual(web.get(web.PREFIX+suffix)[0],404)

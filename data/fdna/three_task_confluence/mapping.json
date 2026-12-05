@@ -1,0 +1,357 @@
+{
+  "format_version": "bridge-review-1",
+  "id": "intake_3bbfd222c17c",
+  "source_report_sha256": "bf42a227b7ee0b16ef4e77dfaf66ead21f0f4624a398f92ea1c87ec215101cd8",
+  "chain_ids": [
+    "chain-1-1",
+    "chain-2-1",
+    "chain-3-1"
+  ],
+  "activities": [
+    {
+      "id": "N_783a8615",
+      "chain_id": "chain-1-1",
+      "role": "insight",
+      "subject": "O1",
+      "label": "信息产品质量·T1",
+      "context": "synthetic T1 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [],
+      "outputs": [
+        "N_783a8615:product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T1"
+    },
+    {
+      "id": "N_2816ed31",
+      "chain_id": "chain-1-1",
+      "role": "coordination",
+      "subject": "C1",
+      "label": "协调产品质量·T1",
+      "context": "synthetic T1 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [
+        "N_783a8615:product"
+      ],
+      "outputs": [
+        "N_2816ed31:product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T1"
+    },
+    {
+      "id": "N_23cb433b",
+      "chain_id": "chain-1-1",
+      "role": "manifestation",
+      "subject": "F1",
+      "label": "执行结果质量·T1",
+      "context": "synthetic T1 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [
+        "N_2816ed31:product"
+      ],
+      "outputs": [
+        "T1:completed_product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T1"
+    },
+    {
+      "id": "N_f88fcc2e",
+      "chain_id": "chain-2-1",
+      "role": "insight",
+      "subject": "O2",
+      "label": "信息产品质量·T2",
+      "context": "synthetic T2 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [],
+      "outputs": [
+        "N_f88fcc2e:product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T2"
+    },
+    {
+      "id": "N_cd1557da",
+      "chain_id": "chain-2-1",
+      "role": "coordination",
+      "subject": "C2",
+      "label": "协调产品质量·T2",
+      "context": "synthetic T2 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [
+        "N_f88fcc2e:product",
+        "T1:completed_product"
+      ],
+      "outputs": [
+        "N_cd1557da:product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T2"
+    },
+    {
+      "id": "N_ef14d068",
+      "chain_id": "chain-2-1",
+      "role": "manifestation",
+      "subject": "F2",
+      "label": "执行结果质量·T2",
+      "context": "synthetic T2 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [
+        "N_cd1557da:product"
+      ],
+      "outputs": [
+        "T2:completed_product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T2"
+    },
+    {
+      "id": "N_67cf45de",
+      "chain_id": "chain-3-1",
+      "role": "insight",
+      "subject": "O3",
+      "label": "信息产品质量·T3",
+      "context": "synthetic T3 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [],
+      "outputs": [
+        "N_67cf45de:product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T3"
+    },
+    {
+      "id": "N_e83d6e5c",
+      "chain_id": "chain-3-1",
+      "role": "coordination",
+      "subject": "C3",
+      "label": "协调产品质量·T3",
+      "context": "synthetic T3 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [
+        "N_67cf45de:product",
+        "T1:completed_product",
+        "T2:completed_product"
+      ],
+      "outputs": [
+        "N_e83d6e5c:product"
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T3"
+    },
+    {
+      "id": "N_c7e882da",
+      "chain_id": "chain-3-1",
+      "role": "manifestation",
+      "subject": "F3",
+      "label": "执行结果质量·T3",
+      "context": "synthetic T3 execution product; persistent until downstream task starts",
+      "state_identity_reason": "one distinct task/role product; no shared member merging",
+      "inputs": [
+        "N_e83d6e5c:product"
+      ],
+      "outputs": [],
+      "review_status": "approved_assumption",
+      "review_note": "Synthetic declared product state and direction",
+      "metric": {
+        "definition": "explicit simulated product quality [0,1]; normalized to SE=100*x; not member score or chain accuracy",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "task": "T3"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "flow_N_783a8615_N_2816ed31",
+      "feeder": "N_783a8615",
+      "receiver": "N_2816ed31",
+      "product": "N_783a8615:product",
+      "status": "approved_assumption",
+      "origin": "role_template_proposal",
+      "rationale": "explicit synthetic sequential consumption within a selected task chain"
+    },
+    {
+      "id": "flow_N_2816ed31_N_23cb433b",
+      "feeder": "N_2816ed31",
+      "receiver": "N_23cb433b",
+      "product": "N_2816ed31:product",
+      "status": "approved_assumption",
+      "origin": "role_template_proposal",
+      "rationale": "explicit synthetic sequential consumption within a selected task chain"
+    },
+    {
+      "id": "flow_N_f88fcc2e_N_cd1557da",
+      "feeder": "N_f88fcc2e",
+      "receiver": "N_cd1557da",
+      "product": "N_f88fcc2e:product",
+      "status": "approved_assumption",
+      "origin": "role_template_proposal",
+      "rationale": "explicit synthetic sequential consumption within a selected task chain"
+    },
+    {
+      "id": "flow_N_cd1557da_N_ef14d068",
+      "feeder": "N_cd1557da",
+      "receiver": "N_ef14d068",
+      "product": "N_cd1557da:product",
+      "status": "approved_assumption",
+      "origin": "role_template_proposal",
+      "rationale": "explicit synthetic sequential consumption within a selected task chain"
+    },
+    {
+      "id": "flow_N_67cf45de_N_e83d6e5c",
+      "feeder": "N_67cf45de",
+      "receiver": "N_e83d6e5c",
+      "product": "N_67cf45de:product",
+      "status": "approved_assumption",
+      "origin": "role_template_proposal",
+      "rationale": "explicit synthetic sequential consumption within a selected task chain"
+    },
+    {
+      "id": "flow_N_e83d6e5c_N_c7e882da",
+      "feeder": "N_e83d6e5c",
+      "receiver": "N_c7e882da",
+      "product": "N_e83d6e5c:product",
+      "status": "approved_assumption",
+      "origin": "role_template_proposal",
+      "rationale": "explicit synthetic sequential consumption within a selected task chain"
+    },
+    {
+      "id": "deliver_T1_T2",
+      "feeder": "N_23cb433b",
+      "receiver": "N_cd1557da",
+      "product": "T1:completed_product",
+      "status": "approved_assumption",
+      "origin": "explicit_cross_task_product_contract",
+      "rationale": "Synthetic T2 coordination consumes the completed T1 product through declared direct communication",
+      "cross_chain": {
+        "before_task": "T1",
+        "after_task": "T2",
+        "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+        "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed"
+      }
+    },
+    {
+      "id": "deliver_T1_T3",
+      "feeder": "N_23cb433b",
+      "receiver": "N_e83d6e5c",
+      "product": "T1:completed_product",
+      "status": "approved_assumption",
+      "origin": "explicit_cross_task_product_contract",
+      "rationale": "Synthetic T3 coordination consumes the completed T1 product through declared direct communication",
+      "cross_chain": {
+        "before_task": "T1",
+        "after_task": "T3",
+        "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+        "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed"
+      }
+    },
+    {
+      "id": "deliver_T2_T3",
+      "feeder": "N_ef14d068",
+      "receiver": "N_e83d6e5c",
+      "product": "T2:completed_product",
+      "status": "approved_assumption",
+      "origin": "explicit_cross_task_product_contract",
+      "rationale": "Synthetic T3 coordination consumes the completed T2 product through declared direct communication",
+      "cross_chain": {
+        "before_task": "T2",
+        "after_task": "T3",
+        "source_input_sha256": "d063ab3ec401ba8440abc317e8a3519278d423a4855a0eecb07dda7d284c6467",
+        "availability_basis": "producer task completes before consumer task begins; stored quality fixed, gap permits delivery, no decay assumed"
+      }
+    }
+  ],
+  "state_sharing": [],
+  "review_gate": {
+    "status": "approved_assumption",
+    "reviewed_by": "synthetic confluence fixture author",
+    "note": "Explicit simulated product consumption and delivery contracts; not empirical/expert approval"
+  }
+}
