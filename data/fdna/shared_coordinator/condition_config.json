@@ -1,0 +1,32 @@
+{
+  "targets": {
+    "N_23cb433b": 1.0,
+    "N_c7e882da": 1.0,
+    "N_ef14d068": 1.0
+  },
+  "weight_basis": "explicit equal weights for demo task output products, selected graph terminal nodes",
+  "retained_fractions": [
+    1.0,
+    0.5,
+    0.0
+  ],
+  "primary_fraction": 0.0,
+  "baseline_policy": "all_holdout",
+  "path_sources": [
+    "N_67cf45de",
+    "N_783a8615",
+    "N_f88fcc2e",
+    "S_shared"
+  ],
+  "max_paths": 1000,
+  "max_path_states": 10000,
+  "combination_budget": 2,
+  "combination_fraction": 0.0,
+  "random_seed": 20261204,
+  "random_repetitions": 3,
+  "max_evaluations": 20000,
+  "tolerance": 1e-08,
+  "tie_tolerance": 1e-10,
+  "branch_tolerance": 1e-08,
+  "difference_step": 0.0001
+}

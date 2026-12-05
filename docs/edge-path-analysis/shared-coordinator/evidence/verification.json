@@ -1,0 +1,346 @@
+{
+  "status": "passed",
+  "owl": "passed",
+  "rdf": {
+    "ERROR": 0,
+    "WARN": 0,
+    "INFO": 11
+  },
+  "source_sha256": "af03301df1570c3271e7043c563e78691b41f89aba25bd58da7e87f88f9c3016",
+  "selected": [
+    {
+      "task": "T1",
+      "members": {
+        "insight": "O1",
+        "coordination": "C_shared",
+        "manifestation": "F1"
+      }
+    },
+    {
+      "task": "T2",
+      "members": {
+        "insight": "O2",
+        "coordination": "C_shared",
+        "manifestation": "F2"
+      }
+    },
+    {
+      "task": "T3",
+      "members": {
+        "insight": "O3",
+        "coordination": "C_shared",
+        "manifestation": "F3"
+      }
+    }
+  ],
+  "independent_feasible_combinations": 8,
+  "member_graph": {
+    "nodes": 7,
+    "edges": 6,
+    "components": 1,
+    "audit": {
+      "status": "passed",
+      "method": "independent_Floyd_distances_and_shortest_path_factorization",
+      "node_checks": 7,
+      "value_checks": 280,
+      "max_error": 0.0,
+      "result_sha256": "77c0941302b08e94b5d54ad46b035b1a6b496e88dd7d0be47c3a6f15651b8c87"
+    }
+  },
+  "converted_capability_graph": {
+    "nodes": 9,
+    "edges": 6,
+    "components": 3,
+    "shared_policies": [
+      {
+        "subject": "C_shared",
+        "role": "coordination",
+        "instance_ids": [
+          "N_2816ed31",
+          "N_cd1557da",
+          "N_e83d6e5c"
+        ],
+        "mode": "task_conditioned_outputs",
+        "rationale": "separate task/step output products",
+        "coupling": "same member, distinct task products; common availability held fixed in this converted model",
+        "resource_scope": "three simultaneous reservations within declared capacity=3; no joint degradation implied",
+        "review_status": "approved_assumption",
+        "review_note": "synthetic state contract"
+      }
+    ],
+    "audit": {
+      "status": "passed",
+      "scalar_state_checks": 68,
+      "scalar_value_checks": 612,
+      "non_descendant_checks": 456,
+      "monotonicity_checks": 594,
+      "intact_checks": 12,
+      "local_difference_checks": 12,
+      "local_difference_skipped": 0,
+      "path_product_checks": 12,
+      "path_sum_difference_checks": 12,
+      "path_sum_difference_skipped": 0,
+      "max_scalar_error": 1.4210854715202004e-14,
+      "max_difference_error": 4.833966560369163e-11,
+      "max_path_sum_error": 8.584721822302299e-11,
+      "result_sha256": "1b091f7ac9b29819c1c18c9b864fd4cbf1a0b970f14c84615f7e3905a6480eea",
+      "structure": [
+        {
+          "status": "passed",
+          "method": "independent_Floyd_distances_and_shortest_path_factorization",
+          "node_checks": 9,
+          "value_checks": 360,
+          "max_error": 0.0,
+          "result_sha256": "7303a2c5cb2db4890b0d235dbeddd8fe41572f58a5e0c4d167c03f55d8c83353"
+        }
+      ],
+      "node_analysis": [
+        {
+          "status": "passed",
+          "states": 54,
+          "values": 486,
+          "max_error": 1.4210854715202004e-14
+        }
+      ]
+    }
+  },
+  "explicit_condition_fixture": {
+    "nodes": 10,
+    "edges": 9,
+    "components": 1,
+    "automatic_bridge_output": false,
+    "audit": {
+      "status": "passed",
+      "scalar_state_checks": 128,
+      "scalar_value_checks": 1280,
+      "non_descendant_checks": 954,
+      "monotonicity_checks": 1260,
+      "intact_checks": 18,
+      "local_difference_checks": 18,
+      "local_difference_skipped": 0,
+      "path_product_checks": 18,
+      "path_sum_difference_checks": 18,
+      "path_sum_difference_skipped": 0,
+      "max_scalar_error": 1.4210854715202004e-14,
+      "max_difference_error": 5.591116458703027e-11,
+      "max_path_sum_error": 1.1397788268752151e-10,
+      "result_sha256": "23f47b86de1e1a46ff9b728f749977bdcba8ab8f44abee349eb571a311ef852d",
+      "structure": [
+        {
+          "status": "passed",
+          "method": "independent_Floyd_distances_and_shortest_path_factorization",
+          "node_checks": 10,
+          "value_checks": 400,
+          "max_error": 2.7755575615628914e-17,
+          "result_sha256": "209085601f86a035d6ef44858b98d8f813166301f995b31d4c1f6d2165bb285c"
+        }
+      ],
+      "node_analysis": [
+        {
+          "status": "passed",
+          "states": 60,
+          "values": 600,
+          "max_error": 1.4210854715202004e-14
+        }
+      ]
+    }
+  },
+  "hand_checks": [
+    {
+      "check": "member C_shared in_degree",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "member C_shared out_degree",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "member C_shared betweenness",
+      "actual": 9.0,
+      "expected": 9
+    },
+    {
+      "check": "member C_shared betweenness_normalized",
+      "actual": 0.3,
+      "expected": 0.3
+    },
+    {
+      "check": "member C_shared closeness_in",
+      "actual": 0.5,
+      "expected": 0.5
+    },
+    {
+      "check": "member C_shared closeness_out",
+      "actual": 0.5,
+      "expected": 0.5
+    },
+    {
+      "check": "member C_shared harmonic_in",
+      "actual": 0.5,
+      "expected": 0.5
+    },
+    {
+      "check": "member C_shared harmonic_out",
+      "actual": 0.5,
+      "expected": 0.5
+    },
+    {
+      "check": "member O1 downstream closeness",
+      "actual": 0.38095238095238093,
+      "expected": 0.38095238095238093
+    },
+    {
+      "check": "task product N_2816ed31 in_degree",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "task product N_2816ed31 out_degree",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "task product N_2816ed31 betweenness",
+      "actual": 1.0,
+      "expected": 1
+    },
+    {
+      "check": "task product N_2816ed31 betweenness_normalized",
+      "actual": 0.017857142857142856,
+      "expected": 0.017857142857142856
+    },
+    {
+      "check": "task product N_2816ed31 closeness_in",
+      "actual": 0.125,
+      "expected": 0.125
+    },
+    {
+      "check": "task product N_2816ed31 closeness_out",
+      "actual": 0.125,
+      "expected": 0.125
+    },
+    {
+      "check": "task product N_cd1557da in_degree",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "task product N_cd1557da out_degree",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "task product N_cd1557da betweenness",
+      "actual": 1.0,
+      "expected": 1
+    },
+    {
+      "check": "task product N_cd1557da betweenness_normalized",
+      "actual": 0.017857142857142856,
+      "expected": 0.017857142857142856
+    },
+    {
+      "check": "task product N_cd1557da closeness_in",
+      "actual": 0.125,
+      "expected": 0.125
+    },
+    {
+      "check": "task product N_cd1557da closeness_out",
+      "actual": 0.125,
+      "expected": 0.125
+    },
+    {
+      "check": "task product N_e83d6e5c in_degree",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "task product N_e83d6e5c out_degree",
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "check": "task product N_e83d6e5c betweenness",
+      "actual": 1.0,
+      "expected": 1
+    },
+    {
+      "check": "task product N_e83d6e5c betweenness_normalized",
+      "actual": 0.017857142857142856,
+      "expected": 0.017857142857142856
+    },
+    {
+      "check": "task product N_e83d6e5c closeness_in",
+      "actual": 0.125,
+      "expected": 0.125
+    },
+    {
+      "check": "task product N_e83d6e5c closeness_out",
+      "actual": 0.125,
+      "expected": 0.125
+    },
+    {
+      "check": "declared shared condition in_degree",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "check": "declared shared condition out_degree",
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "check": "declared shared condition betweenness",
+      "actual": 0.0,
+      "expected": 0
+    },
+    {
+      "check": "declared shared condition closeness_out",
+      "actual": 0.4444444444444444,
+      "expected": 0.4444444444444444
+    },
+    {
+      "check": "declared shared condition harmonic_out",
+      "actual": 0.5,
+      "expected": 0.5
+    }
+  ],
+  "shared_condition_responses": [
+    {
+      "sample": "s0",
+      "loss": 0.41400000000000003,
+      "target_losses": {
+        "N_23cb433b": 41.400000000000006,
+        "N_c7e882da": 41.400000000000006,
+        "N_ef14d068": 41.400000000000006
+      }
+    },
+    {
+      "sample": "s1",
+      "loss": 0.486,
+      "target_losses": {
+        "N_23cb433b": 48.599999999999994,
+        "N_c7e882da": 48.599999999999994,
+        "N_ef14d068": 48.599999999999994
+      }
+    }
+  ],
+  "capacity2_selected": [
+    {
+      "task": "T1",
+      "coordinator": "C_shared"
+    },
+    {
+      "task": "T2",
+      "coordinator": "C_shared"
+    },
+    {
+      "task": "T3",
+      "coordinator": "C_alt"
+    }
+  ],
+  "finding": "Member sharing is preserved as three distinct product states; common-condition capability modeling is explicit, not automatic merging.",
+  "limits": "Synthetic fixture. No generic shared-condition compiler or joint physical-member degradation added; no empirical validity claim."
+}

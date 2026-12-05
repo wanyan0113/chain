@@ -1,0 +1,959 @@
+{
+  "id": "intake_3bbfd222c17c",
+  "model": {
+    "format_version": "1.0",
+    "id": "workflow_intake_3bbfd222c17c",
+    "label": "给定网络的未知参数拟合",
+    "scope": "仅依据给定拓扑建立模型；不读取表7或生成机制参数作为真值。",
+    "sources": [
+      {
+        "id": "equations",
+        "kind": "literature",
+        "reference": "DOI:10.16182/j.issn1004731x.joss.23-1542，仅引用式(1)—(2)",
+        "sha256": "210ab50b6d97c68f0c402336ef05fb6ca5bb659f84f42d663d66b11a1093f5e5",
+        "locators": {
+          "eq1_eq2": "第1079页式(1)—(2)；参数与样本均为人工方法检查"
+        }
+      }
+    ],
+    "subjects": [
+      {
+        "id": "__workflow_subject__N_23cb433b",
+        "label": "节点主体N_23cb433b",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_2816ed31",
+        "label": "节点主体N_2816ed31",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_67cf45de",
+        "label": "节点主体N_67cf45de",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_783a8615",
+        "label": "节点主体N_783a8615",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_c7e882da",
+        "label": "节点主体N_c7e882da",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_cd1557da",
+        "label": "节点主体N_cd1557da",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_e83d6e5c",
+        "label": "节点主体N_e83d6e5c",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_ef14d068",
+        "label": "节点主体N_ef14d068",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "__workflow_subject__N_f88fcc2e",
+        "label": "节点主体N_f88fcc2e",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "targets": [],
+    "chains": [],
+    "reported_fit": [],
+    "gaps": [],
+    "nodes": [
+      {
+        "id": "N_23cb433b",
+        "label": "执行结果质量·T1 / F1",
+        "subject": "__workflow_subject__N_23cb433b",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_2816ed31",
+        "label": "协调产品质量·T1 / C_shared",
+        "subject": "__workflow_subject__N_2816ed31",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_67cf45de",
+        "label": "信息产品质量·T3 / O3",
+        "subject": "__workflow_subject__N_67cf45de",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_783a8615",
+        "label": "信息产品质量·T1 / O1",
+        "subject": "__workflow_subject__N_783a8615",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_c7e882da",
+        "label": "执行结果质量·T3 / F3",
+        "subject": "__workflow_subject__N_c7e882da",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_cd1557da",
+        "label": "协调产品质量·T2 / C_shared",
+        "subject": "__workflow_subject__N_cd1557da",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_e83d6e5c",
+        "label": "协调产品质量·T3 / C_shared",
+        "subject": "__workflow_subject__N_e83d6e5c",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_ef14d068",
+        "label": "执行结果质量·T2 / F2",
+        "subject": "__workflow_subject__N_ef14d068",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "N_f88fcc2e",
+        "label": "信息产品质量·T2 / O2",
+        "subject": "__workflow_subject__N_f88fcc2e",
+        "role": "insight",
+        "indicator": {
+          "label": "输入SE",
+          "direction": "unspecified",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "feeder": "N_2816ed31",
+        "receiver": "N_23cb433b",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "N_783a8615",
+        "receiver": "N_2816ed31",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "N_e83d6e5c",
+        "receiver": "N_c7e882da",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "N_f88fcc2e",
+        "receiver": "N_cd1557da",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "N_67cf45de",
+        "receiver": "N_e83d6e5c",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "N_cd1557da",
+        "receiver": "N_ef14d068",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "case_extension": {
+      "delta": {
+        "N_23cb433b": null,
+        "N_2816ed31": null,
+        "N_c7e882da": null,
+        "N_cd1557da": null,
+        "N_e83d6e5c": null,
+        "N_ef14d068": null
+      },
+      "delta_scope": null,
+      "output_policy": null,
+      "source_refs": [
+        "equations:eq1_eq2"
+      ]
+    }
+  },
+  "basis": "Synthetic acceptance parameters alpha=.6 beta=80; fixed local conditions, not fitted real dependencies",
+  "data_kind": "simulated",
+  "scenarios": [
+    {
+      "id": "s0",
+      "basis": "prespecified common root quality baseline",
+      "node_values": {
+        "N_67cf45de": 30.0,
+        "N_783a8615": 30.0,
+        "N_f88fcc2e": 30.0
+      }
+    },
+    {
+      "id": "s1",
+      "basis": "prespecified common root quality baseline",
+      "node_values": {
+        "N_67cf45de": 70.0,
+        "N_783a8615": 70.0,
+        "N_f88fcc2e": 70.0
+      }
+    }
+  ],
+  "training_ranges": {
+    "N_ef14d068": {
+      "N_cd1557da": [
+        0.0,
+        100.0
+      ]
+    },
+    "N_e83d6e5c": {
+      "N_67cf45de": [
+        0.0,
+        100.0
+      ]
+    },
+    "N_2816ed31": {
+      "N_783a8615": [
+        0.0,
+        100.0
+      ]
+    },
+    "N_cd1557da": {
+      "N_f88fcc2e": [
+        0.0,
+        100.0
+      ]
+    },
+    "N_23cb433b": {
+      "N_2816ed31": [
+        0.0,
+        100.0
+      ]
+    },
+    "N_c7e882da": {
+      "N_e83d6e5c": [
+        0.0,
+        100.0
+      ]
+    }
+  },
+  "mapping": {
+    "source_report_sha256": "238d6f0889fbdc1ecbda881cef4fb354bc07ccb98bd11dc23868ca5419ad6fa6",
+    "scope_chain_ids": [
+      "chain-1-1",
+      "chain-2-1",
+      "chain-3-1"
+    ],
+    "excluded_selected_chain_ids": [],
+    "capability_instances": {
+      "N_783a8615": {
+        "id": "N_783a8615",
+        "chain_id": "chain-1-1",
+        "role": "insight",
+        "subject": "O1",
+        "label": "信息产品质量·T1",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [],
+        "outputs": [
+          "N_783a8615:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_2816ed31": {
+        "id": "N_2816ed31",
+        "chain_id": "chain-1-1",
+        "role": "coordination",
+        "subject": "C_shared",
+        "label": "协调产品质量·T1",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_783a8615:product"
+        ],
+        "outputs": [
+          "N_2816ed31:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_23cb433b": {
+        "id": "N_23cb433b",
+        "chain_id": "chain-1-1",
+        "role": "manifestation",
+        "subject": "F1",
+        "label": "执行结果质量·T1",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_2816ed31:product"
+        ],
+        "outputs": [],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_f88fcc2e": {
+        "id": "N_f88fcc2e",
+        "chain_id": "chain-2-1",
+        "role": "insight",
+        "subject": "O2",
+        "label": "信息产品质量·T2",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [],
+        "outputs": [
+          "N_f88fcc2e:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_cd1557da": {
+        "id": "N_cd1557da",
+        "chain_id": "chain-2-1",
+        "role": "coordination",
+        "subject": "C_shared",
+        "label": "协调产品质量·T2",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_f88fcc2e:product"
+        ],
+        "outputs": [
+          "N_cd1557da:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_ef14d068": {
+        "id": "N_ef14d068",
+        "chain_id": "chain-2-1",
+        "role": "manifestation",
+        "subject": "F2",
+        "label": "执行结果质量·T2",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_cd1557da:product"
+        ],
+        "outputs": [],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_67cf45de": {
+        "id": "N_67cf45de",
+        "chain_id": "chain-3-1",
+        "role": "insight",
+        "subject": "O3",
+        "label": "信息产品质量·T3",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [],
+        "outputs": [
+          "N_67cf45de:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_e83d6e5c": {
+        "id": "N_e83d6e5c",
+        "chain_id": "chain-3-1",
+        "role": "coordination",
+        "subject": "C_shared",
+        "label": "协调产品质量·T3",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_67cf45de:product"
+        ],
+        "outputs": [
+          "N_e83d6e5c:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      },
+      "N_c7e882da": {
+        "id": "N_c7e882da",
+        "chain_id": "chain-3-1",
+        "role": "manifestation",
+        "subject": "F3",
+        "label": "执行结果质量·T3",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_e83d6e5c:product"
+        ],
+        "outputs": [],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        }
+      }
+    },
+    "candidates": [
+      {
+        "id": "flow_N_783a8615_N_2816ed31",
+        "feeder": "N_783a8615",
+        "receiver": "N_2816ed31",
+        "product": "N_783a8615:product",
+        "status": "approved_assumption",
+        "origin": "role_template_proposal",
+        "rationale": "explicit synthetic consumption of previous execution product; physical links remain checked",
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "O1",
+            "to": "C_shared",
+            "communicates": true,
+            "controls": false,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_shared_coordinator_v1"
+            ],
+            "blocking_issue_ids": [],
+            "ontology_evidence": {
+              "from": "O1",
+              "to": "C_shared",
+              "checks": [
+                {
+                  "field": "communicates",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                },
+                {
+                  "field": "controls",
+                  "status": "explicit",
+                  "value": false,
+                  "fact": null
+                }
+              ]
+            }
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "flow_N_2816ed31_N_23cb433b",
+        "feeder": "N_2816ed31",
+        "receiver": "N_23cb433b",
+        "product": "N_2816ed31:product",
+        "status": "approved_assumption",
+        "origin": "role_template_proposal",
+        "rationale": "explicit synthetic consumption of previous execution product; physical links remain checked",
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "C_shared",
+            "to": "F1",
+            "communicates": true,
+            "controls": true,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_shared_coordinator_v1"
+            ],
+            "blocking_issue_ids": [],
+            "ontology_evidence": {
+              "from": "C_shared",
+              "to": "F1",
+              "checks": [
+                {
+                  "field": "communicates",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                },
+                {
+                  "field": "controls",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                }
+              ]
+            }
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "flow_N_f88fcc2e_N_cd1557da",
+        "feeder": "N_f88fcc2e",
+        "receiver": "N_cd1557da",
+        "product": "N_f88fcc2e:product",
+        "status": "approved_assumption",
+        "origin": "role_template_proposal",
+        "rationale": "explicit synthetic consumption of previous execution product; physical links remain checked",
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "O2",
+            "to": "C_shared",
+            "communicates": true,
+            "controls": false,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_shared_coordinator_v1"
+            ],
+            "blocking_issue_ids": [],
+            "ontology_evidence": {
+              "from": "O2",
+              "to": "C_shared",
+              "checks": [
+                {
+                  "field": "communicates",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                },
+                {
+                  "field": "controls",
+                  "status": "explicit",
+                  "value": false,
+                  "fact": null
+                }
+              ]
+            }
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "flow_N_cd1557da_N_ef14d068",
+        "feeder": "N_cd1557da",
+        "receiver": "N_ef14d068",
+        "product": "N_cd1557da:product",
+        "status": "approved_assumption",
+        "origin": "role_template_proposal",
+        "rationale": "explicit synthetic consumption of previous execution product; physical links remain checked",
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "C_shared",
+            "to": "F2",
+            "communicates": true,
+            "controls": true,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_shared_coordinator_v1"
+            ],
+            "blocking_issue_ids": [],
+            "ontology_evidence": {
+              "from": "C_shared",
+              "to": "F2",
+              "checks": [
+                {
+                  "field": "communicates",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                },
+                {
+                  "field": "controls",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                }
+              ]
+            }
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "flow_N_67cf45de_N_e83d6e5c",
+        "feeder": "N_67cf45de",
+        "receiver": "N_e83d6e5c",
+        "product": "N_67cf45de:product",
+        "status": "approved_assumption",
+        "origin": "role_template_proposal",
+        "rationale": "explicit synthetic consumption of previous execution product; physical links remain checked",
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "O3",
+            "to": "C_shared",
+            "communicates": true,
+            "controls": false,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_shared_coordinator_v1"
+            ],
+            "blocking_issue_ids": [],
+            "ontology_evidence": {
+              "from": "O3",
+              "to": "C_shared",
+              "checks": [
+                {
+                  "field": "communicates",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                },
+                {
+                  "field": "controls",
+                  "status": "explicit",
+                  "value": false,
+                  "fact": null
+                }
+              ]
+            }
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "flow_N_e83d6e5c_N_c7e882da",
+        "feeder": "N_e83d6e5c",
+        "receiver": "N_c7e882da",
+        "product": "N_e83d6e5c:product",
+        "status": "approved_assumption",
+        "origin": "role_template_proposal",
+        "rationale": "explicit synthetic consumption of previous execution product; physical links remain checked",
+        "product_matched": true,
+        "equipment_link_evidence": [
+          {
+            "from": "C_shared",
+            "to": "F3",
+            "communicates": true,
+            "controls": true,
+            "distance": {
+              "value": 2,
+              "unit": "nmi"
+            },
+            "max_distance": {
+              "value": 20,
+              "unit": "nmi"
+            },
+            "source_refs": [
+              "synthetic_shared_coordinator_v1"
+            ],
+            "blocking_issue_ids": [],
+            "ontology_evidence": {
+              "from": "C_shared",
+              "to": "F3",
+              "checks": [
+                {
+                  "field": "communicates",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                },
+                {
+                  "field": "controls",
+                  "status": "explicit",
+                  "value": true,
+                  "fact": null
+                }
+              ]
+            }
+          }
+        ],
+        "exported": true
+      }
+    ],
+    "state_sharing": [
+      {
+        "subject": "C_shared",
+        "role": "coordination",
+        "instance_ids": [
+          "N_2816ed31",
+          "N_cd1557da",
+          "N_e83d6e5c"
+        ],
+        "mode": "task_conditioned_outputs",
+        "rationale": "separate task/step output products",
+        "coupling": "same member, distinct task products; common availability held fixed in this converted model",
+        "resource_scope": "three simultaneous reservations within declared capacity=3; no joint degradation implied",
+        "review_status": "approved_assumption",
+        "review_note": "synthetic state contract"
+      }
+    ],
+    "review_gate": {
+      "status": "approved_assumption",
+      "reviewed_by": "synthetic acceptance fixture generator",
+      "note": "Explicit synthetic product assumptions for interface validation, not expert or empirical approval"
+    },
+    "upstream_relations_not_exported": [
+      {
+        "kind": "parallel",
+        "chains": [
+          "chain-1-1",
+          "chain-2-1"
+        ]
+      },
+      {
+        "kind": "resource_sharing",
+        "chains": [
+          "chain-1-1",
+          "chain-2-1"
+        ],
+        "artifacts": [
+          "C_shared"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "chain-1-1",
+          "chain-3-1"
+        ]
+      },
+      {
+        "kind": "resource_sharing",
+        "chains": [
+          "chain-1-1",
+          "chain-3-1"
+        ],
+        "artifacts": [
+          "C_shared"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "chain-2-1",
+          "chain-3-1"
+        ]
+      },
+      {
+        "kind": "resource_sharing",
+        "chains": [
+          "chain-2-1",
+          "chain-3-1"
+        ],
+        "artifacts": [
+          "C_shared"
+        ]
+      }
+    ],
+    "policies": {
+      "topology_from_reviewed_assumptions": true,
+      "topology_learned_from_se": false,
+      "transitive_edges_added": false,
+      "score_used_as_se": false,
+      "real_dependencies_verified": false
+    }
+  }
+}

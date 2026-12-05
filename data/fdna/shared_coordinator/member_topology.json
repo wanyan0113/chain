@@ -1,0 +1,43 @@
+{
+  "format_version": "capability-topology-1.0",
+  "id": "shared_member_structure_only",
+  "nodes": [
+    "C_shared",
+    "F1",
+    "F2",
+    "F3",
+    "O1",
+    "O2",
+    "O3"
+  ],
+  "edges": [
+    {
+      "feeder": "C_shared",
+      "receiver": "F1"
+    },
+    {
+      "feeder": "C_shared",
+      "receiver": "F2"
+    },
+    {
+      "feeder": "C_shared",
+      "receiver": "F3"
+    },
+    {
+      "feeder": "O1",
+      "receiver": "C_shared"
+    },
+    {
+      "feeder": "O2",
+      "receiver": "C_shared"
+    },
+    {
+      "feeder": "O3",
+      "receiver": "C_shared"
+    }
+  ],
+  "source": {
+    "kind": "physical_member_projection_not_capability_state_graph",
+    "source_report_sha256": "238d6f0889fbdc1ecbda881cef4fb354bc07ccb98bd11dc23868ca5419ad6fa6"
+  }
+}
