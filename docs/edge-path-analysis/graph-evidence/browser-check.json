@@ -1,0 +1,82 @@
+{
+  "status": "passed",
+  "method": "isolated_headless_Edge_CDP",
+  "base_url": "http://127.0.0.1:8772/",
+  "job_id": "086569aff8ff4bd68adf42e0490cbd86",
+  "checked_at_utc": "2026-12-05T04:51:01.159Z",
+  "first_run": {
+    "job": "086569aff8ff4bd68adf42e0490cbd86",
+    "rows": 6,
+    "audit": "独立标量重算 92 个状态、552 个节点值；最大标量误差 1.421e-14。局部差分核验 12 项，因并列或分支切换未作导数核验 0 项；完整路径增益和差分核验 14 项。 节点干预独立重算 60 个状态、360 个节点值，最大误差 1.421e-14。"
+  },
+  "business_case": {
+    "job": "da7d2e0a58cf4b56a07e86831f9fd76b",
+    "nodeRows": 9,
+    "mapped": true
+  },
+  "standalone_structure": {
+    "job": "e6eaafe95d8f429aa0bec8e8e263b8cd",
+    "fdna_executed": false,
+    "download_status": 200
+  },
+  "download_checks": [
+    {
+      "id": "download-json",
+      "status": 200,
+      "size": 661591,
+      "signature": [
+        123,
+        34
+      ]
+    },
+    {
+      "id": "download-zip",
+      "status": 200,
+      "size": 361432,
+      "signature": [
+        80,
+        75
+      ]
+    }
+  ],
+  "mobile": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "actual_run_posts": 4,
+  "fitted_report_import": {
+    "job": "537a836424e04464a4e4322c8195d8cf",
+    "models": 3,
+    "selected": "冻结自由δ · g",
+    "rows": 6,
+    "audit": "独立标量重算 276 个状态、1656 个节点值；最大标量误差 1.421e-14。局部差分核验 36 项，因并列或分支切换未作导数核验 0 项；完整路径增益和差分核验 42 项。 节点干预独立重算 180 个状态、1080 个节点值，最大误差 1.421e-14。"
+  },
+  "checks": [
+    "unweighted structural metrics and FDNA comparison",
+    "upstream closeness and comparison fraction/population switches",
+    "structural node highlighting",
+    "independent topology task without FDNA",
+    "standalone downloads and reload",
+    "structure mobile layout",
+    "node rankings and details",
+    "node fractions and common populations",
+    "mobile node layout",
+    "selected business plan and member mapping",
+    "workspace entry",
+    "preview without calculation",
+    "real subprocess and audit",
+    "edge details",
+    "fraction switch",
+    "path details",
+    "joint loss",
+    "charts",
+    "ZIP and JSON download",
+    "dirty result binding",
+    "JSON import",
+    "explicit target requirement",
+    "reload without recomputation",
+    "mobile layout",
+    "no uncaught JS exceptions"
+  ],
+  "limitation": "Native browser and desktop tool runtimes could not initialize; screenshots inspected separately."
+}

@@ -38,6 +38,14 @@ try{
   await until(async()=>{const text=await evaluate(c,"document.querySelector('#status').textContent");if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(text);return text.includes('分析及独立核验完成。');},'real worker calculation',60000);
   const first=await evaluate(c,"({job:new URLSearchParams(location.search).get('job'),rows:document.querySelectorAll('#edge-table tbody tr').length,audit:document.querySelector('#audit').textContent})");
   assert.equal(first.rows,6);assert.match(first.audit,/92 个状态/);
+  await evaluate(c,"document.querySelector('#tab-structure').click();document.querySelector('#tab-structure').scrollIntoView({block:'start'});document.querySelector('button[data-structure-node]').click()");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#structure-table tbody tr').length"),6);
+  assert.equal(await evaluate(c,"document.querySelectorAll('#network [data-selected-node=true]').length"),1);
+  assert.match(await evaluate(c,"document.querySelector('#structure-detail').textContent"),/可达下游/);
+  await until(()=>evaluate(c,"document.querySelector('#structure-chart').complete&&document.querySelector('#structure-chart').naturalWidth>0"),'unweighted structure chart');
+  await snap(c,'11_structure_comparison.png');
+  await evaluate(c,"document.querySelector('#structure-metric').value='closeness_in';document.querySelector('#structure-metric').dispatchEvent(new Event('change'));document.querySelector('#structure-fraction').value='0.5';document.querySelector('#structure-fraction').dispatchEvent(new Event('change'));document.querySelector('#structure-population').value='node_edge_common_rankings';document.querySelector('#structure-population').dispatchEvent(new Event('change'))");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#structure-table tbody tr').length"),6);
   await evaluate(c,"document.querySelector('#tab-nodes').click();document.querySelector('#tab-nodes').scrollIntoView({block:'start'});document.querySelector('button[data-node-index]').click()");
   assert.equal(await evaluate(c,"document.querySelectorAll('#node-table tbody tr').length"),6);
   await until(()=>evaluate(c,"document.querySelectorAll('#node-detail tbody tr').length===2"),'node responses and downstream losses');
@@ -115,12 +123,43 @@ try{
   await snap(c,'10_selected_business_nodes.png');
   const business=await evaluate(c,"({job:new URLSearchParams(location.search).get('job'),nodeRows:document.querySelectorAll('#node-table tbody tr').length,mapped:document.querySelector('#binding').textContent.includes('已关联成员')})");
   assert(business.mapped);
+  await evaluate(c,"document.querySelector('#tab-structure').click();document.querySelector('#tab-structure').scrollIntoView({block:'start'})");
+  assert.equal(await evaluate(c,"document.querySelectorAll('#structure-table tbody tr').length"),9);
+  await snap(c,'12_business_structure.png');
+  await evaluate(c,"document.querySelector('#import-panel').open=true;document.querySelector('#input-kind').value='topology';document.querySelector('#input-kind').dispatchEvent(new Event('change'))");
+  const structureDoc=(await c.send('DOM.getDocument')).root.nodeId;
+  for(const selector of ['#config-file','#samples-file','#mapping-file']){
+    const nodeId=(await c.send('DOM.querySelector',{nodeId:structureDoc,selector})).nodeId;
+    await c.send('DOM.setFileInputFiles',{nodeId,files:[]});
+  }
+  const topologyInput=(await c.send('DOM.querySelector',{nodeId:structureDoc,selector:'#input-file'})).nodeId;
+  await c.send('DOM.setFileInputFiles',{nodeId:topologyInput,files:[path.resolve('data/fdna/graph_analysis/topology.json')]});
+  await evaluate(c,"document.querySelector('#import').click()");
+  await until(()=>evaluate(c,"document.querySelector('#status').textContent.includes('导入成功')"),'pure topology preview');
+  assert.equal(await evaluate(c,"document.querySelector('#run').disabled"),true,'Pure topology cannot execute FDNA');
+  await evaluate(c,"document.querySelector('#structure-run').click()");
+  await until(async()=>{if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(await evaluate(c,"document.querySelector('#status').textContent"));return evaluate(c,"document.querySelector('#status').className==='success'");},'standalone structure worker',60000);
+  assert.match(await evaluate(c,"document.querySelector('#result-origin').textContent"),/FDNA/);
+  assert.equal(await evaluate(c,"document.querySelectorAll('#structure-table tbody tr').length"),5);
+  assert.match(await evaluate(c,"document.querySelector('#structure-binding').textContent"),/不可用/);
+  const structuralJob=await evaluate(c,"new URLSearchParams(location.search).get('job')");
+  const structuralReport=await fetch(new URL('/experiment-lab/edge-analysis/jobs/'+structuralJob+'/report.json',base)).then(r=>r.json());
+  assert.equal(structuralReport.fdna_executed,false);assert.equal(structuralReport.jobs[0].structure.policy.weighted,false);
+  const structuralZip=await fetch(new URL('/experiment-lab/edge-analysis/jobs/'+structuralJob+'/bundle.zip',base));assert.equal(structuralZip.status,200);
+  await c.send('Page.navigate',{url:new URL('/experiment-lab/edge-analysis?job='+structuralJob,base).href});
+  await until(()=>evaluate(c,"document.querySelector('#status')?.className==='success'"),'standalone restore without recomputation');
+  await evaluate(c,"document.querySelector('#tab-structure').scrollIntoView({block:'start'});document.querySelector('button[data-structure-node]').click()");
+  await snap(c,'13_standalone_structure.png');
+  await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate(c,"document.querySelector('#tab-structure').scrollIntoView({block:'start'})");
+  assert(await evaluate(c,"document.documentElement.scrollWidth<=innerWidth+1"),'Structure mobile page must not overflow');
+  await snap(c,'14_structure_mobile.png');
   const errors=c.events.filter(e=>e.method==='Runtime.exceptionThrown');assert.deepEqual(errors,[],'No uncaught JS exception');
   const runPosts=c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length;
-  assert.equal(runPosts,options['--fitted-dir']?3:2,'Only explicit valid run starts numerical task');
+  assert.equal(runPosts,options['--fitted-dir']?4:3,'Only explicit runs start tasks, including one standalone structure task');
   const report={status:'passed',method:'isolated_headless_Edge_CDP',base_url:base.href,job_id:first.job,checked_at_utc:new Date().toISOString(),
-    first_run:first,business_case:business,download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
-    checks:['node rankings and details','node fractions and common populations','mobile node layout','selected business plan and member mapping','workspace entry','preview without calculation','real subprocess and audit','edge details','fraction switch','path details','joint loss','charts','ZIP and JSON download','dirty result binding','JSON import','explicit target requirement','reload without recomputation','mobile layout','no uncaught JS exceptions'],
+    first_run:first,business_case:business,standalone_structure:{job:structuralJob,fdna_executed:false,download_status:structuralZip.status},download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
+    checks:['unweighted structural metrics and FDNA comparison','upstream closeness and comparison fraction/population switches','structural node highlighting','independent topology task without FDNA','standalone downloads and reload','structure mobile layout','node rankings and details','node fractions and common populations','mobile node layout','selected business plan and member mapping','workspace entry','preview without calculation','real subprocess and audit','edge details','fraction switch','path details','joint loss','charts','ZIP and JSON download','dirty result binding','JSON import','explicit target requirement','reload without recomputation','mobile layout','no uncaught JS exceptions'],
     limitation:'Native browser and desktop tool runtimes could not initialize; screenshots inspected separately.'};
   await fs.writeFile(path.join(output,'browser_check.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
 }finally{

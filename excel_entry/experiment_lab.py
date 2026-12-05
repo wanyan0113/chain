@@ -47,6 +47,9 @@ def expand_member_roles(artifacts, identifiers):
 def validate(payload):
     check(isinstance(payload, dict), '请求必须为对象')
     mode = payload.get('mode')
+    if mode == 'capability_structure':
+        from .capability_structure_lab import validate_request
+        return validate_request(payload)
     if mode == 'edge_analysis':
         from .edge_analysis_lab import validate_request
         return validate_request(payload)
@@ -262,6 +265,13 @@ def worker(job_id):
         state = read(path/'status.json'); state['phase'] = name; save(path/'status.json', state)
     try:
         mode = request['mode']
+        if mode == 'capability_structure':
+            from .capability_structure_lab import run_job
+            result=run_job(request,path,phase)
+            save(path/'summary.json',result)
+            state=read(path/'status.json');state.update(status='completed',phase='无权结构分析及独立核验完成',finished_at=time.time())
+            save(path/'status.json',state)
+            return
         if mode == 'edge_analysis':
             from .edge_analysis_lab import run_job
             result=run_job(request,path,phase)

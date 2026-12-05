@@ -478,11 +478,13 @@ def combination_analysis(session, single):
 
 def analyze(jobs, config, provenance=None):
     from .node_analysis import analyze_nodes
+    from .graph_analysis import analyze as analyze_structure, from_model, compare
     if not isinstance(jobs,list) or not jobs:
         raise ModelError('分析须至少登记一个冻结模型')
     if len({j['id'] for j in jobs}) != len(jobs):
         raise ModelError('模型任务编号重复')
     counter = dict(evaluations=0)
+    structure_cache={}
     reports = []
     for job in jobs:
         session = Session(job,config,counter)
@@ -499,6 +501,9 @@ def analyze(jobs, config, provenance=None):
         reports.append(dict(id=job['id'], model_snapshot=deepcopy(job), weights=session.weights,
                             edges=single, paths=paths, combinations=joint, nodes_analysis=nodes_analysis,
                             states=list(session.cache.values())))
+        own=reports[-1]
+        own['structure']=analyze_structure(from_model(job['model'],job.get('mapping')),config['tie_tolerance'],cache=structure_cache)
+        own['structure_comparison']=compare(own['structure'],own,config)
     result = dict(format_version='fdna-edge-analysis-1.0', status='complete', config_snapshot=deepcopy(config),
                   provenance=deepcopy(provenance or {}), jobs=reports, computation=counter,
                   policies=dict(refitted=False, clipping=False, edge_deletion=False, exclusive_path_attribution=False,
@@ -514,5 +519,6 @@ def analyze(jobs, config, provenance=None):
         result['path_status']='truncated'
     else:
         result['path_status']='complete'
+    result['computation']['structure_computations']=len(structure_cache)
     result['result_sha256'] = digest(result)
     return result

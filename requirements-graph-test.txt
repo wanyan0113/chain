@@ -1,0 +1,3 @@
+-r requirements-workflow.txt
+# Optional independent centrality cross-check; production uses no NetworkX.
+networkx==3.7

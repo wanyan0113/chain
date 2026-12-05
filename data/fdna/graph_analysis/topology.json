@@ -1,0 +1,21 @@
+{
+  "format_version": "capability-topology-1.0",
+  "id": "unweighted_diamond_and_isolate",
+  "directed": true,
+  "weighted": false,
+  "edge_length": 1,
+  "nodes": [
+    {"id": "A", "label": "探知产品"},
+    {"id": "B", "label": "协调产品1"},
+    {"id": "C", "label": "协调产品2"},
+    {"id": "T", "label": "任务产出"},
+    {"id": "X", "label": "独立能力状态"}
+  ],
+  "edges": [
+    {"feeder": "A", "receiver": "B"},
+    {"feeder": "A", "receiver": "C"},
+    {"feeder": "B", "receiver": "T"},
+    {"feeder": "C", "receiver": "T"}
+  ],
+  "source": {"basis": "显式合成无权结构案例；没有FDNA参数、样本或业务权重"}
+}

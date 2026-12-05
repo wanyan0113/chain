@@ -1,0 +1,43 @@
+{
+  "model_count": 3,
+  "structure_computations": 1,
+  "models": [
+    {
+      "id": "e52c408ad4be0687",
+      "topology_sha256": "762c9065f624994bdd92dc119e8893cf764b89d2ae541c6336427a6621d102f5",
+      "structure_input_sha256": "2d7a20f2f182b1b596a6e5ea10d0b244cf422ed550429a496c72ed4aaea52c72"
+    },
+    {
+      "id": "5781f675db3cc6bd",
+      "topology_sha256": "762c9065f624994bdd92dc119e8893cf764b89d2ae541c6336427a6621d102f5",
+      "structure_input_sha256": "2d7a20f2f182b1b596a6e5ea10d0b244cf422ed550429a496c72ed4aaea52c72"
+    },
+    {
+      "id": "b2c42101ec2c2760",
+      "topology_sha256": "762c9065f624994bdd92dc119e8893cf764b89d2ae541c6336427a6621d102f5",
+      "structure_input_sha256": "9779075df0ec90ed28ef134c179d9c3b888b138e9172a094a12da18d34b90f8c"
+    }
+  ],
+  "source_provenance": {
+    "git_commit": "7212462f510e3b782c79988f1bbe8a6f546b4a65",
+    "source_file_sha256": {
+      "engine.py": "4b5ee02da323c47ccce3e573dd31dc9b84e00b6e04e6ff362e24e0f7359b417d",
+      "additive.py": "85e78f4885fbe4da7971cadcca9ca78363e02b2e59f39efb459d016eab51fa33",
+      "edge_intervention.py": "cf8d21c61955af712ca72505204bc3865295ffda7d1baa9bf30502e67a694fc3",
+      "edge_analysis.py": "f07b10504794082714470970b83345944b7d45fecfec21801efd74075550c8c4",
+      "node_analysis.py": "9f2ce9ced58ff2cb4d8d7c66c4ce2039237fa49ab91af8b700cee870ac41c8af",
+      "edge_analysis_io.py": "ea3bec116842f1ca5a87c0ca09d2ca645a51fc9b7e12a8421c3fdab708d0ade7",
+      "edge_analysis_verify.py": "eb296a1de15f1f14e380044af6f14e13c4c294f7d84519ec3f70a42baa9828a5",
+      "branch_explanation.py": "3fc6f44f2ba1d26d9fefb4dda2eb1c6b41248517aa494051defdf1ea858f0310",
+      "model.py": "95b72bce7d2d7045c8c91f5f622eb8b0f39f352a2ca1eeb70acc7a037f2b9263",
+      "workflow_common.py": "93c1f811c7af76a97d3da6ad5ab515beef2425106ad6d10446e7ab2a958aa36c",
+      "team_selected_bridge.py": "ffe6050ee4a8c1e97d523269dbbafcff6946c16cd3f0d7fbe7803256bf6313a9",
+      "equipment_bridge.py": "56417684ad936d6419ce8faf04762ae8d130f016a9e4257b05093c90db0651d7",
+      "bridge_intake.py": "6ac1c5258f693208a8bd2000fc321917a11eeb0b7d282c7085037f3231574949",
+      "graph_analysis.py": "eb3743490b3c4f54845ab8f7905e6fd63920a9da88dea5a4b9431611a99725c7",
+      "graph_analysis_verify.py": "2c3def21a7971b0003d942a60c0317ca2d21369a608a5ed5e691ad6960837659",
+      "graph_analysis_io.py": "d575979ec15af27079cb3fdcecd624af15ac86c2b6016eebc4c9791bfc572e32"
+    },
+    "integration_case": "frozen_fits"
+  }
+}

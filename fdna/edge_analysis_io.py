@@ -22,7 +22,8 @@ def source_provenance():
     version=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True,check=False).stdout.strip()
     modules=['engine.py','additive.py','edge_intervention.py','edge_analysis.py','node_analysis.py','edge_analysis_io.py',
              'edge_analysis_verify.py','branch_explanation.py','model.py','workflow_common.py',
-             'team_selected_bridge.py','equipment_bridge.py','bridge_intake.py']
+             'team_selected_bridge.py','equipment_bridge.py','bridge_intake.py',
+             'graph_analysis.py','graph_analysis_verify.py','graph_analysis_io.py']
     return dict(git_commit=version,source_file_sha256={name:hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest() for name in modules})
 
 
@@ -189,6 +190,10 @@ def outputs(report,audit):
            '主指标为显式评价目标的加权SE/100；不同模型分别报告。路径联合受损不代表该路径独占贡献。','']
     for i,job in enumerate(report['jobs']):
         prefix=f'job-{i+1}/'
+        if 'structure' in job:
+            from .graph_analysis_io import outputs as structure_outputs
+            from .graph_analysis_verify import verify as verify_structure
+            result.update({prefix+'结构分析/'+k:v for k,v in structure_outputs(job['structure'],verify_structure(job['structure']),job['structure_comparison']).items()})
         tables={'逐条边响应':job['edges']['records'],'边排名':job['edges']['rankings'],
                 '覆盖内边排名':job['edges']['covered_rankings'],'排名稳定性':job['edges']['stability'],
                 '分支解释':job['edges']['branch_records'],'限制分支频率':job['edges']['binding_frequencies'],

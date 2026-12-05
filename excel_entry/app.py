@@ -248,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
                 payload = json.loads(self.rfile.read(size))
                 if is_edge:
                     from . import edge_analysis_lab
-                    if not isinstance(payload,dict) or payload.get('mode')!='edge_analysis':
+                    if not isinstance(payload,dict) or payload.get('mode') not in ('edge_analysis','capability_structure'):
                         raise ValueError('该入口仅接受能力依赖分析')
                     if path.endswith('/preview'):
                         return self.send(200,json.dumps(edge_analysis_lab.preview(payload),ensure_ascii=False,allow_nan=False).encode(),'application/json; charset=utf-8')

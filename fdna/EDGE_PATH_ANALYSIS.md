@@ -93,3 +93,5 @@
 网页接入现已提供，入口为 `/experiment-lab/edge-analysis`，详见[网页操作说明](../docs/edge-path-analysis/web.md)。继续不包含同环节多成员融合、备用搜索、动态级联失效、强化学习或参数不确定性置信区间。
 
 同一分析入口现已增加整体关键节点排名：将节点输出钳制为完整基准输出的指定比例，按相同任务目标和权重计算整网损失，输出共同基准、覆盖内排名、稳定性、下游响应和独立标量核验。另接入十五实体实际生成的已选计划，其FDNA映射、参数与SE仍为明确的模拟假设。详见[节点分析与案例说明](../docs/edge-path-analysis/node-analysis.md)。
+
+现已补充[能力网统一图分析与FDNA对照](../docs/edge-path-analysis/graph-analysis.md)：有向无权DAG的度、节点介数、上下游接近及调和中心性独立计算，每边距离1，FDNA参数不作边权。独立入口为 `python -B -m fdna.graph_analysis_io`；原联合入口也会输出结构指标和功能排名对照。

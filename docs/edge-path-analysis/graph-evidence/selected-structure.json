@@ -1,0 +1,1515 @@
+{
+  "format_version": "capability-graph-analysis-1.0",
+  "status": "complete",
+  "topology": {
+    "format_version": "capability-topology-1.0",
+    "id": "workflow_intake_0becd679a75f",
+    "directed": true,
+    "weighted": false,
+    "edge_length": 1,
+    "nodes": [
+      {
+        "id": "N_22c4205a",
+        "label": "执行结果质量·job-T14·s3 / A68",
+        "mapping": {
+          "id": "N_22c4205a",
+          "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "role": "manifestation",
+          "subject": "A68",
+          "label": "执行结果质量·job-T14·s3",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [
+            "N_3ad380f1:product"
+          ],
+          "outputs": [],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s3",
+          "activity": "act"
+        }
+      },
+      {
+        "id": "N_26b17b96",
+        "label": "执行结果质量·job-T32·s3 / A112",
+        "mapping": {
+          "id": "N_26b17b96",
+          "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "role": "manifestation",
+          "subject": "A112",
+          "label": "执行结果质量·job-T32·s3",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [
+            "N_39741b2d:product"
+          ],
+          "outputs": [],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s3",
+          "activity": "act"
+        }
+      },
+      {
+        "id": "N_39741b2d",
+        "label": "协调产品质量·job-T32·s2 / D33",
+        "mapping": {
+          "id": "N_39741b2d",
+          "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "role": "coordination",
+          "subject": "D33",
+          "label": "协调产品质量·job-T32·s2",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [
+            "N_87bb8a96:product"
+          ],
+          "outputs": [
+            "N_39741b2d:product"
+          ],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s2",
+          "activity": "decide"
+        }
+      },
+      {
+        "id": "N_3ad380f1",
+        "label": "协调产品质量·job-T14·s2 / D101",
+        "mapping": {
+          "id": "N_3ad380f1",
+          "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "role": "coordination",
+          "subject": "D101",
+          "label": "协调产品质量·job-T14·s2",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [
+            "N_aa0066af:product"
+          ],
+          "outputs": [
+            "N_3ad380f1:product"
+          ],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s2",
+          "activity": "decide"
+        }
+      },
+      {
+        "id": "N_4bf04ed7",
+        "label": "信息产品质量·job-T36·s1 / R87",
+        "mapping": {
+          "id": "N_4bf04ed7",
+          "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "role": "insight",
+          "subject": "R87",
+          "label": "信息产品质量·job-T36·s1",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [],
+          "outputs": [
+            "N_4bf04ed7:product"
+          ],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s1",
+          "activity": "observe"
+        }
+      },
+      {
+        "id": "N_87bb8a96",
+        "label": "信息产品质量·job-T32·s1 / R33",
+        "mapping": {
+          "id": "N_87bb8a96",
+          "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "role": "insight",
+          "subject": "R33",
+          "label": "信息产品质量·job-T32·s1",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [],
+          "outputs": [
+            "N_87bb8a96:product"
+          ],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s1",
+          "activity": "observe"
+        }
+      },
+      {
+        "id": "N_973995ae",
+        "label": "协调产品质量·job-T36·s2 / D132",
+        "mapping": {
+          "id": "N_973995ae",
+          "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "role": "coordination",
+          "subject": "D132",
+          "label": "协调产品质量·job-T36·s2",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [
+            "N_4bf04ed7:product"
+          ],
+          "outputs": [
+            "N_973995ae:product"
+          ],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s2",
+          "activity": "decide"
+        }
+      },
+      {
+        "id": "N_aa0066af",
+        "label": "信息产品质量·job-T14·s1 / R95",
+        "mapping": {
+          "id": "N_aa0066af",
+          "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "role": "insight",
+          "subject": "R95",
+          "label": "信息产品质量·job-T14·s1",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [],
+          "outputs": [
+            "N_aa0066af:product"
+          ],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s1",
+          "activity": "observe"
+        }
+      },
+      {
+        "id": "N_f36e9d92",
+        "label": "执行结果质量·job-T36·s3 / A134",
+        "mapping": {
+          "id": "N_f36e9d92",
+          "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "role": "manifestation",
+          "subject": "A134",
+          "label": "执行结果质量·job-T36·s3",
+          "context": "synthetic task-conditioned execution product",
+          "state_identity_reason": "one product per task and execution step",
+          "inputs": [
+            "N_973995ae:product"
+          ],
+          "outputs": [],
+          "review_status": "approved_assumption",
+          "review_note": "Synthetic technical acceptance assumption",
+          "metric": {
+            "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+            "raw_range": [
+              0,
+              1
+            ],
+            "direction": "higher_is_better",
+            "normalization": "100*x"
+          },
+          "step_id": "s3",
+          "activity": "act"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "feeder": "N_39741b2d",
+        "receiver": "N_26b17b96"
+      },
+      {
+        "feeder": "N_3ad380f1",
+        "receiver": "N_22c4205a"
+      },
+      {
+        "feeder": "N_4bf04ed7",
+        "receiver": "N_973995ae"
+      },
+      {
+        "feeder": "N_87bb8a96",
+        "receiver": "N_39741b2d"
+      },
+      {
+        "feeder": "N_973995ae",
+        "receiver": "N_f36e9d92"
+      },
+      {
+        "feeder": "N_aa0066af",
+        "receiver": "N_3ad380f1"
+      }
+    ],
+    "source": {
+      "adapter": "explicit_fdna_topology_projection",
+      "model_sha256": "883a4436bc46b23ffec5c87736d49af716793e87403b0ebff382f304c89bbb7e",
+      "mapping_sha256": "fef077ff60b31fda0c7f756d5b3010e1b85ee507a3f3968a9a4a8d7db1934270",
+      "excluded_edge_fields": [
+        "alpha",
+        "beta",
+        "source_refs"
+      ],
+      "excluded_model_fields": [
+        "case_extension",
+        "chains",
+        "format_version",
+        "gaps",
+        "label",
+        "reported_fit",
+        "scope",
+        "sources",
+        "subjects",
+        "targets"
+      ]
+    }
+  },
+  "topology_sha256": "e2ccd5d49d1c1045ee603e690cbc7e3385a3bbd2c203df37ddabaa8225e4b3bc",
+  "input_sha256": "9955cb3d06a442188d66093327ea69ab11573691589a115b5310ed865ca42ff3",
+  "policy": {
+    "directed": true,
+    "weighted": false,
+    "edge_length": 1,
+    "direction": "u->v means v depends on u",
+    "endpoints_in_betweenness": false,
+    "degree_denominator": "N-1",
+    "betweenness_denominator": "(N-1)*(N-2), directed ordered pairs",
+    "closeness": "reachable/(N-1) * reachable/distance_sum; zero if unreachable",
+    "harmonic": "sum(1/d)/(N-1); unreachable contributes zero",
+    "normalization_scope": "all declared nodes, not per component",
+    "rankings": "descending competition ranks; ID only breaks display order",
+    "excluded_as_weights": [
+      "alpha",
+      "beta",
+      "delta",
+      "task weights",
+      "member performance",
+      "chain scores"
+    ]
+  },
+  "tie_tolerance": 1e-10,
+  "metric_labels": {
+    "in_degree": "入度",
+    "out_degree": "出度",
+    "in_degree_normalized": "归一化入度",
+    "out_degree_normalized": "归一化出度",
+    "betweenness": "节点介数原始值",
+    "betweenness_normalized": "归一化节点介数",
+    "closeness_out": "下游接近中心性（可达比例修正）",
+    "closeness_in": "上游接近中心性（可达比例修正）",
+    "harmonic_out": "下游调和中心性",
+    "harmonic_in": "上游调和中心性"
+  },
+  "graph_summary": {
+    "nodes": 9,
+    "edges": 6,
+    "weak_components": [
+      [
+        "N_22c4205a",
+        "N_3ad380f1",
+        "N_aa0066af"
+      ],
+      [
+        "N_26b17b96",
+        "N_39741b2d",
+        "N_87bb8a96"
+      ],
+      [
+        "N_4bf04ed7",
+        "N_973995ae",
+        "N_f36e9d92"
+      ]
+    ],
+    "isolates": []
+  },
+  "nodes": [
+    {
+      "id": "N_22c4205a",
+      "label": "执行结果质量·job-T14·s3 / A68",
+      "mapping": {
+        "id": "N_22c4205a",
+        "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+        "role": "manifestation",
+        "subject": "A68",
+        "label": "执行结果质量·job-T14·s3",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_3ad380f1:product"
+        ],
+        "outputs": [],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s3",
+        "activity": "act"
+      },
+      "in_degree": 1,
+      "out_degree": 0,
+      "in_degree_normalized": 0.125,
+      "out_degree_normalized": 0.0,
+      "betweenness": 0.0,
+      "betweenness_normalized": 0.0,
+      "component": 1,
+      "reachable_out": 0,
+      "distance_sum_out": 0,
+      "reachable_fraction_out": 0.0,
+      "closeness_reachable_out": 0.0,
+      "closeness_out": 0.0,
+      "harmonic_raw_out": 0.0,
+      "harmonic_out": 0.0,
+      "reachable_in": 2,
+      "distance_sum_in": 3,
+      "reachable_fraction_in": 0.25,
+      "closeness_reachable_in": 0.6666666666666666,
+      "closeness_in": 0.16666666666666666,
+      "harmonic_raw_in": 1.5,
+      "harmonic_in": 0.1875
+    },
+    {
+      "id": "N_26b17b96",
+      "label": "执行结果质量·job-T32·s3 / A112",
+      "mapping": {
+        "id": "N_26b17b96",
+        "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+        "role": "manifestation",
+        "subject": "A112",
+        "label": "执行结果质量·job-T32·s3",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_39741b2d:product"
+        ],
+        "outputs": [],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s3",
+        "activity": "act"
+      },
+      "in_degree": 1,
+      "out_degree": 0,
+      "in_degree_normalized": 0.125,
+      "out_degree_normalized": 0.0,
+      "betweenness": 0.0,
+      "betweenness_normalized": 0.0,
+      "component": 2,
+      "reachable_out": 0,
+      "distance_sum_out": 0,
+      "reachable_fraction_out": 0.0,
+      "closeness_reachable_out": 0.0,
+      "closeness_out": 0.0,
+      "harmonic_raw_out": 0.0,
+      "harmonic_out": 0.0,
+      "reachable_in": 2,
+      "distance_sum_in": 3,
+      "reachable_fraction_in": 0.25,
+      "closeness_reachable_in": 0.6666666666666666,
+      "closeness_in": 0.16666666666666666,
+      "harmonic_raw_in": 1.5,
+      "harmonic_in": 0.1875
+    },
+    {
+      "id": "N_39741b2d",
+      "label": "协调产品质量·job-T32·s2 / D33",
+      "mapping": {
+        "id": "N_39741b2d",
+        "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+        "role": "coordination",
+        "subject": "D33",
+        "label": "协调产品质量·job-T32·s2",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_87bb8a96:product"
+        ],
+        "outputs": [
+          "N_39741b2d:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s2",
+        "activity": "decide"
+      },
+      "in_degree": 1,
+      "out_degree": 1,
+      "in_degree_normalized": 0.125,
+      "out_degree_normalized": 0.125,
+      "betweenness": 1.0,
+      "betweenness_normalized": 0.017857142857142856,
+      "component": 2,
+      "reachable_out": 1,
+      "distance_sum_out": 1,
+      "reachable_fraction_out": 0.125,
+      "closeness_reachable_out": 1.0,
+      "closeness_out": 0.125,
+      "harmonic_raw_out": 1.0,
+      "harmonic_out": 0.125,
+      "reachable_in": 1,
+      "distance_sum_in": 1,
+      "reachable_fraction_in": 0.125,
+      "closeness_reachable_in": 1.0,
+      "closeness_in": 0.125,
+      "harmonic_raw_in": 1.0,
+      "harmonic_in": 0.125
+    },
+    {
+      "id": "N_3ad380f1",
+      "label": "协调产品质量·job-T14·s2 / D101",
+      "mapping": {
+        "id": "N_3ad380f1",
+        "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+        "role": "coordination",
+        "subject": "D101",
+        "label": "协调产品质量·job-T14·s2",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_aa0066af:product"
+        ],
+        "outputs": [
+          "N_3ad380f1:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s2",
+        "activity": "decide"
+      },
+      "in_degree": 1,
+      "out_degree": 1,
+      "in_degree_normalized": 0.125,
+      "out_degree_normalized": 0.125,
+      "betweenness": 1.0,
+      "betweenness_normalized": 0.017857142857142856,
+      "component": 1,
+      "reachable_out": 1,
+      "distance_sum_out": 1,
+      "reachable_fraction_out": 0.125,
+      "closeness_reachable_out": 1.0,
+      "closeness_out": 0.125,
+      "harmonic_raw_out": 1.0,
+      "harmonic_out": 0.125,
+      "reachable_in": 1,
+      "distance_sum_in": 1,
+      "reachable_fraction_in": 0.125,
+      "closeness_reachable_in": 1.0,
+      "closeness_in": 0.125,
+      "harmonic_raw_in": 1.0,
+      "harmonic_in": 0.125
+    },
+    {
+      "id": "N_4bf04ed7",
+      "label": "信息产品质量·job-T36·s1 / R87",
+      "mapping": {
+        "id": "N_4bf04ed7",
+        "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+        "role": "insight",
+        "subject": "R87",
+        "label": "信息产品质量·job-T36·s1",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [],
+        "outputs": [
+          "N_4bf04ed7:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s1",
+        "activity": "observe"
+      },
+      "in_degree": 0,
+      "out_degree": 1,
+      "in_degree_normalized": 0.0,
+      "out_degree_normalized": 0.125,
+      "betweenness": 0.0,
+      "betweenness_normalized": 0.0,
+      "component": 3,
+      "reachable_out": 2,
+      "distance_sum_out": 3,
+      "reachable_fraction_out": 0.25,
+      "closeness_reachable_out": 0.6666666666666666,
+      "closeness_out": 0.16666666666666666,
+      "harmonic_raw_out": 1.5,
+      "harmonic_out": 0.1875,
+      "reachable_in": 0,
+      "distance_sum_in": 0,
+      "reachable_fraction_in": 0.0,
+      "closeness_reachable_in": 0.0,
+      "closeness_in": 0.0,
+      "harmonic_raw_in": 0.0,
+      "harmonic_in": 0.0
+    },
+    {
+      "id": "N_87bb8a96",
+      "label": "信息产品质量·job-T32·s1 / R33",
+      "mapping": {
+        "id": "N_87bb8a96",
+        "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+        "role": "insight",
+        "subject": "R33",
+        "label": "信息产品质量·job-T32·s1",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [],
+        "outputs": [
+          "N_87bb8a96:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s1",
+        "activity": "observe"
+      },
+      "in_degree": 0,
+      "out_degree": 1,
+      "in_degree_normalized": 0.0,
+      "out_degree_normalized": 0.125,
+      "betweenness": 0.0,
+      "betweenness_normalized": 0.0,
+      "component": 2,
+      "reachable_out": 2,
+      "distance_sum_out": 3,
+      "reachable_fraction_out": 0.25,
+      "closeness_reachable_out": 0.6666666666666666,
+      "closeness_out": 0.16666666666666666,
+      "harmonic_raw_out": 1.5,
+      "harmonic_out": 0.1875,
+      "reachable_in": 0,
+      "distance_sum_in": 0,
+      "reachable_fraction_in": 0.0,
+      "closeness_reachable_in": 0.0,
+      "closeness_in": 0.0,
+      "harmonic_raw_in": 0.0,
+      "harmonic_in": 0.0
+    },
+    {
+      "id": "N_973995ae",
+      "label": "协调产品质量·job-T36·s2 / D132",
+      "mapping": {
+        "id": "N_973995ae",
+        "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+        "role": "coordination",
+        "subject": "D132",
+        "label": "协调产品质量·job-T36·s2",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_4bf04ed7:product"
+        ],
+        "outputs": [
+          "N_973995ae:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s2",
+        "activity": "decide"
+      },
+      "in_degree": 1,
+      "out_degree": 1,
+      "in_degree_normalized": 0.125,
+      "out_degree_normalized": 0.125,
+      "betweenness": 1.0,
+      "betweenness_normalized": 0.017857142857142856,
+      "component": 3,
+      "reachable_out": 1,
+      "distance_sum_out": 1,
+      "reachable_fraction_out": 0.125,
+      "closeness_reachable_out": 1.0,
+      "closeness_out": 0.125,
+      "harmonic_raw_out": 1.0,
+      "harmonic_out": 0.125,
+      "reachable_in": 1,
+      "distance_sum_in": 1,
+      "reachable_fraction_in": 0.125,
+      "closeness_reachable_in": 1.0,
+      "closeness_in": 0.125,
+      "harmonic_raw_in": 1.0,
+      "harmonic_in": 0.125
+    },
+    {
+      "id": "N_aa0066af",
+      "label": "信息产品质量·job-T14·s1 / R95",
+      "mapping": {
+        "id": "N_aa0066af",
+        "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+        "role": "insight",
+        "subject": "R95",
+        "label": "信息产品质量·job-T14·s1",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [],
+        "outputs": [
+          "N_aa0066af:product"
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s1",
+        "activity": "observe"
+      },
+      "in_degree": 0,
+      "out_degree": 1,
+      "in_degree_normalized": 0.0,
+      "out_degree_normalized": 0.125,
+      "betweenness": 0.0,
+      "betweenness_normalized": 0.0,
+      "component": 1,
+      "reachable_out": 2,
+      "distance_sum_out": 3,
+      "reachable_fraction_out": 0.25,
+      "closeness_reachable_out": 0.6666666666666666,
+      "closeness_out": 0.16666666666666666,
+      "harmonic_raw_out": 1.5,
+      "harmonic_out": 0.1875,
+      "reachable_in": 0,
+      "distance_sum_in": 0,
+      "reachable_fraction_in": 0.0,
+      "closeness_reachable_in": 0.0,
+      "closeness_in": 0.0,
+      "harmonic_raw_in": 0.0,
+      "harmonic_in": 0.0
+    },
+    {
+      "id": "N_f36e9d92",
+      "label": "执行结果质量·job-T36·s3 / A134",
+      "mapping": {
+        "id": "N_f36e9d92",
+        "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+        "role": "manifestation",
+        "subject": "A134",
+        "label": "执行结果质量·job-T36·s3",
+        "context": "synthetic task-conditioned execution product",
+        "state_identity_reason": "one product per task and execution step",
+        "inputs": [
+          "N_973995ae:product"
+        ],
+        "outputs": [],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic technical acceptance assumption",
+        "metric": {
+          "definition": "explicit simulated product quality in [0,1], unrelated to chain selection score",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "step_id": "s3",
+        "activity": "act"
+      },
+      "in_degree": 1,
+      "out_degree": 0,
+      "in_degree_normalized": 0.125,
+      "out_degree_normalized": 0.0,
+      "betweenness": 0.0,
+      "betweenness_normalized": 0.0,
+      "component": 3,
+      "reachable_out": 0,
+      "distance_sum_out": 0,
+      "reachable_fraction_out": 0.0,
+      "closeness_reachable_out": 0.0,
+      "closeness_out": 0.0,
+      "harmonic_raw_out": 0.0,
+      "harmonic_out": 0.0,
+      "reachable_in": 2,
+      "distance_sum_in": 3,
+      "reachable_fraction_in": 0.25,
+      "closeness_reachable_in": 0.6666666666666666,
+      "closeness_in": 0.16666666666666666,
+      "harmonic_raw_in": 1.5,
+      "harmonic_in": 0.1875
+    }
+  ],
+  "rankings": {
+    "in_degree": [
+      {
+        "id": "N_22c4205a",
+        "value": 1,
+        "in_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 1,
+        "in_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_39741b2d",
+        "value": 1,
+        "in_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 1,
+        "in_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_973995ae",
+        "value": 1,
+        "in_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 1,
+        "in_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 0,
+        "in_degree": 0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0,
+        "in_degree": 0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0,
+        "in_degree": 0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ],
+    "out_degree": [
+      {
+        "id": "N_39741b2d",
+        "value": 1,
+        "out_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 1,
+        "out_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 1,
+        "out_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 1,
+        "out_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_973995ae",
+        "value": 1,
+        "out_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 1,
+        "out_degree": 1,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_22c4205a",
+        "value": 0,
+        "out_degree": 0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0,
+        "out_degree": 0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0,
+        "out_degree": 0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ],
+    "in_degree_normalized": [
+      {
+        "id": "N_22c4205a",
+        "value": 0.125,
+        "in_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.125,
+        "in_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_39741b2d",
+        "value": 0.125,
+        "in_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 0.125,
+        "in_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_973995ae",
+        "value": 0.125,
+        "in_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.125,
+        "in_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.0,
+        "in_degree_normalized": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.0,
+        "in_degree_normalized": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.0,
+        "in_degree_normalized": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ],
+    "out_degree_normalized": [
+      {
+        "id": "N_39741b2d",
+        "value": 0.125,
+        "out_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 0.125,
+        "out_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.125,
+        "out_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.125,
+        "out_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_973995ae",
+        "value": 0.125,
+        "out_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.125,
+        "out_degree_normalized": 0.125,
+        "rank": 1,
+        "tie_size": 6
+      },
+      {
+        "id": "N_22c4205a",
+        "value": 0.0,
+        "out_degree_normalized": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.0,
+        "out_degree_normalized": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.0,
+        "out_degree_normalized": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ],
+    "betweenness": [
+      {
+        "id": "N_39741b2d",
+        "value": 1.0,
+        "betweenness": 1.0,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 1.0,
+        "betweenness": 1.0,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_973995ae",
+        "value": 1.0,
+        "betweenness": 1.0,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_22c4205a",
+        "value": 0.0,
+        "betweenness": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.0,
+        "betweenness": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.0,
+        "betweenness": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.0,
+        "betweenness": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.0,
+        "betweenness": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.0,
+        "betweenness": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      }
+    ],
+    "betweenness_normalized": [
+      {
+        "id": "N_39741b2d",
+        "value": 0.017857142857142856,
+        "betweenness_normalized": 0.017857142857142856,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 0.017857142857142856,
+        "betweenness_normalized": 0.017857142857142856,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_973995ae",
+        "value": 0.017857142857142856,
+        "betweenness_normalized": 0.017857142857142856,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_22c4205a",
+        "value": 0.0,
+        "betweenness_normalized": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.0,
+        "betweenness_normalized": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.0,
+        "betweenness_normalized": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.0,
+        "betweenness_normalized": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.0,
+        "betweenness_normalized": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.0,
+        "betweenness_normalized": 0.0,
+        "rank": 4,
+        "tie_size": 6
+      }
+    ],
+    "closeness_out": [
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.16666666666666666,
+        "closeness_out": 0.16666666666666666,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.16666666666666666,
+        "closeness_out": 0.16666666666666666,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.16666666666666666,
+        "closeness_out": 0.16666666666666666,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_39741b2d",
+        "value": 0.125,
+        "closeness_out": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 0.125,
+        "closeness_out": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_973995ae",
+        "value": 0.125,
+        "closeness_out": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_22c4205a",
+        "value": 0.0,
+        "closeness_out": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.0,
+        "closeness_out": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.0,
+        "closeness_out": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ],
+    "closeness_in": [
+      {
+        "id": "N_22c4205a",
+        "value": 0.16666666666666666,
+        "closeness_in": 0.16666666666666666,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.16666666666666666,
+        "closeness_in": 0.16666666666666666,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.16666666666666666,
+        "closeness_in": 0.16666666666666666,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_39741b2d",
+        "value": 0.125,
+        "closeness_in": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 0.125,
+        "closeness_in": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_973995ae",
+        "value": 0.125,
+        "closeness_in": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.0,
+        "closeness_in": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.0,
+        "closeness_in": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.0,
+        "closeness_in": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ],
+    "harmonic_out": [
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.1875,
+        "harmonic_out": 0.1875,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.1875,
+        "harmonic_out": 0.1875,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.1875,
+        "harmonic_out": 0.1875,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_39741b2d",
+        "value": 0.125,
+        "harmonic_out": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 0.125,
+        "harmonic_out": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_973995ae",
+        "value": 0.125,
+        "harmonic_out": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_22c4205a",
+        "value": 0.0,
+        "harmonic_out": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.0,
+        "harmonic_out": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.0,
+        "harmonic_out": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ],
+    "harmonic_in": [
+      {
+        "id": "N_22c4205a",
+        "value": 0.1875,
+        "harmonic_in": 0.1875,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_26b17b96",
+        "value": 0.1875,
+        "harmonic_in": 0.1875,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_f36e9d92",
+        "value": 0.1875,
+        "harmonic_in": 0.1875,
+        "rank": 1,
+        "tie_size": 3
+      },
+      {
+        "id": "N_39741b2d",
+        "value": 0.125,
+        "harmonic_in": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_3ad380f1",
+        "value": 0.125,
+        "harmonic_in": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_973995ae",
+        "value": 0.125,
+        "harmonic_in": 0.125,
+        "rank": 4,
+        "tie_size": 3
+      },
+      {
+        "id": "N_4bf04ed7",
+        "value": 0.0,
+        "harmonic_in": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_87bb8a96",
+        "value": 0.0,
+        "harmonic_in": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      },
+      {
+        "id": "N_aa0066af",
+        "value": 0.0,
+        "harmonic_in": 0.0,
+        "rank": 7,
+        "tie_size": 3
+      }
+    ]
+  },
+  "result_sha256": "a96a5e9150bb219483ac634ff9dde928d3a78bb3b56e1c9522dbbef44394193a"
+}

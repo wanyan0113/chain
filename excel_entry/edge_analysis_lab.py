@@ -105,7 +105,14 @@ def validate_request(payload):
 
 
 def preview(payload):
-    jobs,sha=prepare(payload,False)
+    from .capability_structure_lab import preview as structure_preview
+    if isinstance(payload,dict) and payload.get('source_kind')=='topology':
+        return structure_preview(payload)
+    if isinstance(payload,dict) and payload.get('mode')=='capability_structure':payload={**payload,'mode':'edge_analysis'}
+    try:jobs,sha=prepare(payload,False)
+    except (ValueError,KeyError,TypeError) as exc:
+        result=structure_preview(payload);result['fdna_unavailable_reason']=str(exc)
+        return result
     model=jobs[0]['model']
     roots=sorted({n['id'] for n in model['nodes']}-{e['receiver'] for e in model['edges']})
     config=deepcopy(payload.get('config')) if isinstance(payload.get('config'),dict) else default_config({},roots)
@@ -113,7 +120,7 @@ def preview(payload):
     config['max_evaluations']=min(config.get('max_evaluations',12000),12000)
     config['max_path_states']=min(config.get('max_path_states',10000),10000)
     # Uploaded inputs never receive inferred business weights.
-    return dict(source_sha256=sha,config=config,
+    return dict(source_sha256=sha,config=config,fdna_ready=True,
                 models=[dict(id=j['id'],name=j.get('model_name',j['id']),fit_group=j.get('fit_group'),
                              nodes=[dict(id=n['id'],label=n['label']) for n in j['model']['nodes']],
                              edges=j['model']['edges'],baselines=len(j['scenarios']),
@@ -129,6 +136,7 @@ def summarize(report,audit,job_id):
             nodes=[dict(id=n['id'],label=n['label']) for n in source['model']['nodes']],
             edges=[dict(feeder=e['feeder'],receiver=e['receiver']) for e in source['model']['edges']],
             weights=j['weights'],rankings=branches['rankings'],covered_rankings=branches['covered_rankings'],
+            structure=j.get('structure'),structure_comparison=j.get('structure_comparison'),
             nodes_analysis={k:v for k,v in j.get('nodes_analysis',{}).items() if k!='records'},
             common_baselines=branches['common_baselines'],covered_baselines=branches['covered_baselines'],
             available_baselines=branches['available_baselines'],exclusions=branches['exclusions'],
@@ -150,7 +158,7 @@ def run_job(request,path,phase):
     from .experiment_lab import save
     jobs,sha=prepare(request)
     phase('按冻结模型重算节点、单边、路径及组合受损')
-    web_files=['edge_analysis_lab.py','edge_analysis_lab.html','edge_analysis_lab.js','edge_analysis_lab.css','app.py','experiment_lab.py']
+    web_files=['edge_analysis_lab.py','capability_structure_lab.py','edge_analysis_lab.html','edge_analysis_lab.js','edge_analysis_lab.css','app.py','experiment_lab.py']
     web_hashes={name:hashlib.sha256((ROOT/'excel_entry'/name).read_bytes()).hexdigest() for name in web_files}
     report=analyze(jobs,request['config'],dict(**source_provenance(),web_source_sha256=sha,
                    web_source_file_sha256=web_hashes,entry='local_web'))
@@ -181,17 +189,17 @@ def get(path):
         return 200,(ROOT/'excel_entry'/filename).read_bytes(),mime
     match=re.fullmatch(r'/examples/(diamond|ordered|selected)',suffix)
     if match:return 200,json.dumps(example(match[1]),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
-    match=re.fullmatch(r'/jobs/([0-9a-f]{32})/(report\.json|request\.json|bundle\.zip|charts/[1-3]/(?:ranking|response|curves|path|nodes)|edge/[0-2]/edge-[0-9a-f]{16}/[0-7]|node/[0-2]/[0-9]+/[0-7]|path/[0-2]/path-[0-9a-f]{16})',suffix)
+    match=re.fullmatch(r'/jobs/([0-9a-f]{32})/(report\.json|request\.json|bundle\.zip|charts/[1-3]/(?:ranking|response|curves|path|nodes|structure)|edge/[0-2]/edge-[0-9a-f]{16}/[0-7]|node/[0-2]/[0-9]+/[0-7]|path/[0-2]/path-[0-9a-f]{16})',suffix)
     if not match:return 404,b'Not found','text/plain'
     job_id,resource=match.groups();root=lab.job_path(job_id)
-    check(lab.read(root/'request.json').get('mode')=='edge_analysis','该任务不是能力依赖分析')
+    check(lab.read(root/'request.json').get('mode') in ('edge_analysis','capability_structure'),'该任务不是能力依赖分析')
     check(lab.read(root/'status.json')['status']=='completed','分析尚未完成')
     if resource in ('report.json','request.json'):
         return 200,(root/resource).read_bytes(),'application/json; charset=utf-8'
     if resource=='bundle.zip':return 200,(root/'analysis.zip').read_bytes(),'application/zip'
     if resource.startswith('charts/'):
         _,index,kind=resource.split('/')
-        file=root/'artifacts'/f'job-{index}_{CHARTS[kind]}.png'
+        file=(root/'artifacts'/f'job-{index}'/'结构分析'/'结构排名.png') if kind=='structure' else root/'artifacts'/f'job-{index}_{CHARTS[kind]}.png'
         if not file.is_file():return 404,b'Not found','text/plain'
         return 200,file.read_bytes(),'image/png'
     report=lab.read(root/'report.json');parts=resource.split('/');index=int(parts[1])

@@ -14,7 +14,7 @@ async function api(url,payload){
   const response=await fetch(url,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const value=await response.json();if(!response.ok)throw Error(value.error||value.message||'请求失败');return value;
 }
-function setBusy(value){busy=value;document.querySelectorAll('aside input,aside select,aside textarea,aside button').forEach(e=>e.disabled=value);$('run').disabled=value||!source||pendingImport;weightEnabling();}
+function setBusy(value){busy=value;document.querySelectorAll('aside input,aside select,aside textarea,aside button').forEach(e=>e.disabled=value);$('run').disabled=value||!source||pendingImport||preview?.fdna_ready===false;$('structure-run').disabled=value||!source||pendingImport;weightEnabling();}
 function weightEnabling(){document.querySelectorAll('.target-row').forEach(row=>{row.querySelector('input[type=number]').disabled=busy||!row.querySelector('input[type=checkbox]').checked;});}
 function dirty(){if(current)$('dirty').hidden=false;}
 function fractions(){
@@ -46,13 +46,13 @@ function buildConfig(){
   if(config.baseline_policy==='evenly_spaced_holdout')config.baseline_count=requiredNumber('baseline-count');
   return config;
 }
-function network(model,weights={},selected=[]){
+function network(model,weights={},selected=[],selectedNode=null){
   const nodes=model.nodes,edges=model.edges||[],depth=Object.fromEntries(nodes.map(n=>[n.id,0]));
   for(let pass=0;pass<nodes.length;pass++)for(const e of edges)depth[e.receiver]=Math.max(depth[e.receiver],depth[e.feeder]+1);
   const max=Math.max(0,...Object.values(depth)),layers=Array.from({length:max+1},()=>[]);for(const n of nodes)layers[depth[n.id]].push(n);
   const height=Math.max(180,Math.max(...layers.map(a=>a.length))*80+30),width=Math.max(650,(max+1)*185),coords=Object.create(null);
   for(let i=0;i<layers.length;i++)for(let j=0;j<layers[i].length;j++)coords[layers[i][j].id]=[90+i*(width-180)/Math.max(1,max),(j+1)*height/(layers[i].length+1)];
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+edges.map(e=>{const [x,y]=coords[e.feeder],[xx,yy]=coords[e.receiver],focus=selected.some(p=>p[0]===e.feeder&&p[1]===e.receiver);return '<path d="M '+(x+66)+' '+y+' C '+(x+105)+' '+y+', '+(xx-105)+' '+yy+', '+(xx-70)+' '+yy+'" fill="none" stroke="'+(focus?'#b37820':'#a6bac8')+'" stroke-width="'+(focus?3:1.5)+'" marker-end="url(#ea-arrow)"><title>'+esc(e.feeder+' → '+e.receiver)+'</title></path>';}).join('')+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id);return '<g><rect x="'+(x-66)+'" y="'+(y-24)+'" width="132" height="48" rx="6" fill="'+(target?'#e7f2f1':'#f3f6f9')+'" stroke="'+(target?'#408580':'#b9cbd6')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" fill="#213e50">'+esc(n.label.length>15?n.label.slice(0,14)+'…':n.label)+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="10" fill="#61788b">'+esc(n.id)+'</text><title>'+esc(n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+edges.map(e=>{const [x,y]=coords[e.feeder],[xx,yy]=coords[e.receiver],focus=selected.some(p=>p[0]===e.feeder&&p[1]===e.receiver);return '<path d="M '+(x+66)+' '+y+' C '+(x+105)+' '+y+', '+(xx-105)+' '+yy+', '+(xx-70)+' '+yy+'" fill="none" stroke="'+(focus?'#b37820':'#a6bac8')+'" stroke-width="'+(focus?3:1.5)+'" marker-end="url(#ea-arrow)"><title>'+esc(e.feeder+' → '+e.receiver)+'</title></path>';}).join('')+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-66)+'" y="'+(y-24)+'" width="132" height="48" rx="6" fill="'+(focus?'#fff0cf':target?'#e7f2f1':'#f3f6f9')+'" stroke="'+(focus?'#b37820':target?'#408580':'#b9cbd6')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" fill="#213e50">'+esc(n.label.length>15?n.label.slice(0,14)+'…':n.label)+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="10" fill="#61788b">'+esc(n.id)+'</text><title>'+esc(n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
 }
 function showSource(label){
   $('source-label').textContent=label+' · '+preview.models.length+'个模型；'+preview.models[0].nodes.length+'个能力节点；来源 '+preview.source_sha256.slice(0,12)+'…';
@@ -67,15 +67,17 @@ async function readFile(id,required,raw=false){const file=$(id).files?.[0];if(!f
 async function importSource(){
   if(busy)return;setBusy(true);
   try{const kind=$('input-kind').value,request={mode:'edge_analysis',source_kind:kind},input=await readFile('input-file',true,kind==='fitted');
-    if(kind==='direct')request.input=input;else{request.report=input;request.samples=await readFile('samples-file',true,true);const mapping=await readFile('mapping-file',false,true);if(mapping!==undefined)request.mapping=mapping;}
+    if(kind!=='fitted')request.input=input;else{request.report=input;const samples=await readFile('samples-file',false,true);if(samples!==undefined)request.samples=samples;const mapping=await readFile('mapping-file',false,true);if(mapping!==undefined)request.mapping=mapping;}
     const config=await readFile('config-file',false);if(config!==undefined)request.config=config;
-    const view=await api(BASE+'/api/preview',request);source=request;preview=view;pendingImport=false;fillForm(view.config);showSource('导入：'+$('input-file').files[0].name);dirty();status('导入成功。请确认评价目标、权重和分析条件，再运行。');
+    const view=await api(BASE+'/api/preview',request);source=request;preview=view;pendingImport=false;fillForm(view.config);showSource('导入：'+$('input-file').files[0].name);dirty();status(view.fdna_ready===false?'导入成功。可独立运行无权结构分析；FDNA输入未就绪。'+(view.fdna_unavailable_reason||''):'导入成功。可先独立运行结构分析，或确认评价目标和条件后运行FDNA。');
   }catch(e){status(e.message,'error');}finally{setBusy(false);}
 }
 function currentModel(){return current?.models[modelIndex];}
 function chartUrl(kind){return BASE+'/jobs/'+current.job_id+'/charts/'+(modelIndex+1)+'/'+kind;}
 function render(){
   const model=currentModel();if(!model)return;activeEdges=[];detailToken++;
+  for(const tab of document.querySelectorAll('[data-tab]'))tab.disabled=current.mode==='capability_structure'&&tab.dataset.tab!=='structure';
+  if(current.mode==='capability_structure'){renderStructureOnly();return;}
   $('network').innerHTML=network(model,model.weights);$('binding').textContent=dataName(model.data_kind)+' · '+(model.mapping_status==='linked_declared_mapping'?'已关联成员与环节映射':'未关联成员来源')+' · 结果任务 '+current.job_id+' · 来源 '+current.source_sha256.slice(0,12)+'…';
   $('metrics').innerHTML=[['依赖边',model.edges.length],['共同有效基准',model.common_baselines.length],['已枚举路径',model.paths.length],['独立核验',current.verification.status==='passed'?'通过':'未通过']].map(([k,v])=>'<div class="metric"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   $('validity').textContent='已登记基准 '+model.available_baselines+' 个；所有边及受损档位共同有效 '+model.common_baselines.length+' 个；训练覆盖内共同基准 '+model.covered_baselines.length+' 个。排名采用固定目标权重，缺失与越界记录不按零损失处理。';
@@ -90,7 +92,7 @@ function render(){
   const audit=current.verification;$('audit').textContent='独立标量重算 '+audit.scalar_state_checks+' 个状态、'+audit.scalar_value_checks+' 个节点值；最大标量误差 '+audit.max_scalar_error.toExponential(3)+'。局部差分核验 '+audit.local_difference_checks+' 项，因并列或分支切换未作导数核验 '+audit.local_difference_skipped+' 项；完整路径增益和差分核验 '+audit.path_sum_difference_checks+' 项。';
   if(audit.node_analysis)$('audit').textContent+=' 节点干预独立重算 '+audit.node_analysis.reduce((n,a)=>n+a.states,0)+' 个状态、'+audit.node_analysis.reduce((n,a)=>n+a.values,0)+' 个节点值，最大误差 '+Math.max(...audit.node_analysis.map(a=>a.max_error)).toExponential(3)+'。';
   $('result-config').textContent=JSON.stringify(current.config,null,2);$('downloads').hidden=false;$('download-json').href=BASE+'/jobs/'+current.job_id+'/report.json';$('download-zip').href=BASE+'/jobs/'+current.job_id+'/bundle.zip';
-  $('edge-detail').textContent='';$('path-detail').textContent='';renderEdges();renderPaths();renderNodes(true);
+  $('edge-detail').textContent='';$('path-detail').textContent='';renderEdges();renderPaths();renderNodes(true);renderStructure(true);
 }
 function renderEdges(){
   const model=currentModel();if(!model)return;detailToken++;$('edge-detail').textContent='';
@@ -121,6 +123,40 @@ async function selectNode(index){
     $('node-detail').innerHTML='<h3>'+esc(value.node)+' · 输出保留 '+esc(fraction*100)+'%</h3>'+table(['基准','钳制输出','基准效能','退化后效能','整网损失','状态'],value.responses.map(r=>'<tr>'+cells([r.sample,num(r.forced_value),num(r.J_base),num(r.J_after),num(r.loss),r.valid?(r.extrapolated?'有效 · 有外推':r.coverage_checked?'有效 · 覆盖已核验':'有效 · 覆盖未核验'):'无效，未纳入排名'])+'</tr>'))+'<h4>成员与环节映射</h4><pre>'+esc(JSON.stringify(value.mapping||'未关联映射',null,2))+'</pre><h4>逐节点SE损失与排除依据</h4><pre>'+esc(JSON.stringify(value.responses.map(r=>({sample:r.sample,per_node_loss:r.per_node_loss,reasons:r.reasons,baseline_reasons:r.baseline_reasons})),null,2))+'</pre>';
   }catch(e){if(token===detailToken)$('node-detail').textContent=e.message;}
 }
+function downloadLinks(){
+  $('downloads').hidden=false;$('download-json').href=BASE+'/jobs/'+current.job_id+'/report.json';$('download-zip').href=BASE+'/jobs/'+current.job_id+'/bundle.zip';
+}
+function renderStructureOnly(){
+  const model=currentModel(),data=model.structure;
+  $('network').innerHTML=network(model);$('binding').textContent='独立结构结果 · 来源 '+current.source_sha256+' · FDNA未执行';
+  $('metrics').innerHTML=[['节点',data.graph_summary.nodes],['依赖边',data.graph_summary.edges],['弱连通分量',data.graph_summary.weak_components.length],['独立核验','通过']].map(([k,v])=>'<div class="metric"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
+  $('validity').textContent='有向无权图，每边距离为1；全声明节点统一归一化。结构任务不需要SE、FDNA参数或评价权重。';
+  $('result-origin').textContent=current.origin;$('audit').textContent='独立Floyd距离和最短路径计数核验通过；结构节点 '+current.verification.structure.reduce((s,a)=>s+a.node_checks,0)+' 个。没有执行FDNA，不能据结构任务声称功能分析完成。';
+  $('result-config').textContent=JSON.stringify(data.policy,null,2);downloadLinks();renderStructure(true);selectTab('structure');
+}
+function renderStructure(reset=false){
+  const model=currentModel(),data=model?.structure;if(!data){$('structure-table').textContent='历史任务没有结构指标，请重新运行。';return;}
+  if(reset){
+    const previous=$('structure-metric').value;$('structure-metric').innerHTML=Object.entries(data.metric_labels).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('');$('structure-metric').value=Object.hasOwn(data.metric_labels,previous)?previous:'betweenness_normalized';
+    const fractions=[...new Set((model.structure_comparison?.comparisons||[]).map(g=>g.fraction))];
+    $('structure-fraction').innerHTML=fractions.map(v=>'<option value="'+esc(v)+'">'+esc(v*100)+'% 节点输出保留</option>').join('');
+    if(fractions.length)$('structure-fraction').value=String(current.config.primary_fraction);
+    $('structure-fraction').disabled=!fractions.length;$('structure-population').disabled=!fractions.length;
+    $('structure-chart').src=chartUrl('structure');$('structure-chart').hidden=false;
+  }
+  const metric=$('structure-metric').value,group=model.structure_comparison?.comparisons.find(g=>g.fraction===Number($('structure-fraction').value)&&g.population===$('structure-population').value);
+  $('structure-policy').textContent='有向无权DAG · 每边距离1；归一化使用全部 '+data.graph_summary.nodes+' 个声明节点。最短路径不是FDNA实际传播路径；结构与功能分别评价，不合成总分。';
+  $('structure-binding').textContent=group?'FDNA模型 '+model.id+'；共同基准 '+group.baselines.length+' 个；目标权重 '+JSON.stringify(model.structure_comparison.weights)+'。保留比例与结构距离无关。':'FDNA对照不可用：本次仅执行结构分析或历史任务没有功能结果；功能列留空，不记作零损失。';
+  $('structure-definitions').textContent=JSON.stringify({policy:data.policy,topology_sha256:data.topology_sha256,source:data.topology.source,graph:data.graph_summary,tie_tolerance:data.tie_tolerance,fdna:model.structure_comparison?{model:model.id,weights:model.structure_comparison.weights,weight_basis:model.structure_comparison.weight_basis,baseline_policy:model.structure_comparison.baseline_policy,data_kind:model.structure_comparison.data_kind,domain:model.structure_comparison.domain,source_sha256:model.structure_comparison.fdna_source_sha256}:null},null,2);
+  const functional=new Map((group?.rows||[]).map(r=>[r.id,r])),rows=[...data.rankings[metric]];
+  if($('structure-order').value==='fdna')rows.sort((a,b)=>(functional.get(a.id)?.fdna_rank??Infinity)-(functional.get(b.id)?.fdna_rank??Infinity)||a.id.localeCompare(b.id));
+  $('structure-detail').textContent='';$('structure-table').innerHTML=table(['结构名次','能力节点','指标值','并列数','FDNA名次','平均整网损失','最差损失'],rows.map(r=>{const node=data.nodes.find(n=>n.id===r.id),f=functional.get(r.id);return '<tr><td>'+esc(r.rank)+'</td><td><button class="row-button" data-structure-node="'+esc(r.id)+'">'+esc(node.label)+' · '+esc(r.id)+'</button></td>'+cells([num(r.value),r.tie_size,f?.fdna_rank??'不可用',num(f?.mean_loss),num(f?.worst_loss)])+'</tr>';}));
+}
+function selectStructureNode(id){
+  const model=currentModel(),data=model.structure,node=data.nodes.find(n=>n.id===id);if(!node)return;
+  const edges=model.edges.filter(e=>e.feeder===id||e.receiver===id).map(e=>[e.feeder,e.receiver]);$('network').innerHTML=network(model,model.weights||{},edges,id);
+  $('structure-detail').innerHTML='<h3>'+esc(node.label)+' · '+esc(id)+'</h3><p>直接供给来源 '+esc(node.in_degree)+' 个；直接下游 '+esc(node.out_degree)+' 个。可达上游 '+esc(node.reachable_in)+' 个、距离和 '+esc(node.distance_sum_in)+'；可达下游 '+esc(node.reachable_out)+' 个、距离和 '+esc(node.distance_sum_out)+'。</p><h4>指标、方向与成员环节映射</h4><pre>'+esc(JSON.stringify(node,null,2))+'</pre>';
+}
 function renderPaths(){
   const model=currentModel();if(!model)return;detailToken++;$('path-detail').textContent='';
   const budget=Number($('path-budget').value),paths=model.paths.filter(p=>p.budget===budget),local=new Map(model.local_path_rankings.map(r=>[r.id,r])),joint=new Map(model.path_joint_rankings.filter(r=>r.budget===budget).map(r=>[r.id,r]));
@@ -138,23 +174,33 @@ async function poll(id){
   try{const state=await api('/experiment-lab/api/jobs/'+id);
     if(state.status==='running'){status('计算中 · '+state.phase);setTimeout(()=>poll(id),700);return;}
     if(state.status!=='completed')throw Error(state.message||'计算失败，请检查输入。');
-    if(state.result?.mode!=='edge_analysis')throw Error('该任务不是能力依赖分析。');
+    if(!['edge_analysis','capability_structure'].includes(state.result?.mode))throw Error('该任务不是能力依赖分析。');
     const request=await api(BASE+'/jobs/'+id+'/request.json');const view=await api(BASE+'/api/preview',request);
     source=request;preview=view;pendingImport=false;current=state.result;modelIndex=0;
-    fillForm(current.config);showSource('本次计算绑定的输入');$('model-select').innerHTML=current.models.map((m,i)=>'<option value="'+i+'">'+esc(({base:'基础式',fixed_delta:'固定δ',free_delta:'冻结自由δ'})[m.name]||m.name)+(m.fit_group?' · '+esc(m.fit_group):'')+'</option>').join('');$('model-select').disabled=false;
+    fillForm(current.config||view.config);showSource('本次计算绑定的输入');$('model-select').innerHTML=current.models.map((m,i)=>'<option value="'+i+'">'+esc(({base:'基础式',fixed_delta:'固定δ',free_delta:'冻结自由δ'})[m.name]||m.name)+(m.fit_group?' · '+esc(m.fit_group):'')+'</option>').join('');$('model-select').disabled=false;
     $('dirty').hidden=true;render();setBusy(false);status(current.status==='complete'?'分析及独立核验完成。可点击依赖边或路径查看证据，并下载完整报告。':'重算及核验已完成，但有模型没有共同有效基准，不能排名。请查看排除记录。',current.status==='complete'?'success':'');
+    if(current.mode==='capability_structure')status('无权结构分析及独立核验完成。FDNA未执行，可查看结构指标和下载报告。','success');
   }catch(e){setBusy(false);status(e.message,'error');}
 }
 async function run(){
   if(busy||!source)return;
-  try{if(pendingImport)throw Error('文件选择已改变，请先确认导入。');const config=buildConfig(),request={...source,config,source_sha256:preview.source_sha256};
+  try{if(pendingImport)throw Error('文件选择已改变，请先确认导入。');const config=buildConfig(),request={...source,mode:'edge_analysis',config,source_sha256:preview.source_sha256};
     setBusy(true);detailToken++;dirty();status('正在提交分析…');const task=await api(BASE+'/api/run',request);history.replaceState(null,'','?job='+task.id);poll(task.id);
+  }catch(e){setBusy(false);status(e.message,'error');}
+}
+async function runStructure(){
+  if(busy||!source||pendingImport)return;
+  try{const request={...source,mode:'capability_structure',source_sha256:preview.source_sha256};delete request.config;
+    setBusy(true);detailToken++;dirty();status('提交独立无权结构分析，不执行FDNA…');const task=await api(BASE+'/api/run',request);history.replaceState(null,'','?job='+task.id);poll(task.id);
   }catch(e){setBusy(false);status(e.message,'error');}
 }
 function init(){
   $('load-example').onclick=loadExample;$('import').onclick=importSource;$('run').onclick=run;
-  $('input-kind').onchange=()=>{$('fitted-files').hidden=$('input-kind').value!=='fitted';$('main-file-label').textContent=$('input-kind').value==='fitted'?'冻结拟合报告 JSON':'模型与场景文件';pendingImport=true;$('run').disabled=true;dirty();};
-  for(const id of ['input-file','samples-file','mapping-file','config-file'])$(id).onchange=()=>{pendingImport=true;$('run').disabled=true;dirty();status('文件选择已改变，请点击“确认导入并预览”。');};
+  $('structure-run').onclick=runStructure;
+  for(const id of ['structure-metric','structure-fraction','structure-population','structure-order'])$(id).onchange=()=>renderStructure();
+  $('structure-table').onclick=e=>{const b=e.target.closest('button[data-structure-node]');if(b)selectStructureNode(b.dataset.structureNode);};
+  $('input-kind').onchange=()=>{$('fitted-files').hidden=$('input-kind').value!=='fitted';$('main-file-label').textContent=$('input-kind').value==='fitted'?'冻结拟合报告 JSON':$('input-kind').value==='topology'?'有向无权纯拓扑 JSON':'模型与场景文件';pendingImport=true;$('run').disabled=true;$('structure-run').disabled=true;dirty();};
+  for(const id of ['input-file','samples-file','mapping-file','config-file'])$(id).onchange=()=>{pendingImport=true;$('run').disabled=true;$('structure-run').disabled=true;dirty();status('文件选择已改变，请点击“确认导入并预览”。');};
   document.querySelectorAll('aside input,aside select,aside textarea').forEach(e=>e.addEventListener('input',()=>{dirty();if(e.id==='fractions')updateFractions();if(e.id==='baseline-policy')$('baseline-count-label').hidden=e.value!=='evenly_spaced_holdout';weightEnabling();}));
   $('model-select').onchange=()=>{modelIndex=Number($('model-select').value);render();};$('view-fraction').onchange=renderEdges;$('covered-only').onchange=renderEdges;$('path-budget').onchange=renderPaths;$('node-fraction').onchange=()=>renderNodes();$('node-population').onchange=()=>renderNodes();$('node-table').onclick=e=>{const b=e.target.closest('button[data-node-index]');if(b)selectNode(b.dataset.nodeIndex);};
   $('edge-table').onclick=e=>{const button=e.target.closest('button[data-edge]');if(button)selectEdge(button.dataset.edge);};$('path-table').onclick=e=>{const button=e.target.closest('button[data-path]');if(button)selectPath(button.dataset.path);};

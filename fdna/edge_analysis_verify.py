@@ -68,6 +68,12 @@ def verify(report):
             raise ModelError(label+f'独立数值差超限：{error}')
         return error
     for result in report['jobs']:
+        if 'structure' in result:
+            from .graph_analysis_verify import verify as verify_structure
+            from .graph_analysis import compare
+            audit.setdefault('structure',[]).append(verify_structure(result['structure']))
+            if result.get('structure_comparison')!=compare(result['structure'],result,config):
+                raise ModelError('结构与FDNA对照绑定或数值不一致')
         if 'nodes_analysis' in result:
             audit.setdefault('node_analysis', []).append(verify_nodes(result, config))
         job=result['model_snapshot']; model=job['model']
