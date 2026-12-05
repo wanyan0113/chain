@@ -116,6 +116,8 @@ observe对应insight（探知）、decide对应coordination（协调）、act对
 [网页操作说明](docs/edge-path-analysis/web.md)：综合工作台新增“瓶颈边与脆弱路径”页签，也可直接访问 `/experiment-lab/edge-analysis`。支持预设案例、模型或冻结拟合报告JSON导入、目标与受损条件设置、独立核验、交互详情和完整报告下载。
 # 主用与备用故障恢复
 
+[成员＋能力共用节点转换](docs/edge-path-analysis/capability-states/README.md)：新能力网按同一场景的成员＋规范能力URI建节点，多个任务共同引用；同成员不同能力分开。支持通用草稿、审查编译、任务引用和未知参数模板，实际共享协调案例自动生成7节点6边连通能力图，并接入网页分析。
+
 [三任务共用协调成员核验](docs/edge-path-analysis/shared-coordinator/README.md)：实际推理与选网均选择同一协调成员，检查容量反例、共享身份和32项手算指标。分别保存成员投影、自动转换的独立任务产品模型及显式共同条件能力模型，不按成员ID强制合并状态；66项相关测试通过。
 
 [三任务分叉汇合端到端案例](docs/edge-path-analysis/confluence-case/README.md)：新编本体与12个候选成员，实际推理生成三任务链网，再经显式跨链产品交付契约编译为9节点9边连通能力DAG，完成全部FDNA与结构分析；网页可直接选择该预设重算。映射、参数和SE均为合成假设。

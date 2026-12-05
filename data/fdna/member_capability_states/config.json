@@ -1,0 +1,33 @@
+{
+  "targets": {
+    "K_92e662ecd1167a569b416251": 1.0,
+    "K_a61c5afbd4b72af25054af87": 1.0,
+    "K_f82a95c700b41c58e23e0ff6": 1.0
+  },
+  "weight_basis": "explicit equal priorities for the three final manifestation capability states",
+  "retained_fractions": [
+    1.0,
+    0.75,
+    0.5,
+    0.25,
+    0.0
+  ],
+  "primary_fraction": 0.0,
+  "baseline_policy": "all_holdout",
+  "path_sources": [
+    "K_089bf5a44ab5f1d4f7817ac9",
+    "K_1877a24375ffca96fd550bf3",
+    "K_4067e4e8b4182faa8ddf270b"
+  ],
+  "max_paths": 1000,
+  "max_path_states": 10000,
+  "combination_budget": 2,
+  "combination_fraction": 0.0,
+  "random_seed": 20261204,
+  "random_repetitions": 3,
+  "max_evaluations": 20000,
+  "tolerance": 1e-08,
+  "tie_tolerance": 1e-10,
+  "branch_tolerance": 1e-08,
+  "difference_step": 0.0001
+}

@@ -1,0 +1,540 @@
+{
+  "format_version": "capability-state-review-1",
+  "id": "capabilities_4335498660bdaf25",
+  "scenario": "shared-coordinator-same-scene",
+  "source_report_sha256": "238d6f0889fbdc1ecbda881cef4fb354bc07ccb98bd11dc23868ca5419ad6fa6",
+  "chain_ids": [
+    "chain-1-1",
+    "chain-2-1",
+    "chain-3-1"
+  ],
+  "dependency_aggregation": "unique_feeder_union_fdna",
+  "states": [
+    {
+      "id": "K_089bf5a44ab5f1d4f7817ac9",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "O3",
+      "capability": "http://example.org/arcaneweb#AirInsightCapability",
+      "role": "insight",
+      "label": "O3 · AirInsightCapability",
+      "task_references": [
+        {
+          "task": "T3",
+          "chain_id": "chain-3-1",
+          "slot_id": "insight",
+          "activity": "observe"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      }
+    },
+    {
+      "id": "K_1877a24375ffca96fd550bf3",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "O2",
+      "capability": "http://example.org/arcaneweb#AirInsightCapability",
+      "role": "insight",
+      "label": "O2 · AirInsightCapability",
+      "task_references": [
+        {
+          "task": "T2",
+          "chain_id": "chain-2-1",
+          "slot_id": "insight",
+          "activity": "observe"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      }
+    },
+    {
+      "id": "K_4067e4e8b4182faa8ddf270b",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "O1",
+      "capability": "http://example.org/arcaneweb#AirInsightCapability",
+      "role": "insight",
+      "label": "O1 · AirInsightCapability",
+      "task_references": [
+        {
+          "task": "T1",
+          "chain_id": "chain-1-1",
+          "slot_id": "insight",
+          "activity": "observe"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      }
+    },
+    {
+      "id": "K_92e662ecd1167a569b416251",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "F3",
+      "capability": "http://example.org/arcaneweb#ShortRangeManifestationCapability",
+      "role": "manifestation",
+      "label": "F3 · ShortRangeManifestationCapability",
+      "task_references": [
+        {
+          "task": "T3",
+          "chain_id": "chain-3-1",
+          "slot_id": "manifestation",
+          "activity": "act"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      }
+    },
+    {
+      "id": "K_a61c5afbd4b72af25054af87",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "F2",
+      "capability": "http://example.org/arcaneweb#ShortRangeManifestationCapability",
+      "role": "manifestation",
+      "label": "F2 · ShortRangeManifestationCapability",
+      "task_references": [
+        {
+          "task": "T2",
+          "chain_id": "chain-2-1",
+          "slot_id": "manifestation",
+          "activity": "act"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      }
+    },
+    {
+      "id": "K_f07a01cb45dc49eda5c9a700",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "C_shared",
+      "capability": "http://example.org/arcaneweb#RapidResponseCoordinationCapability",
+      "role": "coordination",
+      "label": "C_shared · RapidResponseCoordinationCapability",
+      "task_references": [
+        {
+          "task": "T1",
+          "chain_id": "chain-1-1",
+          "slot_id": "coordination",
+          "activity": "decide"
+        },
+        {
+          "task": "T2",
+          "chain_id": "chain-2-1",
+          "slot_id": "coordination",
+          "activity": "decide"
+        },
+        {
+          "task": "T3",
+          "chain_id": "chain-3-1",
+          "slot_id": "coordination",
+          "activity": "decide"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      }
+    },
+    {
+      "id": "K_f82a95c700b41c58e23e0ff6",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "F1",
+      "capability": "http://example.org/arcaneweb#ShortRangeManifestationCapability",
+      "role": "manifestation",
+      "label": "F1 · ShortRangeManifestationCapability",
+      "task_references": [
+        {
+          "task": "T1",
+          "chain_id": "chain-1-1",
+          "slot_id": "manifestation",
+          "activity": "act"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "id": "dependency_ec82c517e171245fd706",
+      "feeder": "K_089bf5a44ab5f1d4f7817ac9",
+      "receiver": "K_f07a01cb45dc49eda5c9a700",
+      "status": "approved_assumption",
+      "rationale": "explicit synthetic capability support; observations jointly support one coordination capability and that state supports three manifestation capabilities",
+      "references": [
+        {
+          "task": "T3",
+          "chain_id": "chain-3-1",
+          "from_slot": "insight",
+          "to_slot": "coordination",
+          "equipment_link_evidence": [
+            {
+              "from": "O3",
+              "to": "C_shared",
+              "communicates": true,
+              "controls": false,
+              "distance": {
+                "value": 2,
+                "unit": "nmi"
+              },
+              "max_distance": {
+                "value": 20,
+                "unit": "nmi"
+              },
+              "source_refs": [
+                "synthetic_shared_coordinator_v1"
+              ],
+              "blocking_issue_ids": [],
+              "ontology_evidence": {
+                "from": "O3",
+                "to": "C_shared",
+                "checks": [
+                  {
+                    "field": "communicates",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  },
+                  {
+                    "field": "controls",
+                    "status": "explicit",
+                    "value": false,
+                    "fact": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency_cae8fd57ad1a084304f1",
+      "feeder": "K_1877a24375ffca96fd550bf3",
+      "receiver": "K_f07a01cb45dc49eda5c9a700",
+      "status": "approved_assumption",
+      "rationale": "explicit synthetic capability support; observations jointly support one coordination capability and that state supports three manifestation capabilities",
+      "references": [
+        {
+          "task": "T2",
+          "chain_id": "chain-2-1",
+          "from_slot": "insight",
+          "to_slot": "coordination",
+          "equipment_link_evidence": [
+            {
+              "from": "O2",
+              "to": "C_shared",
+              "communicates": true,
+              "controls": false,
+              "distance": {
+                "value": 2,
+                "unit": "nmi"
+              },
+              "max_distance": {
+                "value": 20,
+                "unit": "nmi"
+              },
+              "source_refs": [
+                "synthetic_shared_coordinator_v1"
+              ],
+              "blocking_issue_ids": [],
+              "ontology_evidence": {
+                "from": "O2",
+                "to": "C_shared",
+                "checks": [
+                  {
+                    "field": "communicates",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  },
+                  {
+                    "field": "controls",
+                    "status": "explicit",
+                    "value": false,
+                    "fact": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency_b0ffbc3be5720af2c553",
+      "feeder": "K_4067e4e8b4182faa8ddf270b",
+      "receiver": "K_f07a01cb45dc49eda5c9a700",
+      "status": "approved_assumption",
+      "rationale": "explicit synthetic capability support; observations jointly support one coordination capability and that state supports three manifestation capabilities",
+      "references": [
+        {
+          "task": "T1",
+          "chain_id": "chain-1-1",
+          "from_slot": "insight",
+          "to_slot": "coordination",
+          "equipment_link_evidence": [
+            {
+              "from": "O1",
+              "to": "C_shared",
+              "communicates": true,
+              "controls": false,
+              "distance": {
+                "value": 2,
+                "unit": "nmi"
+              },
+              "max_distance": {
+                "value": 20,
+                "unit": "nmi"
+              },
+              "source_refs": [
+                "synthetic_shared_coordinator_v1"
+              ],
+              "blocking_issue_ids": [],
+              "ontology_evidence": {
+                "from": "O1",
+                "to": "C_shared",
+                "checks": [
+                  {
+                    "field": "communicates",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  },
+                  {
+                    "field": "controls",
+                    "status": "explicit",
+                    "value": false,
+                    "fact": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency_5b68777570d9c83d9039",
+      "feeder": "K_f07a01cb45dc49eda5c9a700",
+      "receiver": "K_92e662ecd1167a569b416251",
+      "status": "approved_assumption",
+      "rationale": "explicit synthetic capability support; observations jointly support one coordination capability and that state supports three manifestation capabilities",
+      "references": [
+        {
+          "task": "T3",
+          "chain_id": "chain-3-1",
+          "from_slot": "coordination",
+          "to_slot": "manifestation",
+          "equipment_link_evidence": [
+            {
+              "from": "C_shared",
+              "to": "F3",
+              "communicates": true,
+              "controls": true,
+              "distance": {
+                "value": 2,
+                "unit": "nmi"
+              },
+              "max_distance": {
+                "value": 20,
+                "unit": "nmi"
+              },
+              "source_refs": [
+                "synthetic_shared_coordinator_v1"
+              ],
+              "blocking_issue_ids": [],
+              "ontology_evidence": {
+                "from": "C_shared",
+                "to": "F3",
+                "checks": [
+                  {
+                    "field": "communicates",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  },
+                  {
+                    "field": "controls",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency_8ab2b27879aca5816d44",
+      "feeder": "K_f07a01cb45dc49eda5c9a700",
+      "receiver": "K_a61c5afbd4b72af25054af87",
+      "status": "approved_assumption",
+      "rationale": "explicit synthetic capability support; observations jointly support one coordination capability and that state supports three manifestation capabilities",
+      "references": [
+        {
+          "task": "T2",
+          "chain_id": "chain-2-1",
+          "from_slot": "coordination",
+          "to_slot": "manifestation",
+          "equipment_link_evidence": [
+            {
+              "from": "C_shared",
+              "to": "F2",
+              "communicates": true,
+              "controls": true,
+              "distance": {
+                "value": 2,
+                "unit": "nmi"
+              },
+              "max_distance": {
+                "value": 20,
+                "unit": "nmi"
+              },
+              "source_refs": [
+                "synthetic_shared_coordinator_v1"
+              ],
+              "blocking_issue_ids": [],
+              "ontology_evidence": {
+                "from": "C_shared",
+                "to": "F2",
+                "checks": [
+                  {
+                    "field": "communicates",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  },
+                  {
+                    "field": "controls",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependency_b3d40664713c79faa6ff",
+      "feeder": "K_f07a01cb45dc49eda5c9a700",
+      "receiver": "K_f82a95c700b41c58e23e0ff6",
+      "status": "approved_assumption",
+      "rationale": "explicit synthetic capability support; observations jointly support one coordination capability and that state supports three manifestation capabilities",
+      "references": [
+        {
+          "task": "T1",
+          "chain_id": "chain-1-1",
+          "from_slot": "coordination",
+          "to_slot": "manifestation",
+          "equipment_link_evidence": [
+            {
+              "from": "C_shared",
+              "to": "F1",
+              "communicates": true,
+              "controls": true,
+              "distance": {
+                "value": 2,
+                "unit": "nmi"
+              },
+              "max_distance": {
+                "value": 20,
+                "unit": "nmi"
+              },
+              "source_refs": [
+                "synthetic_shared_coordinator_v1"
+              ],
+              "blocking_issue_ids": [],
+              "ontology_evidence": {
+                "from": "C_shared",
+                "to": "F1",
+                "checks": [
+                  {
+                    "field": "communicates",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  },
+                  {
+                    "field": "controls",
+                    "status": "explicit",
+                    "value": true,
+                    "fact": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "review_gate": {
+    "status": "approved_assumption",
+    "reviewed_by": "synthetic capability-state fixture author",
+    "note": "One SE per scenario/member/canonical ability. Approved unique feeder union jointly determines the shared capability; no task multiplicity weights, no whole-member failure."
+  }
+}

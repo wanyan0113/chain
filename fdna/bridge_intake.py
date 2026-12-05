@@ -49,7 +49,7 @@ def inspect_mapping(report, mapping, *, source_document=None):
     if not isinstance(mapping,dict):
         result['issues']=['映射须为JSON对象'];return result
     try:
-        if mapping.get('format_version')!='bridge-review-1':raise ModelError('新接入入口需要bridge-review-1审查格式；旧手工案例仍可从原演示入口运行')
+        if mapping.get('format_version') not in ('bridge-review-1','capability-state-review-1'):raise ModelError('需要能力状态或旧任务产品的明确审查格式')
         network,side=bridge(report,mapping,source_document=source_document)
     except (ModelError,KeyError,TypeError,ValueError) as exc:
         result['issues']=[str(exc)]
@@ -62,6 +62,9 @@ def inspect_mapping(report, mapping, *, source_document=None):
     rules=mapping.get('reviews',[])
     if isinstance(rules,list):result['counts']['pending_candidates']=sum(isinstance(r,dict) and r.get('status')=='pending' for r in rules)
     result['source_bound']=mapping.get('source_report_sha256')==digest(report)
+    if mapping.get('format_version')=='capability-state-review-1':
+        result['node_semantics']='scenario_member_capability'
+        result['counts']['pending_states']=sum(n.get('review_status')=='pending' for n in mapping.get('states',[]))
     result['note']='ready仅表示声明与结构通过校验，不表示真实依赖已验证，也不保证SE数据能唯一识别参数。'
     return result
 
@@ -86,18 +89,33 @@ def compile_bundle(report, mapping, output_dir, *, source_document=None):
         '依赖候选审查.csv':csv_text(side['candidates'])}
     if source_document is not None:
         files['source_document.json']=dumps(source_document)
+    if mapping.get('format_version')=='capability-state-review-1':
+        from .capability_state_bridge import model_template
+        files['model_template.json']=dumps(model_template(network,side))
+        files['task_references.json']=dumps(side['task_references'])
+        files['能力状态.csv']=csv_text(list(side['capability_instances'].values()))
+        files['节点语义.md']='# 能力状态网\n\n节点身份为同一场景下的成员＋规范能力URI，任务是引用。边按已批准的唯一供给能力去重；FDNA接收端输入是供给并集，每个状态只有一个SE。缺失参数、根SE和评价权重不自动补造。不是整成员失效，也不支持同环节多人执行。\n'
     write_bundle(output_dir,files)
     return result
 
 
 def main():
     parser=argparse.ArgumentParser(description='已选装备报告的能力映射草稿、审查校验和拓扑导出')
-    parser.add_argument('command',choices=['draft','check','compile']);parser.add_argument('--report',type=Path,required=True)
+    parser.add_argument('command',choices=['draft','draft-capabilities','check','compile']);parser.add_argument('--report',type=Path,required=True)
     parser.add_argument('--mapping',type=Path);parser.add_argument('--output-dir',type=Path,required=True)
     parser.add_argument('--source-document',type=Path,help='跨链产品契约绑定的原始设计输入')
+    parser.add_argument('--scenario',help='draft-capabilities必填：能力状态所属的分析场景')
     args=parser.parse_args()
-    if args.command!='draft' and args.mapping is None:parser.error('check/compile需要--mapping')
+    if args.command in ('check','compile') and args.mapping is None:parser.error('check/compile需要--mapping')
     report=json.loads(args.report.read_text(encoding='utf-8'))
+    if args.command=='draft-capabilities':
+        if not args.scenario:parser.error('能力状态草稿须明确--scenario')
+        from .capability_state_bridge import draft
+        mapping=draft(report,args.scenario)
+        write_bundle(args.output_dir,{'source_report.json':dumps(report),'mapping_draft.json':dumps(mapping),
+                     '能力状态待审.csv':csv_text(mapping['states']),'能力依赖待审.csv':csv_text(mapping['reviews']),
+                     'preflight.json':dumps(inspect_mapping(report,mapping))})
+        print(dumps(inspect_mapping(report,mapping)));return 0
     if args.command=='draft':
         value=draft_bundle(report,args.output_dir);print(dumps(inspect_mapping(report,value)));return 0
     mapping=json.loads(args.mapping.read_text(encoding='utf-8'))

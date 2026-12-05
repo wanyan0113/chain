@@ -22,7 +22,7 @@ def source_provenance():
     version=subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True,check=False).stdout.strip()
     modules=['engine.py','additive.py','edge_intervention.py','edge_analysis.py','node_analysis.py','edge_analysis_io.py',
              'edge_analysis_verify.py','branch_explanation.py','model.py','workflow_common.py',
-             'team_selected_bridge.py','equipment_bridge.py','bridge_intake.py',
+             'team_selected_bridge.py','equipment_bridge.py','capability_state_bridge.py','bridge_intake.py',
              'graph_analysis.py','graph_analysis_verify.py','graph_analysis_io.py']
     return dict(git_commit=version,source_file_sha256={name:hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest() for name in modules})
 
@@ -38,6 +38,9 @@ def _mapping(mapping, model):
     exported={(r['feeder'],r['receiver']) for r in mapping.get('candidates',[]) if r.get('exported')}
     if exported!={(e['feeder'],e['receiver']) for e in model['edges']}:
         raise ModelError('映射已批准导出边与模型不一致')
+    if mapping.get('policies',{}).get('node_identity')=='scenario_member_capability':
+        from .capability_state_bridge import validate_sidecar
+        validate_sidecar(model,mapping)
     return dict(status='linked_declared_mapping', sidecar=deepcopy(mapping), sidecar_sha256=digest(mapping))
 
 

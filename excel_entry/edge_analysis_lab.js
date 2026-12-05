@@ -59,7 +59,7 @@ function network(model,weights={},selected=[],selectedNode=null){
     const curve='M '+(x+66)+' '+y+' C '+(x+105)+' '+(y-bend)+', '+(xx-105)+' '+(yy-bend)+', '+(xx-70)+' '+yy;
     return '<path data-skip="'+skip+'" d="'+curve+'" fill="none" stroke="'+(focus?'#b37820':'#a6bac8')+'" stroke-width="'+(focus?3:1.5)+'" marker-end="url(#ea-arrow)"><title>'+esc(e.feeder)+' &#8594; '+esc(e.receiver)+'</title></path>';
   }).join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+edgeMarkup+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-66)+'" y="'+(y-24)+'" width="132" height="48" rx="6" fill="'+(focus?'#fff0cf':target?'#e7f2f1':'#f3f6f9')+'" stroke="'+(focus?'#b37820':target?'#408580':'#b9cbd6')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" fill="#213e50">'+esc(n.label.length>15?n.label.slice(0,14)+'…':n.label)+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="10" fill="#61788b">'+esc(n.id)+'</text><title>'+esc(n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+edgeMarkup+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-66)+'" y="'+(y-24)+'" width="132" height="48" rx="6" fill="'+(focus?'#fff0cf':target?'#e7f2f1':'#f3f6f9')+'" stroke="'+(focus?'#b37820':target?'#408580':'#b9cbd6')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" fill="#213e50">'+esc(n.label.length>15?n.label.slice(0,14)+'…':n.label)+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="10" fill="#61788b">'+esc(n.id.length>18?n.id.slice(0,15)+'…':n.id)+'</text><title>'+esc(n.id+' / '+n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
 }
 function showSource(label){
   $('source-label').textContent=label+' · '+preview.models.length+'个模型；'+preview.models[0].nodes.length+'个能力节点；来源 '+preview.source_sha256.slice(0,12)+'…';
@@ -86,6 +86,7 @@ function render(){
   for(const tab of document.querySelectorAll('[data-tab]'))tab.disabled=current.mode==='capability_structure'&&tab.dataset.tab!=='structure';
   if(current.mode==='capability_structure'){renderStructureOnly();return;}
   $('network').innerHTML=network(model,model.weights);$('binding').textContent=dataName(model.data_kind)+' · '+(model.mapping_status==='linked_declared_mapping'?'已关联成员与环节映射':'未关联成员来源')+' · 结果任务 '+current.job_id+' · 来源 '+current.source_sha256.slice(0,12)+'…';
+  if(model.node_semantics==='scenario_member_capability')$('binding').textContent+=' · 成员＋能力共用节点；任务为引用 · 场景 '+model.scenario;
   $('metrics').innerHTML=[['依赖边',model.edges.length],['共同有效基准',model.common_baselines.length],['已枚举路径',model.paths.length],['独立核验',current.verification.status==='passed'?'通过':'未通过']].map(([k,v])=>'<div class="metric"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   $('validity').textContent='已登记基准 '+model.available_baselines+' 个；所有边及受损档位共同有效 '+model.common_baselines.length+' 个；训练覆盖内共同基准 '+model.covered_baselines.length+' 个。排名采用固定目标权重，缺失与越界记录不按零损失处理。';
   $('result-origin').textContent=current.origin+' · '+(current.status==='complete'?'已完成':'有模型不能排名');
@@ -116,6 +117,7 @@ async function selectEdge(id){
 }
 function renderNodes(reset=false){
   const data=currentModel()?.nodes_analysis;if(!data||!data.rankings){$('node-table').textContent='此历史任务未包含节点分析，请重新运行。';return;}
+  $('node-semantics-note').textContent=currentModel().node_semantics==='scenario_member_capability'?'逐个将能力状态SE降至完整基准值的指定比例，再重算依赖分支。共享能力节点只有一个SE，退化可影响所有使用它的任务；不表示该成员的其他能力或整个成员失效。':'逐个将节点输出降至完整基准输出的指定比例，暂停该节点入边递推，按同一组目标和权重重算整网损失。0表示输出为零，不代表物理成员失效；末端节点也参与排名。';
   if(reset){$('node-fraction').innerHTML=current.config.retained_fractions.map(v=>'<option value="'+esc(v)+'">'+esc(v*100)+'%</option>').join('');$('node-chart').src=chartUrl('nodes');$('node-chart').hidden=false;$('node-fraction').disabled=false;$('node-fraction').value=String(current.config.primary_fraction);}
   detailToken++;$('node-detail').textContent='';
   $('node-validity').textContent='节点共同有效基准 '+data.common_baselines.length+' 个；覆盖内 '+data.covered_baselines.length+' 个；与边分析交集 '+data.node_edge_common_baselines.length+' 个。节点与边干预并非同一成本，不应直接据损失比较优劣。';

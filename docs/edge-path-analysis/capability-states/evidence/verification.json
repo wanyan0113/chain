@@ -1,0 +1,249 @@
+{
+  "status": "passed",
+  "node_identity": "scenario_member_capability",
+  "scenario": "shared-coordinator-same-scene",
+  "source_report_sha256": "238d6f0889fbdc1ecbda881cef4fb354bc07ccb98bd11dc23868ca5419ad6fa6",
+  "source_document_sha256": "af03301df1570c3271e7043c563e78691b41f89aba25bd58da7e87f88f9c3016",
+  "owl": "passed",
+  "rdf": {
+    "ERROR": 0,
+    "WARN": 0,
+    "INFO": 11
+  },
+  "nodes": 7,
+  "edges": 6,
+  "components": 1,
+  "shared_node": {
+    "id": "K_f07a01cb45dc49eda5c9a700",
+    "scenario": "shared-coordinator-same-scene",
+    "subject": "C_shared",
+    "capability": "http://example.org/arcaneweb#RapidResponseCoordinationCapability",
+    "role": "coordination",
+    "label": "C_shared · RapidResponseCoordinationCapability",
+    "task_references": [
+      {
+        "task": "T1",
+        "chain_id": "chain-1-1",
+        "slot_id": "coordination",
+        "activity": "decide"
+      },
+      {
+        "task": "T2",
+        "chain_id": "chain-2-1",
+        "slot_id": "coordination",
+        "activity": "decide"
+      },
+      {
+        "task": "T3",
+        "chain_id": "chain-3-1",
+        "slot_id": "coordination",
+        "activity": "decide"
+      }
+    ],
+    "review_status": "approved_assumption",
+    "review_note": "explicit synthetic ability state, shared across task references",
+    "metric": {
+      "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+      "raw_range": [
+        0,
+        1
+      ],
+      "direction": "higher_is_better",
+      "normalization": "100*x"
+    },
+    "kind": "member_capability_state",
+    "tasks": [
+      "T1",
+      "T2",
+      "T3"
+    ]
+  },
+  "shared_structural_values": {
+    "id": "K_f07a01cb45dc49eda5c9a700",
+    "label": "C_shared · RapidResponseCoordinationCapability",
+    "mapping": {
+      "id": "K_f07a01cb45dc49eda5c9a700",
+      "scenario": "shared-coordinator-same-scene",
+      "subject": "C_shared",
+      "capability": "http://example.org/arcaneweb#RapidResponseCoordinationCapability",
+      "role": "coordination",
+      "label": "C_shared · RapidResponseCoordinationCapability",
+      "task_references": [
+        {
+          "task": "T1",
+          "chain_id": "chain-1-1",
+          "slot_id": "coordination",
+          "activity": "decide"
+        },
+        {
+          "task": "T2",
+          "chain_id": "chain-2-1",
+          "slot_id": "coordination",
+          "activity": "decide"
+        },
+        {
+          "task": "T3",
+          "chain_id": "chain-3-1",
+          "slot_id": "coordination",
+          "activity": "decide"
+        }
+      ],
+      "review_status": "approved_assumption",
+      "review_note": "explicit synthetic ability state, shared across task references",
+      "metric": {
+        "definition": "simulated degree of capability realization in this analysis scene, not task product quality or resource capacity",
+        "raw_range": [
+          0,
+          1
+        ],
+        "direction": "higher_is_better",
+        "normalization": "100*x"
+      },
+      "kind": "member_capability_state",
+      "tasks": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    "in_degree": 3,
+    "out_degree": 3,
+    "in_degree_normalized": 0.5,
+    "out_degree_normalized": 0.5,
+    "betweenness": 9.0,
+    "betweenness_normalized": 0.3,
+    "component": 1,
+    "reachable_out": 3,
+    "distance_sum_out": 3,
+    "reachable_fraction_out": 0.5,
+    "closeness_reachable_out": 1.0,
+    "closeness_out": 0.5,
+    "harmonic_raw_out": 3.0,
+    "harmonic_out": 0.5,
+    "reachable_in": 3,
+    "distance_sum_in": 3,
+    "reachable_fraction_in": 0.5,
+    "closeness_reachable_in": 1.0,
+    "closeness_in": 0.5,
+    "harmonic_raw_in": 3.0,
+    "harmonic_in": 0.5
+  },
+  "task_references": {
+    "T1": [
+      {
+        "node": "K_4067e4e8b4182faa8ddf270b",
+        "chain_id": "chain-1-1",
+        "slot_id": "insight",
+        "activity": "observe"
+      },
+      {
+        "node": "K_f07a01cb45dc49eda5c9a700",
+        "chain_id": "chain-1-1",
+        "slot_id": "coordination",
+        "activity": "decide"
+      },
+      {
+        "node": "K_f82a95c700b41c58e23e0ff6",
+        "chain_id": "chain-1-1",
+        "slot_id": "manifestation",
+        "activity": "act"
+      }
+    ],
+    "T2": [
+      {
+        "node": "K_1877a24375ffca96fd550bf3",
+        "chain_id": "chain-2-1",
+        "slot_id": "insight",
+        "activity": "observe"
+      },
+      {
+        "node": "K_a61c5afbd4b72af25054af87",
+        "chain_id": "chain-2-1",
+        "slot_id": "manifestation",
+        "activity": "act"
+      },
+      {
+        "node": "K_f07a01cb45dc49eda5c9a700",
+        "chain_id": "chain-2-1",
+        "slot_id": "coordination",
+        "activity": "decide"
+      }
+    ],
+    "T3": [
+      {
+        "node": "K_089bf5a44ab5f1d4f7817ac9",
+        "chain_id": "chain-3-1",
+        "slot_id": "insight",
+        "activity": "observe"
+      },
+      {
+        "node": "K_92e662ecd1167a569b416251",
+        "chain_id": "chain-3-1",
+        "slot_id": "manifestation",
+        "activity": "act"
+      },
+      {
+        "node": "K_f07a01cb45dc49eda5c9a700",
+        "chain_id": "chain-3-1",
+        "slot_id": "coordination",
+        "activity": "decide"
+      }
+    ]
+  },
+  "audit": {
+    "status": "passed",
+    "scalar_state_checks": 92,
+    "scalar_value_checks": 644,
+    "non_descendant_checks": 372,
+    "monotonicity_checks": 630,
+    "intact_checks": 12,
+    "local_difference_checks": 12,
+    "local_difference_skipped": 0,
+    "path_product_checks": 24,
+    "path_sum_difference_checks": 24,
+    "path_sum_difference_skipped": 0,
+    "max_scalar_error": 1.4210854715202004e-14,
+    "max_difference_error": 4.833966560369163e-11,
+    "max_path_sum_error": 5.2300511144132145e-11,
+    "result_sha256": "c57fc223e5e2cd09364ee753635940343165dad4880aa8768565e977a4cc4da6",
+    "structure": [
+      {
+        "status": "passed",
+        "method": "independent_Floyd_distances_and_shortest_path_factorization",
+        "node_checks": 7,
+        "value_checks": 280,
+        "max_error": 0.0,
+        "result_sha256": "8e2661515cf4a4c1b90f199636afeae8a2ff3b19e7e0d3dbf58ca73349f69b5a"
+      }
+    ],
+    "node_analysis": [
+      {
+        "status": "passed",
+        "states": 70,
+        "values": 490,
+        "max_error": 1.4210854715202004e-14
+      }
+    ]
+  },
+  "shared_degradation": [
+    {
+      "sample": "baseline-0",
+      "loss": 0.34799999999999986,
+      "downstream_SE_loss": {
+        "K_92e662ecd1167a569b416251": 34.8,
+        "K_a61c5afbd4b72af25054af87": 34.8,
+        "K_f82a95c700b41c58e23e0ff6": 34.8
+      }
+    },
+    {
+      "sample": "baseline-1",
+      "loss": 0.492,
+      "downstream_SE_loss": {
+        "K_92e662ecd1167a569b416251": 49.2,
+        "K_a61c5afbd4b72af25054af87": 49.2,
+        "K_f82a95c700b41c58e23e0ff6": 49.2
+      }
+    }
+  ],
+  "limits": "Explicit shared-ability dependency and unique-feeder aggregation assumptions; synthetic parameters/SE. No entire-member failure or simultaneous multiple-member stage."
+}

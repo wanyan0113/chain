@@ -38,9 +38,9 @@ def json_upload(value):
 
 def example(name):
     from .experiment_lab import read
-    check(name in ('diamond','ordered','selected','confluence'),'未知能力网示例')
-    if name in ('diamond','selected','confluence'):
-        folder=ROOT/{'diamond':'data/fdna/edge_path_analysis','selected':'data/fdna/selected_business_analysis','confluence':'data/fdna/three_task_confluence'}[name]
+    check(name in ('diamond','ordered','selected','confluence','capabilities'),'未知能力网示例')
+    if name in ('diamond','selected','confluence','capabilities'):
+        folder=ROOT/{'diamond':'data/fdna/edge_path_analysis','selected':'data/fdna/selected_business_analysis','confluence':'data/fdna/three_task_confluence','capabilities':'data/fdna/member_capability_states'}[name]
         bundle=read(folder/'input.json')
         config=read(folder/'config.json')
     else:
@@ -133,6 +133,8 @@ def summarize(report,audit,job_id):
         source=j['model_snapshot'];branches=j['edges']
         models.append(dict(id=j['id'],name=source.get('model_name',j['id']),fit_group=source.get('fit_group'),
             data_kind=source.get('data_kind'),mapping_status=source.get('mapping',{}).get('status'),
+            node_semantics=source.get('mapping',{}).get('sidecar',{}).get('policies',{}).get('node_identity'),
+            scenario=source.get('mapping',{}).get('sidecar',{}).get('scenario'),
             nodes=[dict(id=n['id'],label=n['label']) for n in source['model']['nodes']],
             edges=[dict(feeder=e['feeder'],receiver=e['receiver']) for e in source['model']['edges']],
             weights=j['weights'],rankings=branches['rankings'],covered_rankings=branches['covered_rankings'],
@@ -187,7 +189,7 @@ def get(path):
     if suffix in static:
         filename,mime=static[suffix]
         return 200,(ROOT/'excel_entry'/filename).read_bytes(),mime
-    match=re.fullmatch(r'/examples/(diamond|ordered|selected|confluence)',suffix)
+    match=re.fullmatch(r'/examples/(diamond|ordered|selected|confluence|capabilities)',suffix)
     if match:return 200,json.dumps(example(match[1]),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
     match=re.fullmatch(r'/jobs/([0-9a-f]{32})/(report\.json|request\.json|bundle\.zip|charts/[1-3]/(?:ranking|response|curves|path|nodes|structure)|edge/[0-2]/edge-[0-9a-f]{16}/[0-7]|node/[0-2]/[0-9]+/[0-7]|path/[0-2]/path-[0-9a-f]{16})',suffix)
     if not match:return 404,b'Not found','text/plain'

@@ -83,6 +83,10 @@ def from_model(model, mapping=None):
     require(isinstance(model,dict) and isinstance(model.get('nodes'),list) and isinstance(model.get('edges'),list), '模型缺少拓扑')
     require(model.get('weighted',False) is False and model.get('directed',True) is True, '仅支持有向无权模型投影')
     require(mapping is None or isinstance(mapping,dict), '映射须为对象')
+    side=(mapping or {}).get('sidecar',mapping or {})
+    if side.get('policies',{}).get('node_identity')=='scenario_member_capability':
+        from .capability_state_bridge import validate_sidecar
+        validate_sidecar(model,side)
     instances=(mapping or {}).get('sidecar',mapping or {}).get('capability_instances',{})
     ids={n['id'] for n in model['nodes']}
     require(not instances or set(instances)==ids, '来源映射与拓扑节点不一致')

@@ -126,6 +126,34 @@ try{
   await evaluate(c,"document.querySelector('#tab-structure').click();document.querySelector('#tab-structure').scrollIntoView({block:'start'})");
   assert.equal(await evaluate(c,"document.querySelectorAll('#structure-table tbody tr').length"),9);
   await snap(c,'12_business_structure.png');
+  let capabilityStates=null;
+  if(options['--capability-states']){
+    await evaluate(c,"document.querySelector('#example').value='capabilities';document.querySelector('#load-example').click()");
+    await until(()=>evaluate(c,"!document.querySelector('#run').disabled&&document.querySelector('#source-label').textContent.includes('共享协调能力网')"),'shared capability source');
+    await evaluate(c,"document.querySelector('#run').click()");
+    await until(async()=>{if(await evaluate(c,"document.querySelector('#status').className==='error'"))throw Error(await evaluate(c,"document.querySelector('#status').textContent"));return evaluate(c,"document.querySelector('#status').className==='success'");},'shared capability FDNA',60000);
+    const id=await evaluate(c,"new URLSearchParams(location.search).get('job')");
+    const result=await fetch(new URL('/experiment-lab/edge-analysis/jobs/'+id+'/report.json',base)).then(r=>r.json());const job=result.jobs[0];
+    const states=Object.values(job.model_snapshot.mapping.sidecar.capability_instances),shared=states.filter(s=>s.subject==='C_shared');
+    assert.equal(states.length,7);assert.equal(shared.length,1);assert.equal(shared[0].task_references.length,3);
+    assert.equal(job.structure.graph_summary.weak_components.length,1);
+    const responses=job.nodes_analysis.records.filter(r=>r.id===shared[0].id&&r.fraction===0);
+    assert.equal(responses.length,2);assert(responses.every(r=>Object.keys(job.weights).every(n=>r.per_node_loss[n]>0)));
+    assert.match(await evaluate(c,"document.querySelector('#binding').textContent"),/成员＋能力共用节点/);
+    await evaluate(c,"document.querySelector('#network').scrollIntoView({block:'center'})");await snap(c,'19_capability_state_network.png');
+    const index=job.model_snapshot.model.nodes.map(n=>n.id).sort().indexOf(shared[0].id);
+    await evaluate(c,"document.querySelector('#tab-nodes').click();document.querySelector('#tab-nodes').scrollIntoView({block:'start'});document.querySelector('[data-node-index=\""+index+"\"]').click()");
+    await until(()=>evaluate(c,"document.querySelectorAll('#node-detail tbody tr').length===2"),'shared capability responses');
+    assert.match(await evaluate(c,"document.querySelector('#node-semantics-note').textContent"),/其他能力/);
+    await snap(c,'20_capability_state_degradation.png');
+    assert(await evaluate(c,"document.documentElement.scrollWidth<=innerWidth+1"),'Shared capability desktop page must not overflow');
+    await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await evaluate(c,"document.querySelector('#tab-nodes').scrollIntoView({block:'start'})");
+    assert(await evaluate(c,"document.documentElement.scrollWidth<=innerWidth+1"),'Shared capability mobile page must not overflow');
+    await snap(c,'21_capability_state_mobile.png');
+    await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
+    capabilityStates={job:id,nodes:7,edges:6,components:1,shared_ability_nodes:1,task_references:3,all_tasks_respond:true};
+  }
   let confluence=null;
   if(options['--confluence']){
     await evaluate(c,"document.querySelector('#example').value='confluence';document.querySelector('#load-example').click()");
@@ -178,9 +206,9 @@ try{
   await snap(c,'14_structure_mobile.png');
   const errors=c.events.filter(e=>e.method==='Runtime.exceptionThrown');assert.deepEqual(errors,[],'No uncaught JS exception');
   const runPosts=c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length;
-  assert.equal(runPosts,(options['--fitted-dir']?4:3)+(options['--confluence']?1:0),'Only explicit runs start tasks, including one standalone structure task');
+  assert.equal(runPosts,(options['--fitted-dir']?4:3)+(options['--confluence']?1:0)+(options['--capability-states']?1:0),'Only explicit runs start tasks, including one standalone structure task');
   const report={status:'passed',method:'isolated_headless_Edge_CDP',base_url:base.href,job_id:first.job,checked_at_utc:new Date().toISOString(),
-    first_run:first,business_case:business,confluence,standalone_structure:{job:structuralJob,fdna_executed:false,download_status:structuralZip.status},download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
+    first_run:first,business_case:business,confluence,capabilityStates,standalone_structure:{job:structuralJob,fdna_executed:false,download_status:structuralZip.status},download_checks:downloads,mobile,actual_run_posts:runPosts,fitted_report_import:fittedCheck,
     checks:['unweighted structural metrics and FDNA comparison','upstream closeness and comparison fraction/population switches','structural node highlighting','independent topology task without FDNA','standalone downloads and reload','structure mobile layout','node rankings and details','node fractions and common populations','mobile node layout','selected business plan and member mapping','workspace entry','preview without calculation','real subprocess and audit','edge details','fraction switch','path details','joint loss','charts','ZIP and JSON download','dirty result binding','JSON import','explicit target requirement','reload without recomputation','mobile layout','no uncaught JS exceptions'],
     limitation:'Native browser and desktop tool runtimes could not initialize; screenshots inspected separately.'};
   await fs.writeFile(path.join(output,'browser_check.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
