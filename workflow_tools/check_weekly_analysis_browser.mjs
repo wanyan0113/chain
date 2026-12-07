@@ -51,6 +51,9 @@ try{
  const shared=await evaluate(c,ui+'.presentationState().current.job_id');assert.notEqual(shared,selected);
  assert.equal(await evaluate(c,doc+".querySelectorAll('#node-table tbody tr').length"),7);
  assert.equal(await evaluate(c,doc+".body.classList.contains('report-graph')"),true);await snap(c,'05_shared.png');
+ assert.equal(await evaluate(c,doc+".querySelector('#binding').textContent.includes('结果任务')"),false);
+ assert.equal(await evaluate(c,doc+".querySelector('#binding').textContent.includes('60343bd')"),false);
+ assert.equal(await evaluate(c,doc+".querySelector('#model-select').closest('label').hidden"),true);
  await until(()=>evaluate(c,"['侦察','决策','打击'].every(word=>"+doc+".querySelector('#network').textContent.includes(word))"),'updated network terminology');
  await evaluate(c,"[..."+doc+".querySelectorAll('[data-node-index]')].find(b=>b.textContent.includes('C_shared')).click()");
  await until(()=>evaluate(c,doc+".querySelectorAll('#node-detail > table:nth-of-type(2) tbody tr').length>=6"),'shared downstream SE table');

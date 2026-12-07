@@ -64,7 +64,7 @@ function network(model,weights={},selected=[],selectedNode=null){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+stages+edgeMarkup+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-76)+'" y="'+(y-30)+'" width="152" height="60" rx="10" fill="'+(focus?'#fff0cf':target?'#f3efe4':'#f1f6ed')+'" stroke="'+(focus?'#b37820':target?'#bca675':'#b6c9a9')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" font-weight="600" fill="#31543e">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ')[0]:(n.label.length>15?n.label.slice(0,14)+'…':n.label))+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="11" fill="#75876b">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ').slice(1).join(' · '):(n.id.length>18?n.id.slice(0,15)+'…':n.id))+'</text><title>'+esc(n.id+' / '+n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
 }
 function showSource(label){
-  $('source-label').textContent=label+' · '+preview.models.length+'个模型；'+preview.models[0].nodes.length+'个能力节点；来源 '+preview.source_sha256.slice(0,12)+'…';
+  $('source-label').textContent=label+' · '+preview.models[0].nodes.length+'个能力节点';
   if(!current){const model=preview.models[0];$('network').innerHTML=network(model,preview.config.targets);$('binding').textContent='输入预览 · '+dataName(model.data_kind)+' · '+model.edges.length+'条依赖边；尚未运行分析。';}
 }
 async function loadExample(){
@@ -121,8 +121,8 @@ function render(){
   const model=currentModel();if(!model)return;activeEdges=[];detailToken++;
   for(const tab of document.querySelectorAll('[data-tab]'))tab.disabled=current.mode==='capability_structure'&&tab.dataset.tab!=='structure';
   if(current.mode==='capability_structure'){renderStructureOnly();return;}
-  $('network').innerHTML=network(model,model.weights);$('binding').textContent=dataName(model.data_kind)+' · '+(model.mapping_status==='linked_declared_mapping'?'已关联成员与环节映射':'未关联成员来源')+' · 结果任务 '+current.job_id+' · 来源 '+current.source_sha256.slice(0,12)+'…';
-  if(model.node_semantics==='scenario_member_capability')$('binding').textContent+=' · 成员＋能力共用节点；任务为引用 · 场景 '+model.scenario;
+  $('network').innerHTML=network(model,model.weights);$('binding').textContent=model.nodes.length+'个能力节点 · '+model.edges.length+'条依赖边 · '+(model.mapping_status==='linked_declared_mapping'?'已关联成员与环节映射':'未关联成员来源');
+  if(model.node_semantics==='scenario_member_capability')$('binding').textContent+=' · 成员＋能力共用节点';
   $('metrics').innerHTML=[['依赖边',model.edges.length],['共同有效基准',model.common_baselines.length],['已枚举路径',model.paths.length],['独立核验',current.verification.status==='passed'?'通过':'未通过']].map(([k,v])=>'<div class="metric"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   $('validity').textContent='已登记基准 '+model.available_baselines+' 个；所有边及受损档位共同有效 '+model.common_baselines.length+' 个；训练覆盖内共同基准 '+model.covered_baselines.length+' 个。排名采用固定目标权重，缺失与越界记录不按零损失处理。';
   $('result-origin').textContent=current.origin+' · '+(current.status==='complete'?'已完成':'有模型不能排名');
@@ -136,6 +136,7 @@ function render(){
   const audit=current.verification;$('audit').textContent='独立标量重算 '+audit.scalar_state_checks+' 个状态、'+audit.scalar_value_checks+' 个节点值；最大标量误差 '+audit.max_scalar_error.toExponential(3)+'。局部差分核验 '+audit.local_difference_checks+' 项，因并列或分支切换未作导数核验 '+audit.local_difference_skipped+' 项；完整路径增益和差分核验 '+audit.path_sum_difference_checks+' 项。';
   if(audit.node_analysis)$('audit').textContent+=' 节点干预独立重算 '+audit.node_analysis.reduce((n,a)=>n+a.states,0)+' 个状态、'+audit.node_analysis.reduce((n,a)=>n+a.values,0)+' 个节点值，最大误差 '+Math.max(...audit.node_analysis.map(a=>a.max_error)).toExponential(3)+'。';
   renderAudit();
+  const trace=document.createElement('details');trace.innerHTML='<summary>技术追溯信息（可选）</summary><pre>'+esc(JSON.stringify({result_job:current.job_id,source_sha256:current.source_sha256,model:model.id,scenario:model.scenario},null,2))+'</pre>';$('audit-details').append(trace);
   $('result-config').textContent=JSON.stringify(current.config,null,2);$('downloads').hidden=false;$('download-json').href=BASE+'/jobs/'+current.job_id+'/report.json';$('download-zip').href=BASE+'/jobs/'+current.job_id+'/bundle.zip';
   $('edge-detail').textContent='';$('path-detail').textContent='';renderEdges();renderPaths();renderNodes(true);renderStructure(true);
 }
@@ -180,7 +181,7 @@ function downloadLinks(){
 function renderStructureOnly(){
   if($('audit-details'))$('audit-details').remove();
   const model=currentModel(),data=model.structure;
-  $('network').innerHTML=network(model);$('binding').textContent='独立结构结果 · 来源 '+current.source_sha256+' · FDNA未执行';
+  $('network').innerHTML=network(model);$('binding').textContent='独立结构分析结果 · 未进行FDNA分析';
   $('metrics').innerHTML=[['节点',data.graph_summary.nodes],['依赖边',data.graph_summary.edges],['弱连通分量',data.graph_summary.weak_components.length],['独立核验','通过']].map(([k,v])=>'<div class="metric"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');
   $('validity').textContent='有向无权图，每边距离为1；全声明节点统一归一化。结构任务不需要SE、FDNA参数或评价权重。';
   $('result-origin').textContent=current.origin;$('audit').textContent='独立Floyd距离和最短路径计数核验通过；结构节点 '+current.verification.structure.reduce((s,a)=>s+a.node_checks,0)+' 个。没有执行FDNA，不能据结构任务声称功能分析完成。';
@@ -198,7 +199,7 @@ function renderStructure(reset=false){
   }
   const metric=$('structure-metric').value,group=model.structure_comparison?.comparisons.find(g=>g.fraction===Number($('structure-fraction').value)&&g.population===$('structure-population').value);
   $('structure-policy').textContent='有向无权DAG · 每边距离1；归一化使用全部 '+data.graph_summary.nodes+' 个声明节点。最短路径不是FDNA实际传播路径；结构与功能分别评价，不合成总分。';
-  $('structure-binding').textContent=group?'FDNA模型 '+model.id+'；共同基准 '+group.baselines.length+' 个；目标权重 '+JSON.stringify(model.structure_comparison.weights)+'。保留比例与结构距离无关。':'FDNA对照不可用：本次仅执行结构分析或历史任务没有功能结果；功能列留空，不记作零损失。';
+  $('structure-binding').textContent=group?'共同基准 '+group.baselines.length+' 个；'+Object.keys(model.structure_comparison.weights).length+' 个评价目标。结构指标与退化影响分别排名。':'FDNA对照不可用：本次仅进行结构分析或历史任务没有功能结果；功能列留空，不记作零损失。';
   $('structure-definitions').textContent=JSON.stringify({policy:data.policy,topology_sha256:data.topology_sha256,source:data.topology.source,graph:data.graph_summary,tie_tolerance:data.tie_tolerance,fdna:model.structure_comparison?{model:model.id,weights:model.structure_comparison.weights,weight_basis:model.structure_comparison.weight_basis,baseline_policy:model.structure_comparison.baseline_policy,data_kind:model.structure_comparison.data_kind,domain:model.structure_comparison.domain,source_sha256:model.structure_comparison.fdna_source_sha256}:null},null,2);
   const functional=new Map((group?.rows||[]).map(r=>[r.id,r])),rows=[...data.rankings[metric]];
   if($('structure-order').value==='fdna')rows.sort((a,b)=>(functional.get(a.id)?.fdna_rank??Infinity)-(functional.get(b.id)?.fdna_rank??Infinity)||a.id.localeCompare(b.id));
@@ -207,7 +208,7 @@ function renderStructure(reset=false){
 function selectStructureNode(id){
   const model=currentModel(),data=model.structure,node=data.nodes.find(n=>n.id===id);if(!node)return;
   const edges=model.edges.filter(e=>e.feeder===id||e.receiver===id).map(e=>[e.feeder,e.receiver]);$('network').innerHTML=network(model,model.weights||{},edges,id);
-  $('structure-detail').innerHTML='<h3>'+esc(node.label)+' · '+esc(id)+'</h3><p>直接供给来源 '+esc(node.in_degree)+' 个；直接下游 '+esc(node.out_degree)+' 个。可达上游 '+esc(node.reachable_in)+' 个、距离和 '+esc(node.distance_sum_in)+'；可达下游 '+esc(node.reachable_out)+' 个、距离和 '+esc(node.distance_sum_out)+'。</p><h4>指标、方向与成员环节映射</h4><pre>'+esc(JSON.stringify(node,null,2))+'</pre>';
+  $('structure-detail').innerHTML='<h3>'+esc(document.body.classList.contains('embedded-report')?displayNode(id):node.label)+'</h3><p>直接供给来源 '+esc(node.in_degree)+' 个；直接下游 '+esc(node.out_degree)+' 个。可达上游 '+esc(node.reachable_in)+' 个、距离和 '+esc(node.distance_sum_in)+'；可达下游 '+esc(node.reachable_out)+' 个、距离和 '+esc(node.distance_sum_out)+'。</p><details><summary>完整结构与映射记录</summary><pre>'+esc(JSON.stringify(node,null,2))+'</pre></details>';
 }
 function renderPaths(){
   const model=currentModel();if(!model)return;detailToken++;$('path-detail').textContent='';
@@ -230,7 +231,7 @@ async function poll(id,retries=0){
     if(!['edge_analysis','capability_structure'].includes(state.result?.mode))throw Error('该任务不是能力依赖分析。');
     const request=await api(BASE+'/jobs/'+id+'/request.json');const view=await api(BASE+'/api/preview',request);
     source=request;preview=view;pendingImport=false;current=state.result;modelIndex=0;
-    fillForm(current.config||view.config);showSource('本次计算绑定的输入');$('model-select').innerHTML=current.models.map((m,i)=>'<option value="'+i+'">'+esc(({base:'基础式',fixed_delta:'固定δ',free_delta:'冻结自由δ'})[m.name]||m.name)+(m.fit_group?' · '+esc(m.fit_group):'')+'</option>').join('');$('model-select').disabled=false;
+    fillForm(current.config||view.config);showSource('当前分析输入');$('model-select').innerHTML=current.models.map((m,i)=>'<option value="'+i+'">'+esc(({base:'基础式',fixed_delta:'固定δ',free_delta:'冻结自由δ'})[m.name]||'模型 '+(i+1))+'</option>').join('');$('model-select').disabled=false;$('model-select').closest('label').hidden=current.models.length===1;
     $('dirty').hidden=true;render();setBusy(false);status(current.status==='complete'?'分析及独立核验完成。可点击依赖边或路径查看证据，并下载完整报告。':'重算及核验已完成，但有模型没有共同有效基准，不能排名。请查看排除记录。',current.status==='complete'?'success':'');
     if(current.mode==='capability_structure')status('无权结构分析及独立核验完成。FDNA未执行，可查看结构指标和下载报告。','success');
   }catch(e){
