@@ -125,6 +125,37 @@ def fitted_jobs(report, rows, mapping=None):
     return jobs
 
 
+def figure_labels(job):
+    """Display aliases only; canonical IDs remain in reports and CSV exports."""
+    names={'AirObserve':'空中探知','SurfaceObserve':'地表探知','Dispatch':'协调调度',
+           'AirAct':'空中执行','SurfaceAct':'地表执行','AirInsightCapability':'空中探知',
+           'RapidResponseCoordinationCapability':'快速响应协调','ShortRangeManifestationCapability':'近程执行'}
+    model=job['model_snapshot']['model']
+    return {n['id']:' · '.join(names.get(p,p) for p in n.get('label',n['id']).split(' · ')) for n in model['nodes']}
+
+
+def loss_bars(labels,values,title,subtitle,colors=None):
+    import matplotlib.pyplot as plt
+    fig,ax=plt.subplots(figsize=(11,max(3.6,len(labels)*.48+1.7)))
+    fig.patch.set_facecolor('#ffffff');ax.set_facecolor('#ffffff')
+    positions=list(range(len(labels)))
+    ax.barh(positions,values,height=.58,color=colors or '#456f58',zorder=3)
+    ax.set_yticks(positions,labels,fontsize=10)
+    ax.invert_yaxis();ax.set_xlim(0,max(values,default=0)*1.19 or 1)
+    for y,value in zip(positions,values):
+        ax.text(value+(ax.get_xlim()[1]*.012),y,f'{value:.4f}',va='center',fontsize=10,color='#334e3d')
+    ax.set_axisbelow(True);ax.xaxis.grid(True,color='#e4e9df',linewidth=.7)
+    ax.tick_params(axis='both',length=0,pad=10,labelcolor='#60705b')
+    for side in ('top','right','left'):ax.spines[side].set_visible(False)
+    ax.spines['bottom'].set_color('#d9e0d3')
+    ax.set_xlabel('平均加权效能损失（指标下降量）',fontsize=10,labelpad=14,color='#60705b')
+    fig.suptitle(title,x=.04,y=.98,ha='left',fontsize=16,fontweight='bold',color='#294b37')
+    fig.text(.04,.915,subtitle,ha='left',fontsize=10,color='#76836c')
+    fig.subplots_adjust(left=.30,right=.95,top=.83,bottom=.16)
+    if not labels:ax.text(.5,.5,'无共同有效基准，不能排名',transform=ax.transAxes,ha='center')
+    return fig
+
+
 def figures(report):
     import matplotlib
     matplotlib.use('Agg')
@@ -133,26 +164,32 @@ def figures(report):
     outputs={}
     for index,job in enumerate(report['jobs']):
         prefix=f'job-{index+1}'
+        labels=figure_labels(job)
+        fraction=report['config_snapshot']['primary_fraction']
         def save(fig,name):
             stream=io.BytesIO();fig.savefig(stream,format='png',dpi=150,bbox_inches='tight')
             outputs[prefix+'_'+name+'.png']=stream.getvalue();plt.close(fig)
-        fig,ax=plt.subplots(figsize=(8,5))
         rows=[r for r in job['edges']['rankings'] if r['fraction']==report['config_snapshot']['primary_fraction']][:20]
-        ax.barh([r['feeder']+' → '+r['receiver'] for r in rows],[r['mean_loss'] for r in rows])
-        ax.invert_yaxis();ax.set(title='依赖边受损的指定目标加权效能损失',xlabel='共同有效基准平均损失')
-        if not rows:ax.text(.5,.5,'无共同有效基准，不能排名',transform=ax.transAxes,ha='center')
+        fig=loss_bars([labels[r['feeder']]+' → '+labels[r['receiver']] for r in rows],
+                      [r['mean_loss'] for r in rows],'瓶颈边 · 退化影响排名',
+                      f'供给保留 {fraction:.0%} · 共同有效基准 {len(job["edges"]["common_baselines"])} 个 · 同值按并列解释')
         save(fig,'边损失排名')
         if 'nodes_analysis' in job:
-            fig,ax=plt.subplots(figsize=(8,5))
             nodes=[r for r in job['nodes_analysis']['rankings'] if r['fraction']==report['config_snapshot']['primary_fraction']][:20]
-            ax.barh([r['id'] for r in nodes],[r['mean_loss'] for r in nodes],color='#408580')
-            ax.invert_yaxis();ax.set(title='节点输出退化的整网加权效能损失',xlabel='节点共同有效基准平均损失')
-            if not nodes:ax.text(.5,.5,'无共同有效基准，不能排名',transform=ax.transAxes,ha='center')
+            roles={n['id']:n.get('role') for n in job['model_snapshot']['model']['nodes']}
+            palette={'insight':'#bdccb0','coordination':'#86a181','manifestation':'#3f6a50'}
+            fig=loss_bars([labels[r['id']] for r in nodes],[r['mean_loss'] for r in nodes],
+                          '关键节点 · 退化影响排名',
+                          f'节点输出保留 {fraction:.0%} · 共同有效基准 {len(job["nodes_analysis"]["common_baselines"])} 个 · 末端目标也参与排名',
+                          [palette.get(roles[r['id']],'#456f58') for r in nodes])
+            from matplotlib.patches import Patch
+            fig.legend(handles=[Patch(color=palette[k],label=v) for k,v in [('insight','探知能力'),('coordination','协调能力'),('manifestation','执行能力')] if k in set(roles.values())],
+                       loc='lower left',bbox_to_anchor=(.035,.005),ncol=3,frameon=False,fontsize=9)
             save(fig,'节点损失排名')
         fig,ax=plt.subplots(figsize=(8,5))
         for edge in rows[:8]:
             own=sorted([r for r in job['edges']['rankings'] if (r['feeder'],r['receiver'])==(edge['feeder'],edge['receiver'])],key=lambda r:r['fraction'])
-            ax.plot([r['fraction'] for r in own],[r['mean_loss'] for r in own],'-o',label=edge['feeder']+' → '+edge['receiver'])
+            ax.plot([r['fraction'] for r in own],[r['mean_loss'] for r in own],'-o',label=labels[edge['feeder']]+' → '+labels[edge['receiver']])
         ax.set(title='边输入保留比例与目标损失',xlabel='保留比例',ylabel='加权效能损失')
         if rows:ax.legend(fontsize=8)
         save(fig,'受损响应曲线')
@@ -176,7 +213,7 @@ def figures(report):
             count=len(path['nodes'])
             for i,n in enumerate(path['nodes']):
                 x=(i+.5)/count
-                ax.text(x,.55,n,ha='center',va='center',transform=ax.transAxes,bbox=dict(boxstyle='round',fc='#dce7f2'))
+                ax.text(x,.55,labels[n].replace(' · ','\n'),ha='center',va='center',transform=ax.transAxes,bbox=dict(boxstyle='round,pad=.7',fc='#edf3e8',ec='#bdcbb3'))
                 if i<count-1:ax.annotate('',xy=((i+1.25)/count,.55),xytext=((i+.75)/count,.55),xycoords='axes fraction',arrowprops=dict(arrowstyle='->'))
             evidence=next((r for r in ranked if r['id']==path_id),None)
             ax.text(.5,.18,'局部敏感性证据（r=1，唯一分支）' if evidence else '仅结构路径，局部导数不可判定',ha='center',transform=ax.transAxes)
