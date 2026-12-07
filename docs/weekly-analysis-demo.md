@@ -3,10 +3,10 @@
 启动：
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m excel_entry.app --port 8877
+.\.venv\Scripts\python.exe -B -m excel_entry.weekly_app --port 8878
 ```
 
-打开 <http://127.0.0.1:8877/experiment-lab/weekly-analysis>。综合首页也有绿色的“本周：关键节点、瓶颈边与脆弱路径”入口。
+打开 <http://127.0.0.1:8878/>。本周页面为独立服务与首页，不加入上周工作台；原 `excel_entry.app --port 8877` 继续用于上周页面。仅复用已有计算引擎和分析组件。
 
 页面沿用实验工作台的浅色绿色侧栏风格，仅展示分析操作和结果，不附讲稿。主导航为关键节点、瓶颈边、脆弱路径；共享协调能力、结构指标、独立核验为补充。
 
@@ -25,4 +25,4 @@
 
 13项原分析网页接口测试通过。隔离无头Edge完成十五案例与共享案例的真实运行、明细访问、章节切换、刷新恢复、案例恢复、移动端布局检查；验证仅两次显式运行会创建任务。无讲稿控件，无未捕获JavaScript异常。
 
-浏览器复核入口：`workflow_tools/check_weekly_analysis_browser.mjs`。本轮最终截图及结果存于 `generated/weekly_browser_final/`（浏览器为隔离无头Edge，未使用用户日常浏览器配置）。
+浏览器复核入口：`workflow_tools/check_weekly_analysis_browser.mjs`。拆分后独立服务的最终截图及结果存于 `generated/weekly_separate_browser/`（浏览器为隔离无头Edge，未使用用户日常浏览器配置）。

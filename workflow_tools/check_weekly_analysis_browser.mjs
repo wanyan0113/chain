@@ -23,7 +23,7 @@ try{
  await until(()=>endpoint,'browser startup');const remote=new URL(endpoint),targets=await fetch(`http://${remote.host}/json/list`).then(r=>r.json());
  const c=await connect(targets.find(t=>t.type==='page').webSocketDebuggerUrl);await c.send('Page.enable');await c.send('Runtime.enable');await c.send('Network.enable');
  await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
- await c.send('Page.navigate',{url:new URL('/experiment-lab/weekly-analysis',base).href});
+ await c.send('Page.navigate',{url:new URL('/',base).href});
  await until(()=>evaluate(c,"document.querySelector('#calculate')?.disabled===false"),'initial preview');
  assert.equal(await evaluate(c,"document.querySelectorAll('#notes,#toggle-notes,#print').length"),0);
  const posts=()=>c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length;

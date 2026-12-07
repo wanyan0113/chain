@@ -373,12 +373,6 @@ def worker(job_id):
 def get(path):
     """Return a fixed-route response; never accept filesystem paths from browsers."""
     prefix = '/experiment-lab'
-    weekly_files={prefix+'/weekly-analysis':('weekly_analysis.html','text/html; charset=utf-8'),
-                  prefix+'/weekly-analysis/app.js':('weekly_analysis.js','text/javascript; charset=utf-8'),
-                  prefix+'/weekly-analysis/style.css':('weekly_analysis.css','text/css; charset=utf-8')}
-    if path in weekly_files:
-        name,mime=weekly_files[path]
-        return 200,(ROOT/'excel_entry'/name).read_bytes(),mime
     if path == prefix+'/edge-analysis' or path.startswith(prefix+'/edge-analysis/'):
         from . import edge_analysis_lab
         return edge_analysis_lab.get(path)

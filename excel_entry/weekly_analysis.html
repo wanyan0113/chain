@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>本周汇报 · 能力依赖网分析</title><link rel="stylesheet" href="/experiment-lab/weekly-analysis/style.css"><script defer src="/experiment-lab/weekly-analysis/app.js"></script></head>
-<body><aside class="rail"><a class="brand" href="/experiment-lab">链网实验室<span>NETWORK ANALYSIS</span></a><p class="rail-caption">能力依赖网分析</p><nav aria-label="分析导航">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>本周汇报 · 能力依赖网分析</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><aside class="rail"><a class="brand" href="/">链网实验室<span>NETWORK ANALYSIS</span></a><p class="rail-caption">能力依赖网分析</p><nav aria-label="分析导航">
 <button data-step="nodes" class="active" aria-current="step"><span>01</span>关键节点<small>哪个能力退化影响最大</small></button>
 <button data-step="edges"><span>02</span>瓶颈边<small>哪条依赖关系更敏感</small></button>
 <button data-step="paths"><span>03</span>脆弱路径<small>影响如何沿依赖传播</small></button>
 <button data-step="shared"><span>04</span>共享能力补充<small>一个能力影响多个任务</small></button>
 <button data-step="structure"><span>05</span>结构指标对照<small>结构位置与功能影响</small></button>
-<button data-step="audit"><span>06</span>核验与小结<small>结果依据及解释范围</small></button></nav><div class="rail-foot"><i></i>本地真实计算<small>显式模拟参数 · 自动独立核验</small><a href="/experiment-lab/edge-analysis" target="_blank" rel="noopener">完整分析工作台 ↗</a></div></aside>
-<main><header><div class="crumb">实验工作台 <span>/</span> 能力依赖网分析</div><div class="header-actions"><a href="/experiment-lab">上周实验工作台 ↗</a><a href="/experiment-lab/edge-analysis" target="_blank" rel="noopener">完整配置 ↗</a></div></header>
+<button data-step="audit"><span>06</span>核验与小结<small>结果依据及解释范围</small></button></nav><div class="rail-foot"><i></i>本地真实计算<small>显式模拟参数 · 自动独立核验</small><a href="/analysis/config" target="_blank" rel="noopener">完整分析工作台 ↗</a></div></aside>
+<main><header><div class="crumb">能力依赖网分析 <span>/</span> 分析工作台</div><div class="header-actions"><a href="/analysis/config" target="_blank" rel="noopener">完整配置 ↗</a></div></header>
 <section class="intro"><div><p class="eyebrow">CAPABILITY DEPENDENCY ANALYSIS</p><h1>从退化影响，识别网络脆弱性</h1><p>本周重点：关键节点、瓶颈边与脆弱路径。基于前期能力网，展示分析方法、案例结果与核验依据。</p></div><span class="week-tag">本周新增 / <b>分析与验证</b></span></section>
 <section class="case-bar"><div><span class="micro">当前演示案例</span><select id="case" aria-label="选择演示案例"><option value="selected">十五实体 · 三任务能力网</option><option value="capabilities">共享协调能力 · 分叉汇合网</option></select></div><p id="case-description">三个独立任务，展示完整分析与同条件下的并列结果。</p><button id="calculate" class="primary" disabled>正在准备案例…</button></section>
 <div id="run-status" class="run-status" role="status" aria-live="polite">正在加载能力网，只预览，不自动计算。</div>
