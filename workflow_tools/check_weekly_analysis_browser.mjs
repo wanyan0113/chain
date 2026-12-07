@@ -25,6 +25,7 @@ try{
  await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
  await c.send('Page.navigate',{url:new URL('/',base).href});
  await until(()=>evaluate(c,"document.querySelector('#calculate')?.disabled===false"),'initial preview');
+ await until(()=>evaluate(c,"document.querySelectorAll('#case-network g[data-selected-node]').length===9"),'initial network before calculation');
  assert.equal(await evaluate(c,"document.querySelectorAll('#notes,#toggle-notes,#print').length"),0);
  const posts=()=>c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST'&&e.params.request.url.endsWith('/api/run')).length;
  assert.equal(posts(),0);await snap(c,'01_preview.png');
@@ -46,6 +47,7 @@ try{
  await evaluate(c,doc+".querySelector('[data-path]').click()");await until(()=>evaluate(c,doc+".querySelectorAll('#path-detail tbody tr').length===2"),'path detail');await snap(c,'04_paths.png');
  await evaluate(c,"document.querySelector('[data-step=shared]').click();scrollTo(0,0)");
  await until(()=>evaluate(c,"document.querySelector('#case').value==='capabilities'&&!document.querySelector('#calculate').disabled"),'shared preview');
+ await until(()=>evaluate(c,"document.querySelectorAll('#case-network g[data-selected-node]').length===7"),'shared network before calculation');
  assert.equal(await evaluate(c,"document.querySelector('#analysis').hidden"),true);assert.equal(posts(),1);
  await evaluate(c,"document.querySelector('#calculate').click()");await until(async()=>{if(await evaluate(c,"document.querySelector('#run-status').classList.contains('error')"))throw Error(await evaluate(c,"document.querySelector('#run-status').textContent"));return evaluate(c,"document.querySelector('#analysis').hidden===false");},'shared real calculation');
  const shared=await evaluate(c,ui+'.presentationState().current.job_id');assert.notEqual(shared,selected);

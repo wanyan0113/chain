@@ -50,6 +50,12 @@ function network(model,weights={},selected=[],selectedNode=null){
   const nodes=model.nodes,edges=model.edges||[],depth=Object.fromEntries(nodes.map(n=>[n.id,0]));
   for(let pass=0;pass<nodes.length;pass++)for(const e of edges)depth[e.receiver]=Math.max(depth[e.receiver],depth[e.feeder]+1);
   const max=Math.max(0,...Object.values(depth)),layers=Array.from({length:max+1},()=>[]);for(const n of nodes)layers[depth[n.id]].push(n);
+  // Keep independent task chains aligned instead of crossing merely by ID order.
+  for(let i=1;i<layers.length;i++){
+    const positions=new Map(layers.slice(0,i).flatMap(layer=>layer.map((n,j)=>[n.id,j/Math.max(1,layer.length-1)])));
+    const center=n=>{const parents=edges.filter(e=>e.receiver===n.id).map(e=>positions.get(e.feeder)).filter(x=>x!==undefined);return parents.length?parents.reduce((a,b)=>a+b,0)/parents.length:1;};
+    layers[i].sort((a,b)=>center(a)-center(b));
+  }
   const height=Math.max(220,Math.max(...layers.map(a=>a.length))*95+60),width=Math.max(730,(max+1)*240),coords=Object.create(null);
   for(let i=0;i<layers.length;i++)for(let j=0;j<layers[i].length;j++)coords[layers[i][j].id]=[100+i*(width-200)/Math.max(1,max),40+(j+1)*(height-55)/(layers[i].length+1)];
   const edgeMarkup=edges.map(e=>{
@@ -61,7 +67,7 @@ function network(model,weights={},selected=[],selectedNode=null){
   }).join('');
   const roleById=new Map((model.structure?.nodes||[]).map(n=>[n.id,n.mapping?.role]));
   const stages=layers.map((layer,i)=>{const roles=[...new Set(layer.map(n=>n.role||roleById.get(n.id)))];const label=roles.length===1?({insight:'侦察能力',coordination:'决策能力',manifestation:'打击能力'})[roles[0]]:null;const x=100+i*(width-200)/Math.max(1,max);return '<text x="'+x+'" y="23" text-anchor="middle" font-size="11" letter-spacing="1" fill="#859678">'+esc(label||'能力层 '+(i+1))+'</text>';}).join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+stages+edgeMarkup+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-76)+'" y="'+(y-30)+'" width="152" height="60" rx="10" fill="'+(focus?'#fff0cf':target?'#f3efe4':'#f1f6ed')+'" stroke="'+(focus?'#b37820':target?'#bca675':'#b6c9a9')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" font-weight="600" fill="#31543e">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ')[0]:(n.label.length>15?n.label.slice(0,14)+'…':n.label))+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="11" fill="#75876b">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ').slice(1).join(' · '):(n.id.length>18?n.id.slice(0,15)+'…':n.id))+'</text><title>'+esc(n.id+' / '+n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+stages+edgeMarkup+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-76)+'" y="'+(y-30)+'" width="152" height="60" rx="10" fill="'+(focus?'#fff0cf':target?'#f3efe4':'#f1f6ed')+'" stroke="'+(focus?'#b37820':target?'#bca675':'#b6c9a9')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" font-weight="600" fill="#31543e">'+esc(document.body.classList.contains('embedded-report')?friendlyLabel(n.label||n.id).split(' · ')[0]:(n.label.length>15?n.label.slice(0,14)+'…':n.label))+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="11" fill="#75876b">'+esc(document.body.classList.contains('embedded-report')?friendlyLabel(n.label||n.id).split(' · ').slice(1).join(' · '):(n.id.length>18?n.id.slice(0,15)+'…':n.id))+'</text><title>'+esc(n.id+' / '+n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
 }
 function showSource(label){
   $('source-label').textContent=label+' · '+preview.models[0].nodes.length+'个能力节点';
@@ -82,11 +88,13 @@ async function importSource(){
   }catch(e){status(e.message,'error');}finally{setBusy(false);}
 }
 function currentModel(){return current?.models[modelIndex];}
-function displayNode(id){
-  if(!document.body.classList.contains('embedded-report'))return id;
-  const label=currentModel()?.nodes.find(n=>n.id===id)?.label||id;
+function friendlyLabel(label){
   const names={AirObserve:'空中侦察',SurfaceObserve:'地表侦察',Dispatch:'决策调度',AirAct:'空中打击',SurfaceAct:'地表打击',AirInsightCapability:'空中侦察',RapidResponseCoordinationCapability:'快速响应决策',ShortRangeManifestationCapability:'近程打击'};
   return label.split(' · ').map(part=>names[part]||part).join(' · ');
+}
+function displayNode(id){
+  if(!document.body.classList.contains('embedded-report'))return id;
+  return friendlyLabel(currentModel()?.nodes.find(n=>n.id===id)?.label||id);
 }
 function chartUrl(kind){return BASE+'/jobs/'+current.job_id+'/charts/'+(modelIndex+1)+'/'+kind;}
 function renderAudit(){

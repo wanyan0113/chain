@@ -11,6 +11,25 @@ const chapters=[
 ];
 let step='nodes',activeCase='selected',changing=false,caseReady=true,lastJob=null,allowedJob=null,lastSignature='',timer,frameObserver,frameResizeObserver;
 const jobs={};const params=new URLSearchParams(location.search);
+const overviewInputs={};let diagramSignature='';
+async function loadOverviewInputs(){
+ const names=['selected','capabilities'];
+ const outcomes=await Promise.allSettled(names.map(async name=>{
+  const response=await fetch('/experiment-lab/edge-analysis/examples/'+name);if(!response.ok)throw Error('网络图加载失败');
+  const example=await response.json();overviewInputs[name]={model:example.request.input.model,weights:example.request.config.targets};
+ }));
+ outcomes.forEach((outcome,i)=>{if(outcome.status==='rejected')overviewInputs[names[i]]={error:true};});
+}
+function drawOverview(api,state,usable){
+ const input=overviewInputs[activeCase],model=usable?state.current.models[0]:input?.model;
+ if(!model){if(input?.error)$('case-network').textContent='网络图暂时加载失败，请刷新页面重试。';return;}
+ const signature=activeCase+'|'+(usable?state.current.job_id:'preview');if(signature===diagramSignature)return;
+ $('case-network').innerHTML=api.network(model,usable?model.weights:input.weights);
+ $('case-network-title').textContent=activeCase==='selected'?'十五实体 · 三任务能力网':'共享决策能力 · 分叉汇合网';
+ $('case-network-size').textContent=model.nodes.length+' 个能力节点 · '+model.edges.length+' 条依赖边';
+ $('case-network-description').textContent=activeCase==='selected'?'三个任务各自形成一条能力链，当前方案没有跨任务共用能力节点。':'三个任务共用 C_shared 的同一项决策能力，形成三路汇入、三路分出的依赖结构。';
+ diagramSignature=signature;
+}
 for(const name of ['selected','capabilities']){const id=params.get(name);if(/^[0-9a-f]{32}$/.test(id||''))jobs[name]=id;}
 function ui(){try{return frame.contentWindow.EdgeAnalysisUI;}catch{return null;}}
 function updateURL(){const query=new URLSearchParams();query.set('step',step);query.set('case',activeCase);for(const [key,id] of Object.entries(jobs))query.set(key,id);history.replaceState(null,'','?'+query);}
@@ -28,6 +47,7 @@ function setChapter(id){
 async function changeCase(name){
  if(changing||ui()?.presentationState().busy)return;
  changing=true;caseReady=false;lastJob=ui()?.presentationState().current?.job_id;allowedJob=null;lastSignature='';activeCase=name;$('case').value=name;
+ diagramSignature='';$('case-network').textContent='正在切换网络图…';
  frame.hidden=true;$('empty-result').hidden=false;$('live-conclusion').textContent='正在加载当前案例；结果将在运行完成后显示。';$('calculate').disabled=true;
  $('case-description').textContent=name==='selected'?'9个能力节点、6条边；三个独立任务，同条件下可能并列。':'7个能力节点、6条边；共享决策能力连接三个任务。';
  updateURL();
@@ -60,6 +80,7 @@ function tick(){
  const fresh=caseReady&&state.current&&!state.dirty&&!state.busy&&state.current.job_id!==lastJob;
  if(fresh){allowedJob=state.current.job_id;if(jobs[activeCase]!==allowedJob){jobs[activeCase]=allowedJob;updateURL();}}
  const usable=caseReady&&!changing&&!state.busy&&!state.dirty&&allowedJob===state.current?.job_id;
+ drawOverview(api,state,usable);
  frame.hidden=!usable;$('empty-result').hidden=!!usable;
  if(usable){const signature=[allowedJob,step,frame.contentDocument.getElementById('node-fraction').value,frame.contentDocument.getElementById('node-population').value,frame.contentDocument.getElementById('view-fraction').value,frame.contentDocument.getElementById('covered-only').checked].join('|');
    if(signature!==lastSignature){api.presentationTab(step==='shared'?'nodes':step,step==='shared');$('live-conclusion').textContent=summary(state);lastSignature=signature;}
@@ -86,5 +107,6 @@ if(jobs[activeCase]){changing=true;frame.src='/experiment-lab/edge-analysis?repo
 else if(activeCase==='capabilities')frame.src='/experiment-lab/edge-analysis?report=1&example=capabilities';
 if(activeCase==='capabilities')$('case-description').textContent='7个能力节点、6条边；共享决策能力连接三个任务。';
 setChapter(chapters.some(c=>c.id===params.get('step'))?params.get('step'):'nodes');
+loadOverviewInputs();
 timer=setInterval(tick,350);window.addEventListener('pagehide',()=>{clearInterval(timer);frameObserver?.disconnect();frameResizeObserver?.disconnect();});
 })();
