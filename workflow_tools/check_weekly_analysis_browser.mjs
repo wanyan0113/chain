@@ -38,7 +38,10 @@ try{
  assert.equal(await evaluate(c,doc+".querySelectorAll('#edge-table tbody tr').length"),6);
  assert.equal(await evaluate(c,doc+".querySelector('[data-edge]').textContent.includes('K_')"),false);
  await evaluate(c,doc+".querySelector('[data-edge]').click()");await until(()=>evaluate(c,doc+".querySelectorAll('#edge-detail tbody tr').length===2"),'edge detail');
- await evaluate(c,"document.querySelector('.result-heading').scrollIntoView()");await snap(c,'03_edges.png');
+ await until(()=>evaluate(c,"[..."+doc+".querySelectorAll('#edge-charts img')].every(img=>img.complete&&img.naturalWidth>0)"),'edge chart images');
+ const chartSizes=await evaluate(c,"[..."+doc+".querySelectorAll('#edge-charts img')].map(img=>{const r=img.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})");
+ assert(chartSizes[1].x>chartSizes[0].x,'Desktop edge charts must be side by side');assert(chartSizes.every(r=>r.height<=360.1),'Edge charts must remain compact');
+ await evaluate(c,doc+".querySelector('#edge-charts').scrollIntoView()");await snap(c,'03_edges.png');
  await evaluate(c,"document.querySelector('[data-step=paths]').click()");await until(()=>evaluate(c,doc+".querySelectorAll('#path-table tbody tr').length===3"),'paths');
  await evaluate(c,doc+".querySelector('[data-path]').click()");await until(()=>evaluate(c,doc+".querySelectorAll('#path-detail tbody tr').length===2"),'path detail');await snap(c,'04_paths.png');
  await evaluate(c,"document.querySelector('[data-step=shared]').click();scrollTo(0,0)");

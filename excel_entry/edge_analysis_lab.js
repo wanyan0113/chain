@@ -219,6 +219,7 @@ async function runStructure(){
   }catch(e){setBusy(false);status(e.message,'error');}
 }
 function init(){
+  document.querySelectorAll('#edge-charts img').forEach(img=>{img.title='点击查看原尺寸图表';img.style.cursor='zoom-in';img.tabIndex=0;img.setAttribute('role','link');const open=()=>{if(img.getAttribute('src'))root.open(img.src,'_blank','noopener');};img.onclick=open;img.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();open();}};});
   if(new URLSearchParams(location.search).get('report')==='1')document.body.classList.add('embedded-report');
   const preset=new URLSearchParams(location.search).get('example');
   if(['selected','capabilities'].includes(preset))$('example').value=preset;

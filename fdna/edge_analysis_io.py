@@ -136,11 +136,11 @@ def figure_labels(job):
 
 def loss_bars(labels,values,title,subtitle,colors=None):
     import matplotlib.pyplot as plt
-    fig,ax=plt.subplots(figsize=(11,max(3.6,len(labels)*.48+1.7)))
+    fig,ax=plt.subplots(figsize=(9,max(4.4,len(labels)*.48+1.7)))
     fig.patch.set_facecolor('#ffffff');ax.set_facecolor('#ffffff')
     positions=list(range(len(labels)))
     ax.barh(positions,values,height=.58,color=colors or '#456f58',zorder=3)
-    ax.set_yticks(positions,labels,fontsize=10)
+    ax.set_yticks(positions,labels,fontsize=9)
     ax.invert_yaxis();ax.set_xlim(0,max(values,default=0)*1.19 or 1)
     for y,value in zip(positions,values):
         ax.text(value+(ax.get_xlim()[1]*.012),y,f'{value:.4f}',va='center',fontsize=10,color='#334e3d')
@@ -149,9 +149,9 @@ def loss_bars(labels,values,title,subtitle,colors=None):
     for side in ('top','right','left'):ax.spines[side].set_visible(False)
     ax.spines['bottom'].set_color('#d9e0d3')
     ax.set_xlabel('平均加权效能损失（指标下降量）',fontsize=10,labelpad=14,color='#60705b')
-    fig.suptitle(title,x=.04,y=.98,ha='left',fontsize=16,fontweight='bold',color='#294b37')
-    fig.text(.04,.915,subtitle,ha='left',fontsize=10,color='#76836c')
-    fig.subplots_adjust(left=.30,right=.95,top=.83,bottom=.16)
+    fig.suptitle(title,x=.04,y=.975,ha='left',va='top',fontsize=14,fontweight='bold',color='#294b37')
+    fig.text(.04,.885,subtitle,ha='left',va='top',fontsize=8.5,color='#76836c')
+    fig.subplots_adjust(left=.33,right=.95,top=.77,bottom=.18)
     if not labels:ax.text(.5,.5,'无共同有效基准，不能排名',transform=ax.transAxes,ha='center')
     return fig
 
@@ -170,7 +170,10 @@ def figures(report):
             stream=io.BytesIO();fig.savefig(stream,format='png',dpi=150,bbox_inches='tight')
             outputs[prefix+'_'+name+'.png']=stream.getvalue();plt.close(fig)
         rows=[r for r in job['edges']['rankings'] if r['fraction']==report['config_snapshot']['primary_fraction']][:20]
-        fig=loss_bars([labels[r['feeder']]+' → '+labels[r['receiver']] for r in rows],
+        def edge_label(a,b):
+            left=labels[a].split(' · ',1);right=labels[b].split(' · ',1)
+            return left[0]+' → '+right[0]+('\n'+left[1]+' → '+right[1] if len(left)==len(right)==2 else '')
+        fig=loss_bars([edge_label(r['feeder'],r['receiver']) for r in rows],
                       [r['mean_loss'] for r in rows],'瓶颈边 · 退化影响排名',
                       f'供给保留 {fraction:.0%} · 共同有效基准 {len(job["edges"]["common_baselines"])} 个 · 同值按并列解释')
         save(fig,'边损失排名')
@@ -186,12 +189,24 @@ def figures(report):
             fig.legend(handles=[Patch(color=palette[k],label=v) for k,v in [('insight','探知能力'),('coordination','协调能力'),('manifestation','执行能力')] if k in set(roles.values())],
                        loc='lower left',bbox_to_anchor=(.035,.005),ncol=3,frameon=False,fontsize=9)
             save(fig,'节点损失排名')
-        fig,ax=plt.subplots(figsize=(8,5))
+        fig,ax=plt.subplots(figsize=(9,4.8))
+        groups={}
         for edge in rows[:8]:
             own=sorted([r for r in job['edges']['rankings'] if (r['feeder'],r['receiver'])==(edge['feeder'],edge['receiver'])],key=lambda r:r['fraction'])
-            ax.plot([r['fraction'] for r in own],[r['mean_loss'] for r in own],'-o',label=labels[edge['feeder']]+' → '+labels[edge['receiver']])
-        ax.set(title='边输入保留比例与目标损失',xlabel='保留比例',ylabel='加权效能损失')
-        if rows:ax.legend(fontsize=8)
+            points=tuple((r['fraction'],r['mean_loss']) for r in own)
+            groups.setdefault(points,[]).append(edge_label(edge['feeder'],edge['receiver']).split('\n')[0])
+        palette=['#3f6a50','#9a794d','#648598','#a39b78']
+        for i,(points,members) in enumerate(groups.items()):
+            ax.plot([p[0] for p in points],[p[1] for p in points],'-o',color=palette[i%len(palette)],linewidth=1.8,markersize=4,label='、'.join(members))
+        ax.set(xlabel='供给保留比例',ylabel='平均加权效能损失')
+        fig.suptitle('供给保留比例与效能损失',x=.04,y=.975,ha='left',va='top',fontsize=14,color='#294b37',fontweight='bold')
+        ax.grid(True,color='#e4e9df',linewidth=.7);ax.set_axisbelow(True)
+        for side in ('top','right'):ax.spines[side].set_visible(False)
+        for side in ('left','bottom'):ax.spines[side].set_color('#d9e0d3')
+        ax.tick_params(length=0,labelsize=9,labelcolor='#60705b')
+        if rows:ax.legend(fontsize=7.5,frameon=False,loc='upper left',bbox_to_anchor=(0,-.20))
+        fig.subplots_adjust(left=.12,right=.96,top=.77,bottom=.30)
+        fig.text(.04,.885,'响应完全相同的边合并绘制，图例列出对应成员边',fontsize=8.5,color='#76836c',va='top')
         save(fig,'受损响应曲线')
         fig,ax=plt.subplots(figsize=(8,5))
         curves=job['combinations']['curves']
