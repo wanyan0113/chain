@@ -6,3 +6,5 @@ fieldset{min-inline-size:0}.hint,.detail p{overflow-wrap:anywhere}
 html:has(.embedded-report){background:transparent;--teal:#315b46;--line:#dfe5da;--muted:#6e8065;color:#344f3b}.embedded-report{overflow-y:hidden}.embedded-report .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px;max-width:1120px;margin:24px auto 0}.embedded-report .card h2{font-size:18px}.embedded-report .detail table{font-size:13px}
 
 .embedded-report .chart-grid img{display:block;width:100%;height:auto;min-width:0;max-height:360px;object-fit:contain;background:#fff}.embedded-report .single-chart{max-width:820px;margin-left:auto;margin-right:auto}@media(max-width:900px){.embedded-report .chart-grid{grid-template-columns:1fr;max-width:640px}.embedded-report .chart-grid img{max-height:380px}}
+
+.embedded-report #structure-chart{max-width:1050px;width:100%;height:auto}

@@ -21,6 +21,13 @@ def git_commit():
     return subprocess.run(['git','rev-parse','HEAD'],cwd=Path(__file__).resolve().parents[1],capture_output=True,text=True,check=False).stdout.strip()
 
 
+def readable_label(label):
+    names={'AirObserve':'空中探知','SurfaceObserve':'地表探知','Dispatch':'协调调度',
+           'AirAct':'空中执行','SurfaceAct':'地表执行','AirInsightCapability':'空中探知',
+           'RapidResponseCoordinationCapability':'快速响应协调','ShortRangeManifestationCapability':'近程执行'}
+    return ' · '.join(names.get(part,part) for part in label.split(' · '))
+
+
 def outputs(report, audit, comparison=None):
     result={'结构分析.json':dumps(report),'结构独立核验.json':dumps(audit),
             '结构指标.csv':csv_text(report['nodes']),'结构口径.json':dumps(report['policy']),
@@ -49,12 +56,28 @@ def outputs(report, audit, comparison=None):
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     plt.rcParams.update({'font.family':'Microsoft YaHei','axes.unicode_minus':False})
-    fig,axes=plt.subplots(2,2,figsize=(11,8))
-    for ax,m in zip(axes.flat,('out_degree_normalized','betweenness_normalized','closeness_out','closeness_in')):
+    fig,axes=plt.subplots(2,2,figsize=(12,9))
+    labels={n['id']:readable_label(n['label']) for n in report['nodes']}
+    titles={'out_degree_normalized':'归一化出度','betweenness_normalized':'归一化节点介数',
+            'closeness_out':'下游接近中心性','closeness_in':'上游接近中心性'}
+    palette=['#456f58','#648598','#8a9c70','#9a8059']
+    for ax,m,color in zip(axes.flat,('out_degree_normalized','betweenness_normalized','closeness_out','closeness_in'),palette):
         rows=report['rankings'][m][:12]
-        ax.barh([r['id'] for r in rows],[r['value'] for r in rows],color='#408580');ax.invert_yaxis()
-        ax.set_title(METRICS[m],fontsize=10);ax.set_xlabel('独立指标值（有向无权图）',fontsize=9)
-    fig.tight_layout();stream=io.BytesIO();fig.savefig(stream,format='png',dpi=140,bbox_inches='tight');plt.close(fig)
+        positions=list(range(len(rows)));maximum=max((r['value'] for r in rows),default=0)
+        ax.barh(positions,[r['value'] for r in rows],color=color,height=.55,zorder=3)
+        ax.set_yticks(positions,[labels[r['id']] for r in rows],fontsize=8.5);ax.invert_yaxis()
+        ax.set_xlim(0,maximum*1.24 or 1)
+        for y,row in zip(positions,rows):ax.text(row['value']+ax.get_xlim()[1]*.02,y,f'{row["value"]:.3f}',va='center',fontsize=9,color='#40533c')
+        ax.set_title(titles[m],loc='left',fontsize=12,color='#294b37',fontweight='bold',pad=16)
+        ax.set_xlabel('指标值',fontsize=9,color='#76836c',labelpad=10)
+        ax.xaxis.grid(True,color='#e4e9df',linewidth=.7);ax.set_axisbelow(True)
+        ax.tick_params(length=0,labelcolor='#60705b',pad=7)
+        for side in ('top','right','left'):ax.spines[side].set_visible(False)
+        ax.spines['bottom'].set_color('#d9e0d3')
+    fig.suptitle('能力网 · 结构指标对照',x=.025,y=.985,ha='left',va='top',fontsize=16,fontweight='bold',color='#294b37')
+    fig.text(.025,.935,'有向无权图 · 每边距离为1 · 接近中心性采用可达比例修正 · 四项指标分别排名',fontsize=10,color='#76836c',va='top')
+    fig.subplots_adjust(left=.20,right=.96,top=.85,bottom=.08,wspace=1.05,hspace=.52)
+    stream=io.BytesIO();fig.savefig(stream,format='png',dpi=150,bbox_inches='tight');plt.close(fig)
     result['结构排名.png']=stream.getvalue()
     return result
 

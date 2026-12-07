@@ -20,7 +20,14 @@ def refresh(root):
         if read(directory/'status.json')['status']!='completed':continue
         verify(report)
         key=digest([report['config_snapshot'],[{k:v for k,v in j.items() if k in ('model_snapshot','nodes_analysis','edges','paths','combinations')} for j in report['jobs']]])
-        if key not in cache:cache[key]=figures(report)
+        if key not in cache:
+            cache[key]=figures(report)
+            from fdna.graph_analysis_io import outputs as structure_outputs
+            from fdna.graph_analysis_verify import verify as verify_structure
+            for i,job in enumerate(report['jobs'],1):
+                if 'structure' in job:
+                    png=structure_outputs(job['structure'],verify_structure(job['structure']))['结构排名.png']
+                    cache[key][f'job-{i}/结构分析/结构排名.png']=png
         artifacts=directory/'artifacts';manifest=read(artifacts/'manifest.json')
         content=dict(cache[key]);content['chart_presentation.json']=json.dumps(dict(version='readable-capability-charts-1',numerical_report_sha256=digest(report),calculation_changed=False),indent=2).encode()
         for name,data in content.items():

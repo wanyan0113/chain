@@ -127,11 +127,9 @@ def fitted_jobs(report, rows, mapping=None):
 
 def figure_labels(job):
     """Display aliases only; canonical IDs remain in reports and CSV exports."""
-    names={'AirObserve':'空中探知','SurfaceObserve':'地表探知','Dispatch':'协调调度',
-           'AirAct':'空中执行','SurfaceAct':'地表执行','AirInsightCapability':'空中探知',
-           'RapidResponseCoordinationCapability':'快速响应协调','ShortRangeManifestationCapability':'近程执行'}
+    from .graph_analysis_io import readable_label
     model=job['model_snapshot']['model']
-    return {n['id']:' · '.join(names.get(p,p) for p in n.get('label',n['id']).split(' · ')) for n in model['nodes']}
+    return {n['id']:readable_label(n.get('label',n['id'])) for n in model['nodes']}
 
 
 def loss_bars(labels,values,title,subtitle,colors=None):
