@@ -5,7 +5,7 @@ const chapters=[
  {id:'nodes',title:'关键节点识别',tag:'节点退化实验',question:'逐个降低能力节点的状态，按目标能力的加权效能损失比较影响。',hint:'点击节点名称查看逐基准响应；切换保留比例比较不同退化程度。'},
  {id:'edges',title:'瓶颈边识别',tag:'依赖边退化实验',question:'降低指定接收端的供给质量，保持网络和参数不变，重算下游状态。',hint:'点击依赖边查看受损前后效能与实际起作用的限制分支。'},
  {id:'paths',title:'脆弱路径分析',tag:'局部敏感性 / 联合响应',question:'在相同受损边数下比较路径边集合的联合损失，同时查看局部传播增益。',hint:'选择受损边数，点击路径查看局部证据与完整网络重算响应。'},
- {id:'shared',title:'共享协调能力',tag:'分叉汇合 / 跨任务传播',question:'三个任务共同引用同一个协调能力状态，观察退化对多个任务下游的影响。',hint:'使用共享协调能力案例；点击 C_shared 查看响应与三个任务引用。'},
+ {id:'shared',title:'共享决策能力',tag:'分叉汇合 / 跨任务传播',question:'三个任务共同引用同一个决策能力状态，观察退化对多个任务下游的影响。',hint:'使用共享决策能力案例；点击 C_shared 查看响应与三个任务引用。'},
  {id:'structure',title:'结构指标与功能对照',tag:'有向无权图',question:'分别比较结构位置与FDNA退化影响：每条边距离为1，各类排名独立解释。',hint:'切换度、介数或接近中心性；结构名次与功能名次不合成总分。'},
  {id:'audit',title:'独立核验与结果导出',tag:'数值核验 / 可追溯报告',question:'用独立递推和距离算法检查结果，保留计算条件、响应记录及报告。',hint:'查看本次核验计数、误差与实际配置；可下载JSON和完整ZIP报告。'}
 ];
@@ -29,7 +29,7 @@ async function changeCase(name){
  if(changing||ui()?.presentationState().busy)return;
  changing=true;caseReady=false;lastJob=ui()?.presentationState().current?.job_id;allowedJob=null;lastSignature='';activeCase=name;$('case').value=name;
  frame.hidden=true;$('empty-result').hidden=false;$('live-conclusion').textContent='正在加载当前案例；结果将在运行完成后显示。';$('calculate').disabled=true;
- $('case-description').textContent=name==='selected'?'9个能力节点、6条边；三个独立任务，同条件下可能并列。':'7个能力节点、6条边；共享协调能力连接三个任务。';
+ $('case-description').textContent=name==='selected'?'9个能力节点、6条边；三个独立任务，同条件下可能并列。':'7个能力节点、6条边；共享决策能力连接三个任务。';
  updateURL();
  if(jobs[name]){frame.src='/experiment-lab/edge-analysis?report=1&job='+jobs[name];return;}
  try{const ok=await ui()?.presentationLoad(name);if(!ok)throw Error('案例加载失败，请重试或刷新页面。');caseReady=true;}
@@ -46,7 +46,7 @@ function summary(state){
    return '供给保留 '+f*100+'%：'+rows.filter(x=>x.rank===r.rank).length+' 条边并列首位；'+label(r.feeder)+' → '+label(r.receiver)+'，平均损失 '+Number(covered?r.covered_mean_loss:r.mean_loss).toFixed(6)+'。';}
  const doc=frame.contentDocument,f=Number(doc.getElementById('node-fraction').value),population=doc.getElementById('node-population').value;
  const rows=(model.nodes_analysis?.[population]||[]).filter(r=>r.fraction===f),r=rows[0];if(!r)return '当前范围没有可比较排名。';
- if(step==='shared')return '共享节点仅有一个能力SE，三个任务共同引用；当前输出保留 '+f*100+'%。可在下方选择共享协调能力查看各下游损失，不表示整个成员失效。';
+ if(step==='shared')return '共享节点仅有一个能力SE，三个任务共同引用；当前输出保留 '+f*100+'%。可在下方选择共享决策能力查看各下游损失，不表示整个成员失效。';
  return '节点输出保留 '+f*100+'%：'+rows.filter(x=>x.rank===r.rank).length+' 个能力并列首位；'+label(r.id)+'，平均整体损失 '+r.mean_loss.toFixed(6)+'。末端目标也参与直接退化排名。';
 }
 function tick(){
@@ -64,7 +64,7 @@ function tick(){
  if(usable){const signature=[allowedJob,step,frame.contentDocument.getElementById('node-fraction').value,frame.contentDocument.getElementById('node-population').value,frame.contentDocument.getElementById('view-fraction').value,frame.contentDocument.getElementById('covered-only').checked].join('|');
    if(signature!==lastSignature){api.presentationTab(step==='shared'?'nodes':step,step==='shared');$('live-conclusion').textContent=summary(state);lastSignature=signature;}
    resize();
- }else if(state.busy)$('live-conclusion').textContent='正在计算当前案例并执行独立核验，完成后显示结果。';
+ }else if(state.busy)$('live-conclusion').textContent='正在计算当前案例并进行独立核验，完成后显示结果。';
 }
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setChapter(b.dataset.step));
 $('previous').onclick=()=>setChapter(chapters[Math.max(0,chapters.findIndex(c=>c.id===step)-1)].id);
@@ -84,7 +84,7 @@ if(params.get('step')==='shared')activeCase='capabilities';
 $('case').value=activeCase;
 if(jobs[activeCase]){changing=true;frame.src='/experiment-lab/edge-analysis?report=1&job='+jobs[activeCase];}
 else if(activeCase==='capabilities')frame.src='/experiment-lab/edge-analysis?report=1&example=capabilities';
-if(activeCase==='capabilities')$('case-description').textContent='7个能力节点、6条边；共享协调能力连接三个任务。';
+if(activeCase==='capabilities')$('case-description').textContent='7个能力节点、6条边；共享决策能力连接三个任务。';
 setChapter(chapters.some(c=>c.id===params.get('step'))?params.get('step'):'nodes');
 timer=setInterval(tick,350);window.addEventListener('pagehide',()=>{clearInterval(timer);frameObserver?.disconnect();frameResizeObserver?.disconnect();});
 })();

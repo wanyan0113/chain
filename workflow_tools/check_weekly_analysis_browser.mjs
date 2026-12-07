@@ -51,11 +51,15 @@ try{
  const shared=await evaluate(c,ui+'.presentationState().current.job_id');assert.notEqual(shared,selected);
  assert.equal(await evaluate(c,doc+".querySelectorAll('#node-table tbody tr').length"),7);
  assert.equal(await evaluate(c,doc+".body.classList.contains('report-graph')"),true);await snap(c,'05_shared.png');
+ await until(()=>evaluate(c,"['侦察','决策','打击'].every(word=>"+doc+".querySelector('#network').textContent.includes(word))"),'updated network terminology');
  await evaluate(c,"[..."+doc+".querySelectorAll('[data-node-index]')].find(b=>b.textContent.includes('C_shared')).click()");
  await until(()=>evaluate(c,doc+".querySelectorAll('#node-detail > table:nth-of-type(2) tbody tr').length>=6"),'shared downstream SE table');
  for(const member of ['F1','F2','F3'])assert(await evaluate(c,doc+".querySelector('#node-detail').textContent.includes('"+member+"')"));
  await evaluate(c,"document.querySelector('[data-step=structure]').click()");await until(()=>evaluate(c,doc+".querySelectorAll('#structure-table tbody tr').length===7"),'structure');
- await evaluate(c,"document.querySelector('[data-step=audit]').click()");await until(()=>evaluate(c,doc+".body.dataset.reportTab==='audit'"),'audit');assert.equal(posts(),2);
+ await evaluate(c,"document.querySelector('[data-step=audit]').click()");await until(()=>evaluate(c,doc+".body.dataset.reportTab==='audit'&&"+doc+".querySelectorAll('#audit-details table').length===2"),'detailed audit');assert.equal(posts(),2);
+ assert.equal(await evaluate(c,doc+".querySelector('#audit-details table').querySelectorAll('tbody tr').length"),6);
+ assert(await evaluate(c,doc+".querySelector('#audit-details').textContent.includes('不是实际预测误差')"));
+ await evaluate(c,"document.querySelector('.result-heading').scrollIntoView()");await snap(c,'07_audit.png');
  await c.send('Page.reload');await until(()=>evaluate(c,"document.querySelector('#analysis')?.hidden===false"),'restore without calculation');assert.equal(posts(),2);
  assert.equal(await evaluate(c,ui+'.presentationState().current.job_id'),shared);
  await evaluate(c,"document.querySelector('[data-step=nodes]').click();document.querySelector('#case').value='selected';document.querySelector('#case').dispatchEvent(new Event('change'))");

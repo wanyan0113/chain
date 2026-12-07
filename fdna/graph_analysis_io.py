@@ -22,9 +22,9 @@ def git_commit():
 
 
 def readable_label(label):
-    names={'AirObserve':'空中探知','SurfaceObserve':'地表探知','Dispatch':'协调调度',
-           'AirAct':'空中执行','SurfaceAct':'地表执行','AirInsightCapability':'空中探知',
-           'RapidResponseCoordinationCapability':'快速响应协调','ShortRangeManifestationCapability':'近程执行'}
+    names={'AirObserve':'空中侦察','SurfaceObserve':'地表侦察','Dispatch':'决策调度',
+           'AirAct':'空中打击','SurfaceAct':'地表打击','AirInsightCapability':'空中侦察',
+           'RapidResponseCoordinationCapability':'快速响应决策','ShortRangeManifestationCapability':'近程打击'}
     return ' · '.join(names.get(part,part) for part in label.split(' · '))
 
 

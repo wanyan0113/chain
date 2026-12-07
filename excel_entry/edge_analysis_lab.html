@@ -1,7 +1,22 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>关键节点、瓶颈边与脆弱路径分析</title><link rel="stylesheet" href="/experiment-lab/edge-analysis/style.css">
-<script defer src="/experiment-lab/edge-analysis/app.js"></script></head>
+<script>// Display terminology only. Inputs, canonical URIs and exported records stay intact.
+(function(root){
+'use strict';
+function text(value){return String(value??'').replace(/重新执行/g,'重新运行').replace(/执行(?=独立|参数|备用|级联|FDNA|结构|分析|核验|计算)/g,'进行').replace(/探知/g,'侦察').replace(/协调/g,'决策').replace(/执行/g,'打击').replace(/具现/g,'打击');}
+root.AnalysisTerms={text};
+function start(){
+ const observer=new MutationObserver(apply);
+ function apply(){observer.disconnect();const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
+  while((node=walker.nextNode())){if(node.parentElement?.closest('script,style,textarea,pre,code'))continue;const next=text(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;}
+  for(const el of document.querySelectorAll('[title],[aria-label],[alt],[placeholder]'))for(const attr of ['title','aria-label','alt','placeholder'])if(el.hasAttribute(attr)){const old=el.getAttribute(attr),next=text(old);if(next!==old)el.setAttribute(attr,next);}
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ }apply();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})(window);
+</script><script defer src="/experiment-lab/edge-analysis/app.js"></script></head>
 <body><header><nav><a href="/experiment-lab">← 链网实验工作台</a><a href="/experiment-lab/member-analysis">关键成员分析 ↗</a></nav>
 <div class="heading"><div><p class="eyebrow">能力依赖网 · FDNA</p><h1>关键节点、瓶颈边与脆弱路径分析</h1><p class="lead">按指定任务产出评价节点与依赖边退化的整网损失，追踪传播路径。</p></div><span class="tag">冻结模型 · 情景分析</span></div></header>
 <main><aside><section><h2>01 选择能力网</h2><label for="example">预设示例</label><div class="inline"><select id="example"><option value="diamond">多根多末端汇合网</option><option value="capabilities">共享协调能力网 · 成员＋能力共用节点</option><option value="confluence">三任务分叉汇合 · 完整推理生成案例</option><option value="selected">十五实体案例 · 已选三任务计划（模拟参数）</option><option value="ordered">探知 → 协调1 → 协调2 → 具现</option></select><button id="load-example" class="secondary">加载</button></div>

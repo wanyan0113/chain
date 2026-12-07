@@ -50,16 +50,18 @@ function network(model,weights={},selected=[],selectedNode=null){
   const nodes=model.nodes,edges=model.edges||[],depth=Object.fromEntries(nodes.map(n=>[n.id,0]));
   for(let pass=0;pass<nodes.length;pass++)for(const e of edges)depth[e.receiver]=Math.max(depth[e.receiver],depth[e.feeder]+1);
   const max=Math.max(0,...Object.values(depth)),layers=Array.from({length:max+1},()=>[]);for(const n of nodes)layers[depth[n.id]].push(n);
-  const height=Math.max(180,Math.max(...layers.map(a=>a.length))*80+30),width=Math.max(650,(max+1)*185),coords=Object.create(null);
-  for(let i=0;i<layers.length;i++)for(let j=0;j<layers[i].length;j++)coords[layers[i][j].id]=[90+i*(width-180)/Math.max(1,max),(j+1)*height/(layers[i].length+1)];
+  const height=Math.max(220,Math.max(...layers.map(a=>a.length))*95+60),width=Math.max(730,(max+1)*240),coords=Object.create(null);
+  for(let i=0;i<layers.length;i++)for(let j=0;j<layers[i].length;j++)coords[layers[i][j].id]=[100+i*(width-200)/Math.max(1,max),40+(j+1)*(height-55)/(layers[i].length+1)];
   const edgeMarkup=edges.map(e=>{
     const [x,y]=coords[e.feeder],[xx,yy]=coords[e.receiver],gap=depth[e.receiver]-depth[e.feeder];
     const focus=selected.some(p=>p[0]===e.feeder&&p[1]===e.receiver),skip=gap>1&&Math.abs(y-yy)<20;
     const bend=skip?Math.min(height*.35,40+gap*10):0;
-    const curve='M '+(x+66)+' '+y+' C '+(x+105)+' '+(y-bend)+', '+(xx-105)+' '+(yy-bend)+', '+(xx-70)+' '+yy;
-    return '<path data-skip="'+skip+'" d="'+curve+'" fill="none" stroke="'+(focus?'#b37820':'#a6bac8')+'" stroke-width="'+(focus?3:1.5)+'" marker-end="url(#ea-arrow)"><title>'+esc(e.feeder)+' &#8594; '+esc(e.receiver)+'</title></path>';
+    const curve='M '+(x+76)+' '+y+' C '+(x+115)+' '+(y-bend)+', '+(xx-115)+' '+(yy-bend)+', '+(xx-80)+' '+yy;
+    return '<path data-skip="'+skip+'" d="'+curve+'" fill="none" stroke="'+(focus?'#ac8450':'#b5c6ad')+'" stroke-width="'+(focus?3:1.7)+'" marker-end="url(#ea-arrow)"><title>'+esc(displayNode(e.feeder))+' &#8594; '+esc(displayNode(e.receiver))+'</title></path>';
   }).join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+edgeMarkup+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-66)+'" y="'+(y-24)+'" width="132" height="48" rx="6" fill="'+(focus?'#fff0cf':target?'#e7f2f1':'#f3f6f9')+'" stroke="'+(focus?'#b37820':target?'#408580':'#b9cbd6')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" fill="#213e50">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ')[0]:(n.label.length>15?n.label.slice(0,14)+'…':n.label))+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="10" fill="#61788b">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ').slice(1).join(' · '):(n.id.length>18?n.id.slice(0,15)+'…':n.id))+'</text><title>'+esc(n.id+' / '+n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
+  const roleById=new Map((model.structure?.nodes||[]).map(n=>[n.id,n.mapping?.role]));
+  const stages=layers.map((layer,i)=>{const roles=[...new Set(layer.map(n=>n.role||roleById.get(n.id)))];const label=roles.length===1?({insight:'侦察能力',coordination:'决策能力',manifestation:'打击能力'})[roles[0]]:null;const x=100+i*(width-200)/Math.max(1,max);return '<text x="'+x+'" y="23" text-anchor="middle" font-size="11" letter-spacing="1" fill="#859678">'+esc(label||'能力层 '+(i+1))+'</text>';}).join('');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="能力产品依赖DAG"><defs><marker id="ea-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#66889c"/></marker></defs>'+stages+edgeMarkup+nodes.map(n=>{const [x,y]=coords[n.id],target=Object.hasOwn(weights,n.id),focus=n.id===selectedNode;return '<g data-selected-node="'+(focus?'true':'false')+'"><rect x="'+(x-76)+'" y="'+(y-30)+'" width="152" height="60" rx="10" fill="'+(focus?'#fff0cf':target?'#f3efe4':'#f1f6ed')+'" stroke="'+(focus?'#b37820':target?'#bca675':'#b6c9a9')+'"/><text x="'+x+'" y="'+(y-2)+'" text-anchor="middle" font-size="12" font-weight="600" fill="#31543e">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ')[0]:(n.label.length>15?n.label.slice(0,14)+'…':n.label))+'</text><text x="'+x+'" y="'+(y+14)+'" text-anchor="middle" font-size="11" fill="#75876b">'+esc(document.body.classList.contains('embedded-report')?displayNode(n.id).split(' · ').slice(1).join(' · '):(n.id.length>18?n.id.slice(0,15)+'…':n.id))+'</text><title>'+esc(n.id+' / '+n.label+(target?' · 评价权重 '+weights[n.id]:''))+'</title></g>';}).join('')+'</svg>';
 }
 function showSource(label){
   $('source-label').textContent=label+' · '+preview.models.length+'个模型；'+preview.models[0].nodes.length+'个能力节点；来源 '+preview.source_sha256.slice(0,12)+'…';
@@ -83,10 +85,38 @@ function currentModel(){return current?.models[modelIndex];}
 function displayNode(id){
   if(!document.body.classList.contains('embedded-report'))return id;
   const label=currentModel()?.nodes.find(n=>n.id===id)?.label||id;
-  const names={AirObserve:'空中探知',SurfaceObserve:'地表探知',Dispatch:'协调调度',AirAct:'空中执行',SurfaceAct:'地表执行',AirInsightCapability:'空中探知',RapidResponseCoordinationCapability:'快速响应协调',ShortRangeManifestationCapability:'近程执行'};
+  const names={AirObserve:'空中侦察',SurfaceObserve:'地表侦察',Dispatch:'决策调度',AirAct:'空中打击',SurfaceAct:'地表打击',AirInsightCapability:'空中侦察',RapidResponseCoordinationCapability:'快速响应决策',ShortRangeManifestationCapability:'近程打击'};
   return label.split(' · ').map(part=>names[part]||part).join(' · ');
 }
 function chartUrl(kind){return BASE+'/jobs/'+current.job_id+'/charts/'+(modelIndex+1)+'/'+kind;}
+function renderAudit(){
+ let detail=$('audit-details');if(!detail){detail=document.createElement('div');detail.id='audit-details';$('audit').after(detail);}
+ const v=current.verification,model=currentModel(),cfg=current.config;
+ const sum=(items,key)=>(items||[]).reduce((total,item)=>total+(item[key]||0),0);
+ const error=value=>typeof value==='number'?value.toExponential(3):'未提供';
+ const maxError=items=>items?.length?Math.max(...items.map(a=>a.max_error||0)):undefined;
+ const rows=[
+  ['节点退化重算','另用标量递推计算节点干预后的状态和整体损失',sum(v.node_analysis,'states')+' 个状态 / '+sum(v.node_analysis,'values')+' 个节点值',error(maxError(v.node_analysis))],
+  ['边与路径响应','独立重算供给受损、路径边集合及组合干预后的网络状态',v.scalar_state_checks+' 个状态 / '+v.scalar_value_checks+' 个节点值',error(v.max_scalar_error)],
+  ['结构中心性','独立Floyd距离与最短路径计数，检查度、介数和接近中心性',sum(v.structure,'node_checks')+' 个节点 / '+sum(v.structure,'value_checks')+' 个指标值',error(maxError(v.structure))],
+  ['局部传播敏感性','以有限差分核对局部导数；并列或分支切换处不强行给唯一导数',v.local_difference_checks+' 项通过；'+v.local_difference_skipped+' 项未作导数核验',error(v.max_difference_error)],
+  ['路径传播关系','核对路径局部增益乘积，以及完整路径增益和与整网差分',v.path_product_checks+' 项乘积检查 / '+v.path_sum_difference_checks+' 项差分检查；'+v.path_sum_difference_skipped+' 项跳过',error(v.max_path_sum_error)],
+  ['传播一致性','核对非下游不受影响、退化响应单调性和完整输入恢复',v.non_descendant_checks+' 项非下游 / '+v.monotonicity_checks+' 项单调性 / '+v.intact_checks+' 项恢复','按本次配置容差判断']
+ ];
+ detail.innerHTML='<div class="audit-banner"><span class="audit-check">✓</span><div><h3>本次计算独立核验'+(v.status==='passed'?'通过':'未通过')+'</h3><p>独立核验使用不同的计算实现检查输出是否一致；这证明实现与当前模型规则相符，不等同于实测数据验证或第三方认证。</p></div></div>'+
+ '<h3>01 核验了什么</h3><div class="table-scroll">'+table(['检查项目','核验方法','本次检查量','最大误差 / 判定依据'],rows.map(r=>'<tr>'+r.map((s,i)=>'<td class="'+(i===1?'audit-method':'')+'">'+esc(s)+'</td>').join('')+'</tr>'))+'</div><p class="hint">不同检查使用不同干预状态，检查次数不代表独立业务样本量。误差列是两种实现的最大数值差，不是实际预测误差；跳过导数核验的情形不按“已通过”计数。</p>'+
+ '<h3>02 本次结果的计算条件</h3><div class="audit-facts">'+[
+ ['当前网络',model.nodes.length+' 个能力节点 / '+model.edges.length+' 条依赖边'],
+ ['结构口径','有向无权DAG，每边距离为1'],['评价目标',Object.keys(model.weights||{}).length+' 个目标能力；按登记权重归一化'],
+ ['共同有效基准',model.common_baselines.length+' 个（边分析全部档位交集）'],['退化档位',cfg.retained_fractions.map(x=>x*100+'%').join(' / ')],['主要排名档位',cfg.primary_fraction*100+'% 保留'],
+ ['数值容差',String(cfg.tolerance)],['数据性质',dataName(model.data_kind)]
+ ].map(([a,b])=>'<div><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>').join('')+'</div>'+
+ '<h3>03 可以导出哪些结果</h3><div class="table-scroll">'+table(['文件','内容','适合用途'],[
+ ['完整 JSON','模型与来源、计算配置、逐场景响应、排名及排除记录','复跑、追溯与进一步处理'],
+ ['完整报告 ZIP','JSON、CSV结果表、节点/边/路径图、结构对照及独立核验说明','汇报留档、结果检查和制表']
+ ].map(r=>'<tr>'+cells(r)+'</tr>'))+'</div><p class="hint">下载入口在本节结果顶部。页面中文名称为展示用语；原始编号、能力URI和导出数据保留，以便追溯。</p>'+
+ '<div class="audit-scope"><h3>04 结论适用范围</h3><p>节点、边和路径排名表示：在当前依赖关系、参数、目标权重和退化条件下，哪些对象造成更大的加权效能损失。结构指标描述拓扑位置，两类排名分别解释。</p><p>参数和根能力SE为显式模拟设定。当前结果不等同于真实任务成功率，也不说明实际系统瓶颈已得到实证确认；连续退化传播不作为阈值级联失效，脆弱路径也不作为工期关键路径。</p></div>';
+}
 function render(){
   const model=currentModel();if(!model)return;activeEdges=[];detailToken++;
   for(const tab of document.querySelectorAll('[data-tab]'))tab.disabled=current.mode==='capability_structure'&&tab.dataset.tab!=='structure';
@@ -105,6 +135,7 @@ function render(){
   $('ranking-chart').src=chartUrl('ranking');$('response-chart').src=chartUrl('response');$('path-chart').src=chartUrl('path');$('curves-chart').src=chartUrl('curves');$('edge-charts').hidden=false;$('path-chart').hidden=false;$('curves-chart').hidden=false;
   const audit=current.verification;$('audit').textContent='独立标量重算 '+audit.scalar_state_checks+' 个状态、'+audit.scalar_value_checks+' 个节点值；最大标量误差 '+audit.max_scalar_error.toExponential(3)+'。局部差分核验 '+audit.local_difference_checks+' 项，因并列或分支切换未作导数核验 '+audit.local_difference_skipped+' 项；完整路径增益和差分核验 '+audit.path_sum_difference_checks+' 项。';
   if(audit.node_analysis)$('audit').textContent+=' 节点干预独立重算 '+audit.node_analysis.reduce((n,a)=>n+a.states,0)+' 个状态、'+audit.node_analysis.reduce((n,a)=>n+a.values,0)+' 个节点值，最大误差 '+Math.max(...audit.node_analysis.map(a=>a.max_error)).toExponential(3)+'。';
+  renderAudit();
   $('result-config').textContent=JSON.stringify(current.config,null,2);$('downloads').hidden=false;$('download-json').href=BASE+'/jobs/'+current.job_id+'/report.json';$('download-zip').href=BASE+'/jobs/'+current.job_id+'/bundle.zip';
   $('edge-detail').textContent='';$('path-detail').textContent='';renderEdges();renderPaths();renderNodes(true);renderStructure(true);
 }
@@ -147,6 +178,7 @@ function downloadLinks(){
   $('downloads').hidden=false;$('download-json').href=BASE+'/jobs/'+current.job_id+'/report.json';$('download-zip').href=BASE+'/jobs/'+current.job_id+'/bundle.zip';
 }
 function renderStructureOnly(){
+  if($('audit-details'))$('audit-details').remove();
   const model=currentModel(),data=model.structure;
   $('network').innerHTML=network(model);$('binding').textContent='独立结构结果 · 来源 '+current.source_sha256+' · FDNA未执行';
   $('metrics').innerHTML=[['节点',data.graph_summary.nodes],['依赖边',data.graph_summary.edges],['弱连通分量',data.graph_summary.weak_components.length],['独立核验','通过']].map(([k,v])=>'<div class="metric"><b>'+esc(v)+'</b><span>'+esc(k)+'</span></div>').join('');

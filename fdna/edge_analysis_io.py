@@ -184,7 +184,7 @@ def figures(report):
                           f'节点输出保留 {fraction:.0%} · 共同有效基准 {len(job["nodes_analysis"]["common_baselines"])} 个 · 末端目标也参与排名',
                           [palette.get(roles[r['id']],'#456f58') for r in nodes])
             from matplotlib.patches import Patch
-            fig.legend(handles=[Patch(color=palette[k],label=v) for k,v in [('insight','探知能力'),('coordination','协调能力'),('manifestation','执行能力')] if k in set(roles.values())],
+            fig.legend(handles=[Patch(color=palette[k],label=v) for k,v in [('insight','侦察能力'),('coordination','决策能力'),('manifestation','打击能力')] if k in set(roles.values())],
                        loc='lower left',bbox_to_anchor=(.035,.005),ncol=3,frameon=False,fontsize=9)
             save(fig,'节点损失排名')
         fig,ax=plt.subplots(figsize=(9,4.8))
