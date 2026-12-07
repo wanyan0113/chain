@@ -1,0 +1,215 @@
+{
+  "status": "passed",
+  "upstream_mode": "fresh_OWL_flow_search_member_selection_network_optimization",
+  "candidate_counts": {
+    "job-T14": 56,
+    "job-T32": 60,
+    "job-T36": 28
+  },
+  "feasible_networks": 5118,
+  "ontology": [
+    {
+      "task": "job-T14",
+      "status": "passed"
+    },
+    {
+      "task": "job-T32",
+      "status": "passed"
+    },
+    {
+      "task": "job-T36",
+      "status": "passed"
+    }
+  ],
+  "upstream_verification": {
+    "status": "passed",
+    "scope": "metrics_scores_and_resource_feasibility_with_bounded_independent_reference",
+    "reference_complete": true,
+    "reference_combinations": 94080,
+    "reference_feasible": 5118,
+    "reference_best_score": 0.6262585267336361,
+    "selected_matches_reference": true,
+    "optimality_verified": true,
+    "production_optimality": "candidate_set_optimum"
+  },
+  "network": {
+    "id": "joint-web-1",
+    "chains": [
+      "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+    ],
+    "score": 0.6262585267336361,
+    "objective": "mean_of_per_task_normalized_chain_scores",
+    "relations": [
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+        ]
+      },
+      {
+        "kind": "parallel",
+        "chains": [
+          "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+        ]
+      }
+    ],
+    "makespan_s": 25.5,
+    "cost_per_execution": 18.9,
+    "cost_unit": "sim-credit/use"
+  },
+  "comparison": {
+    "selected_matches_archive": true,
+    "score_difference": 0.0
+  },
+  "source_team_report_sha256": "35fec1cecbd404794c68b7af81c80f41188e58c3f22179b8c33669c5bddb43b5",
+  "node_identity": "scenario_member_capability",
+  "nodes": 9,
+  "edges": 6,
+  "components": 3,
+  "selected_stages": [
+    {
+      "task": "job-T14",
+      "steps": [
+        {
+          "id": "s1",
+          "activity": "observe",
+          "role": "insight",
+          "artifact": "R95",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:AirObserve"
+          ]
+        },
+        {
+          "id": "s2",
+          "activity": "decide",
+          "role": "coordination",
+          "artifact": "D101",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:Dispatch"
+          ]
+        },
+        {
+          "id": "s3",
+          "activity": "act",
+          "role": "manifestation",
+          "artifact": "A68",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:AirAct"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "job-T32",
+      "steps": [
+        {
+          "id": "s1",
+          "activity": "observe",
+          "role": "insight",
+          "artifact": "R33",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:SurfaceObserve"
+          ]
+        },
+        {
+          "id": "s2",
+          "activity": "decide",
+          "role": "coordination",
+          "artifact": "D33",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:Dispatch"
+          ]
+        },
+        {
+          "id": "s3",
+          "activity": "act",
+          "role": "manifestation",
+          "artifact": "A112",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:SurfaceAct"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "job-T36",
+      "steps": [
+        {
+          "id": "s1",
+          "activity": "observe",
+          "role": "insight",
+          "artifact": "R87",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:AirObserve"
+          ]
+        },
+        {
+          "id": "s2",
+          "activity": "decide",
+          "role": "coordination",
+          "artifact": "D132",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:Dispatch"
+          ]
+        },
+        {
+          "id": "s3",
+          "activity": "act",
+          "role": "manifestation",
+          "artifact": "A134",
+          "required_capabilities": [
+            "urn:declared-work:demo-v1:AirAct"
+          ]
+        }
+      ]
+    }
+  ],
+  "fdna_verification": {
+    "status": "passed",
+    "scalar_state_checks": 92,
+    "scalar_value_checks": 828,
+    "non_descendant_checks": 636,
+    "monotonicity_checks": 810,
+    "intact_checks": 12,
+    "local_difference_checks": 12,
+    "local_difference_skipped": 0,
+    "path_product_checks": 12,
+    "path_sum_difference_checks": 12,
+    "path_sum_difference_skipped": 0,
+    "max_scalar_error": 1.4210854715202004e-14,
+    "max_difference_error": 4.833966560369163e-11,
+    "max_path_sum_error": 8.584721822302299e-11,
+    "result_sha256": "1262c32e00792c32bf9735299e736f3f448657515ced2802287bf11983f8edaa",
+    "structure": [
+      {
+        "status": "passed",
+        "method": "independent_Floyd_distances_and_shortest_path_factorization",
+        "node_checks": 9,
+        "value_checks": 360,
+        "max_error": 0.0,
+        "result_sha256": "030cdc31519322ce46b5aba5b9b1c32e0cd8c987f1625bc9c36a77d100b134a8"
+      }
+    ],
+    "node_analysis": [
+      {
+        "status": "passed",
+        "states": 90,
+        "values": 810,
+        "max_error": 1.4210854715202004e-14
+      }
+    ]
+  },
+  "hand_structure_checks": "all nine nodes: in/out degree, betweenness, upstream/downstream closeness",
+  "limitations": "Synthetic SE and dependency parameters; disconnected symmetric chains. No threshold cascade, duration critical path, actual success probability or empirical bottleneck confirmation."
+}

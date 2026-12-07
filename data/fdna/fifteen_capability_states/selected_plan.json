@@ -1,0 +1,811 @@
+{
+  "status": "complete",
+  "network": {
+    "chains": [
+      "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+      "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9"
+    ]
+  },
+  "tasks": [
+    {
+      "task": "job-T14",
+      "chains": [
+        {
+          "id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "artifacts": {
+            "s1": "R95",
+            "s2": "D101",
+            "s3": "A68"
+          },
+          "plan": {
+            "mode": "ordered_steps",
+            "steps": [
+              {
+                "id": "s1",
+                "activity": "observe",
+                "role": "insight",
+                "artifact": "R95",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:AirObserve"
+                ]
+              },
+              {
+                "id": "s2",
+                "activity": "decide",
+                "role": "coordination",
+                "artifact": "D101",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:Dispatch"
+                ]
+              },
+              {
+                "id": "s3",
+                "activity": "act",
+                "role": "manifestation",
+                "artifact": "A68",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:AirAct"
+                ]
+              }
+            ],
+            "members": {
+              "insight": [
+                "R95"
+              ],
+              "coordination": [
+                "D101"
+              ],
+              "manifestation": [
+                "A68"
+              ]
+            },
+            "connections": [
+              {
+                "from": "R95",
+                "to": "D101",
+                "relation": "communication"
+              },
+              {
+                "from": "D101",
+                "to": "A68",
+                "relation": "communication"
+              }
+            ]
+          },
+          "link_evidence": [
+            {
+              "from": "R95",
+              "to": "D101",
+              "communicates": true,
+              "blocking_issue_ids": [],
+              "source_refs": [
+                "verified_team_plan"
+              ],
+              "original_evidence": [
+                {
+                  "from_member": "R95",
+                  "to_member": "D101",
+                  "relation": "communication",
+                  "status": "pass",
+                  "reason": "ROUTED",
+                  "evidence": {
+                    "used_from": "R95",
+                    "used_to": "D101",
+                    "routes": [
+                      {
+                        "via": [],
+                        "latency_s": 0,
+                        "source_refs": [
+                          "source-small-case",
+                          "declared-work-simulation-v1"
+                        ]
+                      }
+                    ],
+                    "reversed_physical_link": false,
+                    "control": null
+                  }
+                }
+              ]
+            },
+            {
+              "from": "D101",
+              "to": "A68",
+              "communicates": true,
+              "blocking_issue_ids": [],
+              "source_refs": [
+                "verified_team_plan"
+              ],
+              "original_evidence": [
+                {
+                  "from_member": "D101",
+                  "to_member": "A68",
+                  "relation": "communication",
+                  "status": "pass",
+                  "reason": "ROUTED",
+                  "evidence": {
+                    "used_from": "D101",
+                    "used_to": "A68",
+                    "routes": [
+                      {
+                        "via": [],
+                        "latency_s": 0,
+                        "source_refs": [
+                          "source-small-case",
+                          "declared-work-simulation-v1"
+                        ]
+                      }
+                    ],
+                    "reversed_physical_link": false,
+                    "control": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "selection": [
+        {
+          "step": "s1",
+          "artifact": "R95",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:AirObserve",
+            "urn:declared-work:demo-v1:SurfaceObserve"
+          ],
+          "ontology_evidence": {
+            "artifact": "R95",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#InsightArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#InsightArtifact",
+              "urn:declared-work:demo-v1:airSensor",
+              "urn:declared-work:demo-v1:surfaceSensor"
+            ],
+            "role": "insight",
+            "role_path": [
+              "http://example.org/arcaneweb#InsightArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#InsightArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#InsightArtifact": [
+                "http://example.org/arcaneweb#InsightArtifact"
+              ],
+              "urn:declared-work:demo-v1:airSensor": [],
+              "urn:declared-work:demo-v1:surfaceSensor": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        },
+        {
+          "step": "s2",
+          "artifact": "D101",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:Dispatch"
+          ],
+          "ontology_evidence": {
+            "artifact": "D101",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#CoordinationArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#CoordinationArtifact",
+              "urn:declared-work:demo-v1:Controller"
+            ],
+            "role": "coordination",
+            "role_path": [
+              "http://example.org/arcaneweb#CoordinationArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#CoordinationArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#CoordinationArtifact": [
+                "http://example.org/arcaneweb#CoordinationArtifact"
+              ],
+              "urn:declared-work:demo-v1:Controller": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        },
+        {
+          "step": "s3",
+          "artifact": "A68",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:AirAct"
+          ],
+          "ontology_evidence": {
+            "artifact": "A68",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#ManifestationArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#ManifestationArtifact",
+              "urn:declared-work:demo-v1:airEffector"
+            ],
+            "role": "manifestation",
+            "role_path": [
+              "http://example.org/arcaneweb#ManifestationArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#ManifestationArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#ManifestationArtifact": [
+                "http://example.org/arcaneweb#ManifestationArtifact"
+              ],
+              "urn:declared-work:demo-v1:airEffector": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "task": "job-T32",
+      "chains": [
+        {
+          "id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "artifacts": {
+            "s1": "R33",
+            "s2": "D33",
+            "s3": "A112"
+          },
+          "plan": {
+            "mode": "ordered_steps",
+            "steps": [
+              {
+                "id": "s1",
+                "activity": "observe",
+                "role": "insight",
+                "artifact": "R33",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:SurfaceObserve"
+                ]
+              },
+              {
+                "id": "s2",
+                "activity": "decide",
+                "role": "coordination",
+                "artifact": "D33",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:Dispatch"
+                ]
+              },
+              {
+                "id": "s3",
+                "activity": "act",
+                "role": "manifestation",
+                "artifact": "A112",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:SurfaceAct"
+                ]
+              }
+            ],
+            "members": {
+              "insight": [
+                "R33"
+              ],
+              "coordination": [
+                "D33"
+              ],
+              "manifestation": [
+                "A112"
+              ]
+            },
+            "connections": [
+              {
+                "from": "R33",
+                "to": "D33",
+                "relation": "communication"
+              },
+              {
+                "from": "D33",
+                "to": "A112",
+                "relation": "communication"
+              }
+            ]
+          },
+          "link_evidence": [
+            {
+              "from": "R33",
+              "to": "D33",
+              "communicates": true,
+              "blocking_issue_ids": [],
+              "source_refs": [
+                "verified_team_plan"
+              ],
+              "original_evidence": [
+                {
+                  "from_member": "R33",
+                  "to_member": "D33",
+                  "relation": "communication",
+                  "status": "pass",
+                  "reason": "ROUTED",
+                  "evidence": {
+                    "used_from": "R33",
+                    "used_to": "D33",
+                    "routes": [
+                      {
+                        "via": [],
+                        "latency_s": 0,
+                        "source_refs": [
+                          "source-small-case",
+                          "declared-work-simulation-v1"
+                        ]
+                      }
+                    ],
+                    "reversed_physical_link": false,
+                    "control": null
+                  }
+                }
+              ]
+            },
+            {
+              "from": "D33",
+              "to": "A112",
+              "communicates": true,
+              "blocking_issue_ids": [],
+              "source_refs": [
+                "verified_team_plan"
+              ],
+              "original_evidence": [
+                {
+                  "from_member": "D33",
+                  "to_member": "A112",
+                  "relation": "communication",
+                  "status": "pass",
+                  "reason": "ROUTED",
+                  "evidence": {
+                    "used_from": "D33",
+                    "used_to": "A112",
+                    "routes": [
+                      {
+                        "via": [],
+                        "latency_s": 0,
+                        "source_refs": [
+                          "source-small-case",
+                          "declared-work-simulation-v1"
+                        ]
+                      }
+                    ],
+                    "reversed_physical_link": false,
+                    "control": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "selection": [
+        {
+          "step": "s1",
+          "artifact": "R33",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:AirObserve",
+            "urn:declared-work:demo-v1:SurfaceObserve"
+          ],
+          "ontology_evidence": {
+            "artifact": "R33",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#InsightArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#InsightArtifact",
+              "urn:declared-work:demo-v1:airSensor",
+              "urn:declared-work:demo-v1:surfaceSensor"
+            ],
+            "role": "insight",
+            "role_path": [
+              "http://example.org/arcaneweb#InsightArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#InsightArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#InsightArtifact": [
+                "http://example.org/arcaneweb#InsightArtifact"
+              ],
+              "urn:declared-work:demo-v1:airSensor": [],
+              "urn:declared-work:demo-v1:surfaceSensor": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        },
+        {
+          "step": "s2",
+          "artifact": "D33",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:Dispatch"
+          ],
+          "ontology_evidence": {
+            "artifact": "D33",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#CoordinationArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#CoordinationArtifact",
+              "urn:declared-work:demo-v1:Controller"
+            ],
+            "role": "coordination",
+            "role_path": [
+              "http://example.org/arcaneweb#CoordinationArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#CoordinationArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#CoordinationArtifact": [
+                "http://example.org/arcaneweb#CoordinationArtifact"
+              ],
+              "urn:declared-work:demo-v1:Controller": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        },
+        {
+          "step": "s3",
+          "artifact": "A112",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:SurfaceAct"
+          ],
+          "ontology_evidence": {
+            "artifact": "A112",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#ManifestationArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#ManifestationArtifact",
+              "urn:declared-work:demo-v1:surfaceEffector"
+            ],
+            "role": "manifestation",
+            "role_path": [
+              "http://example.org/arcaneweb#ManifestationArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#ManifestationArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#ManifestationArtifact": [
+                "http://example.org/arcaneweb#ManifestationArtifact"
+              ],
+              "urn:declared-work:demo-v1:surfaceEffector": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "task": "job-T36",
+      "chains": [
+        {
+          "id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "artifacts": {
+            "s1": "R87",
+            "s2": "D132",
+            "s3": "A134"
+          },
+          "plan": {
+            "mode": "ordered_steps",
+            "steps": [
+              {
+                "id": "s1",
+                "activity": "observe",
+                "role": "insight",
+                "artifact": "R87",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:AirObserve"
+                ]
+              },
+              {
+                "id": "s2",
+                "activity": "decide",
+                "role": "coordination",
+                "artifact": "D132",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:Dispatch"
+                ]
+              },
+              {
+                "id": "s3",
+                "activity": "act",
+                "role": "manifestation",
+                "artifact": "A134",
+                "required_capabilities": [
+                  "urn:declared-work:demo-v1:AirAct"
+                ]
+              }
+            ],
+            "members": {
+              "insight": [
+                "R87"
+              ],
+              "coordination": [
+                "D132"
+              ],
+              "manifestation": [
+                "A134"
+              ]
+            },
+            "connections": [
+              {
+                "from": "R87",
+                "to": "D132",
+                "relation": "communication"
+              },
+              {
+                "from": "D132",
+                "to": "A134",
+                "relation": "communication"
+              }
+            ]
+          },
+          "link_evidence": [
+            {
+              "from": "R87",
+              "to": "D132",
+              "communicates": true,
+              "blocking_issue_ids": [],
+              "source_refs": [
+                "verified_team_plan"
+              ],
+              "original_evidence": [
+                {
+                  "from_member": "R87",
+                  "to_member": "D132",
+                  "relation": "communication",
+                  "status": "pass",
+                  "reason": "ROUTED",
+                  "evidence": {
+                    "used_from": "R87",
+                    "used_to": "D132",
+                    "routes": [
+                      {
+                        "via": [],
+                        "latency_s": 0,
+                        "source_refs": [
+                          "source-small-case",
+                          "declared-work-simulation-v1"
+                        ]
+                      }
+                    ],
+                    "reversed_physical_link": false,
+                    "control": null
+                  }
+                }
+              ]
+            },
+            {
+              "from": "D132",
+              "to": "A134",
+              "communicates": true,
+              "blocking_issue_ids": [],
+              "source_refs": [
+                "verified_team_plan"
+              ],
+              "original_evidence": [
+                {
+                  "from_member": "D132",
+                  "to_member": "A134",
+                  "relation": "communication",
+                  "status": "pass",
+                  "reason": "ROUTED",
+                  "evidence": {
+                    "used_from": "D132",
+                    "used_to": "A134",
+                    "routes": [
+                      {
+                        "via": [],
+                        "latency_s": 0,
+                        "source_refs": [
+                          "source-small-case",
+                          "declared-work-simulation-v1"
+                        ]
+                      }
+                    ],
+                    "reversed_physical_link": false,
+                    "control": null
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "selection": [
+        {
+          "step": "s1",
+          "artifact": "R87",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:AirObserve"
+          ],
+          "ontology_evidence": {
+            "artifact": "R87",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#InsightArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#InsightArtifact",
+              "urn:declared-work:demo-v1:airSensor"
+            ],
+            "role": "insight",
+            "role_path": [
+              "http://example.org/arcaneweb#InsightArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#InsightArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#InsightArtifact": [
+                "http://example.org/arcaneweb#InsightArtifact"
+              ],
+              "urn:declared-work:demo-v1:airSensor": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        },
+        {
+          "step": "s2",
+          "artifact": "D132",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:Dispatch"
+          ],
+          "ontology_evidence": {
+            "artifact": "D132",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#CoordinationArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#CoordinationArtifact",
+              "urn:declared-work:demo-v1:Controller"
+            ],
+            "role": "coordination",
+            "role_path": [
+              "http://example.org/arcaneweb#CoordinationArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#CoordinationArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#CoordinationArtifact": [
+                "http://example.org/arcaneweb#CoordinationArtifact"
+              ],
+              "urn:declared-work:demo-v1:Controller": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        },
+        {
+          "step": "s3",
+          "artifact": "A134",
+          "accepted": true,
+          "ontology_capabilities": [
+            "urn:declared-work:demo-v1:AirAct",
+            "urn:declared-work:demo-v1:SurfaceAct"
+          ],
+          "ontology_evidence": {
+            "artifact": "A134",
+            "input_kind": "explicit_role",
+            "asserted_types": [
+              "http://example.org/arcaneweb#ManifestationArtifact"
+            ],
+            "inferred_types": [
+              "http://example.org/arcaneweb#Artifact",
+              "http://example.org/arcaneweb#ManifestationArtifact",
+              "urn:declared-work:demo-v1:airEffector",
+              "urn:declared-work:demo-v1:surfaceEffector"
+            ],
+            "role": "manifestation",
+            "role_path": [
+              "http://example.org/arcaneweb#ManifestationArtifact"
+            ],
+            "type_paths": {
+              "http://example.org/arcaneweb#Artifact": [
+                "http://example.org/arcaneweb#ManifestationArtifact",
+                "http://example.org/arcaneweb#Artifact"
+              ],
+              "http://example.org/arcaneweb#ManifestationArtifact": [
+                "http://example.org/arcaneweb#ManifestationArtifact"
+              ],
+              "urn:declared-work:demo-v1:airEffector": [],
+              "urn:declared-work:demo-v1:surfaceEffector": []
+            },
+            "role_basis": "named-class-hierarchy",
+            "source_refs": [
+              "source-small-case",
+              "declared-work-simulation-v1"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "source_kind": "verified_team_optimization_single_member_stages",
+    "source_sha256": "35fec1cecbd404794c68b7af81c80f41188e58c3f22179b8c33669c5bddb43b5",
+    "source_verification": {
+      "status": "passed",
+      "scope": "metrics_scores_and_resource_feasibility_with_bounded_independent_reference",
+      "reference_complete": true,
+      "reference_combinations": 94080,
+      "reference_feasible": 5118,
+      "reference_best_score": 0.6262585267336361,
+      "selected_matches_reference": true,
+      "optimality_verified": true,
+      "production_optimality": "candidate_set_optimum"
+    },
+    "knowledge_engine": "HermiT + explicit-rules",
+    "mapping_review_required": true,
+    "empirical_dependencies_established": false,
+    "capability_evidence": "selected_stage_requirements_and_passed_ontology_contributions"
+  }
+}

@@ -24,11 +24,16 @@ class EdgeAnalysisWebTests(unittest.TestCase):
 
     def test_examples_preview_and_validation_do_not_run_analysis(self):
         with patch.object(web,'analyze',side_effect=AssertionError('no implicit calculation')):
-            for name in ('diamond','ordered','confluence','capabilities'):
+            for name in ('diamond','ordered','selected','confluence','capabilities'):
                 example=web.example(name);p=web.validate_request(example['request'])
                 self.assertEqual(p['source_sha256'],example['preview']['source_sha256'])
                 self.assertLessEqual(p['config']['max_paths'],250)
                 self.assertTrue(example['preview']['models'][0]['nodes'])
+
+    def test_selected_example_uses_current_member_capability_identity(self):
+        example=web.example('selected')['request']['input']
+        self.assertEqual(example['mapping']['policies']['node_identity'],'scenario_member_capability')
+        self.assertEqual((len(example['model']['nodes']),len(example['model']['edges'])),(9,6))
 
     def test_uploaded_source_never_gets_implicit_target_weights(self):
         request=self.request();request.pop('config')

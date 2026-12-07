@@ -1,7 +1,8 @@
 """Adapt a verified selected team plan with exactly one member per stage.
 
-This changes report shape only. The existing explicit product mapping review
-is still required before any capability dependency can be exported.
+This changes report shape only. Optional capability evidence comes from the
+selected stage's verified ontology analysis, never from role-name guesses.
+Explicit dependency review is still required before export.
 """
 from copy import deepcopy
 
@@ -9,7 +10,7 @@ from .model import ModelError
 from .structure import digest
 
 
-def selected_team_report(report):
+def selected_team_report(report, *, capability_evidence=False):
     from task_flow.team_optimization_verify import verify_team_optimization
     audit = verify_team_optimization(report)
     if audit.get('status') != 'passed':
@@ -37,10 +38,35 @@ def selected_team_report(report):
             if any(m['route'].get('via') for m in messages):raise ModelError('本适配器暂不将中继路径转成直接连接')
             connections.append(dict(**{'from':a['artifact'],'to':b['artifact']},relation='communication'))
             evidence.append(dict(**{'from':a['artifact'],'to':b['artifact']},communicates=True,blocking_issue_ids=[],source_refs=['verified_team_plan'],original_evidence=deepcopy(links)))
+        if capability_evidence:
+            analyses=[a for a in source['analyses'] if cid in a['candidate_ids']]
+            if len(analyses)!=1 or analyses[0]['owl_reasoning']['status']!='passed':
+                raise ModelError('已选链缺少唯一且通过推理的本体分析')
+            analysis=analyses[0]; selection=[]
+            for step,original in zip(steps,plan['steps']):
+                stages=[s for s in analysis['stages'] if s['step']['id']==step['id']]
+                if len(stages)!=1 or stages[0]['required_capabilities']!=original['required_capabilities']:
+                    raise ModelError('环节能力需求与本体分析不一致')
+                caps=original['required_capabilities']
+                rows=[r for r in stages[0]['contributions'] if r['artifact']==step['artifact']]
+                available=analysis['ontology_inference']['relations']['capabilities'].get(step['artifact'],[])
+                if len(rows)!=1 or not caps or any(rows[0]['capabilities'].get(c)!='pass' or c not in available for c in caps):
+                    raise ModelError('已选成员缺少通过筛选的本体能力证据')
+                step['required_capabilities']=deepcopy(caps)
+                selection.append(dict(step=step['id'],artifact=step['artifact'],accepted=True,
+                                      ontology_capabilities=deepcopy(available),
+                                      ontology_evidence=deepcopy(rows[0]['ontology_evidence'])))
         converted=dict(id=cid,artifacts={s['id']:s['artifact'] for s in steps},
                        plan=dict(mode='ordered_steps',steps=steps,members=members,connections=connections),link_evidence=evidence)
         tasks.setdefault(chain['task'],[]).append(converted)
-    return dict(status='complete',network=dict(chains=list(selected)),tasks=[dict(task=t,chains=cs) for t,cs in sorted(tasks.items())],
+        if capability_evidence:
+            converted['capability_selection']=selection
+    result=dict(status='complete',network=dict(chains=list(selected)),tasks=[dict(task=t,chains=cs) for t,cs in sorted(tasks.items())],
                 provenance=dict(source_kind='verified_team_optimization_single_member_stages',source_sha256=digest(report),
                                 source_verification=audit,knowledge_engine=source.get('knowledge',{}).get('engine'),
                                 mapping_review_required=True,empirical_dependencies_established=False))
+    if capability_evidence:
+        for task in result['tasks']:
+            task['selection']=[row for chain in task['chains'] for row in chain.pop('capability_selection')]
+        result['provenance']['capability_evidence']='selected_stage_requirements_and_passed_ontology_contributions'
+    return result

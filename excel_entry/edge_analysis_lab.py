@@ -40,7 +40,7 @@ def example(name):
     from .experiment_lab import read
     check(name in ('diamond','ordered','selected','confluence','capabilities'),'未知能力网示例')
     if name in ('diamond','selected','confluence','capabilities'):
-        folder=ROOT/{'diamond':'data/fdna/edge_path_analysis','selected':'data/fdna/selected_business_analysis','confluence':'data/fdna/three_task_confluence','capabilities':'data/fdna/member_capability_states'}[name]
+        folder=ROOT/{'diamond':'data/fdna/edge_path_analysis','selected':'data/fdna/fifteen_capability_states','confluence':'data/fdna/three_task_confluence','capabilities':'data/fdna/member_capability_states'}[name]
         bundle=read(folder/'input.json')
         config=read(folder/'config.json')
     else:
