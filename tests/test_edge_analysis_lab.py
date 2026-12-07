@@ -137,6 +137,8 @@ class EdgeAnalysisWebTests(unittest.TestCase):
         for suffix in ('/../../README.md','/jobs/../bundle.zip','/jobs/'+'a'*32+'/charts/1/../report.json','/jobs/'+'a'*32+'/charts/0/ranking'):
             self.assertEqual(web.get(web.PREFIX+suffix)[0],404)
         self.assertIn('edge-analysis',lab.get('/experiment-lab')[1].decode())
+        for suffix in ('','/app.js','/style.css'):
+            self.assertEqual(lab.get('/experiment-lab/weekly-analysis'+suffix)[0],200)
 
 
 class EdgeAnalysisHTTPTests(unittest.TestCase):
