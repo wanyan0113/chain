@@ -27,17 +27,20 @@ def analyze_nodes(session, edge_baselines):
                 if session.counter['evaluations'] > config['max_evaluations']:
                     raise ModelError('节点与边分析共享重算预算超限，未发布不完整排名')
                 original = base['values'][node]
+                if any(v.get(node) is None or not 0<=v[node]<=100 for v in base.get('task_values',{}).values() if node in v):original=None
                 forced = None if original is None or not 0 <= original <= 100 else original*fraction
                 core = None
                 if forced is not None:
                     intervention = dict(basis='baseline-relative node output clamp; suspend incoming recurrence', node_values={node:forced})
-                    extension = job.get('extension')
-                    core = (evaluate_additive(session.model, scenario, extension, intervention=intervention)
-                            if extension is not None else evaluate(session.model, scenario, intervention=intervention))
+                    from .task_conditioned import evaluate_job
+                    core=evaluate_job(job,scenario,fractions={node:fraction})
                 values = {n['id']:n['value'] for n in core['nodes']} if core else dict(base['values'])
                 reasons = [dict(node=n, value=v, code='unknown_or_outside_se_range') for n,v in values.items()
                            if v is None or not math.isfinite(v) or not 0 <= v <= 100]
                 if forced is None: reasons.append(dict(node=node, code='invalid_baseline_clamp'))
+                for state in (core or {}).get('nodes',[]):
+                    for cid,v in state.get('task_values',{}).items():
+                        if v is None or not math.isfinite(v) or not 0<=v<=100:reasons.append(dict(node=state['id'],task_context=cid,code='task_state_unknown_or_outside_range'))
                 extrapolation, unchecked = [], []
                 for state in (core or {}).get('nodes', []):
                     for term in state['terms']:
@@ -57,6 +60,8 @@ def analyze_nodes(session, edge_baselines):
                            reasons=reasons, baseline_reasons=base['reasons'],
                            extrapolated=bool(base['extrapolation'] or extrapolation),
                            coverage_checked=not (base['coverage_unchecked'] or unchecked))
+                if core and core.get('task_cores'):
+                    row.update(task_values={c['context']['id']:{n['id']:n['value'] for n in c['core']['nodes']} for c in core['task_cores']},task_baseline_values=base['task_values'],task_forced_values={c['context']['id']:next(n['value'] for n in c['core']['nodes'] if n['id']==node) for c in core['task_cores'] if node in c['context']['nodes']})
                 sample_records.append(row)
         records.extend(sample_records)
         if all(r['valid'] for r in sample_records):
@@ -74,9 +79,13 @@ def analyze_nodes(session, edge_baselines):
                     for sample in population:
                         own=rank([dict(id=r['id'],loss=r['loss']) for r in records if r['sample']==sample and r['fraction']==fraction], 'loss', config['tie_tolerance'])
                         own_ranks.append(next(r['rank'] for r in own if r['id']==node))
+                    from .task_conditioned import affected_nodes
                     rows.append(dict(id=node,fraction=fraction,count=len(selected),**_summary([r['loss'] for r in selected]),
+                                     is_evaluation_target=node in session.weights,
+                                     direct_target_mean_loss=statistics.fmean(session.weights.get(node,0)*r['per_node_loss'][node]/100 for r in selected),
+                                     downstream_target_mean_loss=statistics.fmean(math.fsum(w*r['per_node_loss'][n]/100 for n,w in session.weights.items() if n!=node) for r in selected),
                                      min_rank=min(own_ranks),max_rank=max(own_ranks),top_rank_frequency=sum(r==1 for r in own_ranks)/len(own_ranks),
-                                     reachable_targets=sorted(set(session.weights)&({node}|reachable(session.model,node))),
+                                     reachable_targets=sorted(set(session.weights)&affected_nodes(job,node)),
                                      per_node_mean_loss={n:statistics.fmean(r['per_node_loss'][n] for r in selected) for n in nodes}))
             result.extend(rank(rows,'mean_loss',config['tie_tolerance']))
         return result
@@ -115,8 +124,20 @@ def verify_nodes(result, config):
     if len(keys)!=len(set(keys)) or set(keys)!=expected_keys:raise ModelError('节点响应记录缺失或重复')
     for row in data['records']:
         scene=scenarios[row['sample']];base=reference(job,scene);v=base[row['id']]
+        if job.get('task_conditioning'):
+            from .edge_analysis_verify import reference_tasks
+            all_baseline_tasks=reference_tasks(job,scene)
+            if any(values.get(row['id']) is None or not 0<=values[row['id']]<=100 for values in all_baseline_tasks.values() if row['id'] in values):v=None
         force=v*row['fraction'] if v is not None and 0<=v<=100 else None
-        expected=reference(job,scene,forced={row['id']:force}) if force is not None else base
+        expected=reference(job,scene,forced_fractions={row['id']:row['fraction']}) if force is not None else base
+        if job.get('task_conditioning') and force is not None:
+            from .edge_analysis_verify import reference_tasks
+            expected_tasks=reference_tasks(job,scene,forced_fractions={row['id']:row['fraction']})
+            baseline_tasks=reference_tasks(job,scene)
+            if set(expected_tasks)!=set(row.get('task_values',{})):raise ModelError('节点分任务记录缺失')
+            for cid,values in expected_tasks.items():
+                for n,v in values.items():close(v,row['task_values'][cid][n]);close(baseline_tasks[cid][n],row['task_baseline_values'][cid][n])
+                if row['id'] in values:close(values[row['id']],row['task_forced_values'][cid])
         close(force,row['forced_value'])
         affected={row['id']}|reachable(job['model'],row['id'])
         for n,x in expected.items():
@@ -128,11 +149,18 @@ def verify_nodes(result, config):
         before,after=J(base),J(expected)
         close(before,row['J_base']);close(after,row['J_after']);close(None if before is None or after is None else before-after,row['loss'])
         valid=force is not None and all(x is not None and math.isfinite(x) and 0<=x<=100 for x in [*base.values(),*expected.values()])
+        if job.get('task_conditioning') and force is not None:valid=valid and all(x is not None and math.isfinite(x) and 0<=x<=100 for states in (baseline_tasks,expected_tasks) for values in states.values() for x in values.values())
         if valid!=row['valid']:raise ModelError('节点分析有效域不一致')
         valid_by_sample.setdefault(row['sample'],[]).append(valid)
         unchecked=False;outside=False
-        for values,skip in [(base,None),(expected,row['id'] if force is not None else None)]:
+        coverage_states=[(base,None),(expected,row['id'] if force is not None else None)]
+        if job.get('task_conditioning') and force is not None:
+            coverage_states=[(values,skip,cid) for states,skip in [(baseline_tasks,None),(expected_tasks,row['id'])] for cid,values in states.items()]
+        for coverage_entry in coverage_states:
+            values,skip=coverage_entry[:2]
+            scoped_edges={tuple(e) for c in job.get('task_contexts',[]) if len(coverage_entry)==3 and c['id']==coverage_entry[2] for e in c['edges']}
             for edge in job['model']['edges']:
+                if len(coverage_entry)==3 and (edge['feeder'],edge['receiver']) not in scoped_edges:continue
                 if edge['receiver']==skip:continue
                 bounds=job.get('training_ranges',{}).get(edge['receiver'],{}).get(edge['feeder'])
                 x=values[edge['feeder']]
@@ -162,6 +190,12 @@ def verify_nodes(result, config):
                 selected=[r for r in data['records'] if r['sample'] in population and r['fraction']==fraction and r['id']==a['id']]
                 if b['count']!=len(population):raise ModelError('节点排名样本数不一致')
                 for key,value in _summary([r['loss'] for r in selected]).items():close(value,b[key])
+                if 'direct_target_mean_loss' in b:
+                    node=a['id']
+                    direct=statistics.fmean(result['weights'].get(node,0)*r['per_node_loss'][node]/100 for r in selected)
+                    propagated=statistics.fmean(math.fsum(w*r['per_node_loss'][n]/100 for n,w in result['weights'].items() if n!=node) for r in selected)
+                    close(direct,b['direct_target_mean_loss']);close(propagated,b['downstream_target_mean_loss'])
+                    close(direct+propagated,b['mean_loss'])
                 positions=[]
                 for sample in population:
                     own=rank([dict(id=r['id'],loss=r['loss']) for r in data['records'] if r['sample']==sample and r['fraction']==fraction],'loss',config['tie_tolerance'])

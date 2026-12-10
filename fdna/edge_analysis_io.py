@@ -23,7 +23,7 @@ def source_provenance():
     modules=['engine.py','additive.py','edge_intervention.py','edge_analysis.py','node_analysis.py','edge_analysis_io.py',
              'edge_analysis_verify.py','branch_explanation.py','model.py','workflow_common.py',
              'team_selected_bridge.py','equipment_bridge.py','capability_state_bridge.py','bridge_intake.py',
-             'graph_analysis.py','graph_analysis_verify.py','graph_analysis_io.py']
+             'graph_analysis.py','graph_analysis_verify.py','graph_analysis_io.py','route_criticality.py','route_criticality_verify.py','task_conditioned.py']
     return dict(git_commit=version,source_file_sha256={name:hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest() for name in modules})
 
 
@@ -45,7 +45,7 @@ def _mapping(mapping, model):
 
 
 def direct_jobs(bundle):
-    if (not isinstance(bundle,dict) or set(bundle)-{'id','model','extension','scenarios','basis','data_kind','mapping','training_ranges'}
+    if (not isinstance(bundle,dict) or set(bundle)-{'id','model','extension','scenarios','basis','data_kind','mapping','training_ranges','task_conditioning'}
             or not {'id','model','scenarios','basis','data_kind'}<=set(bundle)):
         raise ModelError('直接输入须含id、model、scenarios、basis和data_kind')
     text(bundle['id'],'输入id');text(bundle['basis'],'模型依据')
@@ -79,9 +79,14 @@ def direct_jobs(bundle):
             number(bounds[0],'训练下界',0,100);number(bounds[1],'训练上界',0,100)
             if bounds[0]>bounds[1]:raise ModelError('训练范围倒置')
     mapping=_mapping(bundle.get('mapping'),model)
+    conditioning=bundle.get('task_conditioning')
+    if conditioning is not None:
+        if not isinstance(conditioning,dict) or set(conditioning)!={'mode','basis'} or conditioning['mode']!='independent_task_inputs':raise ModelError('分任务FDNA须明确独立输入模式和依据')
+        text(conditioning['basis'],'分任务FDNA依据')
+        if not mapping.get('sidecar',{}).get('task_references'):raise ModelError('分任务FDNA须提供任务到节点和边的来源映射')
     return [dict(id=bundle['id'],model=deepcopy(model),scenarios=deepcopy(bundle['scenarios']),
                  extension=deepcopy(extension),training_ranges=deepcopy(ranges),mapping=mapping,
-                 data_kind=bundle['data_kind'],basis=bundle['basis'])]
+                 data_kind=bundle['data_kind'],basis=bundle['basis'],**({'task_conditioning':deepcopy(conditioning)} if conditioning else {}))]
 
 
 def fitted_jobs(report, rows, mapping=None):
@@ -243,6 +248,20 @@ def outputs(report,audit):
            '主指标为显式评价目标的加权SE/100；不同模型分别报告。路径联合受损不代表该路径独占贡献。','']
     for i,job in enumerate(report['jobs']):
         prefix=f'job-{i+1}/'
+        if 'route_criticality' in job:
+            route=job['route_criticality']
+            result[prefix+'文献路线贡献与移除核验.json']=dumps(route)
+            for field,name in [('node_rankings','路线贡献节点排名'),('edge_rankings','路线贡献边排名'),('node_deletion_rankings','节点移除可达损失'),('edge_deletion_rankings','边移除可达损失'),('routes','完整依赖路线'),('cut_sets','单边双边割集')]:
+                result[prefix+name+'.csv']=csv_text(route[field])
+            result[prefix+'累计移除验证.csv']=csv_text([dict(kind=c['kind'],method=c['method'],**p) for c in route['curves'] for p in c['points']])
+            lines+=['','## 路线贡献与任务绑定','',
+                    'R为目标权重加权的有效依赖路线参与数；移除验证评价结构可达性，不等于FDNA效能、任务成功率或文献闭环链复现。',
+                    '概率须单独登记；未提供概率时仅作全部边存在的确定性拓扑分析。多上游中的一条路线存在不意味着任务可执行。',
+                    f"路线分析状态：{route['status']}；范围：{route.get('route_scope','legacy')}。任务绑定时每条路线全程保留同一任务和已选链，不能在共享节点切换任务。"]
+            result[prefix+'任务路线绑定.json']=dumps(route.get('contexts',[]))
+            if job['model_snapshot'].get('task_conditioning'):
+                lines+=['FDNA按任务独立输入计算，共享能力退化作用于所有任务。共享节点汇总SE仅为展示均值，不参与跨任务反馈。']
+                result[prefix+'分任务状态.json']=dumps([dict(sample=s['sample'],changes=s['changes'],task_values=s.get('task_values',{})) for s in job['states']])
         if 'structure' in job:
             from .graph_analysis_io import outputs as structure_outputs
             from .graph_analysis_verify import verify as verify_structure

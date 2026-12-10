@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync('excel_entry/edge_analysis_lab.js','utf8');
+const routeSource=fs.readFileSync('excel_entry/route_criticality.js','utf8');
+const elements=new Map();
+function el(id){if(!elements.has(id))elements.set(id,{id,value:'',textContent:'',innerHTML:'',hidden:false,classList:{remove(){}},insertAdjacentElement(_,e){elements.set(e.id,e);}});return elements.get(id);}
+const document={getElementById:el,createElement:()=>({}),body:{classList:{contains:()=>false}}};
+const row=(mean_loss,fraction=0)=>({id:'N',fraction,rank:1,mean_loss,worst_loss:mean_loss,min_rank:1,max_rank:1,top_rank_frequency:1,direct_target_mean_loss:0,downstream_target_mean_loss:mean_loss});
+const model={nodes:[{id:'N',label:'Node'}],nodes_analysis:{rankings:[row(.8),row(.4,.5)],covered_rankings:[row(.2),row(.1,.5)],node_edge_common_rankings:[row(.6)],common_baselines:['A','B'],covered_baselines:['A'],node_edge_common_baselines:['B'],exclusions:[]}};
+const renders=[];
+const ctx={document,$:el,currentModel:()=>model,current:{config:{primary_fraction:0},verification:{}},modelIndex:0,detailToken:0,root:{renderRouteCriticality:(_,m)=>renders.push([m._routeFraction,m._routePopulation])},esc:String,num:String,cells:values=>values.join('|'),table:(_,rows)=>rows.join(''),displayNode:String};
+const helpers=source.slice(source.indexOf('function snapshotChart('),source.indexOf('function renderEdges('));
+const renderNodes=source.slice(source.indexOf('function renderNodes('),source.indexOf('async function selectNode('));
+vm.createContext(ctx);vm.runInContext(helpers+renderNodes,ctx);
+el('node-fraction').value='0';el('node-population').value='rankings';ctx.renderNodes();
+assert(el('node-table').innerHTML.includes('0.8'));assert.equal(el('node-chart').hidden,false);
+assert(el('node-table').innerHTML.includes('data-node-index="0"'));
+assert(el('node-sample-summary').textContent.includes('节点共同有效基准'));
+el('node-population').value='covered_rankings';ctx.renderNodes();
+assert(el('node-table').innerHTML.includes('0.2'));assert(el('node-validity').textContent.includes('当前样本：A。'));
+assert.equal(el('node-chart').hidden,true);assert.deepEqual(renders.at(-1),[0,'covered_rankings']);
+el('node-fraction').value='.5';ctx.renderNodes();assert(el('node-table').innerHTML.includes('0.1'));
+model.nodes_analysis.covered_rankings=[];model.nodes_analysis.covered_baselines=[];ctx.renderNodes();
+assert(el('node-table').innerHTML.includes('不能排名'));assert(el('node-validity').textContent.includes('当前样本：无'));
+model.nodes_analysis.covered_baselines=['B','A'];model.nodes_analysis.node_edge_common_baselines=['A','B'];ctx.renderNodes();
+assert(el('node-validity').textContent.includes('三种范围包含相同样本'));
+
+// Render the actual route component with disjoint FDNA populations.
+for(const id of ['route-nodes','route-edges','route-paths','route-comparison'])el(id);
+const routeCtx={document,window:{}};vm.createContext(routeCtx);vm.runInContext(routeSource,routeCtx);
+model.route_criticality={format_version:'capability-route-criticality-1.1',route_scope:'topology_only',status:'complete',mode:'deterministic_topology_no_probability_estimate',node_rankings:[],edge_rankings:[],routes:[],cut_sets:[],curves:[{kind:'node',method:'route_R',points:[{removed_count:0,loss:0}]}]};
+const api={esc:String,num:String,table:(headers,rows)=>headers.join('|')+rows.join(''),presentationLabel:String};
+model._routeFraction=0;model._routePopulation='rankings';routeCtx.window.renderRouteCriticality(api,model,{},0);
+assert(!el('route-nodes').innerHTML.includes('原整体损失'));
+assert(!el('route-nodes').innerHTML.includes('直接目标损失'));
+assert(!el('route-nodes').innerHTML.includes('下游目标损失'));
+model.nodes_analysis.covered_rankings=[row(.2)];model._routePopulation='covered_rankings';routeCtx.window.renderRouteCriticality(api,model,{},0);
+assert(!el('route-nodes').innerHTML.includes('节点退化后的整体效能损失'));
+model.nodes_analysis.covered_rankings=[];routeCtx.window.renderRouteCriticality(api,model,{},0);
+assert(el('route-nodes').innerHTML.includes('路线贡献'));
+el('node-population').value='covered_rankings';ctx.chartUrl=()=>'';ctx.current.config.retained_fractions=[0,.5,1];ctx.renderNodes(true);
+assert.equal(el('node-population').value,'rankings');
+const html=fs.readFileSync('excel_entry/edge_analysis_lab.html','utf8');
+assert(html.includes('<details id="node-advanced"><summary>高级查看条件</summary><label for="node-population">'));
+console.log('Analysis filters passed: population, fraction, empty scope, equal sample sets, route decomposition and static chart scope.');

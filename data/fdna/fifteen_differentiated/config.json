@@ -1,0 +1,33 @@
+{
+  "targets": {
+    "K_7f1f8bb13aa1d63ca8e498da": 1.0,
+    "K_8042dbb0d4970ac079b29ed6": 1.0,
+    "K_8c5a4c8563c7d228bbc14067": 1.0
+  },
+  "weight_basis": "explicit simulated task output weights",
+  "retained_fractions": [
+    1.0,
+    0.75,
+    0.5,
+    0.25,
+    0.0
+  ],
+  "primary_fraction": 0.0,
+  "baseline_policy": "all_holdout",
+  "path_sources": [
+    "K_1bbe395c485720b3fb6c7785",
+    "K_2185d614f664b5a14a2aaa33",
+    "K_80084a0fd92805b8a8c1015e"
+  ],
+  "max_paths": 1000,
+  "max_path_states": 10000,
+  "combination_budget": 2,
+  "combination_fraction": 0.0,
+  "random_seed": 20261204,
+  "random_repetitions": 5,
+  "max_evaluations": 20000,
+  "tolerance": 1e-08,
+  "tie_tolerance": 1e-10,
+  "branch_tolerance": 1e-08,
+  "difference_step": 0.0001
+}

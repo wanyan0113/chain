@@ -38,11 +38,20 @@ def json_upload(value):
 
 def example(name):
     from .experiment_lab import read
-    check(name in ('diamond','ordered','selected','confluence','capabilities'),'未知能力网示例')
-    if name in ('diamond','selected','confluence','capabilities'):
-        folder=ROOT/{'diamond':'data/fdna/edge_path_analysis','selected':'data/fdna/fifteen_capability_states','confluence':'data/fdna/three_task_confluence','capabilities':'data/fdna/member_capability_states'}[name]
+    check(name in ('diamond','ordered','selected','differentiated','confluence','capabilities','route_validation'),'未知能力网示例')
+    if name in ('diamond','selected','differentiated','confluence','capabilities'):
+        folder=ROOT/{'diamond':'data/fdna/edge_path_analysis','selected':'data/fdna/fifteen_capability_states','differentiated':'data/fdna/fifteen_differentiated','confluence':'data/fdna/three_task_confluence','capabilities':'data/fdna/member_capability_states'}[name]
         bundle=read(folder/'input.json')
         config=read(folder/'config.json')
+    elif name=='route_validation':
+        edges=[dict(feeder=a,receiver=b) for a,b in [('S1','C'),('S2','C'),('C','D1'),('C','D2'),('D1','T1'),('D2','T1'),('C','T2')]]
+        model=make_model(dict(id='route_validation',nodes=['S1','S2','C','D1','D2','T1','T2'],edges=edges))
+        for e in model['edges']:e.update(alpha=.6,beta=80.)
+        for n in model['nodes']:n['label']={'S1':'S1 · 侦察供给1','S2':'S2 · 侦察供给2','C':'C · 共享决策','D1':'D1 · 决策分支1','D2':'D2 · 决策分支2','T1':'T1 · 打击能力1','T2':'T2 · 打击能力2'}[n['id']]
+        bundle=dict(id='route_validation',model=model,basis='Synthetic independent-edge route validation only; routes are dependency paths, not executable alternative plans',data_kind='simulated',
+                    scenarios=[dict(id=f'baseline-{v}',basis='explicit synthetic root SE',node_values={'S1':v,'S2':v}) for v in (30.,70.)])
+        config=default_config({'T1':1.,'T2':1.},['S1','S2'])
+        config['route_analysis']=dict(edge_probabilities=[dict(**e,probability=.8) for e in edges],probability_basis='Explicit synthetic independent relation success p=0.8; not observed and not inferred from FDNA alpha/beta')
     else:
         edges=[dict(feeder=a,receiver=b) for a,b in [('O','C1'),('C1','C2'),('C2','F')]]
         model=make_model(dict(id='ordered_four_web',nodes=['O','C1','C2','F'],edges=edges))
@@ -134,11 +143,12 @@ def summarize(report,audit,job_id):
         models.append(dict(id=j['id'],name=source.get('model_name',j['id']),fit_group=source.get('fit_group'),
             data_kind=source.get('data_kind'),mapping_status=source.get('mapping',{}).get('status'),
             node_semantics=source.get('mapping',{}).get('sidecar',{}).get('policies',{}).get('node_identity'),
+            task_conditioning=source.get('task_conditioning'),task_contexts=source.get('task_contexts',[]),
             scenario=source.get('mapping',{}).get('sidecar',{}).get('scenario'),
             nodes=[dict(id=n['id'],label=n['label']) for n in source['model']['nodes']],
             edges=[dict(feeder=e['feeder'],receiver=e['receiver']) for e in source['model']['edges']],
             weights=j['weights'],rankings=branches['rankings'],covered_rankings=branches['covered_rankings'],
-            structure=j.get('structure'),structure_comparison=j.get('structure_comparison'),
+            structure=j.get('structure'),structure_comparison=j.get('structure_comparison'),route_criticality=j.get('route_criticality'),
             nodes_analysis={k:v for k,v in j.get('nodes_analysis',{}).items() if k!='records'},
             common_baselines=branches['common_baselines'],covered_baselines=branches['covered_baselines'],
             available_baselines=branches['available_baselines'],exclusions=branches['exclusions'],
@@ -160,7 +170,7 @@ def run_job(request,path,phase):
     from .experiment_lab import save
     jobs,sha=prepare(request)
     phase('按冻结模型重算节点、单边、路径及组合受损')
-    web_files=['edge_analysis_lab.py','capability_structure_lab.py','edge_analysis_lab.html','edge_analysis_lab.js','edge_analysis_lab.css','app.py','experiment_lab.py']
+    web_files=['edge_analysis_lab.py','capability_structure_lab.py','edge_analysis_lab.html','edge_analysis_lab.js','edge_analysis_lab.css','route_criticality.js','app.py','experiment_lab.py']
     web_hashes={name:hashlib.sha256((ROOT/'excel_entry'/name).read_bytes()).hexdigest() for name in web_files}
     report=analyze(jobs,request['config'],dict(**source_provenance(),web_source_sha256=sha,
                    web_source_file_sha256=web_hashes,entry='local_web'))
@@ -184,12 +194,13 @@ def get(path):
     static={'':('edge_analysis_lab.html','text/html; charset=utf-8'),
             '/':('edge_analysis_lab.html','text/html; charset=utf-8'),
             '/app.js':('edge_analysis_lab.js','text/javascript; charset=utf-8'),
-            '/style.css':('edge_analysis_lab.css','text/css; charset=utf-8')}
+            '/style.css':('edge_analysis_lab.css','text/css; charset=utf-8'),
+            '/route-criticality.js':('route_criticality.js','text/javascript; charset=utf-8')}
     suffix=path[len(PREFIX):]
     if suffix in static:
         filename,mime=static[suffix]
         return 200,(ROOT/'excel_entry'/filename).read_bytes(),mime
-    match=re.fullmatch(r'/examples/(diamond|ordered|selected|confluence|capabilities)',suffix)
+    match=re.fullmatch(r'/examples/(diamond|ordered|selected|differentiated|confluence|capabilities|route_validation)',suffix)
     if match:return 200,json.dumps(example(match[1]),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
     match=re.fullmatch(r'/jobs/([0-9a-f]{32})/(report\.json|request\.json|bundle\.zip|charts/[1-3]/(?:ranking|response|curves|path|nodes|structure)|edge/[0-2]/edge-[0-9a-f]{16}/[0-7]|node/[0-2]/[0-9]+/[0-7]|path/[0-2]/path-[0-9a-f]{16})',suffix)
     if not match:return 404,b'Not found','text/plain'
@@ -212,7 +223,7 @@ def get(path):
         position=int(parts[2]);fraction_index=int(parts[3])
         check(position<len(nodes) and fraction_index<len(report['config_snapshot']['retained_fractions']),'未知能力节点或档位')
         node=nodes[position];fraction=report['config_snapshot']['retained_fractions'][fraction_index]
-        value=dict(node=node,fraction=fraction,mapping=j['model_snapshot'].get('mapping',{}).get('sidecar',{}).get('capability_instances',{}).get(node),responses=[r for r in j.get('nodes_analysis',{}).get('records',[]) if r['id']==node and r['fraction']==fraction])
+        value=dict(node=node,fraction=fraction,mapping=j['model_snapshot'].get('mapping',{}).get('sidecar',{}).get('capability_instances',{}).get(node),task_contexts=j['model_snapshot'].get('task_contexts',[]),responses=[r for r in j.get('nodes_analysis',{}).get('records',[]) if r['id']==node and r['fraction']==fraction])
     elif parts[0]=='edge':
         edge=next(((e['feeder'],e['receiver']) for e in j['model_snapshot']['model']['edges'] if edge_id(e['feeder'],e['receiver'])==parts[2]),None)
         check(edge is not None,'未知依赖边')

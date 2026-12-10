@@ -33,7 +33,7 @@ def validate_config(config, model):
     if not isinstance(config, dict):
         raise ModelError('边分析配置须为对象')
     required = set(default_config({}, []))
-    if set(config)-required-{'thresholds', 'baseline_count'} or required-set(config):
+    if set(config)-required-{'thresholds', 'baseline_count', 'route_analysis'} or required-set(config):
         raise ModelError('边分析配置字段缺失或未知')
     nodes = {n['id'] for n in model['nodes']}
     weights = config['targets']
@@ -86,6 +86,9 @@ def validate_config(config, model):
             raise ModelError('达标阈值须完整覆盖评价目标')
         for n, v in config['thresholds'].items():
             number(v, n+'阈值', 0, 100)
+    if 'route_analysis' in config:
+        from .route_criticality import settings as route_settings
+        route_settings(model,config)
     return {n: weights[n]/total for n in sorted(weights)}
 
 
@@ -159,6 +162,17 @@ class Session:
         self.model = job['model']
         validate_model(self.model)
         self.weights = validate_config(config, self.model)
+        if job.get('task_conditioning'):
+            from .route_criticality import route_contexts
+            scope,contexts=route_contexts(self.model,config,job.get('mapping'))
+            if scope!='task_bound' or set().union(*(set(c['nodes']) for c in contexts))!={n['id'] for n in self.model['nodes']}:
+                raise ModelError('分任务FDNA须完整覆盖任务节点')
+            targets=[t for c in contexts for t in c['targets']]
+            if len(targets)!=len(set(targets)):raise ModelError('同一评价能力跨任务重复时，须先明确任务效能汇总，不能自动平均')
+            for c in contexts:
+                roots=set(c['nodes'])-{b for a,b in c['edges']}
+                if roots!=set(c['sources']):raise ModelError('任务边绑定不完整或含未登记任务来源')
+            job['task_contexts']=contexts
         self.edges = pairs(self.model)
         self.cache = {}
         self.evidence = {}
@@ -182,9 +196,8 @@ class Session:
             raise ModelError('边分析重算预算超限；未返回或发布不完整排名，请显式调整预算')
         intervention = dict(basis='explicit receiver-specific product quality scenario',
                             edges=[dict(feeder=a, receiver=b, retained_fraction=r) for a, b, r in changes]) if changes else None
-        extension = self.job.get('extension')
-        core = (evaluate_additive(self.model, scenario, extension, edge_intervention=intervention) if extension is not None
-                else evaluate(self.model, scenario, edge_intervention=intervention))
+        from .task_conditioned import evaluate_job
+        core=evaluate_job(self.job,scenario,changes)
         values = {n['id']: n['value'] for n in core['nodes']}
         reasons = []
         # Conservative common domain: all declared nodes are required and recorded.
@@ -193,6 +206,9 @@ class Session:
                 reasons.append(dict(node=n, code='unknown', blockers=next(v['blockers'] for v in core['nodes'] if v['id'] == n)))
             elif not math.isfinite(value) or not 0 <= value <= 100:
                 reasons.append(dict(node=n, code='outside_se_range', value=value))
+        for node in core['nodes']:
+            for context,value in node.get('task_values',{}).items():
+                if value is None or not math.isfinite(value) or not 0<=value<=100:reasons.append(dict(node=node['id'],task_context=context,code='task_state_unknown_or_outside_range',value=value))
         extrapolation, unchecked = [], []
         ranges = self.job.get('training_ranges', {})
         for node in core['nodes']:
@@ -206,12 +222,26 @@ class Session:
         attainment = None
         if 'thresholds' in self.config and J is not None:
             attainment = math.fsum(w for n, w in self.weights.items() if values[n] >= self.config['thresholds'][n])
+        task_branches={c['context']['id']:{n['id']:explain_node(n,self.config['branch_tolerance']) for n in c['core']['nodes']} for c in core.get('task_cores',[])}
+        branches={}
+        for node in core['nodes']:
+            own=[b[node['id']] for b in task_branches.values() if node['id'] in b]
+            if len(own)>1:
+                branches[node['id']]=dict(node=node['id'],status='task_conditioned_shared',value=node['value'],constraints=[],binding_candidates=sorted({v for b in own for v in b['binding_candidates']}),branch_type='task_specific',edge_slopes=[],incoming_suspended=all(b['incoming_suspended'] for b in own))
+            else:branches[node['id']]=own[0] if own else explain_node(node,self.config['branch_tolerance'])
         result = dict(sample=scenario['id'], changes=[list(c) for c in changes], values=values, J=J,
                       valid=not reasons, reasons=reasons, extrapolation=extrapolation,
                       coverage_unchecked=unchecked, attainment=attainment,
-                      branches={n['id']: explain_node(n, self.config['branch_tolerance']) for n in core['nodes']})
+                      branches=branches,**(dict(task_values={c['context']['id']:{n['id']:n['value'] for n in c['core']['nodes']} for c in core['task_cores']},task_branches=task_branches) if task_branches else {}))
         self.cache[key] = result
         return result
+
+    def edge_branch(self,state,feeder,receiver,context_id=None):
+        if not self.job.get('task_conditioning'):return state['branches'][receiver]
+        contexts=[c for c in self.job['task_contexts'] if [feeder,receiver] in c['edges'] and (context_id is None or c['id']==context_id)]
+        if len(contexts)==1:return state['task_branches'][contexts[0]['id']][receiver]
+        candidates=sorted({b for c in contexts for b in state['task_branches'][c['id']][receiver]['binding_candidates']})
+        return dict(binding_candidates=candidates,edge_slopes=[dict(feeder=feeder,slope=None)],status='multiple_task_contexts',branch_type='task_specific')
 
     def response(self, scenario, changes):
         before, after = self.evaluate(scenario), self.evaluate(scenario, changes)
@@ -273,8 +303,9 @@ def edge_rankings(session):
             sid = f'{edge_id(a,b)}@{fraction!r}'
             row = next((s for s in experiment['summaries'] if s['id']==sid), None)
             if row:
+                from .task_conditioned import affected_nodes
                 own.append(dict(**row, feeder=a, receiver=b, fraction=fraction,
-                                reachable_targets=sorted(set(session.weights) & ({b}|reachable(session.model,b)))))
+                                reachable_targets=sorted(set(session.weights) & affected_nodes(session.job,b,(a,b)))))
         own = rank(own, 'mean_loss', config['tie_tolerance'])
         rankings.extend(own)
         covered = [dict(r) for r in own if r['covered_mean_loss'] is not None]
@@ -295,7 +326,7 @@ def edge_rankings(session):
         for a,b in session.edges:
             for fraction in config['retained_fractions']:
                 after = session.evaluate(scenario, [(a,b,fraction)])
-                bs, cs = before['branches'][b], after['branches'][b]
+                bs, cs = session.edge_branch(before,a,b), session.edge_branch(after,a,b)
                 slopes = next((e for e in bs['edge_slopes'] if e['feeder']==a), {})
                 branches.append(dict(sample=scenario['id'], feeder=a, receiver=b, fraction=fraction,
                                      before=bs, after=cs, local_input_slope=slopes,
@@ -324,7 +355,7 @@ def path_analysis(session, search):
         for p in paths:
             gain, ambiguity = 1., []
             for a,b in p['edges']:
-                explanation = base['branches'][b]
+                explanation = session.edge_branch(base,a,b,p.get('context_id'))
                 slope = next((s for s in explanation['edge_slopes'] if s['feeder']==a), {})
                 if slope.get('slope') is None:
                     ambiguity.append(b)
@@ -489,6 +520,17 @@ def analyze(jobs, config, provenance=None):
     for job in jobs:
         session = Session(job,config,counter)
         search = enumerate_paths(session.model,config)
+        if job.get('task_conditioning'):
+            collected=[];visits=0;complete=True
+            for c in job['task_contexts']:
+                own=deepcopy(config);own['targets']={t:config['targets'][t] for t in c['targets']};own['path_sources']=c['sources']
+                own['max_paths']=max(0,config['max_paths']-len(collected));own['max_path_states']=max(0,config['max_path_states']-visits)
+                from .task_conditioned import local_job
+                part=enumerate_paths(local_job(job,c)['model'],own);visits+=part['visited_states'];complete=complete and part['search_complete']
+                for p in part['paths']:p.update(id='path-'+digest([c['id'],p['nodes']])[:16],context_id=c['id'],task=c['task'],chain_id=c['chain_id'])
+                collected.extend(part['paths'])
+                if not complete:break
+            search=dict(paths=collected,search_complete=complete,visited_states=visits,scope='task-bound propagation; no cross-task path concatenation')
         single = edge_rankings(session)
         paths = path_analysis(session,search)
         joint = combination_analysis(session,single)
@@ -504,6 +546,8 @@ def analyze(jobs, config, provenance=None):
         own=reports[-1]
         own['structure']=analyze_structure(from_model(job['model'],job.get('mapping')),config['tie_tolerance'],cache=structure_cache)
         own['structure_comparison']=compare(own['structure'],own,config)
+        from .route_criticality import analyze as analyze_routes
+        own['route_criticality']=analyze_routes(job['model'],config,own['structure'],nodes_analysis,job.get('mapping'))
     result = dict(format_version='fdna-edge-analysis-1.0', status='complete', config_snapshot=deepcopy(config),
                   provenance=deepcopy(provenance or {}), jobs=reports, computation=counter,
                   policies=dict(refitted=False, clipping=False, edge_deletion=False, exclusive_path_attribution=False,

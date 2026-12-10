@@ -942,5 +942,9 @@
         100.0
       ]
     }
+  },
+  "task_conditioning": {
+    "mode": "independent_task_inputs",
+    "basis": "Revised explicit scenario semantics: tasks use their own Oi-C-Fi edges and inputs. Member/capability identity and degradation identity are shared; task-local execution outputs remain separate. This supersedes the former joint-input single-output assumption for this analysis."
   }
 }

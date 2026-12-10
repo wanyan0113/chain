@@ -1,0 +1,1030 @@
+{
+  "id": "fifteen_differentiated",
+  "model": {
+    "format_version": "1.0",
+    "id": "workflow_capabilities_68b4490709b9aaf4",
+    "label": "成员＋能力共享状态依赖网",
+    "scope": "同一场景内成员＋能力唯一；任务作为引用；参数、根SE及评价目标需另行登记。",
+    "sources": [
+      {
+        "id": "equations",
+        "kind": "literature",
+        "reference": "DOI:10.16182/j.issn1004731x.joss.23-1542，仅引用式(1)—(2)",
+        "sha256": "210ab50b6d97c68f0c402336ef05fb6ca5bb659f84f42d663d66b11a1093f5e5",
+        "locators": {
+          "eq1_eq2": "第1079页式(1)—(2)；参数与样本均为人工方法检查"
+        }
+      }
+    ],
+    "subjects": [
+      {
+        "id": "member_1977c1cc66586c3bf2036348",
+        "label": "A112",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_320405b433bd1b63416f2a2f",
+        "label": "A134",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_4fec4e2c7a4c0bbf3541cd0a",
+        "label": "A68",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_666eca95c5999098f496ed03",
+        "label": "D101",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_ee2ff6452286be48faef0b06",
+        "label": "D132",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_07f41ba0c692c67fef9698df",
+        "label": "D33",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_635573e4cf28863df14c8e56",
+        "label": "R33",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_2bd000dfe4c1e151ec61ad7b",
+        "label": "R87",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "member_2bf1257013ed71ea00893860",
+        "label": "R95",
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "targets": [],
+    "chains": [],
+    "reported_fit": [],
+    "gaps": [],
+    "nodes": [
+      {
+        "id": "K_1bbe395c485720b3fb6c7785",
+        "label": "R95 · AirObserve",
+        "subject": "member_2bf1257013ed71ea00893860",
+        "role": "insight",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_2185d614f664b5a14a2aaa33",
+        "label": "R33 · SurfaceObserve",
+        "subject": "member_635573e4cf28863df14c8e56",
+        "role": "insight",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_446246aff6c53cda48a7cd1f",
+        "label": "D132 · Dispatch",
+        "subject": "member_ee2ff6452286be48faef0b06",
+        "role": "coordination",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_7f1f8bb13aa1d63ca8e498da",
+        "label": "A68 · AirAct",
+        "subject": "member_4fec4e2c7a4c0bbf3541cd0a",
+        "role": "manifestation",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_80084a0fd92805b8a8c1015e",
+        "label": "R87 · AirObserve",
+        "subject": "member_2bd000dfe4c1e151ec61ad7b",
+        "role": "insight",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_8042dbb0d4970ac079b29ed6",
+        "label": "A112 · SurfaceAct",
+        "subject": "member_1977c1cc66586c3bf2036348",
+        "role": "manifestation",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_8c5a4c8563c7d228bbc14067",
+        "label": "A134 · AirAct",
+        "subject": "member_320405b433bd1b63416f2a2f",
+        "role": "manifestation",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_90d76f1d798afbec45420728",
+        "label": "D33 · Dispatch",
+        "subject": "member_07f41ba0c692c67fef9698df",
+        "role": "coordination",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "id": "K_92d02727fee7f76893f707a0",
+        "label": "D101 · Dispatch",
+        "subject": "member_666eca95c5999098f496ed03",
+        "role": "coordination",
+        "indicator": {
+          "label": "simulated capability realization in this scenario",
+          "direction": "benefit",
+          "normalization": null
+        },
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "feeder": "K_80084a0fd92805b8a8c1015e",
+        "receiver": "K_446246aff6c53cda48a7cd1f",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "K_92d02727fee7f76893f707a0",
+        "receiver": "K_7f1f8bb13aa1d63ca8e498da",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "K_90d76f1d798afbec45420728",
+        "receiver": "K_8042dbb0d4970ac079b29ed6",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "K_446246aff6c53cda48a7cd1f",
+        "receiver": "K_8c5a4c8563c7d228bbc14067",
+        "alpha": 0.9,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "K_2185d614f664b5a14a2aaa33",
+        "receiver": "K_90d76f1d798afbec45420728",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      },
+      {
+        "feeder": "K_1bbe395c485720b3fb6c7785",
+        "receiver": "K_92d02727fee7f76893f707a0",
+        "alpha": 0.6,
+        "beta": 80.0,
+        "source_refs": [
+          "equations:eq1_eq2"
+        ]
+      }
+    ],
+    "case_extension": {
+      "delta": {
+        "K_446246aff6c53cda48a7cd1f": null,
+        "K_7f1f8bb13aa1d63ca8e498da": null,
+        "K_8042dbb0d4970ac079b29ed6": null,
+        "K_8c5a4c8563c7d228bbc14067": null,
+        "K_90d76f1d798afbec45420728": null,
+        "K_92d02727fee7f76893f707a0": null
+      },
+      "delta_scope": null,
+      "output_policy": null,
+      "source_refs": [
+        "equations:eq1_eq2"
+      ]
+    }
+  },
+  "mapping": {
+    "source_report_sha256": "56dba7c02c05da12dd9887c961ad3a80fdb28be94f63ecdade4353b9e406c1b0",
+    "scenario": "fifteen-declared-work-scenario",
+    "scope_chain_ids": [
+      "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+      "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+      "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7"
+    ],
+    "excluded_selected_chain_ids": [],
+    "capability_instances": {
+      "K_1bbe395c485720b3fb6c7785": {
+        "id": "K_1bbe395c485720b3fb6c7785",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "R95",
+        "capability": "urn:declared-work:demo-v1:AirObserve",
+        "role": "insight",
+        "label": "R95 · AirObserve",
+        "task_references": [
+          {
+            "task": "job-T14",
+            "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+            "slot_id": "s1",
+            "activity": "observe"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T14"
+        ]
+      },
+      "K_2185d614f664b5a14a2aaa33": {
+        "id": "K_2185d614f664b5a14a2aaa33",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "R33",
+        "capability": "urn:declared-work:demo-v1:SurfaceObserve",
+        "role": "insight",
+        "label": "R33 · SurfaceObserve",
+        "task_references": [
+          {
+            "task": "job-T32",
+            "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+            "slot_id": "s1",
+            "activity": "observe"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T32"
+        ]
+      },
+      "K_446246aff6c53cda48a7cd1f": {
+        "id": "K_446246aff6c53cda48a7cd1f",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "D132",
+        "capability": "urn:declared-work:demo-v1:Dispatch",
+        "role": "coordination",
+        "label": "D132 · Dispatch",
+        "task_references": [
+          {
+            "task": "job-T36",
+            "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+            "slot_id": "s2",
+            "activity": "decide"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T36"
+        ]
+      },
+      "K_7f1f8bb13aa1d63ca8e498da": {
+        "id": "K_7f1f8bb13aa1d63ca8e498da",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "A68",
+        "capability": "urn:declared-work:demo-v1:AirAct",
+        "role": "manifestation",
+        "label": "A68 · AirAct",
+        "task_references": [
+          {
+            "task": "job-T14",
+            "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+            "slot_id": "s3",
+            "activity": "act"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T14"
+        ]
+      },
+      "K_80084a0fd92805b8a8c1015e": {
+        "id": "K_80084a0fd92805b8a8c1015e",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "R87",
+        "capability": "urn:declared-work:demo-v1:AirObserve",
+        "role": "insight",
+        "label": "R87 · AirObserve",
+        "task_references": [
+          {
+            "task": "job-T36",
+            "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+            "slot_id": "s1",
+            "activity": "observe"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T36"
+        ]
+      },
+      "K_8042dbb0d4970ac079b29ed6": {
+        "id": "K_8042dbb0d4970ac079b29ed6",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "A112",
+        "capability": "urn:declared-work:demo-v1:SurfaceAct",
+        "role": "manifestation",
+        "label": "A112 · SurfaceAct",
+        "task_references": [
+          {
+            "task": "job-T32",
+            "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+            "slot_id": "s3",
+            "activity": "act"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T32"
+        ]
+      },
+      "K_8c5a4c8563c7d228bbc14067": {
+        "id": "K_8c5a4c8563c7d228bbc14067",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "A134",
+        "capability": "urn:declared-work:demo-v1:AirAct",
+        "role": "manifestation",
+        "label": "A134 · AirAct",
+        "task_references": [
+          {
+            "task": "job-T36",
+            "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+            "slot_id": "s3",
+            "activity": "act"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T36"
+        ]
+      },
+      "K_90d76f1d798afbec45420728": {
+        "id": "K_90d76f1d798afbec45420728",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "D33",
+        "capability": "urn:declared-work:demo-v1:Dispatch",
+        "role": "coordination",
+        "label": "D33 · Dispatch",
+        "task_references": [
+          {
+            "task": "job-T32",
+            "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+            "slot_id": "s2",
+            "activity": "decide"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T32"
+        ]
+      },
+      "K_92d02727fee7f76893f707a0": {
+        "id": "K_92d02727fee7f76893f707a0",
+        "scenario": "fifteen-declared-work-scenario",
+        "subject": "D101",
+        "capability": "urn:declared-work:demo-v1:Dispatch",
+        "role": "coordination",
+        "label": "D101 · Dispatch",
+        "task_references": [
+          {
+            "task": "job-T14",
+            "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+            "slot_id": "s2",
+            "activity": "decide"
+          }
+        ],
+        "review_status": "approved_assumption",
+        "review_note": "Synthetic capability realization state; not task product quality or member capacity.",
+        "metric": {
+          "definition": "simulated capability realization in this scenario",
+          "raw_range": [
+            0,
+            1
+          ],
+          "direction": "higher_is_better",
+          "normalization": "100*x"
+        },
+        "kind": "member_capability_state",
+        "tasks": [
+          "job-T14"
+        ]
+      }
+    },
+    "candidates": [
+      {
+        "id": "dependency_8e39f752827ad7541055",
+        "feeder": "K_1bbe395c485720b3fb6c7785",
+        "receiver": "K_92d02727fee7f76893f707a0",
+        "status": "approved_assumption",
+        "rationale": "Synthetic support dependency from preceding required capability to next required capability; selected direct communication is independently verified, causal strength is assumed.",
+        "references": [
+          {
+            "task": "job-T14",
+            "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+            "from_slot": "s1",
+            "to_slot": "s2",
+            "equipment_link_evidence": [
+              {
+                "from": "R95",
+                "to": "D101",
+                "communicates": true,
+                "blocking_issue_ids": [],
+                "source_refs": [
+                  "verified_team_plan"
+                ],
+                "original_evidence": [
+                  {
+                    "from_member": "R95",
+                    "to_member": "D101",
+                    "relation": "communication",
+                    "status": "pass",
+                    "reason": "ROUTED",
+                    "evidence": {
+                      "used_from": "R95",
+                      "used_to": "D101",
+                      "routes": [
+                        {
+                          "via": [],
+                          "latency_s": 0,
+                          "source_refs": [
+                            "source-small-case",
+                            "declared-work-simulation-v1"
+                          ]
+                        }
+                      ],
+                      "reversed_physical_link": false,
+                      "control": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "dependency_80230db4dcef9c415a04",
+        "feeder": "K_2185d614f664b5a14a2aaa33",
+        "receiver": "K_90d76f1d798afbec45420728",
+        "status": "approved_assumption",
+        "rationale": "Synthetic support dependency from preceding required capability to next required capability; selected direct communication is independently verified, causal strength is assumed.",
+        "references": [
+          {
+            "task": "job-T32",
+            "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+            "from_slot": "s1",
+            "to_slot": "s2",
+            "equipment_link_evidence": [
+              {
+                "from": "R33",
+                "to": "D33",
+                "communicates": true,
+                "blocking_issue_ids": [],
+                "source_refs": [
+                  "verified_team_plan"
+                ],
+                "original_evidence": [
+                  {
+                    "from_member": "R33",
+                    "to_member": "D33",
+                    "relation": "communication",
+                    "status": "pass",
+                    "reason": "ROUTED",
+                    "evidence": {
+                      "used_from": "R33",
+                      "used_to": "D33",
+                      "routes": [
+                        {
+                          "via": [],
+                          "latency_s": 0,
+                          "source_refs": [
+                            "source-small-case",
+                            "declared-work-simulation-v1"
+                          ]
+                        }
+                      ],
+                      "reversed_physical_link": false,
+                      "control": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "dependency_79246d163f96cd19d408",
+        "feeder": "K_446246aff6c53cda48a7cd1f",
+        "receiver": "K_8c5a4c8563c7d228bbc14067",
+        "status": "approved_assumption",
+        "rationale": "Synthetic support dependency from preceding required capability to next required capability; selected direct communication is independently verified, causal strength is assumed.",
+        "references": [
+          {
+            "task": "job-T36",
+            "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+            "from_slot": "s2",
+            "to_slot": "s3",
+            "equipment_link_evidence": [
+              {
+                "from": "D132",
+                "to": "A134",
+                "communicates": true,
+                "blocking_issue_ids": [],
+                "source_refs": [
+                  "verified_team_plan"
+                ],
+                "original_evidence": [
+                  {
+                    "from_member": "D132",
+                    "to_member": "A134",
+                    "relation": "communication",
+                    "status": "pass",
+                    "reason": "ROUTED",
+                    "evidence": {
+                      "used_from": "D132",
+                      "used_to": "A134",
+                      "routes": [
+                        {
+                          "via": [],
+                          "latency_s": 0,
+                          "source_refs": [
+                            "source-small-case",
+                            "declared-work-simulation-v1"
+                          ]
+                        }
+                      ],
+                      "reversed_physical_link": false,
+                      "control": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "dependency_f12cfc5534961dfe8e50",
+        "feeder": "K_80084a0fd92805b8a8c1015e",
+        "receiver": "K_446246aff6c53cda48a7cd1f",
+        "status": "approved_assumption",
+        "rationale": "Synthetic support dependency from preceding required capability to next required capability; selected direct communication is independently verified, causal strength is assumed.",
+        "references": [
+          {
+            "task": "job-T36",
+            "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+            "from_slot": "s1",
+            "to_slot": "s2",
+            "equipment_link_evidence": [
+              {
+                "from": "R87",
+                "to": "D132",
+                "communicates": true,
+                "blocking_issue_ids": [],
+                "source_refs": [
+                  "verified_team_plan"
+                ],
+                "original_evidence": [
+                  {
+                    "from_member": "R87",
+                    "to_member": "D132",
+                    "relation": "communication",
+                    "status": "pass",
+                    "reason": "ROUTED",
+                    "evidence": {
+                      "used_from": "R87",
+                      "used_to": "D132",
+                      "routes": [
+                        {
+                          "via": [],
+                          "latency_s": 0,
+                          "source_refs": [
+                            "source-small-case",
+                            "declared-work-simulation-v1"
+                          ]
+                        }
+                      ],
+                      "reversed_physical_link": false,
+                      "control": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "dependency_c0760af97e69b6de4137",
+        "feeder": "K_90d76f1d798afbec45420728",
+        "receiver": "K_8042dbb0d4970ac079b29ed6",
+        "status": "approved_assumption",
+        "rationale": "Synthetic support dependency from preceding required capability to next required capability; selected direct communication is independently verified, causal strength is assumed.",
+        "references": [
+          {
+            "task": "job-T32",
+            "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+            "from_slot": "s2",
+            "to_slot": "s3",
+            "equipment_link_evidence": [
+              {
+                "from": "D33",
+                "to": "A112",
+                "communicates": true,
+                "blocking_issue_ids": [],
+                "source_refs": [
+                  "verified_team_plan"
+                ],
+                "original_evidence": [
+                  {
+                    "from_member": "D33",
+                    "to_member": "A112",
+                    "relation": "communication",
+                    "status": "pass",
+                    "reason": "ROUTED",
+                    "evidence": {
+                      "used_from": "D33",
+                      "used_to": "A112",
+                      "routes": [
+                        {
+                          "via": [],
+                          "latency_s": 0,
+                          "source_refs": [
+                            "source-small-case",
+                            "declared-work-simulation-v1"
+                          ]
+                        }
+                      ],
+                      "reversed_physical_link": false,
+                      "control": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "exported": true
+      },
+      {
+        "id": "dependency_95707900c93cf1abcfcf",
+        "feeder": "K_92d02727fee7f76893f707a0",
+        "receiver": "K_7f1f8bb13aa1d63ca8e498da",
+        "status": "approved_assumption",
+        "rationale": "Synthetic support dependency from preceding required capability to next required capability; selected direct communication is independently verified, causal strength is assumed.",
+        "references": [
+          {
+            "task": "job-T14",
+            "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+            "from_slot": "s2",
+            "to_slot": "s3",
+            "equipment_link_evidence": [
+              {
+                "from": "D101",
+                "to": "A68",
+                "communicates": true,
+                "blocking_issue_ids": [],
+                "source_refs": [
+                  "verified_team_plan"
+                ],
+                "original_evidence": [
+                  {
+                    "from_member": "D101",
+                    "to_member": "A68",
+                    "relation": "communication",
+                    "status": "pass",
+                    "reason": "ROUTED",
+                    "evidence": {
+                      "used_from": "D101",
+                      "used_to": "A68",
+                      "routes": [
+                        {
+                          "via": [],
+                          "latency_s": 0,
+                          "source_refs": [
+                            "source-small-case",
+                            "declared-work-simulation-v1"
+                          ]
+                        }
+                      ],
+                      "reversed_physical_link": false,
+                      "control": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "exported": true
+      }
+    ],
+    "state_sharing": [],
+    "task_references": {
+      "job-T14": [
+        {
+          "node": "K_1bbe395c485720b3fb6c7785",
+          "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "slot_id": "s1",
+          "activity": "observe"
+        },
+        {
+          "node": "K_7f1f8bb13aa1d63ca8e498da",
+          "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "slot_id": "s3",
+          "activity": "act"
+        },
+        {
+          "node": "K_92d02727fee7f76893f707a0",
+          "chain_id": "team-chain-b6c4625975af4c2b07e5361aaf3b404af2d48908f2d0d435f1eeb7d05ddb471b",
+          "slot_id": "s2",
+          "activity": "decide"
+        }
+      ],
+      "job-T32": [
+        {
+          "node": "K_2185d614f664b5a14a2aaa33",
+          "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "slot_id": "s1",
+          "activity": "observe"
+        },
+        {
+          "node": "K_8042dbb0d4970ac079b29ed6",
+          "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "slot_id": "s3",
+          "activity": "act"
+        },
+        {
+          "node": "K_90d76f1d798afbec45420728",
+          "chain_id": "team-chain-dc4c92d4fdbe736022284eb5e3238f67b53c4f31a85e3111e57a7bc48ccdb3c7",
+          "slot_id": "s2",
+          "activity": "decide"
+        }
+      ],
+      "job-T36": [
+        {
+          "node": "K_446246aff6c53cda48a7cd1f",
+          "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "slot_id": "s2",
+          "activity": "decide"
+        },
+        {
+          "node": "K_80084a0fd92805b8a8c1015e",
+          "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "slot_id": "s1",
+          "activity": "observe"
+        },
+        {
+          "node": "K_8c5a4c8563c7d228bbc14067",
+          "chain_id": "team-chain-daef88667aa9b72f445e8ecdc6555d3b7a6d9dfedc9f3ab1f23261a0d2b558a9",
+          "slot_id": "s3",
+          "activity": "act"
+        }
+      ]
+    },
+    "review_gate": {
+      "status": "approved_assumption",
+      "reviewed_by": "repository synthetic-case experiment",
+      "note": "One ability state per scenario/member/canonical URI. Adjacent selected steps use explicit synthetic capability-support assumptions; no empirical approval claimed."
+    },
+    "policies": {
+      "node_identity": "scenario_member_capability",
+      "task_membership_is_metadata": true,
+      "dependency_aggregation": "unique_feeder_union_fdna",
+      "duplicate_task_edges_do_not_increase_weight": true,
+      "whole_member_failure": false,
+      "topology_from_reviewed_assumptions": true,
+      "real_dependencies_verified": false
+    }
+  },
+  "data_kind": "simulated",
+  "basis": "Fresh OWL/planning/optimization; explicitly simulated alpha=.6 beta=80 and root SE30/70. Chain quality and score are not SE.; single-parameter simulated control: D132 -> A134 alpha 0.6 -> 0.9; not an observed equipment difference",
+  "scenarios": [
+    {
+      "id": "baseline-30",
+      "basis": "synthetic root capability SE",
+      "node_values": {
+        "K_1bbe395c485720b3fb6c7785": 30.0,
+        "K_2185d614f664b5a14a2aaa33": 30.0,
+        "K_80084a0fd92805b8a8c1015e": 30.0
+      }
+    },
+    {
+      "id": "baseline-70",
+      "basis": "synthetic root capability SE",
+      "node_values": {
+        "K_1bbe395c485720b3fb6c7785": 70.0,
+        "K_2185d614f664b5a14a2aaa33": 70.0,
+        "K_80084a0fd92805b8a8c1015e": 70.0
+      }
+    }
+  ],
+  "training_ranges": {
+    "K_8c5a4c8563c7d228bbc14067": {
+      "K_446246aff6c53cda48a7cd1f": [
+        0.0,
+        100.0
+      ]
+    },
+    "K_90d76f1d798afbec45420728": {
+      "K_2185d614f664b5a14a2aaa33": [
+        0.0,
+        100.0
+      ]
+    },
+    "K_92d02727fee7f76893f707a0": {
+      "K_1bbe395c485720b3fb6c7785": [
+        0.0,
+        100.0
+      ]
+    },
+    "K_8042dbb0d4970ac079b29ed6": {
+      "K_90d76f1d798afbec45420728": [
+        0.0,
+        100.0
+      ]
+    },
+    "K_446246aff6c53cda48a7cd1f": {
+      "K_80084a0fd92805b8a8c1015e": [
+        0.0,
+        100.0
+      ]
+    },
+    "K_7f1f8bb13aa1d63ca8e498da": {
+      "K_92d02727fee7f76893f707a0": [
+        0.0,
+        100.0
+      ]
+    }
+  }
+}
