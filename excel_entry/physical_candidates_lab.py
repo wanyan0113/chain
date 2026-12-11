@@ -18,6 +18,8 @@ def get(path):
         return 200,(ROOT/'data/physical_candidates/step1/input.json').read_bytes(),'application/json; charset=utf-8'
     if path==PREFIX+'/example-chains.json':
         return 200,(ROOT/'data/physical_candidates/step2/input.json').read_bytes(),'application/json; charset=utf-8'
+    if path==PREFIX+'/example-optimization.json':
+        return 200,(ROOT/'data/physical_candidates/step3/input.json').read_bytes(),'application/json; charset=utf-8'
     return 404,b'Not found','text/plain'
 
 
@@ -27,20 +29,24 @@ def preview(body):
     return dict(result=result,verification=verify(result))
 
 
-def post(handler,*,chains=False):
+def post(handler,*,chains=False,optimization=False):
     origin=f'http://127.0.0.1:{handler.server.server_port}'
     if handler.headers.get('Host')!=origin.removeprefix('http://') or handler.headers.get('Origin',origin)!=origin:
         return handler.send(403,b'Forbidden','text/plain')
     try:
         size=int(handler.headers.get('Content-Length','0'))
-        if not 0<size<=(2*1024*1024 if chains else 256*1024):raise ValueError('输入大小超出本入口限制')
+        if not 0<size<=(2*1024*1024 if chains or optimization else 256*1024):raise ValueError('输入大小超出本入口限制')
         body=handler.rfile.read(size)
-        if chains:
-            from task_flow.physical_chains import run,verify
+        if chains or optimization:
             payload=read_knowledge_json(body.decode('utf8'))
-            if len(payload['physical_input']['tasks'])>6 or len(payload['physical_input']['equipment'])>30:raise ValueError('网页最多支持6个任务、30台物理装备；更大输入请使用命令行')
+            chain_input=payload['chain_input'] if optimization else payload
+            if len(chain_input['physical_input']['tasks'])>6 or len(chain_input['physical_input']['equipment'])>30:raise ValueError('网页最多支持6个任务、30台物理装备；更大输入请使用命令行')
             limits=dict(flows_per_task=50,flow_analyses=100,team_nodes=10000,plans_per_stage=500,chain_nodes=20000,chains_per_task=500,network_nodes=10000,networks=1000)
-            if any(payload['config']['budgets'][k]>v for k,v in limits.items()):raise ValueError('成链预算超出网页范围，请减少预算或使用命令行')
+            if any(chain_input['config']['budgets'][k]>v for k,v in limits.items()):raise ValueError('成链预算超出网页范围，请减少预算或使用命令行')
+            if optimization:
+                if payload['max_network_nodes']>20000 or payload['max_reference_combinations']>10000:raise ValueError('选网或独立穷举预算超出网页范围，请减少预算或使用命令行')
+                from task_flow.physical_optimization import run,verify
+            else:from task_flow.physical_chains import run,verify
             result=run(payload);value=dict(result=result,verification=verify(result))
         else:value=preview(body)
         return handler.send(200,json.dumps(value,ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8')

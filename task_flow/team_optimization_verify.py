@@ -32,6 +32,17 @@ def _feasible(ids, source):
             return False
     checks = [(events[m], a['capacity']) for m, a in artifacts.items()]
     checks += [([event for m in g['artifacts'] for event in events[m]], g['capacity']) for g in scene.get('resource_groups', [])]
+    # Independent of the production resource helper. Opt-in physical scenes
+    # share BOTH interval capacity and consumable stock across role aliases.
+    if scene.get('policies',{}).get('physical_resource_mode')=='shared_equipment_v1':
+        owners=defaultdict(list)
+        for alias,a in artifacts.items():owners[a['attributes']['physical_id']].append(alias)
+        for aliases in owners.values():
+            device=artifacts[aliases[0]]
+            require(all(tuple(artifacts[a][k] for k in ('capacity','consumable','inventory','cooldown_s'))==
+                        tuple(device[k] for k in ('capacity','consumable','inventory','cooldown_s')) for a in aliases),'conflicting physical resource declarations')
+            if device['consumable'] and sum(inventory[a] for a in aliases)>device['inventory']:return False
+            checks.append(([event for a in aliases for event in events[a]],device['capacity']))
     for sequence, capacity in checks:
         active = 0
         for _, delta in sorted(sequence):

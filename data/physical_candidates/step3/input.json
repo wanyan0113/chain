@@ -1,0 +1,1880 @@
+{
+  "format_version": "physical-optimization-input-1.0",
+  "chain_input": {
+    "format_version": "physical-chain-input-1.0",
+    "physical_input": {
+      "format_version": "physical-candidate-input-1.0",
+      "knowledge": {
+        "ontology_files": [
+          "physical-candidates-step1.ttl"
+        ],
+        "fact_mappings_file": "physical-candidates-step1.facts.json",
+        "source_refs": [
+          "physical-step1-synthetic"
+        ]
+      },
+      "tasks": [
+        {
+          "id": "task-A",
+          "target": "target-A",
+          "attributes": {
+            "target_type": "physical-demo"
+          },
+          "source_refs": [
+            "physical-step1-synthetic"
+          ],
+          "blocking_issue_ids": []
+        },
+        {
+          "id": "task-B",
+          "target": "target-B",
+          "attributes": {
+            "target_type": "physical-demo"
+          },
+          "source_refs": [
+            "physical-step1-synthetic"
+          ],
+          "blocking_issue_ids": []
+        }
+      ],
+      "equipment": [
+        {
+          "id": "equipment-multi",
+          "attributes": {
+            "can_observe": true,
+            "can_decide": true,
+            "can_act": false,
+            "target_types": [
+              "physical-demo"
+            ],
+            "level_observe": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_decide": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_act": {
+              "value": 0.9,
+              "unit": "1"
+            }
+          },
+          "available": true,
+          "capacity": 1,
+          "consumable": false,
+          "inventory": 0,
+          "cooldown_s": 0,
+          "source_refs": [
+            "physical-step1-synthetic"
+          ],
+          "blocking_issue_ids": []
+        },
+        {
+          "id": "equipment-act",
+          "attributes": {
+            "can_observe": false,
+            "can_decide": false,
+            "can_act": true,
+            "target_types": [
+              "physical-demo"
+            ],
+            "level_observe": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_decide": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_act": {
+              "value": 0.9,
+              "unit": "1"
+            }
+          },
+          "available": true,
+          "capacity": 1,
+          "consumable": false,
+          "inventory": 0,
+          "cooldown_s": 0,
+          "source_refs": [
+            "physical-step1-synthetic"
+          ],
+          "blocking_issue_ids": []
+        },
+        {
+          "id": "equipment-unknown",
+          "attributes": {
+            "target_types": [
+              "physical-demo"
+            ],
+            "level_observe": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_decide": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_act": {
+              "value": 0.9,
+              "unit": "1"
+            }
+          },
+          "available": true,
+          "capacity": 1,
+          "consumable": false,
+          "inventory": 0,
+          "cooldown_s": 0,
+          "source_refs": [
+            "physical-step1-synthetic"
+          ],
+          "blocking_issue_ids": []
+        },
+        {
+          "id": "equipment-multi-backup",
+          "attributes": {
+            "can_observe": true,
+            "can_decide": true,
+            "can_act": false,
+            "target_types": [
+              "physical-demo"
+            ],
+            "level_observe": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_decide": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_act": {
+              "value": 0.9,
+              "unit": "1"
+            }
+          },
+          "available": true,
+          "capacity": 1,
+          "consumable": false,
+          "inventory": 0,
+          "cooldown_s": 0,
+          "source_refs": [
+            "physical-optimization-step3-explicit-simulation"
+          ],
+          "blocking_issue_ids": []
+        },
+        {
+          "id": "equipment-act-backup",
+          "attributes": {
+            "can_observe": false,
+            "can_decide": false,
+            "can_act": true,
+            "target_types": [
+              "physical-demo"
+            ],
+            "level_observe": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_decide": {
+              "value": 0.9,
+              "unit": "1"
+            },
+            "level_act": {
+              "value": 0.9,
+              "unit": "1"
+            }
+          },
+          "available": true,
+          "capacity": 1,
+          "consumable": false,
+          "inventory": 0,
+          "cooldown_s": 0,
+          "source_refs": [
+            "physical-optimization-step3-explicit-simulation"
+          ],
+          "blocking_issue_ids": []
+        }
+      ],
+      "source_refs": [
+        "physical-step1-synthetic; capability evidence only, no executable chain claimed"
+      ]
+    },
+    "jobs": [
+      {
+        "task_id": "task-A",
+        "catalog": {
+          "format_version": "task-flow-1.0",
+          "catalog_id": "physical-chain-step2",
+          "version": "1.0",
+          "objects": {
+            "rift": [
+              "target-A"
+            ]
+          },
+          "facts": [
+            {
+              "id": "needs_analysis",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "static",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "observed",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "analyzed",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "decided",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "stable",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "needs_tune",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "static",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            },
+            {
+              "id": "needs_audit",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "static",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            },
+            {
+              "id": "tuned",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            },
+            {
+              "id": "audited",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            }
+          ],
+          "derived_rules": [],
+          "activities": [
+            {
+              "id": "observe",
+              "version": "1.0",
+              "type": "observe",
+              "parameters": {
+                "rift": "rift"
+              },
+              "applicable_when": {
+                "all": []
+              },
+              "preconditions": {
+                "all": [
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "observed",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": false
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "fact": {
+                    "predicate": "observed",
+                    "args": [
+                      {
+                        "param": "rift"
+                      }
+                    ]
+                  },
+                  "set": {
+                    "value": true
+                  }
+                }
+              ],
+              "required_capabilities": [
+                "http://example.org/arcaneweb#AirInsightCapability"
+              ],
+              "max_occurrences": 1,
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "decide",
+              "version": "1.0",
+              "type": "decide",
+              "parameters": {
+                "rift": "rift"
+              },
+              "applicable_when": {
+                "all": []
+              },
+              "preconditions": {
+                "all": [
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "observed",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": true
+                    }
+                  },
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "decided",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": false
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "needs_analysis",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": false
+                        }
+                      },
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "analyzed",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "needs_tune",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": false
+                        }
+                      },
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "tuned",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "fact": {
+                    "predicate": "decided",
+                    "args": [
+                      {
+                        "param": "rift"
+                      }
+                    ]
+                  },
+                  "set": {
+                    "value": true
+                  }
+                }
+              ],
+              "required_capabilities": [
+                "http://example.org/arcaneweb#RapidResponseCoordinationCapability"
+              ],
+              "max_occurrences": 1,
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "stabilize",
+              "version": "1.0",
+              "type": "act",
+              "parameters": {
+                "rift": "rift"
+              },
+              "applicable_when": {
+                "all": []
+              },
+              "preconditions": {
+                "all": [
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "decided",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": true
+                    }
+                  },
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "stable",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": false
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "needs_audit",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": false
+                        }
+                      },
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "audited",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "fact": {
+                    "predicate": "stable",
+                    "args": [
+                      {
+                        "param": "rift"
+                      }
+                    ]
+                  },
+                  "set": {
+                    "value": true
+                  }
+                }
+              ],
+              "required_capabilities": [
+                "http://example.org/arcaneweb#ShortRangeManifestationCapability"
+              ],
+              "max_occurrences": 1,
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            }
+          ],
+          "capabilities": [
+            {
+              "uri": "http://example.org/arcaneweb#AirInsightCapability",
+              "mapping_status": "unmapped",
+              "source_refs": [
+                "physical-chains-step2-explicit-simulation"
+              ]
+            },
+            {
+              "uri": "http://example.org/arcaneweb#RapidResponseCoordinationCapability",
+              "mapping_status": "unmapped",
+              "source_refs": [
+                "physical-chains-step2-explicit-simulation"
+              ]
+            },
+            {
+              "uri": "http://example.org/arcaneweb#ShortRangeManifestationCapability",
+              "mapping_status": "unmapped",
+              "source_refs": [
+                "physical-chains-step2-explicit-simulation"
+              ]
+            }
+          ],
+          "source_refs": [
+            "observatory-multistage-synthetic-v1"
+          ]
+        },
+        "request": {
+          "format_version": "task-flow-1.0",
+          "request_id": "request-task-A",
+          "catalog_id": "physical-chain-step2",
+          "catalog_version": "1.0",
+          "catalog_sha256": "e36e7ab7c4b13292299aeda09a5f7781a8be85cb20fe2b03bb5fa5a815c8188b",
+          "static_facts": [
+            {
+              "fact": {
+                "predicate": "needs_analysis",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "needs_tune",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "needs_audit",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            }
+          ],
+          "initial_state": [
+            {
+              "fact": {
+                "predicate": "observed",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "analyzed",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "decided",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "stable",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "tuned",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "audited",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "value": false
+            }
+          ],
+          "ontology_evidence": [],
+          "goal": {
+            "test": {
+              "fact": {
+                "predicate": "stable",
+                "args": [
+                  "target-A"
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          "required_activities": [],
+          "forbidden_conditions": [],
+          "activity_limits": {},
+          "search": {
+            "mode": "first_feasible",
+            "max_length": 3,
+            "max_nodes": 1000,
+            "timeout_ms": 20000
+          },
+          "source_refs": [
+            "observatory-multistage-synthetic-v1"
+          ]
+        }
+      },
+      {
+        "task_id": "task-B",
+        "catalog": {
+          "format_version": "task-flow-1.0",
+          "catalog_id": "physical-chain-step2",
+          "version": "1.0",
+          "objects": {
+            "rift": [
+              "target-B"
+            ]
+          },
+          "facts": [
+            {
+              "id": "needs_analysis",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "static",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "observed",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "analyzed",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "decided",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "stable",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "needs_tune",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "static",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            },
+            {
+              "id": "needs_audit",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "static",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            },
+            {
+              "id": "tuned",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            },
+            {
+              "id": "audited",
+              "arguments": [
+                "rift"
+              ],
+              "kind": "mutable",
+              "type": "boolean",
+              "source_refs": [
+                "observatory-multistage-synthetic-v1"
+              ]
+            }
+          ],
+          "derived_rules": [],
+          "activities": [
+            {
+              "id": "observe",
+              "version": "1.0",
+              "type": "observe",
+              "parameters": {
+                "rift": "rift"
+              },
+              "applicable_when": {
+                "all": []
+              },
+              "preconditions": {
+                "all": [
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "observed",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": false
+                    }
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "fact": {
+                    "predicate": "observed",
+                    "args": [
+                      {
+                        "param": "rift"
+                      }
+                    ]
+                  },
+                  "set": {
+                    "value": true
+                  }
+                }
+              ],
+              "required_capabilities": [
+                "http://example.org/arcaneweb#AirInsightCapability"
+              ],
+              "max_occurrences": 1,
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "decide",
+              "version": "1.0",
+              "type": "decide",
+              "parameters": {
+                "rift": "rift"
+              },
+              "applicable_when": {
+                "all": []
+              },
+              "preconditions": {
+                "all": [
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "observed",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": true
+                    }
+                  },
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "decided",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": false
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "needs_analysis",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": false
+                        }
+                      },
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "analyzed",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "needs_tune",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": false
+                        }
+                      },
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "tuned",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "fact": {
+                    "predicate": "decided",
+                    "args": [
+                      {
+                        "param": "rift"
+                      }
+                    ]
+                  },
+                  "set": {
+                    "value": true
+                  }
+                }
+              ],
+              "required_capabilities": [
+                "http://example.org/arcaneweb#RapidResponseCoordinationCapability"
+              ],
+              "max_occurrences": 1,
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            },
+            {
+              "id": "stabilize",
+              "version": "1.0",
+              "type": "act",
+              "parameters": {
+                "rift": "rift"
+              },
+              "applicable_when": {
+                "all": []
+              },
+              "preconditions": {
+                "all": [
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "decided",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": true
+                    }
+                  },
+                  {
+                    "test": {
+                      "fact": {
+                        "predicate": "stable",
+                        "args": [
+                          {
+                            "param": "rift"
+                          }
+                        ]
+                      },
+                      "op": "eq",
+                      "value": false
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "needs_audit",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": false
+                        }
+                      },
+                      {
+                        "test": {
+                          "fact": {
+                            "predicate": "audited",
+                            "args": [
+                              {
+                                "param": "rift"
+                              }
+                            ]
+                          },
+                          "op": "eq",
+                          "value": true
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "effects": [
+                {
+                  "fact": {
+                    "predicate": "stable",
+                    "args": [
+                      {
+                        "param": "rift"
+                      }
+                    ]
+                  },
+                  "set": {
+                    "value": true
+                  }
+                }
+              ],
+              "required_capabilities": [
+                "http://example.org/arcaneweb#ShortRangeManifestationCapability"
+              ],
+              "max_occurrences": 1,
+              "source_refs": [
+                "synthetic-task-flow-design-bridge-v1"
+              ]
+            }
+          ],
+          "capabilities": [
+            {
+              "uri": "http://example.org/arcaneweb#AirInsightCapability",
+              "mapping_status": "unmapped",
+              "source_refs": [
+                "physical-chains-step2-explicit-simulation"
+              ]
+            },
+            {
+              "uri": "http://example.org/arcaneweb#RapidResponseCoordinationCapability",
+              "mapping_status": "unmapped",
+              "source_refs": [
+                "physical-chains-step2-explicit-simulation"
+              ]
+            },
+            {
+              "uri": "http://example.org/arcaneweb#ShortRangeManifestationCapability",
+              "mapping_status": "unmapped",
+              "source_refs": [
+                "physical-chains-step2-explicit-simulation"
+              ]
+            }
+          ],
+          "source_refs": [
+            "observatory-multistage-synthetic-v1"
+          ]
+        },
+        "request": {
+          "format_version": "task-flow-1.0",
+          "request_id": "request-task-B",
+          "catalog_id": "physical-chain-step2",
+          "catalog_version": "1.0",
+          "catalog_sha256": "c344f7213a1135d7cfe9d2a15bb5bd0a60b6e126ae27e33da3beae8f381bfb2b",
+          "static_facts": [
+            {
+              "fact": {
+                "predicate": "needs_analysis",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "needs_tune",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "needs_audit",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            }
+          ],
+          "initial_state": [
+            {
+              "fact": {
+                "predicate": "observed",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "analyzed",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "decided",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "stable",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "tuned",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            },
+            {
+              "fact": {
+                "predicate": "audited",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "value": false
+            }
+          ],
+          "ontology_evidence": [],
+          "goal": {
+            "test": {
+              "fact": {
+                "predicate": "stable",
+                "args": [
+                  "target-B"
+                ]
+              },
+              "op": "eq",
+              "value": true
+            }
+          },
+          "required_activities": [],
+          "forbidden_conditions": [],
+          "activity_limits": {},
+          "search": {
+            "mode": "first_feasible",
+            "max_length": 3,
+            "max_nodes": 1000,
+            "timeout_ms": 20000
+          },
+          "source_refs": [
+            "observatory-multistage-synthetic-v1"
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "format_version": "task-flow-team-mapping-1.0",
+      "mapping_id": "physical-chains-step2",
+      "version": "1.0",
+      "communication_model": "directed",
+      "allow_nonadjacent_reuse": true,
+      "evaluation": {
+        "mode": "feasibility_only",
+        "source_refs": [
+          "physical-chains-step2-explicit-simulation"
+        ]
+      },
+      "source_refs": [
+        "physical-chains-step2-explicit-simulation"
+      ],
+      "entries": [
+        {
+          "catalog_id": "physical-chain-step2",
+          "activity_id": "observe",
+          "activity_version": "1.0",
+          "target_parameter": "rift",
+          "activity": "observe",
+          "role": "insight",
+          "min_level": 0.8,
+          "incoming_relation": "communication",
+          "source_refs": [
+            "physical-chains-step2-explicit-simulation"
+          ]
+        },
+        {
+          "catalog_id": "physical-chain-step2",
+          "activity_id": "decide",
+          "activity_version": "1.0",
+          "target_parameter": "rift",
+          "activity": "decide",
+          "role": "coordination",
+          "min_level": 0.8,
+          "incoming_relation": "communication",
+          "source_refs": [
+            "physical-chains-step2-explicit-simulation"
+          ]
+        },
+        {
+          "catalog_id": "physical-chain-step2",
+          "activity_id": "stabilize",
+          "activity_version": "1.0",
+          "target_parameter": "rift",
+          "activity": "act",
+          "role": "manifestation",
+          "min_level": 0.8,
+          "incoming_relation": "control",
+          "source_refs": [
+            "physical-chains-step2-explicit-simulation"
+          ]
+        }
+      ]
+    },
+    "config": {
+      "format_version": "task-flow-team-config-1.0",
+      "max_members": 1,
+      "internal_policy": "member_to_hub_routes",
+      "control_policy": "all_contributing_controllers_to_all_executors_direct",
+      "schedules": {},
+      "budgets": {
+        "flows_per_task": 20,
+        "flow_analyses": 20,
+        "team_nodes": 1000,
+        "plans_per_stage": 100,
+        "chain_nodes": 1000,
+        "chains_per_task": 100,
+        "network_nodes": 1000,
+        "networks": 100
+      },
+      "execution": {
+        "format_version": "team-execution-1.0",
+        "timing_policy": "serial_member_timed",
+        "allow_adjacent_reuse": true,
+        "member_metrics": [
+          {
+            "artifact": "equipment-multi",
+            "activity": "observe",
+            "duration_s": 1.0,
+            "accuracy": 0.95,
+            "cost": {
+              "value": 1,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-chains-step2-explicit-simulation"
+            ]
+          },
+          {
+            "artifact": "equipment-multi",
+            "activity": "decide",
+            "duration_s": 1.0,
+            "accuracy": 0.95,
+            "cost": {
+              "value": 1,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-chains-step2-explicit-simulation"
+            ]
+          },
+          {
+            "artifact": "equipment-act",
+            "activity": "act",
+            "duration_s": 1.0,
+            "accuracy": 0.95,
+            "cost": {
+              "value": 1,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-chains-step2-explicit-simulation"
+            ]
+          },
+          {
+            "artifact": "equipment-multi-backup",
+            "activity": "observe",
+            "duration_s": 1.5,
+            "accuracy": 0.85,
+            "cost": {
+              "value": 2,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-optimization-step3-explicit-simulation"
+            ]
+          },
+          {
+            "artifact": "equipment-multi-backup",
+            "activity": "decide",
+            "duration_s": 1.5,
+            "accuracy": 0.85,
+            "cost": {
+              "value": 2,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-optimization-step3-explicit-simulation"
+            ]
+          },
+          {
+            "artifact": "equipment-act-backup",
+            "activity": "act",
+            "duration_s": 1.5,
+            "accuracy": 0.85,
+            "cost": {
+              "value": 2,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-optimization-step3-explicit-simulation"
+            ]
+          }
+        ],
+        "fusion_metrics": [
+          {
+            "activity": "observe",
+            "duration_s": 0.0,
+            "cost": {
+              "value": 0,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-chains-step2-explicit-simulation"
+            ]
+          },
+          {
+            "activity": "decide",
+            "duration_s": 0.0,
+            "cost": {
+              "value": 0,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-chains-step2-explicit-simulation"
+            ]
+          },
+          {
+            "activity": "act",
+            "duration_s": 0.0,
+            "cost": {
+              "value": 0,
+              "unit": "sim-credit/use"
+            },
+            "source_refs": [
+              "physical-chains-step2-explicit-simulation"
+            ]
+          }
+        ],
+        "relay_metrics": [],
+        "routing": {
+          "closed_world": false,
+          "direct_latency_s": 0.0,
+          "routes": []
+        },
+        "source_refs": [
+          "physical-chains-step2-explicit-simulation"
+        ]
+      }
+    },
+    "artifact_rules": [
+      {
+        "id": "business-observe",
+        "role": "insight",
+        "capability": "http://example.org/arcaneweb#AirInsightCapability",
+        "when": [
+          {
+            "field": "artifact.ontology_capabilities",
+            "op": "contains",
+            "value": "http://example.org/arcaneweb#AirInsightCapability"
+          }
+        ],
+        "source_refs": [
+          "physical-chains-step2-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "id": "business-decide",
+        "role": "coordination",
+        "capability": "http://example.org/arcaneweb#RapidResponseCoordinationCapability",
+        "when": [
+          {
+            "field": "artifact.ontology_capabilities",
+            "op": "contains",
+            "value": "http://example.org/arcaneweb#RapidResponseCoordinationCapability"
+          }
+        ],
+        "source_refs": [
+          "physical-chains-step2-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "id": "business-act",
+        "role": "manifestation",
+        "capability": "http://example.org/arcaneweb#ShortRangeManifestationCapability",
+        "when": [
+          {
+            "field": "artifact.ontology_capabilities",
+            "op": "contains",
+            "value": "http://example.org/arcaneweb#ShortRangeManifestationCapability"
+          }
+        ],
+        "source_refs": [
+          "physical-chains-step2-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      }
+    ],
+    "task_starts": {
+      "task-A": 0.0,
+      "task-B": 0.0
+    },
+    "physical_links": [
+      {
+        "from": "equipment-multi",
+        "to": "equipment-multi",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.2,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-multi",
+        "to": "equipment-multi-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-multi",
+        "to": "equipment-act",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-multi",
+        "to": "equipment-act-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-multi-backup",
+        "to": "equipment-multi",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-multi-backup",
+        "to": "equipment-multi-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.2,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-multi-backup",
+        "to": "equipment-act",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-multi-backup",
+        "to": "equipment-act-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act",
+        "to": "equipment-multi",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act",
+        "to": "equipment-multi-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act",
+        "to": "equipment-act",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.2,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act",
+        "to": "equipment-act-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act-backup",
+        "to": "equipment-multi",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act-backup",
+        "to": "equipment-multi-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act-backup",
+        "to": "equipment-act",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 1,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.1,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      },
+      {
+        "from": "equipment-act-backup",
+        "to": "equipment-act-backup",
+        "communicates": true,
+        "controls": true,
+        "distance": {
+          "value": 0,
+          "unit": "sim-distance"
+        },
+        "max_distance": {
+          "value": 10,
+          "unit": "sim-distance"
+        },
+        "latency_s": 0.2,
+        "source_refs": [
+          "physical-optimization-step3-explicit-simulation"
+        ],
+        "blocking_issue_ids": []
+      }
+    ],
+    "policies": {
+      "equal_metric_score": 0.5,
+      "cost_unit": "sim-credit/use",
+      "max_chain_combinations": 1000,
+      "max_network_combinations": 1000,
+      "article_table10": false
+    },
+    "weights": {
+      "time": 0.3,
+      "accuracy": 0.4,
+      "cost": 0.3
+    },
+    "source_refs": [
+      "physical-chains-step2-explicit-simulation"
+    ]
+  },
+  "quality_policy": {
+    "mode": "single_member_activity_accuracy",
+    "semantics": "quality_score",
+    "definition": "Use declared single-member activity accuracy as normalized stage output quality; fusion has no separate quality factor in this simulation.",
+    "evaluation_method": "explicit-synthetic-single-activity-rubric-v1",
+    "population": "two identical simulated task families in the source snapshot",
+    "comparison_scale_id": "physical-step3-normalized-quality-v1",
+    "execution_conditions_description": "Source-bound equipment and task facts; explicit serial member timing and declared transfers; no real device execution.",
+    "assumption": "Designer-declared simulated quality scores. Serial multiplication is a comparison index, not an actual success probability.",
+    "origin": "synthetic_assumption",
+    "source_refs": [
+      "physical-optimization-step3-explicit-simulation"
+    ],
+    "profiles": []
+  },
+  "weights": {
+    "time": 0.3,
+    "accuracy": 0.4,
+    "cost": 0.3
+  },
+  "max_network_nodes": 10000,
+  "max_reference_combinations": 1000
+}

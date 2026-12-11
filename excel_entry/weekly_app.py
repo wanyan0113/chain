@@ -28,9 +28,9 @@ class WeeklyHandler(Handler):
         return self.send(404,b'Not found','text/plain')
 
     def do_POST(self):
-        if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains'):
+        if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains','/physical-input/api/optimize'):
             from .physical_candidates_lab import post
-            return post(self,chains=urlsplit(self.path).path.endswith('/chains'))
+            return post(self,chains=urlsplit(self.path).path.endswith('/chains'),optimization=urlsplit(self.path).path.endswith('/optimize'))
         if urlsplit(self.path).path not in ('/experiment-lab/edge-analysis/api/run','/experiment-lab/edge-analysis/api/preview'):
             return self.send(404,b'Not found','text/plain')
         return super().do_POST()
