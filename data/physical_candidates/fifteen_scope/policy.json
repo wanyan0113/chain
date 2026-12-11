@@ -1,0 +1,12 @@
+{
+  "format_version": "physical-scope-policy-1.0",
+  "policy_id": "fifteen-scoped-migration-draft-v1",
+  "public_fields": ["pos_x", "pos_y", "platform_height", "communication_protocol", "communication_range"],
+  "component_fields": ["effect", "is_controller", "level_act", "level_decide", "level_observe", "max_height", "max_launch_height", "max_range", "min_height", "min_launch_height", "min_range", "processing_limit", "sensor_range", "speed_limit", "supports_air", "supports_surface", "target_types"],
+  "resource_fields": ["capacity", "consumable", "inventory", "cooldown_s"],
+  "physical_availability": "unassigned",
+  "legacy_availability": "component_enabled_only",
+  "capability_policy": "legacy_role_is_trace_only_not_capability_evidence",
+  "source_refs": ["repository-scoped-migration-design-v1"],
+  "basis": "Explicit migration design: retain source component attributes and role enablement without assuming that any component's enabled state proves physical health. Public field equality is checked, not presumed. No new capability or empirical approval is claimed."
+}

@@ -5,8 +5,8 @@
 </style><script defer src="/physical-input/app.js"></script></head>
 <body><main><a href="/">返回能力依赖网分析</a><h1>唯一物理装备输入与角色候选预览</h1>
 <p>第四阶段分步验证：从物理装备能力证据，依次查看角色候选、业务筛选、可用链和联合选网。</p>
-<label for="stage">验证步骤</label><select id="stage"><option value="candidates">第一步 · 能力证据与角色候选</option><option value="chains">第二步 · 业务筛选与可用链</option><option value="optimization">第三步 · 链评分与联合选网</option></select>
-<section><h2>1. 输入唯一物理装备及任务</h2><p class="hint">一个装备只输入一次。示例根据模拟属性推理能力，不预先填写侦察、决策或打击角色。加载示例不启动推理。</p>
+<label for="stage">验证步骤</label><select id="stage"><option value="candidates">第一步 · 能力证据与角色候选</option><option value="chains">第二步 · 业务筛选与可用链</option><option value="optimization">第三步 · 链评分与联合选网</option><option value="intake">十五案例 · 迁移前检查</option><option value="scoping">十五案例 · 属性作用域草稿</option></select>
+<section><h2 id="input-heading">1. 输入唯一物理装备及任务</h2><p class="hint" id="input-hint">一个装备只输入一次。示例根据模拟属性推理能力，不预先填写侦察、决策或打击角色。加载示例不启动推理。</p>
 <label for="input">输入JSON</label><textarea id="input" spellcheck="false"></textarea><div class="actions"><button id="load">加载小案例</button><button id="run" disabled>运行当前步骤并核验</button></div><p id="status" role="status" aria-live="polite">正在读取示例…</p></section>
 <section id="results" hidden><h2>2. 有证据的角色候选</h2><p id="summary"></p><p class="hint">这里完成的是能力证据匹配。业务适用性、通信、执行指标、成链和联合选网尚未接入，候选不能当成已确认可用成员。</p><div id="candidates" class="table-scroll"></div>
 <h2>3. 未证实与阻塞记录</h2><div id="coverage" class="table-scroll"></div>
@@ -21,4 +21,10 @@
 <h2>已选物理装备分配</h2><div id="optimization-selected" class="table-scroll"></div><h2>逐任务首选对照</h2><p id="individual-summary"></p><div id="optimization-individual" class="table-scroll"></div>
 <h2>冻结的归一化范围</h2><div id="optimization-pools" class="table-scroll"></div><h2>完整候选链评分</h2><div id="optimization-candidates" class="table-scroll"></div>
 <details><summary>质量口径、缺失依据、搜索状态及独立核验</summary><pre id="optimization-details"></pre></details><div class="actions"><a id="optimization-download" class="download" download="physical-optimization-report.json">下载评分与选网JSON</a></div></section>
+<section id="intake-results" hidden><h2>十五案例迁移前检查</h2><p id="intake-summary"></p><p class="hint">这里只登记原输入的差异与待审事项，尚未生成唯一装备新输入，未重算候选链或选网。输入重放一致不等于迁移语义已经批准。</p>
+<h2>物理身份与原角色条目</h2><div id="intake-equipment" class="table-scroll"></div><h2>属性差异与作用域待审</h2><div id="intake-differences" class="table-scroll"></div>
+<h2>后续适配事项</h2><div id="intake-topics" class="table-scroll"></div><details><summary>通信、活动指标、本体角色条件与完整检查记录</summary><pre id="intake-details"></pre></details><div class="actions"><a id="intake-download" class="download" download="physical-migration-intake.json">下载迁移检查JSON</a></div></section>
+<section id="scoping-results" hidden><h2>装备公共属性与组件属性</h2><p id="scoping-summary"></p><p class="hint">组件保留原条目的属性作用域与启用状态。原角色标记只供追溯，不作为新能力证明；物理可用状态待登记，尚不能用于执行选网。</p>
+<h2>唯一物理装备</h2><div id="scoping-equipment" class="table-scroll"></div><h2>组件属性与状态</h2><div id="scoping-components" class="table-scroll"></div>
+<details><summary>作用域策略、输入还原核对与后续待办</summary><pre id="scoping-details"></pre></details><div class="actions"><a id="scoping-download" class="download" download="physical-scoping-report.json">下载作用域草稿与核对JSON</a></div></section>
 </main></body></html>
