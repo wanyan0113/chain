@@ -5,14 +5,14 @@ const states={capability_evidence_only:'能力证据已匹配，业务筛选待�
 let download=null;
 function table(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
 function busy(value){$('load').disabled=value;$('run').disabled=value;$('input').disabled=value;$('stage').disabled=value;}
-function dirty(){for(const id of ['results','chain-results','optimization-results','intake-results','scoping-results','scoped-owl-results'])$(id).hidden=true;if(download){URL.revokeObjectURL(download);download=null;}for(const id of ['download','chain-download','optimization-download','intake-download','scoping-download','scoped-owl-download'])$(id).removeAttribute('href');}
+function dirty(){for(const id of ['results','chain-results','optimization-results','intake-results','scoping-results','scoped-owl-results','screening-results','migration-results'])$(id).hidden=true;if(download){URL.revokeObjectURL(download);download=null;}for(const id of ['download','chain-download','optimization-download','intake-download','scoping-download','scoped-owl-download','screening-download','migration-download'])$(id).removeAttribute('href');}
 async function load(){
- busy(true);dirty();const stage=$('stage').value,migration=['intake','scoping','scoped-owl'].includes(stage);
+ busy(true);dirty();const stage=$('stage').value,migration=['intake','scoping','scoped-owl','screening','migration'].includes(stage);
  $('input-heading').textContent=migration?'1. 原十五输入'+(stage==='scoping'?'与显式作用域策略':'快照'):'1. 输入唯一物理装备及任务';
- $('input-hint').textContent=stage==='scoped-owl'?'读取原属性及作用域策略，实际运行组件规则与原规则的OWL推理；不覆盖原案例，不运行新选网。':migration?'读取原场景及配置，检查或拆分属性作用域；不覆盖原案例，不运行新能力推理或选网。':'一个装备只输入一次。示例根据模拟属性推理能力，不预先填写角色。加载示例不启动推理。';
- try{const filename=({chains:'example-chains.json',optimization:'example-optimization.json',intake:'example-intake.json',scoping:'example-scoping.json','scoped-owl':'example-scoped-owl.json'})[stage]||'example.json';const response=await fetch('/physical-input/'+filename);if(!response.ok)throw Error('示例读取失败');$('input').value=JSON.stringify(await response.json(),null,2);$('status').className='';$('status').textContent=migration?'原输入已加载，尚未开始检查或推理。':'示例已加载，尚未开始推理。';}catch(e){$('status').className='error';$('status').textContent=e.message;}finally{busy(false);}
+ $('input-hint').textContent=stage==='migration'?'沿用显式正常模拟基准，实际运行新旧完整成链、物理资源检查、主用评分、联合选择和静态备用对照；原入口保留。':stage==='screening'?'示例在输入中显式登记全装备健康的模拟基准，保留组件禁用；按实际能力生成角色视图并比较业务筛选、指标与权限，尚未运行完整链及主备用选网。':stage==='scoped-owl'?'读取原属性及作用域策略，实际运行组件规则与原规则的OWL推理；不覆盖原案例，不运行新选网。':migration?'读取原场景及配置，检查或拆分属性作用域；不覆盖原案例，不运行新能力推理或选网。':'一个装备只输入一次。示例根据模拟属性推理能力，不预先填写角色。加载示例不启动推理。';
+ try{const filename=({chains:'example-chains.json',optimization:'example-optimization.json',intake:'example-intake.json',scoping:'example-scoping.json','scoped-owl':'example-scoped-owl.json',screening:'example-screening.json',migration:'example-migration.json'})[stage]||'example.json';const response=await fetch('/physical-input/'+filename);if(!response.ok)throw Error('示例读取失败');$('input').value=JSON.stringify(await response.json(),null,2);$('status').className='';$('status').textContent=migration?'原输入已加载，尚未开始检查或推理。':'示例已加载，尚未开始推理。';}catch(e){$('status').className='error';$('status').textContent=e.message;}finally{busy(false);}
 }
-function modeLabels(){const stage=$('stage').value,migration=['intake','scoping','scoped-owl'].includes(stage);$('load').textContent=migration?'加载原十五输入':'加载小案例';$('run').textContent=stage==='scoped-owl'?'运行组件OWL并核验':stage==='scoping'?'生成作用域草稿并核对':migration?'运行迁移前检查':'运行当前步骤并核验';}
+function modeLabels(){const stage=$('stage').value,migration=['intake','scoping','scoped-owl','screening','migration'].includes(stage);$('load').textContent=migration?'加载原十五输入':'加载小案例';$('run').textContent=stage==='migration'?'运行完整迁移对照':stage==='screening'?'运行筛选与关系对照':stage==='scoped-owl'?'运行组件OWL并核验':stage==='scoping'?'生成作用域草稿并核对':migration?'运行迁移前检查':'运行当前步骤并核验';}
 $('stage').onchange=()=>{modeLabels();return load();};
 function renderChains(data){
  const r=data.result,team=r.team_report,owners=r.identity_trace.role_to_physical,chains=Object.values(team?.candidates||{});
@@ -68,9 +68,32 @@ function renderScopedOWL(data){
  $('scoped-owl-details').textContent=JSON.stringify({比较范围:r.comparison_scope,比较:r.comparison,语义:r.semantics,后续待办:r.blockers,投影:r.owl_reasoning.data_projection,新推理:r.owl_reasoning,原推理:r.legacy_owl_reasoning,重放:data.verification},null,2);
  download=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));$('scoped-owl-download').href=download;$('scoped-owl-results').hidden=false;$('status').textContent='组件能力推理与对照完成；新筛选和主备用选网尚未接入。';
 }
+function renderScreening(data){
+ const r=data.result,p=r.projection,s=r.summary,status={pass:'通过',fail:'不通过',unknown:'待补充'};
+ $('screening-summary').textContent=s.role_views+'个能力证据支持的角色视图，'+s.stages+'个环节；本次流程范围内新旧业务候选'+(r.comparison.business_domains_match?'一致':'有差异')+'。流程搜索'+(s.flow_search_complete?'已完成声明范围':'未覆盖全部声明范围')+'；'+p.transition_checks+'组相邻关系检查'+(p.transition_checks_complete?'已完成本次范围':'未覆盖全部组合')+'；推理及原筛选器重放'+(data.verification.status==='passed'?'通过':'未通过')+'。';
+ $('screening-domains').innerHTML=table(['任务','活动','原业务候选组件','新业务候选组件','新增／减少'],p.domain_comparison.map(c=>[c.task,c.activity,c.original_component_domain.join('、'),c.new_component_domain.join('、'),c.added.join('、')+' ／ '+c.removed.join('、')]));
+ $('screening-rows').innerHTML=table(['任务','活动','组件','物理装备','业务条件','物理状态','活动指标','单环节检查'],p.stages.flatMap(stage=>stage.rows.map(row=>[stage.task,stage.activity,row.component_id,row.physical_id,status[row.business_status],row.physical_state.available===null?'未登记':row.physical_state.available?'可用':'不可用',row.metric_issue||(!row.metrics?'未进入指标检查':'时长 '+row.metrics.member.duration_s+' 秒；精度 '+row.metrics.member.accuracy+'；费用 '+row.metrics.member.cost.value),status[row.readiness_status]])));
+ $('screening-transitions').innerHTML=table(['任务','前组件','后组件','关系要求','结果','检查依据'],p.transitions.map(t=>[t.task,t.component_from,t.component_to,t.incoming_relation,status[t.status],t.evidence.map(e=>e.relation+'：'+e.reason).join('；')]));
+ $('screening-details').textContent=JSON.stringify({物理基准:p.physical_states,流程搜索:p.planning,原直接时延依据:p.direct_latency_basis,指标映射:p.adapted_member_metrics,权限来源:p.link_trace,未分配权限:p.unassigned_links,原约束:p.preserved_constraints,比较:r.comparison,边界:r.limitations,重放:data.verification},null,2);
+ download=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));$('screening-download').href=download;$('screening-results').hidden=false;$('status').textContent='业务筛选、指标与相邻关系对照完成；尚未成链、评分或选主备用。';
+}
+function renderMigration(data){
+ const r=data.result,c=r.chain_comparison,s=r.score_comparison,n=v=>typeof v==='number'?v.toFixed(10):'—',path=row=>row.stages.map(stage=>stage.activity+'：'+stage.components.join('＋')).join(' → '),proof=r.verification.optimization?.new;
+ const optimality={candidate_set_optimum:'求解器报告候选集内最优',candidate_set_infeasible:'候选集内不可行',not_proven:'求解器最优性未证明',not_run:'未评分'};
+ $('migration-summary').textContent=r.status==='blocked'?'输入条件尚未补齐，未生成完整链或分数。':'完整成链与资源对照已完成；'+(optimality[r.optimality]||r.optimality)+'；独立参考'+(proof?.optimality_verified?'已核对最优性':proof?'尚未完整核对最优性':'未运行评分核验')+'。'+(r.network?'当前分数 '+n(r.network.score)+'，完成跨度 '+r.network.makespan_s+' 秒，费用 '+r.network.cost_per_execution+' '+r.network.cost_unit:'');
+ const tasks=Object.keys(c?.new_counts||{}).sort(),rows=tasks.map(task=>[task+'完整链数',c.old_counts[task]??0,c.new_counts[task]??0]);
+ if(c)rows.push(['资源可行组合数',c.old_feasible_networks,c.new_feasible_networks],['新增／减少链数','—',c.added.length+' ／ '+c.removed.length],['时间／资源记录不一致数','—',c.arithmetic_mismatches.length]);
+ if(s)rows.push(['最优网分数',n(s.old_network_score),n(s.new_network_score)],['逐链最大分数差','—',n(s.max_chain_score_difference)],['静态备用物理选项一致','—',s.same_static_standby_physical_options?'是':'否']);
+ $('migration-comparison').innerHTML=table(['比较项','原流程','组件输入流程'],rows);
+ $('migration-selected').innerHTML=table(['任务','选中组件链','物理装备','链分数'],r.chains.filter(row=>row.selected).map(row=>[row.task,path(row),row.stages.map(stage=>stage.physical.join('＋')).join(' → '),n(row.score)]));
+ $('migration-standby').innerHTML=table(['任务','环节','主用装备','静态备用装备'],(s?.new_primary_standby||[]).map(row=>[row.task,row.stage+1,row.primary,row.standby.join('、')||'无已列出的可行静态备用']));
+ $('migration-chains').innerHTML=table(['任务','组件链','时间','串行质量指标','费用','链分数','选中'],r.chains.map(row=>[row.task,path(row),row.metrics?.time??row.end_s-row.start_s,row.metrics?.accuracy??'—',row.metrics?.cost??'—',n(row.score),row.selected?'是':'']));
+ $('migration-details').textContent=JSON.stringify({报告摘要:r.report_sha256,链与资源对照:c,评分与备用对照:s,独立核验:r.verification,全局最优性:r.global_optimality,输入阻塞:r.blockers,恢复FDNA:r.recovery_fdna,最终核验:data.verification},null,2);
+ $('migration-download').href=data.download_url;$('migration-results').hidden=false;$('status').textContent=r.status==='blocked'?'输入待补充，已保存阻塞依据。':'迁移对照与核验完成；完整输入和结果可下载。';
+}
 $('input').oninput=()=>{dirty();$('status').textContent='输入已修改，请重新运行当前步骤。';};$('load').onclick=load;
 $('run').onclick=async()=>{busy(true);dirty();$('status').className='';$('status').textContent=['intake','scoping'].includes($('stage').value)?'正在检查原输入、拆分作用域或核对还原记录…':'正在进行实际OWL推理及独立输入重放核验…';try{
- const endpoint=({chains:'chains',optimization:'optimize',intake:'intake',scoping:'scoping','scoped-owl':'scoped-owl'})[$('stage').value]||'preview';
+ const endpoint=({chains:'chains',optimization:'optimize',intake:'intake',scoping:'scoping','scoped-owl':'scoped-owl',screening:'screening',migration:'migration'})[$('stage').value]||'preview';
  const response=await fetch('/physical-input/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:$('input').value});
  const data=await response.json();if(!response.ok)throw Error(data.error||'推理失败');const r=data.result;
  if($('stage').value==='chains'){renderChains(data);return;}
@@ -78,6 +101,8 @@ $('run').onclick=async()=>{busy(true);dirty();$('status').className='';$('status
  if($('stage').value==='intake'){renderIntake(data);return;}
  if($('stage').value==='scoping'){renderScoping(data);return;}
  if($('stage').value==='scoped-owl'){renderScopedOWL(data);return;}
+ if($('stage').value==='screening'){renderScreening(data);return;}
+ if($('stage').value==='migration'){renderMigration(data);return;}
  $('summary').textContent=r.input_snapshot.equipment.length+'台物理装备，生成'+r.role_entries.length+'个角色候选，形成'+r.assignments.length+'项任务能力匹配。核验：'+(data.verification.status==='passed'?'通过':'未通过')+'。';
  $('candidates').innerHTML=table(['物理装备','候选角色','已推得能力URI','引用任务'],r.role_entries.map(e=>[e.physical_id,roles[e.role],e.proven_capabilities.join('；'),e.task_references.map(t=>t.task).join('、')]));
  $('coverage').innerHTML=table(['任务','物理装备','角色需求','状态','未证实能力／阻塞原因'],r.capability_coverage.map(e=>[e.task,e.physical_id,roles[e.role],states[e.status],e.unproven_capabilities.concat(e.blocking_reasons).join('；')]));

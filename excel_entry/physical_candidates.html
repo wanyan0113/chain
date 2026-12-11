@@ -5,7 +5,7 @@
 </style><script defer src="/physical-input/app.js"></script></head>
 <body><main><a href="/">返回能力依赖网分析</a><h1>唯一物理装备输入与角色候选预览</h1>
 <p>第四阶段分步验证：从物理装备能力证据，依次查看角色候选、业务筛选、可用链和联合选网。</p>
-<label for="stage">验证步骤</label><select id="stage"><option value="candidates">第一步 · 能力证据与角色候选</option><option value="chains">第二步 · 业务筛选与可用链</option><option value="optimization">第三步 · 链评分与联合选网</option><option value="intake">十五案例 · 迁移前检查</option><option value="scoping">十五案例 · 属性作用域草稿</option><option value="scoped-owl">十五案例 · 组件OWL能力核验</option></select>
+<label for="stage">验证步骤</label><select id="stage"><option value="candidates">第一步 · 能力证据与角色候选</option><option value="chains">第二步 · 业务筛选与可用链</option><option value="optimization">第三步 · 链评分与联合选网</option><option value="intake">十五案例 · 迁移前检查</option><option value="scoping">十五案例 · 属性作用域草稿</option><option value="scoped-owl">十五案例 · 组件OWL能力核验</option><option value="screening">十五案例 · 筛选与关系适配</option><option value="migration">十五案例 · 完整迁移对照</option></select>
 <section><h2 id="input-heading">1. 输入唯一物理装备及任务</h2><p class="hint" id="input-hint">一个装备只输入一次。示例根据模拟属性推理能力，不预先填写侦察、决策或打击角色。加载示例不启动推理。</p>
 <label for="input">输入JSON</label><textarea id="input" spellcheck="false"></textarea><div class="actions"><button id="load">加载小案例</button><button id="run" disabled>运行当前步骤并核验</button></div><p id="status" role="status" aria-live="polite">正在读取示例…</p></section>
 <section id="results" hidden><h2>2. 有证据的角色候选</h2><p id="summary"></p><p class="hint">这里完成的是能力证据匹配。业务适用性、通信、执行指标、成链和联合选网尚未接入，候选不能当成已确认可用成员。</p><div id="candidates" class="table-scroll"></div>
@@ -30,4 +30,10 @@
 <section id="scoped-owl-results" hidden><h2>组件OWL能力证据与原输入对照</h2><p id="scoped-owl-summary"></p><p class="hint">新规则按组件属性推理能力，不预设旧角色。能力具备、组件启用和物理可用状态分别记录；这里尚未进行新候选、评分或主备用选网。</p>
 <h2>组件能力</h2><div id="scoped-owl-components" class="table-scroll"></div><h2>装备能力与支撑组件</h2><div id="scoped-owl-equipment" class="table-scroll"></div><h2>任务所需能力</h2><div id="scoped-owl-tasks" class="table-scroll"></div>
 <details><summary>属性投影、两次推理结果、比较范围与重放记录</summary><pre id="scoped-owl-details"></pre></details><div class="actions"><a id="scoped-owl-download" class="download" download="physical-scoped-owl-report.json">下载能力证据与重放JSON</a></div></section>
+<section id="screening-results" hidden><h2>组件角色候选与业务筛选对照</h2><p id="screening-summary"></p><p class="hint">示例显式假设15台物理装备均健康，保留原组件禁用状态。单环节条件通过及相邻关系通过，不等于完整链或整网可行；此处未评分、未选主备用。</p>
+<h2>逐环节业务候选范围</h2><div id="screening-domains" class="table-scroll"></div><h2>筛选、物理状态与活动指标</h2><div id="screening-rows" class="table-scroll"></div>
+<h2>相邻环节的通信／控制检查</h2><div id="screening-transitions" class="table-scroll"></div><details><summary>物理基准、指标映射、权限来源、预算及重放记录</summary><pre id="screening-details"></pre></details><div class="actions"><a id="screening-download" class="download" download="physical-scoped-screening-report.json">下载筛选与关系检查JSON</a></div></section>
+<section id="migration-results" hidden><h2>十五案例完整成链与主备用选网对照</h2><p id="migration-summary"></p><p class="hint">沿用显式正常模拟基准。复用限制按来源组件判断，容量、库存和冷却按物理装备合并；静态备用不预留容量，也不表示已验证故障切换。</p>
+<h2>新旧候选与评分对照</h2><div id="migration-comparison" class="table-scroll"></div><h2>选中方案</h2><div id="migration-selected" class="table-scroll"></div><h2>静态备用装备</h2><div id="migration-standby" class="table-scroll"></div>
+<h2>全部完整候选链</h2><div id="migration-chains" class="table-scroll"></div><details><summary>完整性、独立参考、评分范围与输入阻塞依据</summary><pre id="migration-details"></pre></details><div class="actions"><a id="migration-download" class="download" download="physical-scoped-migration-report.json">下载完整输入、结果与核验报告</a></div></section>
 </main></body></html>

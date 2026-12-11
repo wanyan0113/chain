@@ -43,6 +43,17 @@ def message_inventory(doc,representative,via):
 
 def reuse_identities(doc,identifiers):
     physical=physical_resources(doc)
+    if doc.get('policies',{}).get('reuse_identity_scope')=='component':
+        from .engine import DesignError
+        if physical is None:raise DesignError('组件复用范围要求显式物理资源模式')
+        artifacts={a['id']:a for a in doc['artifacts']};owners={}
+        for a in artifacts.values():
+            component=a['attributes'].get('source_component_id')
+            if not isinstance(component,str) or not component.strip():raise DesignError('组件复用范围要求明确source_component_id')
+            pid=a['attributes']['physical_id']
+            if component in owners and owners[component]!=pid:raise DesignError('同一来源组件关联多个物理装备')
+            owners[component]=pid
+        return {artifacts[n]['attributes']['source_component_id'] for n in identifiers}
     return {physical[0][n] for n in identifiers} if physical is not None else set(identifiers)
 
 

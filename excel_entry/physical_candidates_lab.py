@@ -1,5 +1,7 @@
 """Local opt-in preview for stage-4 step-1; no optimizer side effects."""
 import json
+import re
+import uuid
 from pathlib import Path
 
 from design.knowledge import read_knowledge_json
@@ -29,6 +31,16 @@ def get(path):
     if path==PREFIX+'/example-scoped-owl.json':
         from task_flow.physical_scoped_owl import example
         return 200,json.dumps(example(),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
+    if path==PREFIX+'/example-screening.json':
+        from task_flow.physical_scoped_screening import example
+        return 200,json.dumps(example(),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
+    if path==PREFIX+'/example-migration.json':
+        from task_flow.physical_scoped_migration import example
+        return 200,json.dumps(example(),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
+    artifact=re.fullmatch(re.escape(PREFIX)+r'/migration-artifacts/([0-9a-f]{32})/(report|verification)\.json',path)
+    if artifact:
+        target=ROOT/'generated/physical-migration-web'/artifact[1]/(artifact[2]+'.json')
+        if target.is_file():return 200,target.read_bytes(),'application/json; charset=utf-8'
     return 404,b'Not found','text/plain'
 
 
@@ -38,21 +50,33 @@ def preview(body):
     return dict(result=result,verification=verify(result))
 
 
-def post(handler,*,chains=False,optimization=False,intake=False,scoping=False,scoped_owl=False):
+def post(handler,*,chains=False,optimization=False,intake=False,scoping=False,scoped_owl=False,screening=False,migration=False):
     origin=f'http://127.0.0.1:{handler.server.server_port}'
     if handler.headers.get('Host')!=origin.removeprefix('http://') or handler.headers.get('Origin',origin)!=origin:
         return handler.send(403,b'Forbidden','text/plain')
     try:
         size=int(handler.headers.get('Content-Length','0'))
-        if not 0<size<=(2*1024*1024 if chains or optimization or intake or scoping or scoped_owl else 256*1024):raise ValueError('输入大小超出本入口限制')
+        if not 0<size<=(2*1024*1024 if chains or optimization or intake or scoping or scoped_owl or screening or migration else 256*1024):raise ValueError('输入大小超出本入口限制')
         body=handler.rfile.read(size)
-        if intake or scoping or scoped_owl:
-            if scoped_owl:from task_flow.physical_scoped_owl import run,verify
+        if migration:
+            from task_flow.physical_scoped_migration import run,verify,public_view
+            from fdna.workflow_common import dumps,write_bundle
+            payload=read_knowledge_json(body.decode('utf8'))
+            source=payload['screening_request']['owl_request']['scope_request']['source']
+            if len(source['scene']['tasks'])>6 or len(source['scene']['artifacts'])>100 or source['config']['budgets']['network_nodes']>1000000 or source['config']['budgets']['flows_per_task']>10:raise ValueError('迁移对照预算超出网页范围，请使用命令行')
+            result=run(payload);audit=verify(result)
+            artifact_id=uuid.uuid4().hex
+            write_bundle(ROOT/'generated/physical-migration-web'/artifact_id,{'report.json':dumps(result),'verification.json':dumps(audit)})
+            value=dict(result=public_view(result),verification=audit,download_url=PREFIX+'/migration-artifacts/'+artifact_id+'/report.json')
+        elif intake or scoping or scoped_owl or screening:
+            if screening:from task_flow.physical_scoped_screening import run,verify
+            elif scoped_owl:from task_flow.physical_scoped_owl import run,verify
             elif scoping:from task_flow.physical_scoping import run,verify
             else:from task_flow.physical_intake_audit import run,verify
             payload=read_knowledge_json(body.decode('utf8'))
-            source=payload['scope_request']['source'] if scoped_owl else payload['source'] if scoping else payload
+            source=payload['owl_request']['scope_request']['source'] if screening else payload['scope_request']['source'] if scoped_owl else payload['source'] if scoping else payload
             if len(source['scene']['artifacts'])>100 or len(source['scene']['links'])>10000:raise ValueError('迁移静态检查超出网页范围，请使用命令行')
+            if screening and (len(source['scene']['tasks'])>6 or payload['max_transition_checks']>10000 or source['config']['budgets']['flows_per_task']>50):raise ValueError('筛选或关系检查预算超出网页范围，请使用命令行')
             result=run(payload);value=dict(result=result,verification=verify(result))
         elif chains or optimization:
             payload=read_knowledge_json(body.decode('utf8'))
