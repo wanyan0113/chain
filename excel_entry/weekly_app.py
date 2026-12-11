@@ -32,7 +32,7 @@ class WeeklyHandler(Handler):
 
     def do_POST(self):
         path=urlsplit(self.path).path
-        if path in ('/recovery-fdna/api/import','/recovery-fdna/api/evaluate'):
+        if path in ('/recovery-fdna/api/import','/recovery-fdna/api/evaluate','/recovery-fdna/api/compare'):
             from .recovered_fdna_lab import post
             return post(self,path)
         if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains','/physical-input/api/optimize','/physical-input/api/intake','/physical-input/api/scoping','/physical-input/api/scoped-owl','/physical-input/api/screening','/physical-input/api/migration','/physical-input/api/entry'):

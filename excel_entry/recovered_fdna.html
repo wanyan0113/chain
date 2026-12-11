@@ -13,6 +13,19 @@
 <div class="actions"><button id="evaluate">按本次审查计算</button><button id="synthetic">填入十五案例模拟核验参数</button></div><p id="synthetic-note" class="hint" hidden>已填入明确的模拟假设，用于检查程序计算；不是实际数据审查结论，也不是恢复收益。</p>
 <p class="hint">模拟按钮只适用于9环节、7个边界输入、2条恢复依赖的十五案例参考结构，参数填写后仍需点击计算。</p></section>
 <section id="results" hidden><h2>4. 本次评价</h2><p id="score"></p><div id="targets" class="scroll"></div><pre id="audit"></pre>
-<p>本页仅评价选中的恢复方案。尚未与同一故障时刻下“保持原分配”的效能作对照，因此不计算恢复收益；输出也不表示任务成功概率。</p>
+<p>以上是选中恢复方案的输出质量。若要与保持原分配比较，请继续完成下方对照审查；输出不表示任务成功概率。</p>
 <div class="actions"><a id="report-download" class="download" download="recovery_fdna_report.json">下载评价报告</a><a id="review-download" class="download" download="review.json">下载本次审查</a><a id="source-download" class="download" download="recovery.json">下载绑定的恢复报告</a></div></section>
+<section id="comparison-entry" hidden><h2>5. 与同一故障时刻的原分配对照</h2>
+<p>保持原执行者，不启用备用，检查故障后哪些任务仍可产生输出。两组采用相同保留工作政策，比较各自最终可产生的输出质量，不设共同截止时刻。</p>
+<button id="prepare-comparison">生成固定分配基线与待审对照</button></section>
+<section id="comparison-context" hidden><h2>6. 核对固定分配基线与计分规则</h2><div id="baseline-tasks" class="scroll"></div>
+<p>无法完成的任务没有末端输出，其FDNA状态显示为空；只有明确审查“零任务贡献”规则后，才在加权汇总中计零。共同输入、历史输出、目标权重和未改变的依赖参数须一致。</p>
+<label for="comparison-file">载入对照审查 JSON</label><input id="comparison-file" type="file" accept=".json,application/json">
+<label for="comparison-review">本次对照审查 JSON</label><textarea id="comparison-review" spellcheck="false"></textarea>
+<div class="actions"><button id="calculate-comparison">按审查计算对照</button><button id="synthetic-comparison" hidden>填入十五案例模拟对照规则</button></div>
+<p id="comparison-assumption" class="hint" hidden>已填入模拟假设，只用于程序核验，不表示实际数据审查结论。</p>
+<div class="actions"><a id="comparison-draft-download" class="download" download="comparison_review.json">下载当前对照审查快照</a></div></section>
+<section id="comparison-results" hidden><h2>7. 逐任务数值对照</h2><p id="comparison-score"></p><div id="comparison-rows" class="scroll"></div><pre id="comparison-audit"></pre>
+<p>差值表示本次审查规则下的最终加权输出质量差，不表示固定截止时刻效能提升、成功概率或实证恢复收益。</p>
+<div class="actions"><a id="comparison-download" class="download" download="timed_comparison.json">下载完整对照报告</a></div></section>
 </main></body></html>

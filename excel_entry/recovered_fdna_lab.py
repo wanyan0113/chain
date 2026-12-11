@@ -45,6 +45,7 @@ def get(path):
 
 
 def process(path,document):
+    comparison=path==PREFIX+'/api/compare'
     if path==PREFIX+'/api/import':
         recovery=document;review=None
         if not isinstance(recovery,dict):raise ValueError('恢复报告须为JSON对象')
@@ -55,7 +56,7 @@ def process(path,document):
         scene=normal.get('search_scene',{})
         if not 1<=len(scene.get('tasks',[]))<=6 or len(scene.get('artifacts',[]))>100:
             raise ValueError('恢复报告任务或装备规模超出网页范围')
-    elif path==PREFIX+'/api/evaluate':
+    elif path in (PREFIX+'/api/evaluate',PREFIX+'/api/compare'):
         if not isinstance(document,dict) or set(document)!={'source_id','review'}:
             raise ValueError('须提供来源编号与审查记录')
         token=document['source_id']
@@ -66,7 +67,13 @@ def process(path,document):
         if not source.is_file():raise ValueError('来源报告不存在，请重新导入')
         recovery=read_knowledge_json(gzip.decompress(source.read_bytes()).decode('utf8'));review=document['review']
     else:raise ValueError('未知操作')
-    result=run(recovery,review)
+    if comparison:
+        from fdna.timed_fdna_comparison import run as compare
+        snapshot=read_knowledge_json((folder/'report.json').read_text(encoding='utf8'))
+        if snapshot.get('format_version')!='recovered-plan-fdna-report-1.0' or snapshot['status']!='complete':
+            raise ValueError('请先完成恢复方案FDNA审查与计算，再生成对照')
+        result=compare(recovery,snapshot['review'],review,scenario=snapshot['ledger']['scenario'])
+    else:result=run(recovery,review)
     sources=STORE/'sources';sources.mkdir(parents=True,exist_ok=True)
     binding=result['recovery_sha256'];cached=sources/(binding+'.json.gz')
     if not cached.exists():
@@ -84,6 +91,13 @@ def process(path,document):
     except OSError:
         shutil.rmtree(folder)
         raise
+    if comparison:
+        return dict(status=result['status'],review=result['review'],pending=result['pending'],
+                    fixed_baseline=result['fixed_baseline'],fixed_ledger=result['fixed_ledger'],rows=result['rows'],
+                    fixed_weighted_output=result['fixed_weighted_output'],recovered_weighted_output=result['recovered_weighted_output'],
+                    recovery_gain=result['recovery_gain'],verification=result['independent_verification'],
+                    source_id=token,download_url=f'{PREFIX}/artifacts/{token}/report.json',
+                    review_url=f'{PREFIX}/artifacts/{token}/review.json')
     return public(result,token)
 
 

@@ -9,6 +9,25 @@ from excel_entry import recovered_fdna_lab as web
 
 
 class WebTest(unittest.TestCase):
+    def test_comparison_uses_completed_immutable_recovery_review(self):
+        source=dict(ranked_plans=[{}],input_snapshot=dict(normal_report=dict(search_scene=dict(tasks=[{}],artifacts=[]))))
+        result=dict(format_version='recovered-plan-fdna-report-1.0',status='complete',recovery_sha256='a'*64,
+                    ledger={'scenario':'same'},review={'binding':'locked'},pending=[],targets=[],weighted_effectiveness=.7,independent_verification={})
+        comparison=dict(format_version='timed-fdna-comparison-report-1.0',status='blocked_pending_review',recovery_sha256='a'*64,
+                        review={'comparison':'new'},pending=['review'],fixed_baseline={},fixed_ledger={},rows=None,
+                        fixed_weighted_output=None,recovered_weighted_output=None,recovery_gain=None,independent_verification=None)
+        with TemporaryDirectory() as folder,patch.object(web,'STORE',Path(folder)),patch.object(web,'run',return_value=result),patch('fdna.timed_fdna_comparison.run',return_value=comparison) as compare:
+            first=web.process('/recovery-fdna/api/import',source)
+            second=web.process('/recovery-fdna/api/compare',dict(source_id=first['source_id'],review=None))
+            compare.assert_called_once_with(source,{'binding':'locked'},None,scenario='same')
+            self.assertIsNone(second['recovery_gain'])
+            self.assertEqual(json.loads(web.get(second['download_url'])[1])['format_version'],'timed-fdna-comparison-report-1.0')
+            with self.assertRaises(ValueError):web.process('/recovery-fdna/api/compare',dict(source_id=second['source_id'],review=None))
+            snapshot=Path(folder)/first['source_id']/'report.json'
+            original=json.loads(snapshot.read_text(encoding='utf8'));original['status']='blocked_pending_review'
+            snapshot.write_text(json.dumps(original),encoding='utf8')
+            with self.assertRaises(ValueError):web.process('/recovery-fdna/api/compare',dict(source_id=first['source_id'],review=None))
+
     def test_source_paths_are_restricted(self):
         self.assertEqual(web.get('/recovery-fdna/artifacts/../../secret/recovery.json')[0],404)
         with self.assertRaises(ValueError):
