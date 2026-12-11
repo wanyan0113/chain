@@ -26,6 +26,9 @@ def get(path):
     if path==PREFIX+'/example-scoping.json':
         from task_flow.physical_scoping import example
         return 200,json.dumps(example(),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
+    if path==PREFIX+'/example-scoped-owl.json':
+        from task_flow.physical_scoped_owl import example
+        return 200,json.dumps(example(),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
     return 404,b'Not found','text/plain'
 
 
@@ -35,19 +38,20 @@ def preview(body):
     return dict(result=result,verification=verify(result))
 
 
-def post(handler,*,chains=False,optimization=False,intake=False,scoping=False):
+def post(handler,*,chains=False,optimization=False,intake=False,scoping=False,scoped_owl=False):
     origin=f'http://127.0.0.1:{handler.server.server_port}'
     if handler.headers.get('Host')!=origin.removeprefix('http://') or handler.headers.get('Origin',origin)!=origin:
         return handler.send(403,b'Forbidden','text/plain')
     try:
         size=int(handler.headers.get('Content-Length','0'))
-        if not 0<size<=(2*1024*1024 if chains or optimization or intake or scoping else 256*1024):raise ValueError('输入大小超出本入口限制')
+        if not 0<size<=(2*1024*1024 if chains or optimization or intake or scoping or scoped_owl else 256*1024):raise ValueError('输入大小超出本入口限制')
         body=handler.rfile.read(size)
-        if intake or scoping:
-            if scoping:from task_flow.physical_scoping import run,verify
+        if intake or scoping or scoped_owl:
+            if scoped_owl:from task_flow.physical_scoped_owl import run,verify
+            elif scoping:from task_flow.physical_scoping import run,verify
             else:from task_flow.physical_intake_audit import run,verify
             payload=read_knowledge_json(body.decode('utf8'))
-            source=payload['source'] if scoping else payload
+            source=payload['scope_request']['source'] if scoped_owl else payload['source'] if scoping else payload
             if len(source['scene']['artifacts'])>100 or len(source['scene']['links'])>10000:raise ValueError('迁移静态检查超出网页范围，请使用命令行')
             result=run(payload);value=dict(result=result,verification=verify(result))
         elif chains or optimization:

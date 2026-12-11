@@ -28,9 +28,9 @@ class WeeklyHandler(Handler):
         return self.send(404,b'Not found','text/plain')
 
     def do_POST(self):
-        if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains','/physical-input/api/optimize','/physical-input/api/intake','/physical-input/api/scoping'):
+        if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains','/physical-input/api/optimize','/physical-input/api/intake','/physical-input/api/scoping','/physical-input/api/scoped-owl'):
             from .physical_candidates_lab import post
-            return post(self,chains=urlsplit(self.path).path.endswith('/chains'),optimization=urlsplit(self.path).path.endswith('/optimize'),intake=urlsplit(self.path).path.endswith('/intake'),scoping=urlsplit(self.path).path.endswith('/scoping'))
+            return post(self,chains=urlsplit(self.path).path.endswith('/chains'),optimization=urlsplit(self.path).path.endswith('/optimize'),intake=urlsplit(self.path).path.endswith('/intake'),scoping=urlsplit(self.path).path.endswith('/scoping'),scoped_owl=urlsplit(self.path).path.endswith('/scoped-owl'))
         if urlsplit(self.path).path not in ('/experiment-lab/edge-analysis/api/run','/experiment-lab/edge-analysis/api/preview'):
             return self.send(404,b'Not found','text/plain')
         return super().do_POST()

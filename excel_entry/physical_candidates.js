@@ -5,14 +5,14 @@ const states={capability_evidence_only:'能力证据已匹配，业务筛选待�
 let download=null;
 function table(headers,rows){return '<table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';}
 function busy(value){$('load').disabled=value;$('run').disabled=value;$('input').disabled=value;$('stage').disabled=value;}
-function dirty(){for(const id of ['results','chain-results','optimization-results','intake-results','scoping-results'])$(id).hidden=true;if(download){URL.revokeObjectURL(download);download=null;}for(const id of ['download','chain-download','optimization-download','intake-download','scoping-download'])$(id).removeAttribute('href');}
+function dirty(){for(const id of ['results','chain-results','optimization-results','intake-results','scoping-results','scoped-owl-results'])$(id).hidden=true;if(download){URL.revokeObjectURL(download);download=null;}for(const id of ['download','chain-download','optimization-download','intake-download','scoping-download','scoped-owl-download'])$(id).removeAttribute('href');}
 async function load(){
- busy(true);dirty();const stage=$('stage').value,migration=['intake','scoping'].includes(stage);
+ busy(true);dirty();const stage=$('stage').value,migration=['intake','scoping','scoped-owl'].includes(stage);
  $('input-heading').textContent=migration?'1. 原十五输入'+(stage==='scoping'?'与显式作用域策略':'快照'):'1. 输入唯一物理装备及任务';
- $('input-hint').textContent=migration?'读取原场景及配置，检查或拆分属性作用域；不覆盖原案例，不运行新能力推理或选网。':'一个装备只输入一次。示例根据模拟属性推理能力，不预先填写角色。加载示例不启动推理。';
- try{const filename=({chains:'example-chains.json',optimization:'example-optimization.json',intake:'example-intake.json',scoping:'example-scoping.json'})[stage]||'example.json';const response=await fetch('/physical-input/'+filename);if(!response.ok)throw Error('示例读取失败');$('input').value=JSON.stringify(await response.json(),null,2);$('status').className='';$('status').textContent=migration?'原输入已加载，尚未开始检查或拆分。':'示例已加载，尚未开始推理。';}catch(e){$('status').className='error';$('status').textContent=e.message;}finally{busy(false);}
+ $('input-hint').textContent=stage==='scoped-owl'?'读取原属性及作用域策略，实际运行组件规则与原规则的OWL推理；不覆盖原案例，不运行新选网。':migration?'读取原场景及配置，检查或拆分属性作用域；不覆盖原案例，不运行新能力推理或选网。':'一个装备只输入一次。示例根据模拟属性推理能力，不预先填写角色。加载示例不启动推理。';
+ try{const filename=({chains:'example-chains.json',optimization:'example-optimization.json',intake:'example-intake.json',scoping:'example-scoping.json','scoped-owl':'example-scoped-owl.json'})[stage]||'example.json';const response=await fetch('/physical-input/'+filename);if(!response.ok)throw Error('示例读取失败');$('input').value=JSON.stringify(await response.json(),null,2);$('status').className='';$('status').textContent=migration?'原输入已加载，尚未开始检查或推理。':'示例已加载，尚未开始推理。';}catch(e){$('status').className='error';$('status').textContent=e.message;}finally{busy(false);}
 }
-function modeLabels(){const stage=$('stage').value,migration=['intake','scoping'].includes(stage);$('load').textContent=migration?'加载原十五输入':'加载小案例';$('run').textContent=stage==='scoping'?'生成作用域草稿并核对':migration?'运行迁移前检查':'运行当前步骤并核验';}
+function modeLabels(){const stage=$('stage').value,migration=['intake','scoping','scoped-owl'].includes(stage);$('load').textContent=migration?'加载原十五输入':'加载小案例';$('run').textContent=stage==='scoped-owl'?'运行组件OWL并核验':stage==='scoping'?'生成作用域草稿并核对':migration?'运行迁移前检查':'运行当前步骤并核验';}
 $('stage').onchange=()=>{modeLabels();return load();};
 function renderChains(data){
  const r=data.result,team=r.team_report,owners=r.identity_trace.role_to_physical,chains=Object.values(team?.candidates||{});
@@ -59,15 +59,25 @@ function renderScoping(data){
  $('scoping-details').textContent=JSON.stringify({作用域策略:d.scoping_policy,保留关系:s.links_preserved,保留活动指标:s.metrics_preserved,输入还原:r.comparison,后续待办:r.blockers,核对:data.verification},null,2);
  download=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));$('scoping-download').href=download;$('scoping-results').hidden=false;$('status').textContent='作用域草稿已生成并核对；新OWL推理和可执行迁移未完成。';
 }
+function renderScopedOWL(data){
+ const r=data.result,s=r.summary,names={AirObserve:'对空侦察',SurfaceObserve:'对面侦察',Dispatch:'决策协调',AirAct:'对空打击',SurfaceAct:'对面打击'},label=uri=>names[uri.split(':').at(-1)]||uri,caps=list=>list.map(label).join('、')||'未推得';
+ $('scoped-owl-summary').textContent='实际HermiT推理与重放'+(data.verification.status==='passed'?'通过':'未通过')+'；'+s.components+'个组件、'+s.component_capability_pairs+'项能力关系。比较范围内原有能力'+(r.comparison.same_component_capabilities?'一致':'有变化')+'，任务需求'+(r.comparison.same_task_requirements?'一致':'有变化')+'。';
+ $('scoped-owl-components').innerHTML=table(['组件','物理装备','新规则推得能力','原规则推得能力','新增／减少','使用状态'],r.components.map(c=>[c.component_id,c.physical_id,caps(c.proven_capabilities),caps(c.legacy_proven_capabilities),'新增：'+(c.added.length?caps(c.added):'无')+'；减少：'+(c.removed.length?caps(c.removed):'无'),!c.component_enabled?'组件禁用':'物理状态待登记']));
+ $('scoped-owl-equipment').innerHTML=table(['物理装备','通过组件关系链推得的能力','支撑组件'],r.equipment.map(e=>[e.physical_id,caps(e.proven_capabilities),Object.entries(e.supporting_components).map(([cap,ids])=>label(cap)+'：'+ids.join('、')).join('；')]));
+ $('scoped-owl-tasks').innerHTML=table(['任务','OWL推得所需能力'],Object.entries(r.task_requirements).map(([task,values])=>[task,caps(values)]));
+ $('scoped-owl-details').textContent=JSON.stringify({比较范围:r.comparison_scope,比较:r.comparison,语义:r.semantics,后续待办:r.blockers,投影:r.owl_reasoning.data_projection,新推理:r.owl_reasoning,原推理:r.legacy_owl_reasoning,重放:data.verification},null,2);
+ download=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));$('scoped-owl-download').href=download;$('scoped-owl-results').hidden=false;$('status').textContent='组件能力推理与对照完成；新筛选和主备用选网尚未接入。';
+}
 $('input').oninput=()=>{dirty();$('status').textContent='输入已修改，请重新运行当前步骤。';};$('load').onclick=load;
 $('run').onclick=async()=>{busy(true);dirty();$('status').className='';$('status').textContent=['intake','scoping'].includes($('stage').value)?'正在检查原输入、拆分作用域或核对还原记录…':'正在进行实际OWL推理及独立输入重放核验…';try{
- const endpoint=({chains:'chains',optimization:'optimize',intake:'intake',scoping:'scoping'})[$('stage').value]||'preview';
+ const endpoint=({chains:'chains',optimization:'optimize',intake:'intake',scoping:'scoping','scoped-owl':'scoped-owl'})[$('stage').value]||'preview';
  const response=await fetch('/physical-input/api/'+endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:$('input').value});
  const data=await response.json();if(!response.ok)throw Error(data.error||'推理失败');const r=data.result;
  if($('stage').value==='chains'){renderChains(data);return;}
  if($('stage').value==='optimization'){renderOptimization(data);return;}
  if($('stage').value==='intake'){renderIntake(data);return;}
  if($('stage').value==='scoping'){renderScoping(data);return;}
+ if($('stage').value==='scoped-owl'){renderScopedOWL(data);return;}
  $('summary').textContent=r.input_snapshot.equipment.length+'台物理装备，生成'+r.role_entries.length+'个角色候选，形成'+r.assignments.length+'项任务能力匹配。核验：'+(data.verification.status==='passed'?'通过':'未通过')+'。';
  $('candidates').innerHTML=table(['物理装备','候选角色','已推得能力URI','引用任务'],r.role_entries.map(e=>[e.physical_id,roles[e.role],e.proven_capabilities.join('；'),e.task_references.map(t=>t.task).join('、')]));
  $('coverage').innerHTML=table(['任务','物理装备','角色需求','状态','未证实能力／阻塞原因'],r.capability_coverage.map(e=>[e.task,e.physical_id,roles[e.role],states[e.status],e.unproven_capabilities.concat(e.blocking_reasons).join('；')]));

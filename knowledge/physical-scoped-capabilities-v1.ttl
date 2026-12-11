@@ -1,0 +1,49 @@
+@prefix p: <urn:physical-scope:owl-v1:> .
+@prefix d: <urn:declared-work:demo-v1:> .
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+p:Ontology a owl:Ontology ; owl:versionInfo "1.0 explicit synthetic scoped capability conditions" .
+p:CapabilityComponent a owl:Class ; rdfs:subClassOf kw:Artifact .
+p:hasComponent a owl:ObjectProperty ; rdfs:domain kw:Artifact ; rdfs:range p:CapabilityComponent .
+p:componentProvides a owl:ObjectProperty ; rdfs:domain p:CapabilityComponent ;
+    rdfs:range kw:ArcaneCapability ; rdfs:subPropertyOf kw:hasCapability .
+p:exposesCapability a owl:ObjectProperty ; rdfs:domain kw:Artifact ;
+    rdfs:range kw:ArcaneCapability ; rdfs:subPropertyOf kw:hasCapability ;
+    owl:propertyChainAxiom (p:hasComponent p:componentProvides) .
+
+# Explicit design assumptions, corresponding to the original five attribute
+# predicates but without an Insight/Coordination/Manifestation role prerequisite.
+# They entail possession, never availability, business feasibility or success.
+p:AirSensor a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    p:CapabilityComponent
+    [ a owl:Restriction ; owl:onProperty d:supports_air ; owl:hasValue true ]
+    [ a owl:Restriction ; owl:onProperty d:sensor_range ; owl:someValuesFrom
+        [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]
+    ) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty p:componentProvides ; owl:hasValue d:AirObserve ] .
+p:SurfaceSensor a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    p:CapabilityComponent
+    [ a owl:Restriction ; owl:onProperty d:supports_surface ; owl:hasValue true ]
+    [ a owl:Restriction ; owl:onProperty d:sensor_range ; owl:someValuesFrom
+        [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]
+    ) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty p:componentProvides ; owl:hasValue d:SurfaceObserve ] .
+p:AirEffector a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    p:CapabilityComponent
+    [ a owl:Restriction ; owl:onProperty d:supports_air ; owl:hasValue true ]
+    [ a owl:Restriction ; owl:onProperty d:max_range ; owl:someValuesFrom
+        [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]
+    ) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty p:componentProvides ; owl:hasValue d:AirAct ] .
+p:SurfaceEffector a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    p:CapabilityComponent
+    [ a owl:Restriction ; owl:onProperty d:supports_surface ; owl:hasValue true ]
+    [ a owl:Restriction ; owl:onProperty d:max_range ; owl:someValuesFrom
+        [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]
+    ) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty p:componentProvides ; owl:hasValue d:SurfaceAct ] .
+p:Controller a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    p:CapabilityComponent
+    [ a owl:Restriction ; owl:onProperty d:is_controller ; owl:hasValue true ]
+    [ a owl:Restriction ; owl:onProperty d:processing_limit ; owl:someValuesFrom
+        [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]
+    ) ] ; rdfs:subClassOf [ a owl:Restriction ; owl:onProperty p:componentProvides ; owl:hasValue d:Dispatch ] .
