@@ -21,16 +21,16 @@ class WeeklyHandler(Handler):
             return self.send(200,(ROOT/'excel_entry'/name).read_bytes(),mime)
         if path=='/analysis/config':
             content=(ROOT/'excel_entry/edge_analysis_lab.html').read_text(encoding='utf8')
-            content=re.sub(r'<nav>.*?</nav>','<nav><a href="/">← 能力依赖网分析</a><a href="/physical-input">唯一装备输入 · 分步预览</a></nav>',content,count=1,flags=re.S)
+            content=re.sub(r'<nav>.*?</nav>','<nav><a href="/">← 能力依赖网分析</a><a href="/physical-input">装备／成员输入</a></nav>',content,count=1,flags=re.S)
             return self.send(200,content.encode('utf8'),'text/html; charset=utf-8')
         if path.startswith(('/experiment-lab/edge-analysis','/experiment-lab/api/jobs/')):
             return super().do_GET()
         return self.send(404,b'Not found','text/plain')
 
     def do_POST(self):
-        if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains','/physical-input/api/optimize','/physical-input/api/intake','/physical-input/api/scoping','/physical-input/api/scoped-owl','/physical-input/api/screening','/physical-input/api/migration'):
+        if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains','/physical-input/api/optimize','/physical-input/api/intake','/physical-input/api/scoping','/physical-input/api/scoped-owl','/physical-input/api/screening','/physical-input/api/migration','/physical-input/api/entry'):
             from .physical_candidates_lab import post
-            return post(self,chains=urlsplit(self.path).path.endswith('/chains'),optimization=urlsplit(self.path).path.endswith('/optimize'),intake=urlsplit(self.path).path.endswith('/intake'),scoping=urlsplit(self.path).path.endswith('/scoping'),scoped_owl=urlsplit(self.path).path.endswith('/scoped-owl'),screening=urlsplit(self.path).path.endswith('/screening'),migration=urlsplit(self.path).path.endswith('/migration'))
+            return post(self,chains=urlsplit(self.path).path.endswith('/chains'),optimization=urlsplit(self.path).path.endswith('/optimize'),intake=urlsplit(self.path).path.endswith('/intake'),scoping=urlsplit(self.path).path.endswith('/scoping'),scoped_owl=urlsplit(self.path).path.endswith('/scoped-owl'),screening=urlsplit(self.path).path.endswith('/screening'),migration=urlsplit(self.path).path.endswith('/migration'),entry=urlsplit(self.path).path.endswith('/entry'))
         if urlsplit(self.path).path not in ('/experiment-lab/edge-analysis/api/run','/experiment-lab/edge-analysis/api/preview'):
             return self.send(404,b'Not found','text/plain')
         return super().do_POST()

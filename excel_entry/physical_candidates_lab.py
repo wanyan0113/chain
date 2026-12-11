@@ -13,7 +13,21 @@ PREFIX='/physical-input'
 
 def get(path):
     if path in (PREFIX,PREFIX+'/'):
+        return 200,(ROOT/'excel_entry/planning_input.html').read_bytes(),'text/html; charset=utf-8'
+    if path==PREFIX+'/entry.js':
+        return 200,(ROOT/'excel_entry/planning_input.js').read_bytes(),'text/javascript; charset=utf-8'
+    if path==PREFIX+'/lab':
         return 200,(ROOT/'excel_entry/physical_candidates.html').read_bytes(),'text/html; charset=utf-8'
+    entry_example=re.fullmatch(re.escape(PREFIX)+r'/entry-example/(equipment_only|equipment_members)/(preview|chains|optimization)\.json',path)
+    if entry_example:
+        from task_flow.planning_input import example
+        try:value=example(entry_example[1],entry_example[2])
+        except ValueError as exc:return 400,json.dumps(dict(error=str(exc)),ensure_ascii=False).encode('utf8'),'application/json; charset=utf-8'
+        return 200,json.dumps(value,ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
+    entry_artifact=re.fullmatch(re.escape(PREFIX)+r'/entry-artifacts/([0-9a-f]{32})/(report|verification|input|team_report|team_optimization)\.json',path)
+    if entry_artifact:
+        target=ROOT/'generated/planning-input-web'/entry_artifact[1]/(entry_artifact[2]+'.json')
+        if target.is_file():return 200,target.read_bytes(),'application/json; charset=utf-8'
     if path==PREFIX+'/app.js':
         return 200,(ROOT/'excel_entry/physical_candidates.js').read_bytes(),'text/javascript; charset=utf-8'
     if path==PREFIX+'/example.json':
@@ -50,15 +64,33 @@ def preview(body):
     return dict(result=result,verification=verify(result))
 
 
-def post(handler,*,chains=False,optimization=False,intake=False,scoping=False,scoped_owl=False,screening=False,migration=False):
+def post(handler,*,chains=False,optimization=False,intake=False,scoping=False,scoped_owl=False,screening=False,migration=False,entry=False):
     origin=f'http://127.0.0.1:{handler.server.server_port}'
     if handler.headers.get('Host')!=origin.removeprefix('http://') or handler.headers.get('Origin',origin)!=origin:
         return handler.send(403,b'Forbidden','text/plain')
     try:
         size=int(handler.headers.get('Content-Length','0'))
-        if not 0<size<=(2*1024*1024 if chains or optimization or intake or scoping or scoped_owl or screening or migration else 256*1024):raise ValueError('输入大小超出本入口限制')
+        if not 0<size<=(2*1024*1024 if chains or optimization or intake or scoping or scoped_owl or screening or migration or entry else 256*1024):raise ValueError('输入大小超出本入口限制')
         body=handler.rfile.read(size)
-        if migration:
+        if entry:
+            from task_flow.planning_input import run,verify,public_view,outputs,validate_request
+            from fdna.workflow_common import write_bundle
+            payload=read_knowledge_json(body.decode('utf8'));validate_request(payload)
+            raw=payload['data']
+            if payload['input_mode']=='equipment_members':
+                if len(raw['scene']['tasks'])>6 or len(raw['scene']['artifacts'])>100 or raw['config']['budgets']['network_nodes']>1000000:raise ValueError('人工输入超过网页范围，请使用命令行')
+            else:
+                base=raw['chain_input'] if payload['operation']=='optimization' else raw
+                physical=base if payload['operation']=='preview' else base['physical_input']
+                if len(physical['tasks'])>6 or len(physical['equipment'])>30:raise ValueError('自动输入超过网页范围，请使用命令行')
+                if payload['operation']!='preview' and (base['config']['budgets']['network_nodes']>10000 or base['config']['budgets']['chains_per_task']>500):raise ValueError('自动成链预算超过网页范围，请使用命令行')
+                if payload['operation']=='optimization' and (raw['max_network_nodes']>20000 or raw['max_reference_combinations']>10000):raise ValueError('自动选网预算超过网页范围，请使用命令行')
+            result=run(payload);audit=verify(result);files=outputs(result,audit);artifact_id=uuid.uuid4().hex
+            write_bundle(ROOT/'generated/planning-input-web'/artifact_id,files)
+            artifact_root=PREFIX+'/entry-artifacts/'+artifact_id+'/'
+            native='team_optimization.json' if 'team_optimization.json' in files else 'team_report.json' if 'team_report.json' in files else None
+            value=dict(result=public_view(result),verification=audit,download_url=artifact_root+'report.json',native_download_url=artifact_root+native if native else None)
+        elif migration:
             from task_flow.physical_scoped_migration import run,verify,public_view
             from fdna.workflow_common import dumps,write_bundle
             payload=read_knowledge_json(body.decode('utf8'))

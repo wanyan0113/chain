@@ -23,7 +23,7 @@ try {
  const c=await connect(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
  await c.send('Page.enable');await c.send('Runtime.enable');await c.send('Network.enable');
  await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
- await c.send('Page.navigate',{url:new URL('/physical-input',base).href});
+ await c.send('Page.navigate',{url:new URL('/physical-input/lab',base).href});
  await until(()=>evaluate(c,"document.querySelector('#run')?.disabled===false"),'example loaded');
  const posts=()=>c.events.filter(e=>e.method==='Network.requestWillBeSent'&&e.params.request.method==='POST').length;
  assert.equal(posts(),0,'Loading the example must not trigger reasoning');

@@ -22,7 +22,7 @@ try {
  await until(()=>endpoint,'browser startup');const remote=new URL(endpoint),targets=await fetch(`http://${remote.host}/json/list`).then(r=>r.json());
  const c=await connect(targets.find(t=>t.type==='page').webSocketDebuggerUrl);await c.send('Page.enable');await c.send('Runtime.enable');await c.send('Network.enable');
  await c.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false});
- await c.send('Page.navigate',{url:new URL('/physical-input',base).href});
+ await c.send('Page.navigate',{url:new URL('/physical-input/lab',base).href});
  await until(()=>evaluate(c,"document.querySelector('#run')?.disabled===false"),'initial mode');
  await evaluate(c,"document.querySelector('#stage').value='scoped-owl';document.querySelector('#stage').dispatchEvent(new Event('change'))");
  await until(()=>evaluate(c,"!document.querySelector('#run').disabled&&document.querySelector('#input').value.includes('physical-scoped-owl-request-1.0')"),'scoped owl request');
