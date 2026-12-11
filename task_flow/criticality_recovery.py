@@ -14,6 +14,27 @@ from .member_network import physical_id
 from .team_execution import milliseconds
 
 
+def fixed_at_event(normal, event, failed, weights):
+    """Existing retention boundary, shared by both physical recovery adapters."""
+    histories = _history(normal, event, failed)
+    fixed_blocked=set();finished=set()
+    for task,h in histories.items():
+        chain=normal['source_report']['candidates'][h['original_candidate_id']]
+        if h['completed_before_event']==len(chain['plan']['steps']):finished.add(task)
+        future=[a for a in _templates(normal,chain) if a['stage_index']>=h['retained_prefix']]
+        if any(set(a['resources']) & failed for a in future):fixed_blocked.add(task)
+    changed=True
+    while changed:
+        changed=False
+        for dependency in normal['search_scene'].get('dependencies',[]):
+            if dependency['before'] in fixed_blocked and dependency['after'] not in fixed_blocked|finished:
+                fixed_blocked.add(dependency['after']);changed=True
+    return dict(completed_before_event=sorted(finished),unable_to_complete_tasks=sorted(fixed_blocked),
+                completable_tasks=sorted(set(weights)-fixed_blocked),
+                weighted_completion_loss=math.fsum(weights[t] for t in fixed_blocked),
+                interpretation='frozen assignments with the same engine retention/handoff boundary; no replacement')
+
+
 def compare_recovery(normal, graph, analysis, scenario, *, progress=None):
     require(normal.get('organization_mode') == 'primary_standby',
             'timed recovery currently requires the existing primary_standby report; joint-planning graphs support fixed loss only')
@@ -41,22 +62,8 @@ def compare_recovery(normal, graph, analysis, scenario, *, progress=None):
                      failed_artifacts=[sorted(roles[member])[0]], source_refs=['member-recovery-comparison'])
         failed = _failed(normal['search_scene'], event)
         require(failed == {role for role, owner in expected.items() if owner == member}, 'whole-member expansion disagrees with source identity')
-        histories = _history(normal, event, failed)
-        fixed_blocked = set()
-        finished = set()
-        for task, h in histories.items():
-            chain = normal['source_report']['candidates'][h['original_candidate_id']]
-            if h['completed_before_event'] == len(chain['plan']['steps']):finished.add(task)
-            future = [a for a in _templates(normal, chain) if a['stage_index'] >= h['retained_prefix']]
-            if any(set(a['resources']) & failed for a in future):fixed_blocked.add(task)
-        # Fixed assignments cannot complete a still-pending dependent task if
-        # an unavailable predecessor can no longer produce the required output.
-        changed = True
-        while changed:
-            changed = False
-            for dependency in normal['search_scene'].get('dependencies', []):
-                if dependency['before'] in fixed_blocked and dependency['after'] not in fixed_blocked | finished:
-                    fixed_blocked.add(dependency['after']);changed = True
+        fixed = fixed_at_event(normal, event, failed, weights)
+        fixed_blocked = set(fixed['unable_to_complete_tasks'])
         report = run_failure_recovery(normal, event, deepcopy(policy))
         audit = verify_failure_recovery(report)
         require(audit['status'] == 'passed', 'recovery independent verification failed: ' + audit.get('reason', ''))
@@ -70,11 +77,7 @@ def compare_recovery(normal, graph, analysis, scenario, *, progress=None):
         best = report['ranked_plans'][0] if report['ranked_plans'] else None
         complete = report['status'] in ('recovery_selected', 'unaffected')
         row = dict(member=member, expanded_failed_roles=sorted(failed),
-            event=event, fixed_at_same_event=dict(completed_before_event=sorted(finished),
-                unable_to_complete_tasks=sorted(fixed_blocked),
-                completable_tasks=sorted(set(weights)-fixed_blocked),
-                weighted_completion_loss=math.fsum(weights[t] for t in fixed_blocked),
-                interpretation='frozen assignments with the same engine retention/handoff boundary; no replacement'),
+            event=event, fixed_at_same_event=fixed,
             recovery_status=report['status'], recovery_optimality=report['optimality'], search=report['search'],
             full_network_recovered=complete if report['status'] != 'undetermined' else None,
             partial_recovery_scope='engine searches complete networks; absence of a full plan does not prove every task unrecoverable',

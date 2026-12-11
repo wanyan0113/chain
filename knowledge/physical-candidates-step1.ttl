@@ -1,0 +1,33 @@
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix p: <urn:physical-candidates:step1:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+p:Ontology a owl:Ontology ; owl:versionInfo "1.0 simulated neutral-equipment capability fixture" .
+p:canObserve a owl:DatatypeProperty ; rdfs:domain kw:Artifact ; rdfs:range xsd:boolean .
+p:canDecide a owl:DatatypeProperty ; rdfs:domain kw:Artifact ; rdfs:range xsd:boolean .
+p:canAct a owl:DatatypeProperty ; rdfs:domain kw:Artifact ; rdfs:range xsd:boolean .
+
+# Capability classes test equipment attributes; no role type is assumed.
+p:ObservationEnabled a owl:Class ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:Artifact [ a owl:Restriction ; owl:onProperty p:canObserve ; owl:hasValue true ]) ] ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue kw:AirInsightCapability ] .
+p:DecisionEnabled a owl:Class ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:Artifact [ a owl:Restriction ; owl:onProperty p:canDecide ; owl:hasValue true ]) ] ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue kw:RapidResponseCoordinationCapability ] .
+p:ActionEnabled a owl:Class ;
+  owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+    kw:Artifact [ a owl:Restriction ; owl:onProperty p:canAct ; owl:hasValue true ]) ] ;
+  rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue kw:ShortRangeManifestationCapability ] .
+
+p:DemoTarget a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+  kw:Target [ a owl:Restriction ; owl:onProperty kw:targetType ; owl:hasValue "physical-demo"^^xsd:string ]) ] .
+p:DemoTask a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+  kw:ArcaneMission [ a owl:Restriction ; owl:onProperty kw:hasTarget ; owl:someValuesFrom p:DemoTarget ]) ] ;
+  rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue kw:AirInsightCapability ],
+    [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue kw:RapidResponseCoordinationCapability ],
+    [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue kw:ShortRangeManifestationCapability ] .

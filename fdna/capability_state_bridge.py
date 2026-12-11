@@ -12,6 +12,7 @@ from .structure import digest
 from .workflow_common import text, make_model
 
 VERSION='capability-state-review-1'
+PHYSICAL_VERSION='capability-state-review-2'
 AGGREGATION='unique_feeder_union_fdna'
 
 
@@ -32,7 +33,7 @@ def canonical_capability(task,role,value):
     return uri
 
 
-def projection(report,scenario,scope):
+def projection(report,scenario,scope, *, physical_identity=None):
     from .equipment_bridge import selected_chain_records, chain_slots
     text(scenario,'分析场景');chains=selected_chain_records(report)
     require(isinstance(scope,list) and scope and all(isinstance(c,str) for c in scope) and len(set(scope))==len(scope) and set(scope)<=set(chains),'分析范围须为最终已选链的非空子集')
@@ -71,36 +72,63 @@ def projection(report,scenario,scope):
                 for receiver in right:
                     pairs[feeder,receiver].append(dict(task=task,chain_id=cid,from_slot=a['key'],to_slot=b['key'],equipment_link_evidence=deepcopy(links)))
     for state in states.values():state['task_references'].sort(key=lambda r:(r['task'],r['chain_id'],r['slot_id']))
+    if physical_identity is not None:
+        from task_flow.physical_identity import validate
+        identity=validate(physical_identity)
+        require(identity==report.get('physical_identity'),'物理身份须由源报告贯通，不能另外替换')
+        merged={};renames={}
+        for old,state in states.items():
+            alias=state['subject']
+            require(alias in identity['role_to_physical'],'能力来源角色缺少物理映射：'+alias)
+            owner=identity['role_to_physical'][alias];new=node_id(scenario,owner,state['capability']);renames[old]=new
+            if new not in merged:
+                merged[new]=dict(state,id=new,subject=owner,physical_id=owner,source_aliases=[],roles=[],task_references=[])
+            target=merged[new]
+            target['source_aliases'].append(alias);target['roles'].append(state['role'])
+            target['task_references'].extend(state['task_references'])
+        for state in merged.values():
+            state['source_aliases']=sorted(set(state['source_aliases']));state['roles']=sorted(set(state['roles']))
+            state['role']=state['roles'][0]
+            state['label']='/'.join(state['source_aliases'])+' · '+re.split(r'[#:/]',state['capability'])[-1]
+            state['task_references']=sorted({digest(r):r for r in state['task_references']}.values(),key=lambda r:(r['task'],r['chain_id'],r['slot_id']))
+        normalized=defaultdict(list)
+        for (a,b),refs in pairs.items():normalized[renames[a],renames[b]].extend(refs)
+        return merged,normalized
     return states,pairs
 
 
-def draft(report,scenario,chain_ids=None):
+def draft(report,scenario,chain_ids=None, *, physical_identity=False):
     scope=sorted(report.get('network',{}).get('chains',[])) if chain_ids is None else sorted(chain_ids)
-    states,pairs=projection(report,scenario,scope)
+    identity=report.get('physical_identity') if physical_identity else None
+    require(not physical_identity or identity is not None,'源报告缺少物理身份登记')
+    states,pairs=projection(report,scenario,scope,physical_identity=identity)
     for state in states.values():
         state.update(review_status='pending',review_note='',metric=None)
     reviews=[dict(id='dependency_'+digest([a,b])[:20],feeder=a,receiver=b,status='pending',
                   rationale='待确认：执行顺序及通信只提出候选，需声明能力供需含义',references=refs)
              for (a,b),refs in sorted(pairs.items())]
-    return dict(format_version=VERSION,id='capabilities_'+digest(scenario)[:16],scenario=scenario,source_report_sha256=digest(report),
+    result=dict(format_version=PHYSICAL_VERSION if physical_identity else VERSION,id='capabilities_'+digest(scenario)[:16],scenario=scenario,source_report_sha256=digest(report),
                 chain_ids=scope,dependency_aggregation=AGGREGATION,states=sorted(states.values(),key=lambda n:n['id']),reviews=reviews,
                 review_gate=dict(status='pending',reviewed_by='',note='成员＋能力状态语义；待确认依赖及统一输入聚合。未知SE与参数不自动补造。'))
+    if physical_identity:result['physical_identity']=deepcopy(identity)
+    return result
 
 
 def compile_states(report,config):
-    require(isinstance(config,dict) and set(config)=={'format_version','id','scenario','source_report_sha256','chain_ids','dependency_aggregation','states','reviews','review_gate'},'能力状态映射字段缺失或未知')
-    require(config['format_version']==VERSION,'未知能力状态映射格式')
+    physical=config.get('format_version')==PHYSICAL_VERSION
+    require(isinstance(config,dict) and set(config)=={'format_version','id','scenario','source_report_sha256','chain_ids','dependency_aggregation','states','reviews','review_gate'}|({'physical_identity'} if physical else set()),'能力状态映射字段缺失或未知')
+    require(config['format_version'] in (VERSION,PHYSICAL_VERSION),'未知能力状态映射格式')
     require(config['source_report_sha256']==digest(report),'源报告已变化，须重新生成或审查能力状态映射')
     text(config['id'],'图id');require(config['dependency_aggregation']==AGGREGATION,'共享能力只支持按唯一供给能力并集递推，不能按任务次数重复加权')
     gate=config['review_gate'];require(isinstance(gate,dict) and gate.get('status')=='approved_assumption','能力状态及依赖映射尚未确认')
     text(gate.get('reviewed_by'),'登记人');text(gate.get('note'),'状态与聚合语义依据')
-    expected,proposals=projection(report,config['scenario'],config['chain_ids'])
+    expected,proposals=projection(report,config['scenario'],config['chain_ids'],physical_identity=config.get('physical_identity') if physical else None)
     require(isinstance(config['states'],list) and len(config['states'])==len(expected),'能力状态覆盖缺失或重复')
     states={}
     for state in config['states']:
-        require(isinstance(state,dict) and set(state)=={'id','scenario','subject','capability','role','label','task_references','review_status','review_note','metric'},'能力状态字段缺失或未知')
+        require(isinstance(state,dict) and set(state)=={'id','scenario','subject','capability','role','label','task_references','review_status','review_note','metric'}|({'physical_id','source_aliases','roles'} if physical else set()),'能力状态字段缺失或未知')
         n=state['id'];require(n in expected and n not in states,'能力状态ID未知或重复，不能按任务复制共享状态')
-        for key in ('scenario','subject','capability','role','task_references'):require(state[key]==expected[n][key],'成员、能力身份或任务引用与已选计划不一致')
+        for key in ('scenario','subject','capability','role','task_references')+(('physical_id','source_aliases','roles') if physical else ()):require(state[key]==expected[n][key],'成员、能力身份或任务引用与已选计划不一致')
         require(state['review_status']=='approved_assumption','能力状态尚未确认');text(state['review_note'],'状态审查说明');text(state['label'],'状态标签')
         metric=state['metric']
         if metric is not None:
@@ -138,6 +166,13 @@ def compile_states(report,config):
               review_gate=deepcopy(gate),policies=dict(node_identity='scenario_member_capability',task_membership_is_metadata=True,
                   dependency_aggregation=AGGREGATION,duplicate_task_edges_do_not_increase_weight=True,
                   whole_member_failure=False,topology_from_reviewed_assumptions=True,real_dependencies_verified=False))
+    if physical:
+        side['format_version']='physical-capability-sidecar-1.0'
+        side['physical_identity']=deepcopy(config['physical_identity'])
+        if report.get('provenance',{}).get('source_kind')=='verified_team_optimization_single_member_stages':
+            side['upstream_normal_report_sha256']=report['provenance']['source_sha256']
+        side['policies'].update(node_identity='scenario_physical_capability',whole_member_failure=True)
+        side['legacy_node_mapping']={node_id(config['scenario'],alias,s['capability']):n for n,s in states.items() for alias in s['source_aliases']}
     return network,side
 
 
@@ -162,9 +197,22 @@ def validate_sidecar(model,side):
     scenario=text(side.get('scenario'),'能力映射场景');instances=side.get('capability_instances',{})
     require(set(instances)=={n['id'] for n in model['nodes']},'能力状态映射与模型不一致')
     refs=defaultdict(list);model_nodes={n['id']:n for n in model['nodes']}
+    physical=side.get('policies',{}).get('node_identity')=='scenario_physical_capability'
+    if physical:
+        from task_flow.physical_identity import validate
+        identity=validate(side.get('physical_identity'))
+        require(side.get('format_version')=='physical-capability-sidecar-1.0','未知物理能力侧车版本')
+        require(side.get('legacy_node_mapping')=={node_id(scenario,a,s['capability']):n for n,s in instances.items() for a in s.get('source_aliases',[])},'旧新能力身份映射不一致')
     for n,state in instances.items():
         require(state.get('scenario')==scenario and n==state.get('id')==node_id(scenario,state.get('subject'),state.get('capability')),'能力状态身份不符合场景＋成员＋能力规则')
         text(state.get('subject'),'成员');text(state.get('capability'),'能力URI')
+        if physical:
+            require(state.get('physical_id')==state['subject'] and state['subject'] in identity['equipment'],'能力物理身份不一致')
+            aliases=state.get('source_aliases')
+            require(isinstance(aliases,list) and aliases and len(set(aliases))==len(aliases),'能力来源别名缺失或重复')
+            require(all(identity['role_to_physical'].get(a)==state['subject'] for a in aliases),'能力别名与物理身份冲突')
+            require(state.get('role') in state.get('roles',[]),'能力角色来源不一致')
+            require(model_nodes[n].get('subject')=='member_'+digest(state['subject'])[:24],'模型主体未贯通物理身份')
         canonical_capability({},state.get('role'),state['capability'])
         require(state.get('kind')=='member_capability_state','能力映射节点类型不一致')
         require('role' not in model_nodes[n] or model_nodes[n]['role']==state['role'],'模型节点类型与能力映射不一致')

@@ -1,0 +1,8 @@
+{
+  "mappings": [
+    {"id":"demo-target","kind":"target","field":"target_type","property":"http://example.org/arcaneweb#targetType","datatype":"string","required":true,"source_refs":["physical-step1-synthetic"]},
+    {"id":"observe-flag","kind":"artifact","field":"can_observe","property":"urn:physical-candidates:step1:canObserve","datatype":"boolean","required":false,"source_refs":["physical-step1-synthetic"]},
+    {"id":"decide-flag","kind":"artifact","field":"can_decide","property":"urn:physical-candidates:step1:canDecide","datatype":"boolean","required":false,"source_refs":["physical-step1-synthetic"]},
+    {"id":"act-flag","kind":"artifact","field":"can_act","property":"urn:physical-candidates:step1:canAct","datatype":"boolean","required":false,"source_refs":["physical-step1-synthetic"]}
+  ]
+}

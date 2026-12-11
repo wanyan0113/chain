@@ -548,6 +548,9 @@ def analyze(jobs, config, provenance=None):
         own['structure_comparison']=compare(own['structure'],own,config)
         from .route_criticality import analyze as analyze_routes
         own['route_criticality']=analyze_routes(job['model'],config,own['structure'],nodes_analysis,job.get('mapping'))
+        if job.get('mapping',{}).get('sidecar',{}).get('policies',{}).get('node_identity')=='scenario_physical_capability':
+            from .equipment_analysis import analyze as analyze_equipment
+            own['equipment_analysis']=analyze_equipment(session,own['route_criticality'])
     result = dict(format_version='fdna-edge-analysis-1.0', status='complete', config_snapshot=deepcopy(config),
                   provenance=deepcopy(provenance or {}), jobs=reports, computation=counter,
                   policies=dict(refitted=False, clipping=False, edge_deletion=False, exclusive_path_attribution=False,
@@ -558,6 +561,8 @@ def analyze(jobs, config, provenance=None):
     if any(j['edges']['status']!='rankable' for j in reports):
         result['status']='not_rankable'
     if any(j['nodes_analysis']['status']!='rankable' for j in reports):
+        result['status']='not_rankable'
+    if any(j.get('equipment_analysis',{}).get('status','rankable')!='rankable' for j in reports):
         result['status']='not_rankable'
     if any(not j['paths']['search_complete'] for j in reports):
         result['path_status']='truncated'

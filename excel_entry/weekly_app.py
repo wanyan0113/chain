@@ -10,6 +10,9 @@ from .app import Handler, ROOT
 class WeeklyHandler(Handler):
     def do_GET(self):
         path=urlsplit(self.path).path
+        if path=='/physical-input' or path.startswith('/physical-input/'):
+            from .physical_candidates_lab import get
+            return self.send(*get(path))
         files={'/':('weekly_analysis.html','text/html; charset=utf-8'),
                '/app.js':('weekly_analysis.js','text/javascript; charset=utf-8'),
                '/style.css':('weekly_analysis.css','text/css; charset=utf-8')}
@@ -18,13 +21,16 @@ class WeeklyHandler(Handler):
             return self.send(200,(ROOT/'excel_entry'/name).read_bytes(),mime)
         if path=='/analysis/config':
             content=(ROOT/'excel_entry/edge_analysis_lab.html').read_text(encoding='utf8')
-            content=re.sub(r'<nav>.*?</nav>','<nav><a href="/">← 能力依赖网分析</a></nav>',content,count=1,flags=re.S)
+            content=re.sub(r'<nav>.*?</nav>','<nav><a href="/">← 能力依赖网分析</a><a href="/physical-input">唯一装备输入 · 分步预览</a></nav>',content,count=1,flags=re.S)
             return self.send(200,content.encode('utf8'),'text/html; charset=utf-8')
         if path.startswith(('/experiment-lab/edge-analysis','/experiment-lab/api/jobs/')):
             return super().do_GET()
         return self.send(404,b'Not found','text/plain')
 
     def do_POST(self):
+        if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains'):
+            from .physical_candidates_lab import post
+            return post(self,chains=urlsplit(self.path).path.endswith('/chains'))
         if urlsplit(self.path).path not in ('/experiment-lab/edge-analysis/api/run','/experiment-lab/edge-analysis/api/preview'):
             return self.send(404,b'Not found','text/plain')
         return super().do_POST()

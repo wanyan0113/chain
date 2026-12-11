@@ -165,11 +165,12 @@ def generate_chains(task, flow_id, template, domains, doc, config, context, budg
         for plan in domains[len(steps)]:
             if 'chains_per_task' in budget.hit or not budget.take('chain_nodes'):
                 return
-            members = set(plan['members'])
-            if steps and members.intersection(steps[-1]['members']) and not config.get('execution', {}).get('allow_adjacent_reuse', False):
+            from design.plans import reuse_identities
+            members = reuse_identities(doc,plan['members'])
+            if steps and members.intersection(reuse_identities(doc,steps[-1]['members'])) and not config.get('execution', {}).get('allow_adjacent_reuse', False):
                 rejections['ADJACENT_REUSE'] += 1
                 continue
-            if not template['allow_nonadjacent_reuse'] and any(members.intersection(s['members']) for s in steps):
+            if not template['allow_nonadjacent_reuse'] and any(members.intersection(reuse_identities(doc,s['members'])) for s in steps):
                 rejections['NONADJACENT_REUSE'] += 1
                 continue
             crossing = checked_edges(edge_requests(steps[-1], plan, template['steps'][len(steps)]['incoming_relation']),
@@ -330,6 +331,9 @@ def run_teams(jobs, scene, mapping, config):
             result['feasible_networks'].append([c['candidate_id'] for c in chosen])
     result['network_search_complete'] = network_complete
     result['budget'] = dict(used=dict(budget.used), hit=sorted(budget.hit))
+    if scene.get('policies',{}).get('physical_resource_mode')=='shared_equipment_v1':
+        result['physical_resource_rejections']=getattr(budget,'physical_rejections',[])
+        result['physical_resource_rejection_count']=getattr(budget,'physical_rejection_count',0)
     if result['feasible_networks']:
         result['status'] = 'feasible_networks'
     elif not all_timed and all(groups):

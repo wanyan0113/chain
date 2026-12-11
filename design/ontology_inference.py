@@ -66,7 +66,20 @@ def prepare_artifacts(document, *, owl_result=None):
     digest = hashlib.sha256(str(to_isomorphic(graph).graph_digest()).encode('ascii')).hexdigest()
     from .ontology_relations import prepare_relations
     from .owl_scene import artifact_relations
-    relations = prepare_relations(prepared, graph, evidence, owl_relations=artifact_relations(owl_result))
+    owl_relations=artifact_relations(owl_result);unassigned=[]
+    if prepared.get('policies',{}).get('role_capability_projection')=='physical_evidence_v1':
+        from .vocabulary import KW
+        members={a['id']:a for a in prepared['artifacts']};retained=[]
+        for relation in owl_relations:
+            if relation['predicate']==str(KW.hasCapability):
+                own=members[relation['subject']['id']]['attributes'].get('physical_proven_capabilities')
+                if not isinstance(own,list):raise DesignError('角色分配视图缺少已核验物理能力列表')
+                if relation['object']['id'] not in own:
+                    unassigned.append(relation);continue
+            retained.append(relation)
+        owl_relations=retained
+    relations = prepare_relations(prepared, graph, evidence, owl_relations=owl_relations)
+    if unassigned:relations['unassigned_owl_capability_facts']=unassigned
     return prepared, {'engine': 'named-class-and-property-rules', 'status': 'complete',
                       'ontology_sha256': digest,
                       'scope': '本地主本体命名类继承及子属性、逆关系、对称关系推导；不等同完整OWL一致性检查，不推造能力或数值事实',

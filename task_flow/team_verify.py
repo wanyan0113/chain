@@ -224,9 +224,11 @@ def _verify(report, expected_input_hash):
                     _plan(plan, step, caps, task, doc, inference, owl, config, mapping['communication_model'])
                     require(plan in analysis['stages'][i]['plans'], 'chain plan not bound to stage evidence')
                     members = set(plan['members'])
+                    from design.plans import reuse_identities
+                    resource_members=reuse_identities(doc,members)
                     require(config.get('execution', {}).get('allow_adjacent_reuse', False) or
-                            not members.intersection(previous_members), 'adjacent member reuse')
-                    require(template['allow_nonadjacent_reuse'] or not members.intersection(used_members), 'nonadjacent member reuse')
+                            not resource_members.intersection(reuse_identities(doc,previous_members)), 'adjacent member reuse')
+                    require(template['allow_nonadjacent_reuse'] or not resource_members.intersection(reuse_identities(doc,used_members)), 'nonadjacent member reuse')
                     if i:
                         requests = {(steps[i-1]['hub'], plan['hub'], 'communication')}
                         if step['incoming_relation'] == 'control':

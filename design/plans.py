@@ -6,6 +6,46 @@ provide explicit reservations per execution, including repeated resource uses.
 from collections import Counter
 
 
+PHYSICAL_RESOURCE_MODE='shared_equipment_v1'
+
+
+def physical_resources(doc):
+    """Opt-in only. Role aliases never create capacity or inventory."""
+    if doc.get('policies',{}).get('physical_resource_mode')!=PHYSICAL_RESOURCE_MODE:return None
+    from .engine import DesignError
+    owners={};members={}
+    for a in doc['artifacts']:
+        p=a['attributes'].get('physical_id')
+        if not isinstance(p,str) or not p.strip():raise DesignError('物理资源模式要求每个角色条目声明physical_id')
+        signature=tuple(a[k] for k in ('capacity','consumable','inventory','cooldown_s'))
+        if p in members and members[p]['signature']!=signature:raise DesignError('同装备角色条目的容量、库存或冷却声明冲突：'+p)
+        members.setdefault(p,dict(signature=signature,artifact=a))
+        owners[a['id']]=p
+    return owners,members
+
+
+def communication_resources(doc,identifiers):
+    """One reservation per physical participant in ONE message action."""
+    groups=physical_resources(doc)
+    if groups is None:return list(identifiers)
+    owners,_=groups;seen=set();result=[]
+    for alias in identifiers:
+        if owners[alias] not in seen:result.append(alias);seen.add(owners[alias])
+    return result
+
+
+def message_inventory(doc,representative,via):
+    physical=physical_resources(doc);artifacts={a['id']:a for a in doc['artifacts']}
+    if physical is None:return int(representative in via and artifacts[representative]['consumable'])
+    owners,_=physical
+    return int(any(owners[n]==owners[representative] and artifacts[n]['consumable'] for n in via))
+
+
+def reuse_identities(doc,identifiers):
+    physical=physical_resources(doc)
+    return {physical[0][n] for n in identifiers} if physical is not None else set(identifiers)
+
+
 def attach_plan(chain, artifacts):
     ids = list(chain['artifacts'].values())
     chain['plan'] = {
@@ -66,4 +106,14 @@ def resource_conflicts(chains, doc):
         events = [event for identifier in group['artifacts'] for event in reservations[identifier]]
         if exceeds(events, group['capacity']):
             conflicts.append({'code': 'GROUP_CAPACITY', 'resource': group['id']})
+    physical=physical_resources(doc)
+    if physical is not None:
+        owners,members=physical
+        for p,record in members.items():
+            aliases=[a for a,owner in owners.items() if owner==p]
+            equipment=record['artifact']
+            if exceeds([event for a in aliases for event in reservations[a]],equipment['capacity']):
+                conflicts.append(dict(code='PHYSICAL_CAPACITY',resource=p))
+            if equipment['consumable'] and sum(uses[a] for a in aliases)>equipment['inventory']:
+                conflicts.append(dict(code='PHYSICAL_INVENTORY',resource=p))
     return conflicts

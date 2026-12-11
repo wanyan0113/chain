@@ -117,7 +117,7 @@ def cross_chain_evidence(report, config, rule, left, right, chains, source_docum
 def bridge(report, config, *, source_document=None):
     if not isinstance(config,dict):raise ModelError('能力映射须为JSON对象')
     version=config.get('format_version')
-    if version=='capability-state-review-1':
+    if version in ('capability-state-review-1','capability-state-review-2'):
         from .capability_state_bridge import compile_states
         return compile_states(report,config)
     if version is not None and version!='bridge-review-1':raise ModelError('未知桥接审查格式')

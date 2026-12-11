@@ -13,6 +13,14 @@
     "source_refs"
   ],
   "properties": {
+    "declared_routes_only": {"type":"boolean"},
+    "local_handoffs": {
+      "type": "array",
+      "items": {"type":"object","additionalProperties":false,"required":["artifact","latency_s","source_refs"],"properties":{
+        "artifact":{"type":"string","minLength":1},"latency_s":{"type":"number","minimum":0},
+        "source_refs":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}
+      }}
+    },
     "format_version": {
       "const": "team-execution-1.0"
     },

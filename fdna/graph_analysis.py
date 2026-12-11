@@ -84,7 +84,7 @@ def from_model(model, mapping=None):
     require(model.get('weighted',False) is False and model.get('directed',True) is True, '仅支持有向无权模型投影')
     require(mapping is None or isinstance(mapping,dict), '映射须为对象')
     side=(mapping or {}).get('sidecar',mapping or {})
-    if side.get('policies',{}).get('node_identity')=='scenario_member_capability':
+    if side.get('policies',{}).get('node_identity') in ('scenario_member_capability','scenario_physical_capability'):
         from .capability_state_bridge import validate_sidecar
         validate_sidecar(model,side)
     instances=(mapping or {}).get('sidecar',mapping or {}).get('capability_instances',{})

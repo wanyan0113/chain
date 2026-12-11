@@ -10,7 +10,7 @@ from .model import ModelError
 from .structure import digest
 
 
-def selected_team_report(report, *, capability_evidence=False):
+def selected_team_report(report, *, capability_evidence=False, physical_identity=False):
     from task_flow.team_optimization_verify import verify_team_optimization
     audit = verify_team_optimization(report)
     if audit.get('status') != 'passed':
@@ -69,4 +69,7 @@ def selected_team_report(report, *, capability_evidence=False):
         for task in result['tasks']:
             task['selection']=[row for chain in task['chains'] for row in chain.pop('capability_selection')]
         result['provenance']['capability_evidence']='selected_stage_requirements_and_passed_ontology_contributions'
+    if physical_identity:
+        from task_flow.physical_identity import registry
+        result['physical_identity'] = registry(report['search_scene'])
     return result

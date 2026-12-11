@@ -38,8 +38,12 @@ def json_upload(value):
 
 def example(name):
     from .experiment_lab import read
-    check(name in ('diamond','ordered','selected','differentiated','confluence','capabilities','route_validation'),'未知能力网示例')
-    if name in ('diamond','selected','differentiated','confluence','capabilities'):
+    check(name in ('diamond','ordered','selected','differentiated','confluence','capabilities','route_validation','physical'),'未知能力网示例')
+    if name=='physical':
+        folder=ROOT/'generated/physical-equipment-demo/inputs'
+        check((folder/'input.json').is_file(),'请先运行 python -B -m workflow_tools.verify_physical_equipment --output-dir generated/physical-equipment-demo')
+        bundle=read(folder/'input.json');config=read(folder/'config.json')
+    elif name in ('diamond','selected','differentiated','confluence','capabilities'):
         folder=ROOT/{'diamond':'data/fdna/edge_path_analysis','selected':'data/fdna/fifteen_capability_states','differentiated':'data/fdna/fifteen_differentiated','confluence':'data/fdna/three_task_confluence','capabilities':'data/fdna/member_capability_states'}[name]
         bundle=read(folder/'input.json')
         config=read(folder/'config.json')
@@ -133,6 +137,8 @@ def preview(payload):
                 models=[dict(id=j['id'],name=j.get('model_name',j['id']),fit_group=j.get('fit_group'),
                              nodes=[dict(id=n['id'],label=n['label']) for n in j['model']['nodes']],
                              edges=j['model']['edges'],baselines=len(j['scenarios']),
+                             physical_identity=j.get('mapping',{}).get('sidecar',{}).get('physical_identity'),
+                             capability_instances=j.get('mapping',{}).get('sidecar',{}).get('capability_instances') if j.get('mapping',{}).get('sidecar',{}).get('physical_identity') else None,
                              data_kind=j.get('data_kind'),mapping_status=j.get('mapping',{}).get('status')) for j in jobs])
 
 
@@ -150,6 +156,7 @@ def summarize(report,audit,job_id):
             weights=j['weights'],rankings=branches['rankings'],covered_rankings=branches['covered_rankings'],
             structure=j.get('structure'),structure_comparison=j.get('structure_comparison'),route_criticality=j.get('route_criticality'),
             nodes_analysis={k:v for k,v in j.get('nodes_analysis',{}).items() if k!='records'},
+            equipment_analysis=j.get('equipment_analysis'),
             common_baselines=branches['common_baselines'],covered_baselines=branches['covered_baselines'],
             available_baselines=branches['available_baselines'],exclusions=branches['exclusions'],
             binding_frequencies=branches['binding_frequencies'],stability=branches['stability'],
@@ -200,7 +207,7 @@ def get(path):
     if suffix in static:
         filename,mime=static[suffix]
         return 200,(ROOT/'excel_entry'/filename).read_bytes(),mime
-    match=re.fullmatch(r'/examples/(diamond|ordered|selected|differentiated|confluence|capabilities|route_validation)',suffix)
+    match=re.fullmatch(r'/examples/(diamond|ordered|selected|differentiated|confluence|capabilities|route_validation|physical)',suffix)
     if match:return 200,json.dumps(example(match[1]),ensure_ascii=False,allow_nan=False).encode('utf8'),'application/json; charset=utf-8'
     match=re.fullmatch(r'/jobs/([0-9a-f]{32})/(report\.json|request\.json|bundle\.zip|charts/[1-3]/(?:ranking|response|curves|path|nodes|structure)|edge/[0-2]/edge-[0-9a-f]{16}/[0-7]|node/[0-2]/[0-9]+/[0-7]|path/[0-2]/path-[0-9a-f]{16})',suffix)
     if not match:return 404,b'Not found','text/plain'

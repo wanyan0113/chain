@@ -23,8 +23,11 @@ def source_provenance():
     modules=['engine.py','additive.py','edge_intervention.py','edge_analysis.py','node_analysis.py','edge_analysis_io.py',
              'edge_analysis_verify.py','branch_explanation.py','model.py','workflow_common.py',
              'team_selected_bridge.py','equipment_bridge.py','capability_state_bridge.py','bridge_intake.py',
-             'graph_analysis.py','graph_analysis_verify.py','graph_analysis_io.py','route_criticality.py','route_criticality_verify.py','task_conditioned.py']
-    return dict(git_commit=version,source_file_sha256={name:hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest() for name in modules})
+             'graph_analysis.py','graph_analysis_verify.py','graph_analysis_io.py','route_criticality.py','route_criticality_verify.py','task_conditioned.py',
+             'equipment_analysis.py','equipment_recovery.py','physical_migration.py']
+    external=['physical_identity.py','criticality_recovery.py','failure_recovery.py','failure_recovery_verify.py']
+    return dict(git_commit=version,source_file_sha256={name:hashlib.sha256((Path(__file__).parent/name).read_bytes()).hexdigest() for name in modules},
+        task_flow_source_sha256={name:hashlib.sha256((Path(__file__).parent.parent/'task_flow'/name).read_bytes()).hexdigest() for name in external})
 
 
 def _mapping(mapping, model):
@@ -38,7 +41,7 @@ def _mapping(mapping, model):
     exported={(r['feeder'],r['receiver']) for r in mapping.get('candidates',[]) if r.get('exported')}
     if exported!={(e['feeder'],e['receiver']) for e in model['edges']}:
         raise ModelError('映射已批准导出边与模型不一致')
-    if mapping.get('policies',{}).get('node_identity')=='scenario_member_capability':
+    if mapping.get('policies',{}).get('node_identity') in ('scenario_member_capability','scenario_physical_capability'):
         from .capability_state_bridge import validate_sidecar
         validate_sidecar(model,mapping)
     return dict(status='linked_declared_mapping', sidecar=deepcopy(mapping), sidecar_sha256=digest(mapping))
@@ -248,6 +251,13 @@ def outputs(report,audit):
            '主指标为显式评价目标的加权SE/100；不同模型分别报告。路径联合受损不代表该路径独占贡献。','']
     for i,job in enumerate(report['jobs']):
         prefix=f'job-{i+1}/'
+        if 'equipment_analysis' in job:
+            equipment=job['equipment_analysis'];side=job['model_snapshot']['mapping']['sidecar']
+            result[prefix+'整装备分析.json']=dumps(equipment)
+            result[prefix+'物理身份.json']=dumps(side['physical_identity'])
+            result[prefix+'旧新节点映射.json']=dumps(side['legacy_node_mapping'])
+            for field,name in [('equipment','装备能力展开'),('records','整装备逐基准响应'),('rankings','整装备联合退化排名'),('structure','整装备结构移除')]:
+                result[prefix+name+'.csv']=csv_text(equipment[field])
         if 'route_criticality' in job:
             route=job['route_criticality']
             result[prefix+'文献路线贡献与移除核验.json']=dumps(route)

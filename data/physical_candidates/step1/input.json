@@ -1,0 +1,18 @@
+{
+  "format_version": "physical-candidate-input-1.0",
+  "knowledge": {
+    "ontology_files": ["physical-candidates-step1.ttl"],
+    "fact_mappings_file": "physical-candidates-step1.facts.json",
+    "source_refs": ["physical-step1-synthetic"]
+  },
+  "tasks": [
+    {"id":"task-A","target":"target-A","attributes":{"target_type":"physical-demo"},"source_refs":["physical-step1-synthetic"],"blocking_issue_ids":[]},
+    {"id":"task-B","target":"target-B","attributes":{"target_type":"physical-demo"},"source_refs":["physical-step1-synthetic"],"blocking_issue_ids":[]}
+  ],
+  "equipment": [
+    {"id":"equipment-multi","attributes":{"can_observe":true,"can_decide":true,"can_act":false},"available":true,"capacity":1,"consumable":false,"inventory":0,"cooldown_s":0,"source_refs":["physical-step1-synthetic"],"blocking_issue_ids":[]},
+    {"id":"equipment-act","attributes":{"can_observe":false,"can_decide":false,"can_act":true},"available":true,"capacity":1,"consumable":false,"inventory":0,"cooldown_s":0,"source_refs":["physical-step1-synthetic"],"blocking_issue_ids":[]},
+    {"id":"equipment-unknown","attributes":{},"available":true,"capacity":1,"consumable":false,"inventory":0,"cooldown_s":0,"source_refs":["physical-step1-synthetic"],"blocking_issue_ids":[]}
+  ],
+  "source_refs": ["physical-step1-synthetic; capability evidence only, no executable chain claimed"]
+}

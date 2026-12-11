@@ -78,6 +78,9 @@ function network(model,weights={},selected=[],selectedNode=null){
 }
 function showSource(label){
   $('source-label').textContent=label+' · '+preview.models[0].nodes.length+'个能力节点';
+  let identity=$('physical-preview');if(!identity){identity=document.createElement('details');identity.id='physical-preview';$('source-label').after(identity);}
+  const model=preview.models[0];identity.hidden=!model.physical_identity;
+  if(model.physical_identity)identity.innerHTML='<summary>运行前查看物理装备与能力展开</summary><pre>'+esc(JSON.stringify({登记:model.physical_identity.equipment,在网能力:Object.values(model.capability_instances).map(s=>({physical_id:s.physical_id,roles:s.source_aliases,capability:s.capability}))},null,2))+'</pre>';
   if(!current){const model=preview.models[0];$('network').innerHTML=network(model,preview.config.targets);$('binding').textContent='输入预览 · '+dataName(model.data_kind)+' · '+model.edges.length+'条依赖边；尚未运行分析。';}
 }
 async function loadExample(){
@@ -217,6 +220,20 @@ async function selectEdge(id){
 }
 function renderNodes(reset=false){
   const data=currentModel()?.nodes_analysis;if(!data||!data.rankings){$('node-table').textContent='此历史任务未包含节点分析，请重新运行。';return;}
+  if(!$('intervention-level')){
+    const label=document.createElement('label');label.innerHTML='干预对象 <select id="intervention-level"><option value="capability">单项能力</option><option value="equipment">物理装备（联合干预）</option></select>';
+    $('panel-nodes').querySelector('.section-heading').append(label);
+    $('intervention-level').onchange=()=>renderNodes();
+    const detail=document.createElement('div');detail.id='equipment-view';$('node-table').before(detail);
+  }
+  const equipment=currentModel().equipment_analysis;
+  $('intervention-level').options[1].disabled=!equipment;
+  if(reset||!equipment)$('intervention-level').value='capability';
+  const whole=$('intervention-level').value==='equipment';
+  $('panel-nodes').querySelector('.section-heading h2').textContent=whole?'整装备联合干预排名':'整体关键节点排名';
+  for(const id of ['node-table','node-detail','node-sample-summary','node-advanced','node-chart'])$(id).hidden=whole;
+  $('equipment-view').hidden=!whole;
+  if(whole){renderEquipment();return;}
   $('node-semantics-note').textContent=currentModel().node_semantics==='scenario_member_capability'?'逐个将能力状态SE降至完整基准值的指定比例，再重算依赖分支。共享能力节点只有一个SE，退化可影响所有使用它的任务；不表示该成员的其他能力或整个成员失效。':'逐个将节点输出降至完整基准输出的指定比例，暂停该节点入边递推，按同一组目标和权重重算整网损失。0表示输出为零，不代表物理成员失效；末端节点也参与排名。';
   if(currentModel().task_conditioning)$('node-semantics-note').textContent='各任务只使用本任务的输入和依赖边。共享能力受损时，将它在每个任务中的原输出分别乘保留比例并重算；共享节点SE只展示各任务状态的均值，不把该均值输入其他任务。任务明细给出真实分任务状态。';
   if(reset){$('node-fraction').innerHTML=current.config.retained_fractions.map(v=>'<option value="'+esc(v)+'">'+esc(v*100)+'%</option>').join('');$('node-chart').src=chartUrl('nodes');$('node-chart').hidden=false;$('node-fraction').disabled=false;$('node-fraction').value=String(current.config.primary_fraction);}
@@ -232,6 +249,21 @@ function renderNodes(reset=false){
   $('node-table').innerHTML=rows.length?table(['并列名次','能力节点','平均整网损失','最差损失'],rows.map(r=>'<tr><td>'+esc(r.rank)+'</td><td><button class="row-button" data-node-index="'+ids.indexOf(r.id)+'">'+esc(document.body.classList.contains('embedded-report')?displayNode(r.id):(currentModel().nodes.find(n=>n.id===r.id)?.label||r.id)+' · '+r.id)+'</button></td>'+cells([num(r.mean_loss),num(r.worst_loss)])+'</tr>')):'该范围没有共同有效基准，不能排名。';
   snapshotChart('node-chart',fraction===current.config.primary_fraction&&$('node-population').value==='rankings','');
   if(root.renderRouteCriticality){const model=currentModel();model._routeFraction=fraction;model._routePopulation=$('node-population').value;root.renderRouteCriticality(root.EdgeAnalysisUI,model,current.verification,modelIndex);}
+}
+function renderEquipment(){
+  const data=currentModel().equipment_analysis,fraction=Number($('node-fraction').value);
+  const label=n=>friendlyLabel(currentModel().nodes.find(s=>s.id===n)?.label||n);
+  $('node-semantics-note').textContent='这是固定方案静态干预，不切换备用。由显式物理身份展开该装备在网的全部能力，每项按自身完整基线同时钳制后重算。结构移除另行排除这些节点；两类结果分别解释。';
+  const rows=data.rankings.filter(r=>r.fraction===fraction);
+  $('equipment-view').innerHTML='<p>共同有效基准：'+esc(data.common_baselines.join('、')||'无')+'。点击装备先查看角色与能力展开，以及逐基准联合响应。</p><div class="table-scroll equipment-ranking">'+table(['名次','物理装备','关联在网能力','平均整网损失','最差损失','路线R（路线并集）','结构移除可达损失'],rows.map(r=>{
+    const g=data.equipment.find(g=>g.id===r.id),s=data.structure.find(s=>s.id===r.id);
+    return '<tr><td>'+esc(r.rank)+'</td><td><button class="row-button" data-equipment="'+esc(r.id)+'">'+esc(r.id)+'</button></td><td class="wrap">'+esc(g.nodes.map(label).join('、'))+'</td>'+cells([num(r.mean_loss),num(r.worst_loss),num(s?.score),num(s?.deletion_loss)])+'</tr>';
+  }))+'</div><div id="equipment-detail" class="detail"></div>';
+  $('equipment-view').onclick=e=>{
+    const button=e.target.closest('button[data-equipment]');if(!button)return;
+    const g=data.equipment.find(g=>g.id===button.dataset.equipment),records=data.records.filter(r=>r.id===g.id&&r.fraction===fraction);
+    $('equipment-detail').innerHTML='<h3>'+esc(g.id)+' · 联合输出保留 '+esc(fraction*100)+'%</h3><p>全部角色：'+esc(g.role_ids.join('、'))+'；当前能力：'+esc(g.nodes.map(label).join('、'))+'；未进入本分析的角色：'+esc(g.out_of_scope_roles.join('、')||'无')+'。</p><div class="table-scroll">'+table(['基准','原效能','联合退化后效能','整体损失'],records.map(r=>'<tr>'+cells([r.sample,num(r.J_base),num(r.J_after),num(r.loss)])+'</tr>'))+'</div><details open><summary>各能力基线、钳制值和任务上下文</summary><pre>'+esc(JSON.stringify(records.map(r=>({sample:r.sample,event_id:r.event_id,baseline:r.baseline_values,clamps:r.clamps,task_clamps:r.task_clamps,values:r.values,task_values:r.task_values,valid:r.valid,reasons:r.reasons})),null,2))+'</pre></details>';
+  };
 }
 async function selectNode(index){
   const token=++detailToken;$('node-detail').textContent='读取节点响应…';

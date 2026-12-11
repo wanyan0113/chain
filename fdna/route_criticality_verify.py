@@ -95,7 +95,12 @@ def verify(model,config,result,mapping=None):
     for curve in result['curves']:
         if curve['method']=='route_R':
             scores=node_r if curve['kind']=='node' else edge_r
-            expected_order=sorted(scores,key=lambda x:(-scores[x],x))
+            # Independent DP may differ by machine epsilon from route products.
+            # Resolve the declared tolerance ties by ID, not that roundoff.
+            remaining=sorted(scores,key=lambda x:(-scores[x],x));expected_order=[]
+            while remaining:
+                anchor=scores[remaining[0]];tied=[x for x in remaining if anchor-scores[x]<=1e-10]
+                expected_order.extend(sorted(tied));remaining=[x for x in remaining if x not in tied]
             expected_order=[list(x) if isinstance(x,tuple) else x for x in expected_order]
             for point in curve['points']:
                 if point['removed']!=expected_order[:point['removed_count']]:raise ModelError('路线贡献累计顺序不一致')

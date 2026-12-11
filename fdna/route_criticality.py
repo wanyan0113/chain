@@ -27,6 +27,17 @@ def ordered(rows,key='score'):
     return result
 
 
+def tied_static_order(objects,scores,tolerance=1e-10):
+    """Freeze IDs within declared ties, including floating-point roundoff."""
+    ranked=sorted(objects,key=lambda x:(-scores[x],x));result=[];group=[];anchor=None
+    for item in ranked:
+        if anchor is not None and anchor-scores[item]>tolerance:
+            result.extend(sorted(group));group=[];anchor=None
+        if anchor is None:anchor=scores[item]
+        group.append(item)
+    return result+sorted(group)
+
+
 def settings(model,config):
     raw=config.get('route_analysis',{})
     require(isinstance(raw,dict),'route_analysis须为对象')
@@ -177,7 +188,7 @@ def analyze(model,config,structure,node_analysis,mapping=None):
     fdna={r['id']:r['mean_loss'] for r in node_analysis.get('rankings',[]) if r['fraction']==config['primary_fraction']}
     structural={r['id']:r for r in structure['nodes']}
     for kind_,objects_,r_scores in [('node',ids,node_r),('edge',edges,edge_r)]:
-        methods={'route_R':sorted(objects_,key=lambda x:(-r_scores[x],x))}
+        methods={'route_R':tied_static_order(objects_,r_scores)}
         if kind_=='node':
             methods['degree']=sorted(ids,key=lambda n:(-(structural[n]['in_degree']+structural[n]['out_degree']),n))
             methods['betweenness']=sorted(ids,key=lambda n:(-structural[n]['betweenness'],n))

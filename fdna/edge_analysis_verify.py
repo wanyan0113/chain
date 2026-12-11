@@ -95,6 +95,9 @@ def verify(report):
             raise ModelError(label+f'独立数值差超限：{error}')
         return error
     for result in report['jobs']:
+        if 'equipment_analysis' in result:
+            from .equipment_analysis import verify as verify_equipment
+            audit.setdefault('equipment_analysis',[]).append(verify_equipment(result['model_snapshot'],config,result['equipment_analysis'],result['route_criticality']))
         if 'route_criticality' in result:
             from .route_criticality_verify import verify as verify_routes
             audit.setdefault('route_criticality',[]).append(verify_routes(result['model_snapshot']['model'],config,result['route_criticality'],result['model_snapshot'].get('mapping')))

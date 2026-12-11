@@ -56,6 +56,8 @@ def validate_document(doc):
             raise DesignError(f"{collection} 包含重复 ID")
     tasks = {item["id"] for item in doc["tasks"]}
     artifacts = {item["id"]: item for item in doc["artifacts"]}
+    from .plans import physical_resources
+    physical_resources(doc)
     for collection, keys in (("links", ("from", "to")), ("contexts", ("task", "artifact"))):
         seen = set()
         for item in doc.get(collection, []):
@@ -111,7 +113,7 @@ def condition_result(condition, scopes):
         if not isinstance(left, list) or not isinstance(right, str):
             return "unknown", "contains 要求字符串数组和字符串"
         passed = right in left
-        if condition['field'] in ('artifact.ontology_capabilities', 'task.ontology_types', 'artifact.ontology_types') and not passed:
+        if condition['field'] in ('artifact.ontology_capabilities', 'artifact.physical_proven_capabilities', 'task.ontology_types', 'artifact.ontology_types') and not passed:
             return 'unknown', '尚未推导出该本体类型或能力关系；开放世界下不将缺失当作否定'
     elif op == "eq":
         if isinstance(left, dict) or isinstance(right, dict):

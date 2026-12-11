@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 from .contracts import require
 from .joint_identity import canonical, sha
 from design.sequences import connection
-from design.plans import resource_conflicts
+from design.plans import resource_conflicts, communication_resources, message_inventory
 
 
 def milliseconds(value):
@@ -43,6 +43,9 @@ def validate_config(config):
             require(selector not in seen, 'duplicate metric selector')
             seen.add(selector)
     milliseconds(e['routing']['direct_latency_s'])
+    local=set()
+    for row in e.get('local_handoffs',[]):
+        require(row['artifact'] not in local,'duplicate local handoff metric');local.add(row['artifact']);milliseconds(row['latency_s'])
     seen = set()
     for row in e['routing']['routes']:
         pair = (row['from'], row['to'])
@@ -64,6 +67,7 @@ def prepare_execution(scene, config):
     e = config['execution']
     require(not scene['policies'].get('article_table10', False), 'team Table10 is not implemented')
     artifacts = {a['id']: a for a in scene['artifacts']}
+    require({r['artifact'] for r in e.get('local_handoffs',[])}<=set(artifacts),'local handoff references unknown artifact')
     unit = scene['policies']['cost_unit']
     relay_ids = {m['artifact'] for m in e['relay_metrics']}
     for kind in ('member_metrics', 'relay_metrics', 'fusion_metrics'):
@@ -114,7 +118,11 @@ def edge(left, right, relation, links, model, execution):
         reversed_ = row is not None
     routes = []
     if left == right:
-        routes = [dict(via=[], latency_s=0, source_refs=execution['source_refs'])]
+        if 'local_handoffs' in execution:
+            local=next((r for r in execution['local_handoffs'] if r['artifact']==left),None)
+            if local is None:return 'unknown','UNKNOWN_LOCAL_HANDOFF',None
+            routes=[dict(via=[],latency_s=local['latency_s'],source_refs=local['source_refs'])]
+        else:routes = [dict(via=[], latency_s=0, source_refs=execution['source_refs'])]
     elif row is not None:
         for p in row['paths']:
             route = deepcopy(p)
@@ -124,8 +132,9 @@ def edge(left, right, relation, links, model, execution):
     else:
         status, reason, direct = connection(left, right, 'communication', links, model)
         if status == 'pass':
-            routes = [dict(via=[], latency_s=execution['routing']['direct_latency_s'],
-                           source_refs=direct['source_refs'])]
+            if not execution.get('declared_routes_only',False):
+                routes = [dict(via=[], latency_s=execution['routing']['direct_latency_s'],
+                               source_refs=direct['source_refs'])]
         elif status == 'fail':
             return status, reason, direct
     if not routes:
@@ -203,9 +212,9 @@ def materialize(task, steps, chosen_routes, scene, config, relations):
             messages.append(dict(stage_index=i, from_member=a, to_member=b, route=deepcopy(path),
                                  start_s=clock/1000, end_s=end/1000, relay_cost=cost))
             if duration:
-                for n in ids:
+                for n in communication_resources(scene,ids):
                     uses.append(dict(artifact=n, capacity=1,
-                                     inventory=int(n in path['via'] and artifacts[n]['consumable']),
+                                     inventory=message_inventory(scene,n,path['via']),
                                      start_s=clock/1000, end_s=(end+milliseconds(artifacts[n]['cooldown_s']))/1000))
             clock = end
         member = [metric(config, stage, n) for n in stage['members']]
@@ -241,8 +250,14 @@ def executions(task, steps, template, scene, config, budget, model):
                for row in chosen for p in row for n in p['via']):
             continue
         ledger, uses = materialize(task, steps, chosen, scene, config, relations)
-        if not resource_conflicts([dict(plan=dict(resource_usage=uses))], scene):
+        conflicts=resource_conflicts([dict(plan=dict(resource_usage=uses))], scene)
+        if not conflicts:
             yield ledger, uses
+        elif scene.get('policies',{}).get('physical_resource_mode')=='shared_equipment_v1':
+            budget.physical_rejection_count=getattr(budget,'physical_rejection_count',0)+1
+            if not hasattr(budget,'physical_rejections'):budget.physical_rejections=[]
+            if len(budget.physical_rejections)<100:
+                budget.physical_rejections.append(dict(task=task['id'],resource_usage=deepcopy(uses),conflicts=conflicts))
 
 
 def verify_execution(chain, task, template, scene, config, model):
@@ -276,9 +291,9 @@ def verify_execution(chain, task, template, scene, config, model):
             messages.append(dict(stage_index=i, from_member=left, to_member=right, route=selected,
                                  start_s=clock/1000, end_s=stop/1000, relay_cost=float(cost)))
             if duration:
-                for n in nodes:
+                for n in communication_resources(scene,nodes):
                     uses.append(dict(artifact=n, capacity=1,
-                        inventory=1 if n in selected['via'] and artifacts[n]['consumable'] else 0,
+                        inventory=message_inventory(scene,n,selected['via']),
                         start_s=clock/1000, end_s=(stop+milliseconds(artifacts[n]['cooldown_s']))/1000))
             relay_total += cost
             clock = stop
