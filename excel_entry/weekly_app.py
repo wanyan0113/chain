@@ -10,6 +10,9 @@ from .app import Handler, ROOT
 class WeeklyHandler(Handler):
     def do_GET(self):
         path=urlsplit(self.path).path
+        if path=='/recovery-fdna' or path.startswith('/recovery-fdna/'):
+            from .recovered_fdna_lab import get
+            return self.send(*get(path))
         if path=='/physical-input' or path.startswith('/physical-input/'):
             from .physical_candidates_lab import get
             return self.send(*get(path))
@@ -28,6 +31,10 @@ class WeeklyHandler(Handler):
         return self.send(404,b'Not found','text/plain')
 
     def do_POST(self):
+        path=urlsplit(self.path).path
+        if path in ('/recovery-fdna/api/import','/recovery-fdna/api/evaluate'):
+            from .recovered_fdna_lab import post
+            return post(self,path)
         if urlsplit(self.path).path in ('/physical-input/api/preview','/physical-input/api/chains','/physical-input/api/optimize','/physical-input/api/intake','/physical-input/api/scoping','/physical-input/api/scoped-owl','/physical-input/api/screening','/physical-input/api/migration','/physical-input/api/entry'):
             from .physical_candidates_lab import post
             return post(self,chains=urlsplit(self.path).path.endswith('/chains'),optimization=urlsplit(self.path).path.endswith('/optimize'),intake=urlsplit(self.path).path.endswith('/intake'),scoping=urlsplit(self.path).path.endswith('/scoping'),scoped_owl=urlsplit(self.path).path.endswith('/scoped-owl'),screening=urlsplit(self.path).path.endswith('/screening'),migration=urlsplit(self.path).path.endswith('/migration'),entry=urlsplit(self.path).path.endswith('/entry'))
