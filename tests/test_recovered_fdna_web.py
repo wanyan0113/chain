@@ -48,6 +48,9 @@ class WebTest(unittest.TestCase):
             self.assertEqual(web.get(first['review_url'])[0],200)
             self.assertEqual(json.loads(web.get(first['source_url'])[1]),source)
             self.assertEqual(len(list((Path(folder)/'sources').glob('*.gz'))),1)
+            with patch('fdna.recovery_bundle.pack',return_value=b'PKtest') as pack:
+                self.assertEqual(web.get('/recovery-fdna/artifacts/'+first['source_id']+'/bundle.zip'),(200,b'PKtest','application/zip'))
+                self.assertEqual(pack.call_args.args[1],result)
 
     def test_origin_size_and_duplicate_key_rejected_before_computation(self):
         class Handler:

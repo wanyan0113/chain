@@ -35,6 +35,13 @@ def get(path):
            PREFIX+'/app.js':('recovered_fdna.js','text/javascript; charset=utf-8')}
     if path in files:
         name,mime=files[path];return 200,(ROOT/'excel_entry'/name).read_bytes(),mime
+    bundle=re.fullmatch(re.escape(PREFIX)+r'/artifacts/([0-9a-f]{32})/bundle\.zip',path)
+    if bundle:
+        folder=STORE/bundle[1]
+        if (folder/'report.json').is_file() and (folder/'source_ref.json').is_file():
+            from fdna.recovery_bundle import pack
+            report=read_knowledge_json((folder/'report.json').read_text(encoding='utf8'))
+            return 200,pack(source_path(folder).read_bytes(),report),'application/zip'
     match=re.fullmatch(re.escape(PREFIX)+r'/artifacts/([0-9a-f]{32})/(report|review|recovery)\.json',path)
     if match:
         if match[2]=='recovery' and (STORE/match[1]/'source_ref.json').is_file():

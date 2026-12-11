@@ -18,6 +18,7 @@ async function connect(url){const ws=new WebSocket(url);await new Promise((resol
 }
 async function evaluate(c,expression){const result=await c.send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});if(result.exceptionDetails)throw Error(JSON.stringify(result.exceptionDetails));return result.result.value;}
 async function snap(c,name){const result=await c.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.writeFile(path.join(output,name),Buffer.from(result.data,'base64'));}
+async function downloadBundle(c,id,name){const value=await evaluate(c,`fetch(document.querySelector('#${id}').href).then(async r=>{if(!r.ok)throw Error(r.status);const bytes=new Uint8Array(await r.arrayBuffer());let text='';for(let i=0;i<bytes.length;i+=32768)text+=String.fromCharCode(...bytes.subarray(i,i+32768));return btoa(text);})`);const bytes=Buffer.from(value,'base64');assert.equal(bytes.subarray(0,2).toString(),'PK');await fs.writeFile(path.join(output,name),bytes);}
 async function finished(c,label){await until(async()=>{const r=await evaluate(c,"({disabled:document.querySelector('#import').disabled,error:document.querySelector('#status').className==='error',text:document.querySelector('#status').textContent})");if(r.error)throw Error(r.text);return !r.disabled;},label,300000);}
 try {
  assert(options['--recovery']);
@@ -42,6 +43,7 @@ try {
  const result=await evaluate(c,"fetch(document.querySelector('#report-download').href).then(r=>r.json()).then(r=>({status:r.status,score:r.weighted_effectiveness,audit:r.independent_verification,assumption:r.review.decision.status,comparison:r.comparison_with_fixed_assignment}))");
  assert.equal(result.status,'complete');assert(Math.abs(result.score-.7176666666666667)<1e-12);assert.equal(result.audit.maximum_error,0);
  assert.equal(result.assumption,'approved_assumption');assert.equal(result.comparison,'not_run');
+ await downloadBundle(c,'bundle-download','recovery_snapshot.zip');
  await evaluate(c,"document.querySelector('#results').scrollIntoView()");await snap(c,'02_reviewed_result.png');
  assert.equal(await evaluate(c,"document.querySelector('#comparison-entry').hidden"),false);
  await evaluate(c,"document.querySelector('#prepare-comparison').click()");await finished(c,'fixed baseline and comparison review');
@@ -56,6 +58,7 @@ try {
  assert(Math.abs(comparison.fixed-.49866666666666665)<1e-12);assert.equal(comparison.rows[0].fixed_fdna_state,null);
  assert.equal(comparison.rows[0].fixed_contribution,0);assert.equal(comparison.audit.scalar_maximum_error,0);
  assert.equal(await evaluate(c,"document.querySelectorAll('#comparison-rows tbody tr').length"),3);
+ await downloadBundle(c,'comparison-bundle-download','comparison_snapshot.zip');
  await evaluate(c,"globalThis.goodComparison=document.querySelector('#comparison-review').value;document.querySelector('#comparison-results').scrollIntoView()");await snap(c,'04_comparison_result.png');
  await c.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  const widths=await evaluate(c,"({width:innerWidth,scroll:document.documentElement.scrollWidth})");assert(widths.scroll<=widths.width,JSON.stringify(widths));await snap(c,'03_mobile_result.png');
@@ -65,6 +68,7 @@ try {
  await until(()=>evaluate(c,"!document.querySelector('#calculate-comparison').disabled&&document.querySelector('#status').className==='error'"),'duplicate comparison keys rejected');
  assert(await evaluate(c,"document.querySelector('#status').textContent.includes('JSON')"));
  assert.equal(await evaluate(c,"document.querySelector('#comparison-download').hasAttribute('href')"),false);
+ assert.equal(await evaluate(c,"document.querySelector('#comparison-bundle-download').hasAttribute('href')"),false);
  await evaluate(c,"{const box=document.querySelector('#comparison-review');const r=JSON.parse(goodComparison);r.recovered_review_sha256='stale';box.value=JSON.stringify(r);box.dispatchEvent(new Event('input'));document.querySelector('#calculate-comparison').click();}");
  await until(()=>evaluate(c,"!document.querySelector('#calculate-comparison').disabled&&document.querySelector('#status').className==='error'"),'stale comparison review rejected',300000);
  assert(await evaluate(c,"document.querySelector('#status').textContent.includes('不一致')"));
@@ -81,6 +85,6 @@ try {
  assert.equal(c.events.filter(e=>e.method==='Runtime.exceptionThrown').length,0);
  await c.send('Page.navigate',{url:new URL('/physical-input',base).href});
  await until(()=>evaluate(c,"!!document.querySelector('a[href=\"/recovery-fdna\"]')"),'navigation link');
- const verification={status:'passed',pending,result,comparison,checks:['actual recovery scheduling audit','pending never scores','explicit synthetic review','independent scalar verification','fixed assignment availability','reviewed completion-gated comparison','absent output stays null','comparison review duplicate keys rejected','stale comparison binding rejected','upstream edits clear comparison','old links cleared on review edits','stale binding rejected','malformed JSON handled','mobile containment','entry navigation','no unhandled JavaScript errors']};
+ const verification={status:'passed',pending,result,comparison,checks:['actual recovery scheduling audit','pending never scores','explicit synthetic review','independent scalar verification','fixed assignment availability','reviewed completion-gated comparison','absent output stays null','both snapshot ZIPs downloaded','comparison review duplicate keys rejected','stale comparison binding rejected','upstream edits clear comparison','old links cleared on review edits','stale binding rejected','malformed JSON handled','mobile containment','entry navigation','no unhandled JavaScript errors']};
  await fs.writeFile(path.join(output,'verification.json'),JSON.stringify(verification,null,2));console.log(JSON.stringify(verification));
 }finally{for(const ws of sockets)ws.close();child.kill();}

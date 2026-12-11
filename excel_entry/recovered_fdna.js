@@ -2,8 +2,8 @@
 const $=id=>document.getElementById(id);
 let sourceId=null,ledger=null,busy=false,version=0;
 function status(text,error=false){$('status').textContent=text;$('status').className=error?'error':'';}
-function invalidateComparison(){ $('comparison-results').hidden=true;for(const id of ['comparison-download','comparison-draft-download'])$(id).removeAttribute('href'); }
-function invalidateResult(){ $('results').hidden=true;$('comparison-entry').hidden=true;$('comparison-context').hidden=true;$('comparison-review').value='';$('comparison-file').value='';$('comparison-assumption').hidden=true;invalidateComparison();for(const id of ['report-download','review-download','source-download'])$(id).removeAttribute('href'); }
+function invalidateComparison(){ $('comparison-results').hidden=true;for(const id of ['comparison-download','comparison-draft-download','comparison-bundle-download'])$(id).removeAttribute('href'); }
+function invalidateResult(){ $('results').hidden=true;$('comparison-entry').hidden=true;$('comparison-context').hidden=true;$('comparison-review').value='';$('comparison-file').value='';$('comparison-assumption').hidden=true;invalidateComparison();for(const id of ['report-download','review-download','source-download','bundle-download'])$(id).removeAttribute('href'); }
 function reset(){version++;sourceId=null;ledger=null;$('context').hidden=true;$('review').value='';$('review-file').value='';$('synthetic-note').hidden=true;invalidateResult();}
 function lock(value){busy=value;for(const id of ['source','import','review-file','evaluate','synthetic','prepare-comparison','calculate-comparison','synthetic-comparison','comparison-file'])$(id).disabled=value; $('review').readOnly=value;$('comparison-review').readOnly=value;if(!value)$('import').disabled=!$('source').files.length;}
 function table(id,headers,rows){const t=document.createElement('table'),head=t.createTHead().insertRow();for(const h of headers){const c=document.createElement('th');c.textContent=h;head.append(c);}const body=t.createTBody();for(const row of rows){const tr=body.insertRow();for(const x of row)tr.insertCell().textContent=x??'—';}$(id).replaceChildren(t);}
@@ -16,6 +16,7 @@ function render(r){sourceId=r.source_id;ledger=r.ledger;$('context').hidden=fals
  table('targets',['任务','权重','末端状态（0–100）'],(r.targets||[]).map(n=>[n.task,n.weight,n.state]));
  $('audit').textContent=JSON.stringify(r.verification||{status:r.status,pending:r.pending},null,2);
  for(const [id,key] of [['report-download','download_url'],['review-download','review_url'],['source-download','source_url']])$(id).href=r[key];
+ $('bundle-download').href='/recovery-fdna/artifacts/'+r.source_id+'/bundle.zip';
  const reference=ledger.nodes.length===9&&ledger.edges.length===2&&r.review.roots.length===7&&ledger.nodes.every(n=>n.stage_index>=0&&n.stage_index<=2);
  $('synthetic').hidden=!reference;
  $('comparison-entry').hidden=r.status!=='complete';
@@ -44,6 +45,7 @@ function renderComparison(r){
  table('comparison-rows',['任务','权重','原分配末端状态','原分配任务贡献','恢复后末端状态','恢复后任务贡献'],(r.rows||[]).map(row=>[row.task,row.weight.toFixed(4),row.fixed_has_output?row.fixed_fdna_state.toFixed(4):'无输出（能力状态未计算）',row.fixed_contribution.toFixed(6),row.recovered_fdna_state.toFixed(4),row.recovered_contribution.toFixed(6)]));
  $('comparison-audit').textContent=JSON.stringify(r.verification||{status:r.status,pending:r.pending},null,2);
  $('comparison-download').href=r.download_url;$('comparison-draft-download').href=r.review_url;
+ $('comparison-bundle-download').href='/recovery-fdna/artifacts/'+r.source_id+'/bundle.zip';
  $('synthetic-comparison').hidden=!(r.review.edges.length===0&&r.review.roots.length===7&&r.fixed_baseline.unable_to_complete_tasks.join(',')==='job-T14');
 }
 async function compare(prepare){
