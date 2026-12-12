@@ -12,6 +12,9 @@ from .team_quality_semantics import interpretation
 
 def _feasible(ids, source):
     scene = source['input_snapshot']['scene']
+    from .capacity_execution import enabled, conflicts as capacity_conflicts
+    if enabled(scene) and capacity_conflicts([source['candidates'][cid] for cid in ids], scene, reference=True):
+        return False
     artifacts = {a['id']: a for a in scene['artifacts']}
     events, inventory = defaultdict(list), Counter()
     chosen = {source['candidates'][cid]['task']: source['candidates'][cid] for cid in ids}

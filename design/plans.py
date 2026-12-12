@@ -127,4 +127,7 @@ def resource_conflicts(chains, doc):
                 conflicts.append(dict(code='PHYSICAL_CAPACITY',resource=p))
             if equipment['consumable'] and sum(uses[a] for a in aliases)>equipment['inventory']:
                 conflicts.append(dict(code='PHYSICAL_INVENTORY',resource=p))
+    from task_flow.capacity_execution import enabled, conflicts as capacity_conflicts
+    if enabled(doc):
+        conflicts.extend(capacity_conflicts(chains, doc))
     return conflicts

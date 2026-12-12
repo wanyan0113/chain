@@ -64,6 +64,9 @@ def validate_config(config):
 
 def prepare_execution(scene, config):
     validate_config(config)
+    from .capacity_execution import enabled, validate_policy
+    if enabled(scene):
+        validate_policy(scene)
     e = config['execution']
     require(not scene['policies'].get('article_table10', False), 'team Table10 is not implemented')
     artifacts = {a['id']: a for a in scene['artifacts']}
@@ -226,9 +229,13 @@ def materialize(task, steps, chosen_routes, scene, config, relations):
             uses.append(dict(artifact=n, capacity=1, inventory=int(artifacts[n]['consumable']),
                              start_s=clock/1000, end_s=(end+milliseconds(artifacts[n]['cooldown_s']))/1000))
         clock = end
-    return dict(schedule=schedule, messages=messages, chosen_routes=deepcopy(chosen_routes),
-                timing_policy='serial_member_timed', elapsed_s=(clock-milliseconds(task['start_s']))/1000,
-                relay_cost=_cost(m['relay_cost'] for m in messages)), uses
+    ledger = dict(schedule=schedule, messages=messages, chosen_routes=deepcopy(chosen_routes),
+                  timing_policy='serial_member_timed', elapsed_s=(clock-milliseconds(task['start_s']))/1000,
+                  relay_cost=_cost(m['relay_cost'] for m in messages))
+    from .capacity_execution import enabled, attach
+    if enabled(scene):
+        ledger['capacity_ledger'] = attach(task['id'], steps, ledger, scene)
+    return ledger, uses
 
 
 def executions(task, steps, template, scene, config, budget, model):
@@ -250,7 +257,8 @@ def executions(task, steps, template, scene, config, budget, model):
                for row in chosen for p in row for n in p['via']):
             continue
         ledger, uses = materialize(task, steps, chosen, scene, config, relations)
-        conflicts=resource_conflicts([dict(plan=dict(resource_usage=uses))], scene)
+        conflicts=resource_conflicts([dict(task=task['id'], plan=dict(steps=steps, resource_usage=uses),
+                                          execution=ledger)], scene)
         if not conflicts:
             yield ledger, uses
         elif scene.get('policies',{}).get('physical_resource_mode')=='shared_equipment_v1':
@@ -307,6 +315,9 @@ def verify_execution(chain, task, template, scene, config, model):
     expected = dict(schedule=schedule, messages=messages, chosen_routes=routes,
                     timing_policy='serial_member_timed', elapsed_s=(clock-milliseconds(task['start_s']))/1000,
                     relay_cost=float(relay_total))
+    from .capacity_execution import enabled, reference_attachment
+    if enabled(scene):
+        expected['capacity_ledger'] = reference_attachment(task['id'], steps, expected, scene)
     require(chain['execution'] == expected and chain['plan']['resource_usage'] == uses,
             'execution timing, selected route, relay cost or reservation changed')
     require(chain['start_s'] == task['start_s'] and chain['end_s'] == expected['schedule'][-1]['end_s'],
