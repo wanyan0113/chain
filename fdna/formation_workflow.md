@@ -56,3 +56,34 @@ python -B -m unittest tests.test_formation_source tests.test_formation_task_outp
 
 These are synthetic arithmetic/contract tests, not fresh OWL acceptance or proof
 that the simulated dependency relations are empirically established.
+
+## Fitting and dependency sweeps
+
+The later stages are implemented in:
+
+- `workflow_tools/run_formation_fdna_fits.py`: runs the declared base-then-delta
+  comparison, independently checks predictions, evaluates exploratory clamps,
+  and losslessly archives the large native reports.
+- `fdna/formation_dependency_sweep.py`: consumes a published fitting package,
+  evaluates dense 0-100 node-SE curves, and exports coverage-aware responses.
+- `workflow_tools/render_formation_dependency_examples.py`: derives review tables
+  from bound sweep/structure inputs and exports Chinese PNG/PDF examples.
+
+These are separate stage entry points, **not yet a complete one-command pipeline**.
+In particular, the fitting runner currently writes `comparison.json` but does not
+create the root `publication_manifest.json` required by the sweep reader. The
+recorded experiment supplied that release artifact separately. Upstream joint
+collection/export, reusable approved policy instantiation, and final reporting
+also need fixed orchestration before claiming a clean-directory replay.
+
+The concrete gap list and acceptance plan are in
+[15-task end-to-end gaps](../docs/task-flow/formation-end-to-end-gaps.md).
+
+Validation for the fitting/sweep code snapshot:
+
+```powershell
+python -B -m unittest tests.test_formation_dependency_sweep tests.test_formation_fit_review tests.test_fdna_network_workflow tests.test_fdna_fitting tests.test_fdna_generation_delta_diagnostics
+```
+
+On 2026-12-13 this command executed 63 tests successfully. It is a component and
+contract test subset, not a new full formation run or fresh HermiT acceptance.
