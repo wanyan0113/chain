@@ -7,6 +7,9 @@ from collections import defaultdict
 from decimal import Decimal
 from functools import lru_cache
 import json
+from ._frozen_json import freeze
+from . import capacity_canonical
+from workflow_tools.formation_timing import measured
 
 from .capacity_canonical import digest
 from .capacity_ledger import (check, derive_demands, evaluate, identity, prepare,
@@ -15,6 +18,64 @@ from .capacity_ledger import (check, derive_demands, evaluate, identity, prepare
 
 MODEL = 'multi-role-capacity-1.0'
 POLICY = 'communication-endpoints-v1'
+
+
+class CapacityBatch:
+    """One privately owned fixed model, used for facts, checks AND hashes.
+
+    No caller-owned containers are retained or returned. Ordinary attach APIs
+    remain independent of this optional batch interface. No candidate is cached.
+    """
+    __slots__=('__scene','__hashes','__versions','__serialized')
+
+    def __init__(self,scene):
+        versions=(MODEL,POLICY,capacity_canonical.VERSION)
+        validate_policy(scene)
+        serialized=json.dumps(scene['policies']['multi_role_capacity'],ensure_ascii=False,
+            sort_keys=True,separators=(',',':'))
+        model=json.loads(serialized)
+        snapshot=freeze(dict(policies=dict(multi_role_capacity=model),
+            artifacts=[dict(id=a['id'],attributes=dict(physical_id=a['attributes']['physical_id'])) for a in scene['artifacts']]))
+        object.__setattr__(self,'_CapacityBatch__scene',snapshot)
+        # A new batch recomputes the two fixed digests once. The ordinary LRU
+        # key contains model content but not a live canonicalizer version.
+        object.__setattr__(self,'_CapacityBatch__hashes',(
+            digest('capacity_config',dict(resources=model['resources'])),
+            digest('occupancy_policy',dict(name=model['occupancy_policy'],role_codes=model['role_codes'],rules=model['rules']))))
+        object.__setattr__(self,'_CapacityBatch__versions',versions)
+        object.__setattr__(self,'_CapacityBatch__serialized',serialized)
+        self._check_version()
+
+    def __setattr__(self,*args):raise TypeError('capacity batch is read-only')
+
+    def _check_version(self):
+        check(self.__versions==(MODEL,POLICY,capacity_canonical.VERSION),'capacity batch version changed; prepare a new batch')
+
+    def attach(self,task_id,steps,execution):
+        self._check_version()
+        return _attach(task_id,steps,execution,self.__scene,fixed_hashes=self.__hashes)
+
+    def reference_attachment(self,task_id,steps,execution):
+        self._check_version()
+        return _reference_attachment(task_id,steps,execution,self.__scene,fixed_hashes=self.__hashes)
+
+    def conflicts(self,chains):
+        self._check_version()
+        return conflicts(chains,self.__scene)
+
+    def evidence(self):
+        """Immutable byte vectors only; never expose the fixed model containers."""
+        self._check_version();model=json.loads(self.__serialized)
+        def encoded(kind,payload):
+            return capacity_canonical.canonical_bytes(dict(canonical_version=capacity_canonical.VERSION,payload_type=kind,payload=payload))
+        return dict(capacity_config_hash=self.__hashes[0],policy_hash=self.__hashes[1],
+            capacity_config_bytes=encoded('capacity_config',dict(resources=model['resources'])),
+            policy_bytes=encoded('occupancy_policy',dict(name=model['occupancy_policy'],role_codes=model['role_codes'],rules=model['rules'])))
+
+
+@measured('capacity_batch_preparation')
+def prepare_capacity_batch(scene):
+    return CapacityBatch(scene) if enabled(scene) else None
 
 
 def enabled(scene):
@@ -121,13 +182,13 @@ def _configuration_hashes(serialized_model):
                    role_codes=model['role_codes'], rules=model['rules'])))
 
 
-def _attachment(scene, works, demands, result):
+def _attachment(scene, works, demands, result,*,fixed_hashes=None):
     model = scene['policies']['multi_role_capacity']
     works = sorted(works, key=lambda w: (w['scope_id'], w['work_id']))
     demands = sorted(demands, key=lambda d: (d['scope_id'], d['demand_id']))
     facts_hash = digest('work_ledger', dict(works=works))
-    config_hash, policy_hash = _configuration_hashes(json.dumps(model, ensure_ascii=False,
-                                                               sort_keys=True, separators=(',', ':')))
+    config_hash, policy_hash = (fixed_hashes if fixed_hashes is not None else
+        _configuration_hashes(json.dumps(model,ensure_ascii=False,sort_keys=True,separators=(',',':'))))
     demands_hash = digest('demand_ledger', dict(ledger_hash=facts_hash, capacity_config_hash=config_hash,
                                               policy_hash=policy_hash, demands=demands))
     binding = dict(ledger_hash=facts_hash, capacity_config_hash=config_hash,
@@ -139,20 +200,28 @@ def _attachment(scene, works, demands, result):
 
 
 def attach(task_id, steps, execution, scene):
+    return _attach(task_id,steps,execution,scene)
+
+
+def _attach(task_id,steps,execution,scene,*,fixed_hashes=None):
     works = work_records(task_id, steps, execution, scene)
     resources, rules = _subset(scene, works)
     demands = derive_demands(resources, works, rules)
-    return _attachment(scene, works, demands, evaluate(resources, works, demands))
+    return _attachment(scene, works, demands, evaluate(resources, works, demands),fixed_hashes=fixed_hashes)
 
 
 def reference_attachment(task_id, steps, execution, scene):
     """Reference uses independently checked schedule/messages, not capacity works."""
+    return _reference_attachment(task_id,steps,execution,scene)
+
+
+def _reference_attachment(task_id,steps,execution,scene,*,fixed_hashes=None):
     from .capacity_reference import reconstruct, reference_evaluate
     from .capacity_execution_reference import reconstruct_works
     works = reconstruct_works(task_id, steps, execution, scene)
     resources, rules = _subset(scene, works)
     demands = reconstruct(resources, works, rules)
-    return _attachment(scene, works, demands, reference_evaluate(resources, works, demands))
+    return _attachment(scene, works, demands, reference_evaluate(resources, works, demands),fixed_hashes=fixed_hashes)
 
 
 def conflicts(chains, scene, *, reference=False):

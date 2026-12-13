@@ -30,15 +30,16 @@ class PlanIndexes:
     evidence: object
     task_facts: object
     links: object
+    routes: object = None
 
 
 @measured('plan_verification_preparation')
-def prepare_plan_indexes(doc,inference,task,owl):
+def prepare_plan_indexes(doc,inference,task,owl,*,routes=None):
     return PlanIndexes(MappingProxyType({a['id']:a for a in doc['artifacts']}),
         MappingProxyType({(c['task'],c['artifact']):c for c in doc.get('contexts',[])}),
         MappingProxyType({e['artifact']:e for e in inference['artifacts']}),
         {**task['attributes'],'ontology_types':task_requirements(task,owl)['types']},
-        MappingProxyType({(e['from'],e['to']):e for e in doc['links']}))
+        MappingProxyType({(e['from'],e['to']):e for e in doc['links']}),routes)
 
 
 def _contribution_rows(stage, task, doc, inference, owl):
@@ -79,12 +80,12 @@ def _contribution_rows(stage, task, doc, inference, owl):
         require(row == expected, 'contribution evidence changed')
 
 
-def _edge(left, right, relation, doc, model, execution=None,*,links=None):
+def _edge(left,right,relation,doc,model,execution=None,*,links=None,prepared_routes=None):
     # Deliberately do not use the generator's connection/request construction.
     links = links if links is not None else {(e['from'], e['to']): e for e in doc['links']}
     if execution is not None:
         from .team_execution import edge
-        status, reason, evidence = edge(left, right, relation, links, model, execution)
+        status,reason,evidence=edge(left,right,relation,links,model,execution,prepared_routes=prepared_routes)
         require(status == 'pass', 'unverified route/control')
         return dict(from_member=left, to_member=right, relation=relation, status=status,
                     reason=reason, evidence=evidence)
@@ -137,7 +138,8 @@ def _plan(plan, step, caps, task, doc, inference, owl, config, model,*,prepared=
             checks = [evaluate(r, dict(task=tf, artifact=facts, context=context.get('attributes', {})))
                       for r in doc['artifact_rules'] if r['role'] == step['role'] and r['capability'] == cap]
             require(any(c['status'] == 'pass' for c in checks), 'responsible member capability not proven')
-    expected = [_edge(m, plan['hub'], 'communication', doc, model, config.get('execution'),links=prepared.links) for m in members if m != plan['hub']]
+    expected=[_edge(m,plan['hub'],'communication',doc,model,config.get('execution'),links=prepared.links,
+        prepared_routes=prepared.routes) for m in members if m!=plan['hub']]
     require(plan['internal_connections'] == expected, 'internal edge evidence changed')
 
 
@@ -219,11 +221,11 @@ def _verify(report, expected_input_hash):
             task = next(t for t in doc['tasks'] if t['id'] == analysis['task_id'])
             template = compiled['knowledge']['sequences_inline']['templates'][0]
             resources=prepare_resource_indexes(doc)
-            plan_indexes=prepare_plan_indexes(doc,inference,task,owl)
             execution_indexes=None
             if 'execution' in config:
                 from .team_execution import prepare_indexes
                 execution_indexes=prepare_indexes(doc,config,resources=resources)
+            plan_indexes=prepare_plan_indexes(doc,inference,task,owl,routes=execution_indexes.routes if execution_indexes else None)
             base = infer_task_capabilities(task, doc['task_rules'], required_roles=(),
                                            ontology_requirements=task_requirements(task, owl))
             require(base == analysis['task_requirements'], 'mission requirements changed')
@@ -261,7 +263,8 @@ def _verify(report, expected_input_hash):
                         requests = {(steps[i-1]['hub'], plan['hub'], 'communication')}
                         if step['incoming_relation'] == 'control':
                             requests |= {(a, b, 'control') for a in steps[i-1]['members'] for b in members}
-                        edges.extend(_edge(a, b, r, doc, mapping['communication_model'], config.get('execution'),links=plan_indexes.links) for a, b, r in sorted(requests))
+                        edges.extend(_edge(a,b,r,doc,mapping['communication_model'],config.get('execution'),links=plan_indexes.links,
+                            prepared_routes=plan_indexes.routes) for a,b,r in sorted(requests))
                     previous_members = members
                     used_members |= members
                 require(chain['plan']['connections'] == edges, 'handoff/control evidence changed')

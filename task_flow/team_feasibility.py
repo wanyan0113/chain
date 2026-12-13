@@ -78,10 +78,10 @@ class Budget:
         return True
 
 
-def checked_edges(requests, links, model, execution=None):
+def checked_edges(requests,links,model,execution=None,*,prepared_routes=None):
     if execution is not None:
         from .team_execution import route_evidence
-        return route_evidence(requests, links, model, execution)
+        return route_evidence(requests,links,model,execution,prepared_routes=prepared_routes)
     evidence = []
     for left, right, relation in requests:
         status, reason, edge = connection(left, right, relation, links, model)
@@ -90,7 +90,7 @@ def checked_edges(requests, links, model, execution=None):
     return evidence
 
 
-def stage_plans(step, caps, rows, links, model, config, budget):
+def stage_plans(step,caps,rows,links,model,config,budget,*,prepared_routes=None):
     domains = [[r['artifact'] for r in rows if r['capabilities'][cap] == 'pass'] for cap in caps]
     plans, rejects = [], []
     if not caps:
@@ -105,7 +105,7 @@ def stage_plans(step, caps, rows, links, model, config, budget):
             plan = dict(step_instance_id=step['id'], activity=step['activity'], role=step['role'],
                         required_capabilities=caps, min_level=step['min_level'], members=members,
                         capability_assignments=dict(zip(caps, providers)), hub=hub)
-            edges = checked_edges(internal_requests(plan), links, model, config.get('execution'))
+            edges=checked_edges(internal_requests(plan),links,model,config.get('execution'),prepared_routes=prepared_routes)
             if any(e['status'] != 'pass' for e in edges):
                 rejects.append(dict(members=members, hub=hub, connections=edges))
                 continue
@@ -118,7 +118,7 @@ def stage_plans(step, caps, rows, links, model, config, budget):
 
 
 @measured('chain_construction')
-def generate_chains(task, flow_id, template, domains, doc, config, context, budget, remaining):
+def generate_chains(task,flow_id,template,domains,doc,config,context,budget,remaining,*,prepared_routes=None):
     resources=prepare_resource_indexes(doc)
     artifacts = resources.artifacts
     links = {(e['from'], e['to']): e for e in doc['links']}
@@ -127,7 +127,7 @@ def generate_chains(task, flow_id, template, domains, doc, config, context, budg
     execution_indexes=None
     if 'execution' in config:
         from .team_execution import prepare_indexes
-        execution_indexes=prepare_indexes(doc,config,resources=resources)
+        execution_indexes=prepare_indexes(doc,config,resources=resources,routes=prepared_routes)
     if schedule is not None:
         require(len(schedule) == len(domains) and schedule[0]['start_s'] == task['start_s'],
                 'explicit schedule must match every generated flow length and task start')
@@ -182,7 +182,7 @@ def generate_chains(task, flow_id, template, domains, doc, config, context, budg
                 rejections['NONADJACENT_REUSE'] += 1
                 continue
             crossing = checked_edges(edge_requests(steps[-1], plan, template['steps'][len(steps)]['incoming_relation']),
-                                     links, model, config.get('execution')) if steps else []
+                                     links,model,config.get('execution'),prepared_routes=execution_indexes.routes if execution_indexes else None) if steps else []
             if any(e['status'] != 'pass' for e in crossing):
                 for e in crossing:
                     if e['status'] != 'pass':
@@ -272,6 +272,10 @@ def run_teams(jobs, scene, mapping, config):
                     complete &= not route_unknowns(doc, config, owl)
                 task = next(t for t in doc['tasks'] if t['id'] == job['task_id'])
                 template = compiled['knowledge']['sequences_inline']['templates'][0]
+                routes=None
+                if 'execution' in config:
+                    from .team_execution import prepare_routes
+                    routes=prepare_routes(config['execution'])
                 base = infer_task_capabilities(task, doc['task_rules'], required_roles=(),
                                                ontology_requirements=task_requirements(task, owl))
                 stages, domains, union = [], [], {r: set() for r in base['required_capabilities']}
@@ -282,7 +286,7 @@ def run_teams(jobs, scene, mapping, config):
                     union[step['role']].update(caps)
                     rows = contributions(task, step, caps, doc, inference, owl)
                     plans, rejected = stage_plans(step, caps, rows, {(e['from'], e['to']): e for e in doc['links']},
-                                                  mapping['communication_model'], config, budget)
+                                                  mapping['communication_model'],config,budget,prepared_routes=routes)
                     if 'execution' in config:
                         from .team_execution import metric
                         for p in plans:
@@ -297,7 +301,7 @@ def run_teams(jobs, scene, mapping, config):
                 complete &= not base['blockers']
                 remaining = config['budgets']['chains_per_task'] - sum(c['task'] == task['id'] for c in result['candidates'].values())
                 chains, rejected = generate_chains(task, flow_id, template, domains, doc, config, context_for_chain,
-                                                   budget, remaining) if requirements_known else ([], {})
+                                                   budget,remaining,prepared_routes=routes) if requirements_known else ([],{})
                 analysis = dict(task_id=task['id'], flow_id=flow_id, flow_identity_payload=payload,
                                 chain_context=context_for_chain, flow_candidate=candidate, job=owned,
                                 design_input=compiled, knowledge=metadata, owl_reasoning=owl, ontology_inference=inference,

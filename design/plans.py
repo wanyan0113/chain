@@ -115,7 +115,7 @@ def member_ids(chain):
     return set(chain['artifacts'].values())
 
 
-def resource_conflicts(chains, doc, *, prepared=None):
+def resource_conflicts(chains, doc, *, prepared=None,capacity_batch=None):
     artifacts = prepared.artifacts if prepared is not None else {a['id']: a for a in doc['artifacts']}
     reservations = {identifier: [] for identifier in artifacts}
     uses = Counter()
@@ -155,5 +155,5 @@ def resource_conflicts(chains, doc, *, prepared=None):
                 conflicts.append(dict(code='PHYSICAL_INVENTORY',resource=p))
     from task_flow.capacity_execution import enabled, conflicts as capacity_conflicts
     if enabled(doc):
-        conflicts.extend(capacity_conflicts(chains, doc))
+        conflicts.extend(capacity_batch.conflicts(chains) if capacity_batch is not None else capacity_conflicts(chains,doc))
     return conflicts

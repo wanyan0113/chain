@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 
 from .contracts import require
 from .joint_identity import canonical, sha
+from ._frozen_json import freeze
 from design.sequences import connection
 from design.plans import resource_conflicts, communication_resources, message_inventory,prepare_resource_indexes
 
@@ -25,14 +26,39 @@ class ExecutionIndexes:
     resources: object
     links: object
     relays: object
+    capacity: object = None
+    routes: object = None
+
+
+class RouteBatch:
+    """Private declaration snapshot; no route result or candidate is cached."""
+    __slots__=('__execution','__rows')
+
+    def __init__(self,execution):
+        policy=freeze({k:execution[k] for k in ('routing','source_refs','local_handoffs','declared_routes_only') if k in execution})
+        object.__setattr__(self,'_RouteBatch__execution',policy)
+        # Preserve low-level edge's last-row-wins behavior. Main validation
+        # continues to reject duplicate endpoints before a batch is created.
+        object.__setattr__(self,'_RouteBatch__rows',MappingProxyType({(r['from'],r['to']):r for r in policy['routing']['routes']}))
+
+    def __setattr__(self,*args):raise TypeError('route batch is read-only')
+
+    def edge(self,left,right,relation,links,model):
+        return _edge(left,right,relation,links,model,self.__execution,route_rows=self.__rows)
+
+
+@measured('route_declaration_preparation')
+def prepare_routes(execution):return RouteBatch(execution)
 
 
 @measured('execution_index_preparation')
-def prepare_indexes(scene,config,*,resources=None):
+def prepare_indexes(scene,config,*,resources=None,routes=None):
     """New scene-local tables; no candidate result or global cache is retained."""
+    from .capacity_execution import prepare_capacity_batch
     return ExecutionIndexes(resources if resources is not None else prepare_resource_indexes(scene),
         MappingProxyType({(e['from'],e['to']):e for e in scene['links']}),
-        MappingProxyType({r['artifact']:r for r in config['execution']['relay_metrics']}))
+        MappingProxyType({r['artifact']:r for r in config['execution']['relay_metrics']}),prepare_capacity_batch(scene),
+        routes if routes is not None else prepare_routes(config['execution']))
 
 
 def milliseconds(value):
@@ -122,8 +148,14 @@ def metric(config, stage, artifact=None, *, include_accuracy=False):
     return deepcopy({k: r[k] for k in keys})
 
 
-def edge(left, right, relation, links, model, execution):
+def edge(left, right, relation, links, model, execution,*,prepared_routes=None):
     """Communication routes do not assert a direct OWL communication edge."""
+    if prepared_routes is not None:return prepared_routes.edge(left,right,relation,links,model)
+    return _edge(left,right,relation,links,model,execution)
+
+
+def _edge(left,right,relation,links,model,execution,*,route_rows=None):
+    indexed=route_rows is not None
     if relation == 'control':
         control = links.get((left, right))
         if control is None or control.get('controls') is None or control['blocking_issue_ids']:
@@ -132,7 +164,7 @@ def edge(left, right, relation, links, model, execution):
             return 'fail', 'NO_CONTROL', control
     else:
         control = None
-    route_rows = {(r['from'], r['to']): r for r in execution['routing']['routes']}
+    route_rows = route_rows if indexed else {(r['from'],r['to']):r for r in execution['routing']['routes']}
     row, reversed_ = route_rows.get((left, right)), False
     if row is None and model == 'undirected':
         row = route_rows.get((right, left))
@@ -142,8 +174,8 @@ def edge(left, right, relation, links, model, execution):
         if 'local_handoffs' in execution:
             local=next((r for r in execution['local_handoffs'] if r['artifact']==left),None)
             if local is None:return 'unknown','UNKNOWN_LOCAL_HANDOFF',None
-            routes=[dict(via=[],latency_s=local['latency_s'],source_refs=local['source_refs'])]
-        else:routes = [dict(via=[], latency_s=0, source_refs=execution['source_refs'])]
+            routes=[dict(via=[],latency_s=local['latency_s'],source_refs=deepcopy(local['source_refs']) if indexed else local['source_refs'])]
+        else:routes = [dict(via=[],latency_s=0,source_refs=deepcopy(execution['source_refs']) if indexed else execution['source_refs'])]
     elif row is not None:
         for p in row['paths']:
             route = deepcopy(p)
@@ -165,9 +197,9 @@ def edge(left, right, relation, links, model, execution):
                                  reversed_physical_link=reversed_, control=deepcopy(control))
 
 
-def route_evidence(requests, links, model, execution):
+def route_evidence(requests, links, model, execution,*,prepared_routes=None):
     return [dict(from_member=a, to_member=b, relation=r, status=s, reason=why, evidence=e)
-            for a, b, r in requests for s, why, e in [edge(a, b, r, links, model, execution)]]
+            for a,b,r in requests for s,why,e in [edge(a,b,r,links,model,execution,prepared_routes=prepared_routes)]]
 
 
 def execution_context(config):
@@ -188,13 +220,13 @@ def route_unknowns(scene, config, owl=None):
     return issues
 
 
-def message_choices(previous, current, relation, links, model, config):
+def message_choices(previous, current, relation, links, model, config,*,prepared_routes=None):
     from .team_contracts import internal_requests, edge_requests
     requests = edge_requests(previous, current, relation) if previous is not None else []
     requests += internal_requests(current)
     pairs = {}
     for a, b, r in requests:
-        status, _, e = edge(a, b, r, links, model, config['execution'])
+        status,_,e=edge(a,b,r,links,model,config['execution'],prepared_routes=prepared_routes)
         require(status == 'pass', 'unverified message/control request')
         if a != b:
             pairs[(a, b)] = e['routes']
@@ -219,7 +251,7 @@ def materialize(task, steps, chosen_routes, scene, config, relations,*,prepared=
     require(len(chosen_routes) == len(steps), 'route ledger stage count mismatch')
     for i, stage in enumerate(steps):
         needed = message_choices(steps[i-1] if i else None, stage, relations[i], links,
-                                 relations[-1], config)
+                                 relations[-1],config,prepared_routes=prepared.routes)
         selected = chosen_routes[i]
         require(len(selected) == len(needed), 'message count mismatch')
         for (a, b, options), path in zip(needed, selected):
@@ -252,7 +284,8 @@ def materialize(task, steps, chosen_routes, scene, config, relations,*,prepared=
                   relay_cost=_cost(m['relay_cost'] for m in messages))
     from .capacity_execution import enabled, attach
     if enabled(scene):
-        ledger['capacity_ledger'] = attach(task['id'], steps, ledger, scene)
+        ledger['capacity_ledger'] = (prepared.capacity.attach(task['id'],steps,ledger) if prepared.capacity is not None
+            else attach(task['id'],steps,ledger,scene))
     return ledger, uses
 
 
@@ -260,7 +293,7 @@ def executions(task, steps, template, scene, config, budget, model,*,prepared=No
     prepared=prepared if prepared is not None else prepare_indexes(scene,config)
     links=prepared.links
     relations = [s.get('incoming_relation') for s in template['steps']] + [model]
-    options = [message_choices(steps[i-1] if i else None, s, relations[i], links, model, config)
+    options = [message_choices(steps[i-1] if i else None,s,relations[i],links,model,config,prepared_routes=prepared.routes)
                for i, s in enumerate(steps)]
     flat = [r for stage in options for _, _, r in stage]
     for selection in product(*flat):
@@ -277,7 +310,7 @@ def executions(task, steps, template, scene, config, budget, model,*,prepared=No
             continue
         ledger, uses = materialize(task, steps, chosen, scene, config, relations,prepared=prepared)
         conflicts=resource_conflicts([dict(task=task['id'], plan=dict(steps=steps, resource_usage=uses),
-                                          execution=ledger)], scene,prepared=prepared.resources)
+                                          execution=ledger)], scene,prepared=prepared.resources,capacity_batch=prepared.capacity)
         if not conflicts:
             yield ledger, uses
         elif scene.get('policies',{}).get('physical_resource_mode')=='shared_equipment_v1':
@@ -299,7 +332,7 @@ def verify_execution(chain, task, template, scene, config, model,*,prepared=None
     relay_total = Decimal(0)
     for i, stage in enumerate(steps):
         needed = message_choices(steps[i-1] if i else None, stage,
-                                 template['steps'][i].get('incoming_relation'), links, model, config)
+                                 template['steps'][i].get('incoming_relation'),links,model,config,prepared_routes=prepared.routes)
         require(len(needed) == len(routes[i]), 'execution message count changed')
         for (left, right, options), selected in zip(needed, routes[i]):
             require(selected in options, 'undeclared execution route')
@@ -336,12 +369,13 @@ def verify_execution(chain, task, template, scene, config, model,*,prepared=None
                     relay_cost=float(relay_total))
     from .capacity_execution import enabled, reference_attachment
     if enabled(scene):
-        expected['capacity_ledger'] = reference_attachment(task['id'], steps, expected, scene)
+        expected['capacity_ledger'] = (prepared.capacity.reference_attachment(task['id'],steps,expected) if prepared.capacity is not None
+            else reference_attachment(task['id'],steps,expected,scene))
     require(chain['execution'] == expected and chain['plan']['resource_usage'] == uses,
             'execution timing, selected route, relay cost or reservation changed')
     require(chain['start_s'] == task['start_s'] and chain['end_s'] == expected['schedule'][-1]['end_s'],
             'execution boundary changed')
-    require(not resource_conflicts([chain], scene,prepared=prepared.resources), 'execution resource conflict')
+    require(not resource_conflicts([chain], scene,prepared=prepared.resources,capacity_batch=prepared.capacity), 'execution resource conflict')
     return uses
 
 
