@@ -94,6 +94,20 @@ def code(*areas):
     return hashes(paths)
 
 
+def resolve_run_directory(value, *, root=ROOT):
+    """Relative outputs stay in generated/; absolute outputs may use another disk."""
+    require(isinstance(value,str) and bool(value.strip()),'run directory required')
+    root=Path(root).resolve();requested=Path(value)
+    run=(requested if requested.is_absolute() else root/requested).resolve()
+    generated=root/'generated'
+    require(run!=Path(run.anchor),'run directory cannot be a filesystem root')
+    require(not root.is_relative_to(run),'run directory cannot contain the workspace')
+    if not requested.is_absolute() or run.is_relative_to(root):
+        require(run.is_relative_to(generated) and run!=generated,
+            'workspace/relative run directory must be a child of generated/')
+    return run
+
+
 def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','candidate_cap','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
@@ -113,9 +127,8 @@ def preflight(config):
     validate_resources(config['resources'])
     require(set(config['simulation'])=={'seed','repetitions'} and set(config['fit'])=={'seed','starts','max_nfev'},'unknown simulation/fit settings')
     require(set(config['allowed_warnings'])<=WARNINGS and len(config['allowed_warnings'])==len(set(config['allowed_warnings'])),'unknown/duplicate warning policy')
-    inputs=within(ROOT,config['inputs']);rules=within(ROOT,config['rules']);run=within(ROOT,config['run_directory'])
+    inputs=within(ROOT,config['inputs']);rules=within(ROOT,config['rules']);run=resolve_run_directory(config['run_directory'])
     require(inputs.is_dir(),'input directory missing')
-    require(run.is_relative_to(ROOT/'generated') and run!=ROOT/'generated','run directory must be a child of local generated/')
     require(not run.is_relative_to(inputs) and not inputs.is_relative_to(run),'run overlaps formal inputs')
     before_hashes=hashes(inputs.rglob('*.json'))
     before_rule_hash=file_hash(rules)

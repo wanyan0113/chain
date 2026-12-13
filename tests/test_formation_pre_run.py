@@ -14,7 +14,7 @@ from fdna.formation_publication import publish
 from fdna.workflow_common import dumps
 from workflow_tools.formation_runtime import Runtime,run_lock,ProcessStateUncertain,atomic_json
 from workflow_tools.formation_readiness import launch_readiness,required_free_bytes,GIB
-from workflow_tools.run_formation_analysis import configuration_binding,source_verification_layers,preflight,bind_run_definition
+from workflow_tools.run_formation_analysis import configuration_binding,source_verification_layers,preflight,bind_run_definition,resolve_run_directory
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -31,6 +31,15 @@ def stages():
 
 
 class ConfigurationScopeTests(unittest.TestCase):
+    def test_output_location_preserves_workspace_boundary_and_allows_external_volume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp).resolve();workspace=base/'workspace'
+            self.assertEqual(resolve_run_directory('generated/fresh',root=workspace),workspace/'generated/fresh')
+            self.assertEqual(resolve_run_directory(str(base/'external/fresh'),root=workspace),base/'external/fresh')
+            for value in ('../escape','inputs/fresh','generated',str(workspace),str(base),str(base.anchor)):
+                with self.subTest(value=value),self.assertRaises(ValueError):
+                    resolve_run_directory(value,root=workspace)
+
     def changed(self,before,after):
         return {s for s in stages() if configuration_binding(before,s)!=configuration_binding(after,s)}
 
