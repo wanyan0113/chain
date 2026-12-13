@@ -1,0 +1,142 @@
+"""Production collection, joint selection and source-package exports.
+
+Native generation and score acceptance use the existing real-OWL verifiers.
+No formula, input file, candidate identity or capacity policy is changed here.
+"""
+from copy import deepcopy
+from pathlib import Path
+import shutil
+import zipfile
+
+from fdna.formation_source import parse, file_hash, require, load_bundle, capacity_binding
+from fdna.formation_publication import publish, inspect_archive
+from fdna.workflow_common import dumps, write_bundle
+
+
+def shared_scene(scenes,mappings,budget):
+    """Preserve per-task mappings; only communication direction is joint input."""
+    require(scenes and len(scenes)==len(mappings),'empty/mismatched scene batch')
+    scene=deepcopy(scenes[0]);scene['tasks']=[];scene['contexts']=[];links={}
+    for doc,mapping in zip(scenes,mappings):
+        variable={'tasks','contexts','links'}
+        require({k:v for k,v in doc.items() if k not in variable}=={k:v for k,v in scenes[0].items() if k not in variable},
+                'task inputs disagree on shared resource scene')
+        # Catalog/mapping identities legitimately differ between tasks. They have
+        # already been checked in each native stage and are not optimizer inputs.
+        require(mapping['communication_model']==mappings[0]['communication_model'],'communication direction differs')
+        scene['tasks'].extend(doc['tasks']);scene['contexts'].extend(doc['contexts'])
+        for link in doc['links']:
+            key=link['from'],link['to']
+            require(key not in links or links[key]==link,'conflicting task communication links')
+            links[key]=link
+    scene['links']=[links[k] for k in sorted(links)]
+    require(len({t['id'] for t in scene['tasks']})==len(scene['tasks']),'duplicate merged task')
+    require(scene['policies']['max_network_search_nodes']==budget,'budget differs from immutable input policy')
+    return scene,dict(communication_model=mappings[0]['communication_model'])
+
+
+def score(native, output):
+    from task_flow.team_optimization import run_team_optimization, execution_view
+    from task_flow.team_optimization_verify import verify_team_optimization
+    report=parse((Path(native)/'team_report.json').read_bytes())
+    require(report['input_snapshot']['config'].get('organization_mode')=='primary_standby',
+            'first controller requires explicit primary-member scoring')
+    result=run_team_optimization(report)
+    audit=verify_team_optimization(result, max_reference_combinations=1)
+    require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
+    evaluation=result['evaluation']; raw=result['raw_metrics']
+    pool=[execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
+    require(pool and len(pool)==len({c['id'] for c in pool}),'empty or duplicate candidate pool')
+    write_bundle(Path(output),{'candidates.json':dumps(pool),'evaluation.json':dumps(evaluation),
+        'raw_metrics.json':dumps(raw),'member-metrics.json':dumps(result['registry']),
+        'verification.json':dumps(audit),'source_binding.json':dumps(dict(
+            native_report_sha256=file_hash(Path(native)/'team_report.json'),fresh_owl_verification=True,
+            candidate_count=len(pool),candidate_search_complete=report['candidate_search_complete']))})
+
+
+def joint(tasks, native_dirs, score_dirs, output, budget):
+    from task_flow.joint_network import optimize, network
+    from task_flow.capacity_execution import reference_attachment, validate_policy
+    from task_flow.capacity_ledger import evaluate, derive_demands
+    from task_flow.capacity_reference import reconstruct, reference_evaluate
+    from design.engine import network_conflicts
+    scenes=[]; mappings=[]; groups=[]; source_rows=[]
+    # Read only native snapshots/analyses one task at a time.
+    for task,native,scored in zip(tasks,native_dirs,score_dirs):
+        report=parse((Path(native)/'team_report.json').read_bytes())
+        snapshot=report['input_snapshot']; scene=snapshot['scene']
+        require(len(scene['tasks'])==1 and scene['tasks'][0]['target']==task,'native target mismatch')
+        require(not scene.get('dependencies'),'cross-task precedence collection not supported by first adapter')
+        pool=parse((Path(scored)/'candidates.json').read_bytes())
+        binding=parse((Path(scored)/'source_binding.json').read_bytes())
+        require(binding['native_report_sha256']==file_hash(Path(native)/'team_report.json'),'score source changed')
+        require({c['id'] for c in pool}==set(report['candidates']),'scored pool coverage differs')
+        source_rows.append(dict(target=task,candidate_count=len(pool),candidate_search_complete=report['candidate_search_complete']))
+        scenes.append(deepcopy(scene)); mappings.append(snapshot['mapping']); groups.append(pool)
+        del report
+    scene,mapping=shared_scene(scenes,mappings,budget)
+    validate_policy(scene)
+    best,stats=optimize(groups,scene,mapping)
+    require(best is not None,'no feasible joint network found within declared budget')
+    _,chosen,value,_=best
+    require(len(chosen)==len(tasks) and len({c['task'] for c in chosen})==len(tasks),'joint task coverage differs')
+    require(not network_conflicts(chosen,scene),'selected network conflicts')
+    works=[]
+    for c in chosen:
+        expected=reference_attachment(c['task'],c['plan']['steps'],c['execution'],scene)
+        require(expected==c['execution']['capacity_ledger'],'selected capacity attachment changed')
+        works.extend(expected['works'])
+    config=scene['policies']['multi_role_capacity']
+    demands=derive_demands(config['resources'],works,config['rules'])
+    reference_demands=reconstruct(config['resources'],works,config['rules'])
+    audit=evaluate(config['resources'],works,demands)
+    reference=reference_evaluate(config['resources'],works,reference_demands)
+    require(audit==reference and audit['feasible'],'independent joint capacity failed')
+    net=network(chosen,value,scene)
+    for row,c in zip(source_rows,chosen):row['selected_joint_candidate_id']=c['id']
+    write_bundle(Path(output),{'selected_network.json':dumps(dict(format_version='formation-multicap-selected-network-1.0',
+        targets=tasks,network=net,network_search=stats,global_optimality='not_proven')),
+        'selected_chains.json':dumps(dict(format_version='formation-multicap-selected-chains-1.0',chains={c['id']:c for c in chosen})),
+        'resource_scene.json':dumps(scene),'capacity_audit.json':dumps(audit),'index.json':dumps(dict(targets=source_rows)),
+        'verification.json':dumps(dict(status='passed',selected_task_coverage=True,
+            capacity_reference_match=True,optimality_verified=False,network_search=stats))})
+    return stats
+
+
+def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_hashes, output, workspace):
+    output=Path(output); require(not output.exists(),'source package output must be new')
+    output.mkdir(parents=True)
+    required=[]
+    def write(name,value):
+        path=output/name;path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(dumps(value),encoding='utf-8');required.append(name)
+    for name in ('selected_network.json','selected_chains.json','resource_scene.json','capacity_audit.json'):
+        dest=output/'joint'/name;dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(Path(joint_dir)/name,dest);required.append('joint/'+name)
+    rows=parse((Path(joint_dir)/'index.json').read_bytes())['targets']
+    for task,native,scored,row in zip(tasks,native_dirs,score_dirs,rows):
+        require(row['target']==task,'package task index order changed')
+        directory=output/task;directory.mkdir()
+        # Explicit native outputs: analyses have deterministic numbered evidence names.
+        report=parse((Path(native)/'team_report.json').read_bytes())
+        names=['team_report.json','summary.md']
+        for i in range(1,len(report['analyses'])+1):
+            names.extend(f'analysis-{i:03d}-'+n for n in ('knowledge_snapshot.json','reasoning_input.ttl','reasoning_result.ttl'))
+        del report
+        with zipfile.ZipFile(directory/'evidence.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
+            for name in names:archive.write(Path(native)/name,'feasibility/'+name)
+            for name in ('evaluation.json','raw_metrics.json','member-metrics.json','verification.json','source_binding.json'):
+                archive.write(Path(scored)/name,'score/'+name)
+        entries=inspect_archive(directory/'evidence.zip')
+        for name in names:require(entries['feasibility/'+name]['sha256']==file_hash(Path(native)/name),'native archive differs')
+        write(task+'/storage_manifest.json',dict(original_entries=entries))
+        required.append(task+'/evidence.zip')
+        row['files']=dict(evidence=task+'/evidence.zip')
+    write('index.json',dict(format_version='formation-multicap-index-1.0',targets=rows))
+    write('input_hashes.json',input_hashes);write('program_hashes.json',program_hashes)
+    write('integrity_report.json',dict(status='pending_current_consumer_recheck',
+        scope='native generation and score verification bound by stage publications; package rechecked before consumption'))
+    publish(output,required)
+    bundle=load_bundle(output,workspace)
+    capacity_binding(bundle)
+    return dict(status='passed',scope='actual load_bundle and independent capacity reconstruction')

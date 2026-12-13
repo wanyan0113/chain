@@ -24,6 +24,49 @@ from fdna.structure import digest
 from fdna.workflow_common import dumps,write_bundle
 from fdna.engine import evaluate
 from fdna.additive import evaluate_additive,ADDITIVE_MODEL
+from fdna.formation_publication import publish, inspect_archive
+
+
+def finalize_publication(output, protocol):
+    """Accept both complete models and every declared environment before release."""
+    output=Path(output)
+    require(protocol['order']==['base','free_delta'],'requires base then separate delta model')
+    required=['comparison.json']
+    comparison=parse((output/'comparison.json').read_bytes())
+    require([b['model'] for b in comparison['input_bindings']]==protocol['order'],'missing comparison models')
+    for mode in protocol['order']:
+        directory=output/mode
+        review=parse((directory/'review.json').read_bytes())
+        audit=review['independent_prediction_audit']
+        require(review['native_computation_status']=='complete' and audit['status']=='passed', 'incomplete or unaudited fit: '+mode)
+        require(audit['max_prediction_difference']<=1e-8,'prediction audit tolerance exceeded')
+        rows=audit['node_results']
+        groups=protocol.get('expected_groups',sorted({r['group'] for r in rows}))
+        receivers=protocol.get('expected_receivers',sorted({r['node'] for r in rows}))
+        require(groups and receivers and len(rows)==len(groups)*len(receivers),'fit coverage incomplete')
+        require({(r['group'],r['node']) for r in rows}=={(g,n) for g in groups for n in receivers}
+                and all(r['status']=='fitted' and r['model']==mode for r in rows),'missing fitted receiver/environment')
+        logical=parse((directory/'manifest.json').read_bytes())
+        storage=parse((directory/'storage_manifest.json').read_bytes())
+        entries=inspect_archive(directory/'evidence.zip')
+        require(file_hash(directory/'evidence.zip')==storage['sha256'],'native archive binding differs')
+        for name, expected in storage['entries'].items():
+            actual=entries.get(name,{})
+            require(actual.get('sha256')==expected['sha256']==logical.get(name)
+                    and actual.get('bytes')==expected['uncompressed_bytes']
+                    and actual.get('crc32')==expected['crc32'],'native archived logical output differs')
+        require(set(entries)==set(storage['entries']) and 'workflow_report.json' in entries,'native archive coverage differs')
+        for name,value in logical.items():
+            if name not in entries:
+                require(file_hash(within(directory.resolve(),name))==value,'logical fit output differs: '+name)
+        names=['manifest.json','storage_manifest.json','evidence.zip',*sorted(set(logical)-set(entries))]
+        for group in groups:
+            for prefix in ('fitted_models','nominal_evaluations'):
+                require(prefix+'/'+group+'.json' in logical,'missing environment export')
+            if mode=='free_delta':require('extensions/'+group+'.json' in logical,'missing delta extension')
+        required.extend(mode+'/'+n for n in names)
+    publish(output,required)
+    return required
 
 
 def stats(target,prediction):
@@ -192,6 +235,9 @@ def main():
         for name,value in parse((directory/'manifest.json').read_bytes()).items():
             require(file_hash(within(directory.resolve(),name))==value,'input manifest changed: '+name)
     rows=parse(args.samples.read_bytes());protocol=parse((args.configs/'protocol.json').read_bytes())
+    require(protocol['order']==['base','free_delta'],'requires base then separate delta model')
+    protocol.setdefault('expected_groups',sorted({r['fit_group'] for r in rows}))
+    protocol.setdefault('expected_receivers',sorted({e['receiver'] for e in network['edges']}))
     require(file_hash(args.samples)==protocol['samples_sha256'] and file_hash(args.structure/'network.json')==protocol['network_sha256'],'declared protocol input mismatch')
     baseline=parse((args.samples.parent/'baseline_se.json').read_bytes())['node_values']
     all_reviews=[];analysis_summaries=[];bindings=[]
@@ -203,6 +249,7 @@ def main():
         if mode=='free_delta':require(all(v==protocol['extension_delta_bounds'] for v in setting['delta_bounds'].values()),'delta bounds differ from protocol')
         print('Fitting '+mode,flush=True);started=time.perf_counter()
         report=fit_network(network,rows,conf,progress=lambda r:print(dumps(r).strip(),flush=True))
+        require(report['status']=='complete','required fits incomplete: '+mode)
         audit=audit_and_summarize(report,rows)
         print('Analyzing fitted-model clamps: '+mode,flush=True)
         analysis=analyze_dependencies(report,rows,conf['analysis'])
@@ -233,6 +280,7 @@ def main():
     require(file_hash(args.samples)==protocol['samples_sha256'],'samples changed during comparison')
     (output/'comparison.json').write_text(dumps(dict(metrics=all_reviews,analysis=analysis_summaries,input_bindings=bindings,
         policy='Same frozen samples/splits; base first; separate delta model; no clipping; no parameter-truth claim.')),encoding='utf-8')
+    finalize_publication(output,protocol)
     print('Finished: '+str(output),flush=True)
     return 0
 

@@ -69,12 +69,17 @@ def main():
     require(font_path is not None,'Chinese export requires an installed CJK font')
     font=FontProperties(fname=str(font_path))
     curve_file=directory/'curves.json';data=parse(curve_file.read_bytes());grid=data['grid_x'];series=data['series']
+    lower=min(-2.,min(v for s in series for v in s['grid_y'])-2.)
+    upper=max(105.,max(v for s in series for v in s['grid_y'])+2.)
     ctx=parse((directory/'identity_and_path_context.json').read_bytes());nodes={n['id']:n for n in ctx['outputs']}
+    own_nodes={n['role']:n for n in nodes.values() if n['task_id']=='job-T1'}
+    require(set(own_nodes)=={'insight','coordination','manifestation'},'T1 example requires one R/D/A output')
+    r_alias=own_nodes['insight']['artifact_id'];d_alias=own_nodes['coordination']['artifact_id'];a_alias=own_nodes['manifestation']['artifact_id']
     figures=[]
     def text_axis(ax):
         ax.set_xlabel('被改变的能力产出SE（0～100分）',fontproperties=font)
         ax.set_ylabel('模型计算的下游SE（不裁剪）',fontproperties=font)
-        ax.set_xlim(0,100);ax.set_ylim(-7,105);ax.axhline(0,color='#555555',linewidth=.6);ax.grid(alpha=.2)
+        ax.set_xlim(0,100);ax.set_ylim(lower,upper);ax.axhline(0,color='#555555',linewidth=.6);ax.grid(alpha=.2)
     def line(ax,x,y,mask,color,label):
         ax.plot(x,y,color=color,linestyle='--',linewidth=1,alpha=.65)
         ax.plot(x,np.where(mask,y,np.nan),color=color,linewidth=2,label=label)
@@ -86,9 +91,9 @@ def main():
     fig,axes=plt.subplots(1,3,figsize=(16,5),constrained_layout=True,sharey=True)
     for ax,(group,title) in zip(axes,[('normal','正常环境'),('environment_mild','较差环境'),('environment_hard','更差环境')]):
         own={s['source_role']:s for s in series if s['model']=='free_delta' and s['group']==group and s['task_id']=='job-T1'}
-        for role,color,label in [('insight','#1565c0','R113产出变化→A190'),('coordination','#e07a16','D9产出变化→A190')]:
+        for role,color,label in [('insight','#1565c0',r_alias+'产出变化→'+a_alias),('coordination','#e07a16',d_alias+'产出变化→'+a_alias)]:
             s=own[role];line(ax,grid,s['grid_y'],s['inside_affected_training_support'],color,label)
-        ax.plot(grid,grid,color='#888888',linestyle=':',linewidth=1,label='直接指定A190的对照')
+        ax.plot(grid,grid,color='#888888',linestyle=':',linewidth=1,label='直接指定'+a_alias+'的对照')
         text_axis(ax);ax.set_title(title,fontproperties=font);ax.legend(prop=font,fontsize=9,loc='upper left')
     fig.suptitle('T1：不同能力产出变化对最终执行产出的影响（δ模型）\n实线：相关方程输入处于训练范围；虚线：外推；点线：直接指定目标的对照',fontproperties=font,fontsize=13)
     save(fig,'T1_终端响应_三环境')
@@ -96,9 +101,9 @@ def main():
     d=next(n for n in s['intermediate_outputs'] if nodes[n]['role']=='coordination')
     direct_mask=[not any(issue['receiver']==d for issue in issues) for issues in s['support_issues']]
     fig,ax=plt.subplots(figsize=(9,6),constrained_layout=True)
-    line(ax,grid,s['intermediate_outputs'][d],direct_mask,'#1565c0','D9产出（直接依赖R113）')
-    line(ax,grid,s['grid_y'],s['inside_affected_training_support'],'#2e7d32','A190产出（经D9间接依赖R113）')
-    text_axis(ax);ax.set_xlabel('R113在T1中的产出SE（0～100分）',fontproperties=font)
+    line(ax,grid,s['intermediate_outputs'][d],direct_mask,'#1565c0',d_alias+'产出（直接依赖'+r_alias+'）')
+    line(ax,grid,s['grid_y'],s['inside_affected_training_support'],'#2e7d32',a_alias+'产出（经'+d_alias+'间接依赖'+r_alias+'）')
+    text_axis(ax);ax.set_xlabel(r_alias+'在T1中的产出SE（0～100分）',fontproperties=font)
     ax.set_title('T1：侦察产出变化的直接与间接传播\n正常环境δ模型；其他根输入为100，内生状态按模型重算',fontproperties=font)
     ax.legend(prop=font,loc='upper left');save(fig,'T1_直接与间接传播')
     tasks=parse((directory/'task_results.json').read_bytes());x=np.arange(len(tasks));width=.38

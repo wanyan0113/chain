@@ -1,0 +1,34 @@
+{
+  "format_version": "formation-output-rules-1.0",
+  "id": "formation-15-task-local-output-assumptions",
+  "version": "1.0",
+  "approval": {
+    "status": "approved_assumption",
+    "reviewed_by": "user_chat_confirmation",
+    "date": "2026-12-13",
+    "basis": "用户在本轮请求中重申：正式15任务按任务区分R/D/A产出；每任务R供D、D供A，不因共享伙伴增加跨任务供需边；指标为0至1正向量乘100；容量内不额外施加并发SE退化；中继只作为通信条件。这是已有模拟口径的范围化登记，不是程序自行批准或实证证明。",
+    "source_refs": [
+      "user_request_2026-12-13_confirmed_experiment_scope",
+      "formation_generator/selected_60_aircraft/fdna_inputs/task_outputs_v1/review_approved.json"
+    ]
+  },
+  "scope": {
+    "scenario": "formation-15-fixed-network",
+    "tasks": ["job-T1", "job-T3", "job-T4", "job-T5", "job-T6", "job-T7", "job-T8", "job-T9", "job-T10", "job-T11", "job-T12", "job-T13", "job-T15", "job-T23", "job-T25"],
+    "input_scope": "existing_formal_15_multicap_inputs"
+  },
+  "roles": {
+    "insight": {"activity": "observe", "capability_uri": "urn:formation:moonwell-v1:Observe", "metric_definition": "本任务所需侦察信息的有效满足程度（模拟效能指标）"},
+    "coordination": {"activity": "decide", "capability_uri": "urn:formation:moonwell-v1:Decide", "metric_definition": "给定本任务上游信息与自身条件，决策产出的有效程度（模拟效能指标）"},
+    "manifestation": {"activity": "act", "capability_uri": "urn:formation:moonwell-v1:Act", "metric_definition": "给定本任务上游决策与自身条件，预定执行效果的达成程度（模拟效能指标）"}
+  },
+  "supply": [["insight", "coordination"], ["coordination", "manifestation"]],
+  "relay_policy": {
+    "id": "relay-as-channel-condition", "version": "1.0",
+    "communication_degradation": false, "independent_relay_se": false,
+    "condition": "recorded communication paths satisfy execution prerequisites",
+    "capacity_effect": "unchanged_within_all_capacity_constraints"
+  },
+  "node_semantics": "task_conditioned_outputs",
+  "capacity_effect": "unchanged_within_all_capacity_constraints"
+}

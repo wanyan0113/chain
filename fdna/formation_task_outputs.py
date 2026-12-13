@@ -92,6 +92,9 @@ def _immutable(row, mutable):
 
 def check_review(projection, review):
     """Check every source binding even for a pending review; no implicit approvals."""
+    from .formation_rules import VERSION as RULE_VERSION, checked_instance
+    if review.get('format_version') == RULE_VERSION:
+        return check_review(projection, checked_instance(projection, review))
     expected = draft(projection)
     require(set(review) == set(expected), 'review root fields changed')
     for key in set(expected)-{'nodes','edges','review_gate'}:
@@ -134,6 +137,11 @@ def check_review(projection, review):
 
 
 def compile_review(projection, review):
+    from .formation_rules import VERSION as RULE_VERSION, checked_instance
+    if review.get('format_version') == RULE_VERSION:
+        network, model, side = compile_review(projection, checked_instance(projection, review))
+        side['rule_approval'] = {k:deepcopy(review[k]) for k in ('rule','rule_content_sha256','fact_verification')}
+        return network, model, side
     audit=check_review(projection,review)
     require(audit['structural_compilation_available'], 'node/metric/dependency approval is incomplete')
     pairs=[dict(feeder=e['feeder'],receiver=e['receiver']) for e in review['edges'] if e['review_status']=='approved_assumption']

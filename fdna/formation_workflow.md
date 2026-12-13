@@ -69,12 +69,16 @@ The later stages are implemented in:
 - `workflow_tools/render_formation_dependency_examples.py`: derives review tables
   from bound sweep/structure inputs and exports Chinese PNG/PDF examples.
 
-These are separate stage entry points, **not yet a complete one-command pipeline**.
-In particular, the fitting runner currently writes `comparison.json` but does not
-create the root `publication_manifest.json` required by the sweep reader. The
-recorded experiment supplied that release artifact separately. Upstream joint
-collection/export, reusable approved policy instantiation, and final reporting
-also need fixed orchestration before claiming a clean-directory replay.
+The stage entry points now also have a configured serial controller in
+`workflow_tools/run_formation_analysis.py`. The fitting runner creates its root
+publication manifest after model/environment coverage and archive acceptance.
+Joint collection/source packaging, scoped rule instantiation, fitting inputs,
+stage revisions and report assembly have production interfaces. **A fresh formal
+15-task controller acceptance run has not been executed.** The historical
+experiment's manually supplied release remains historical evidence.
+
+See [controller implementation and limits](../docs/task-flow/formation-controller-implementation.md)
+for the read-only preflight, actual run/resume commands and validation boundary.
 
 The concrete gap list and acceptance plan are in
 [15-task end-to-end gaps](../docs/task-flow/formation-end-to-end-gaps.md).

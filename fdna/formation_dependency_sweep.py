@@ -183,12 +183,18 @@ def main():
     side=parse((args.structure/'sidecar.json').read_bytes());network=parse((args.structure/'network.json').read_bytes())
     nodes=side['outputs'];lookup={n['id']:n for n in nodes};rows=parse(args.samples.read_bytes())
     grid=list(range(101));series=[];bindings=[]
+    expected_groups={r['fit_group'] for r in rows}
     for mode in ('base','free_delta'):
         binding=parse((args.fit/mode/'input_binding.json').read_bytes())
         require(file_hash(args.samples)==binding['samples_sha256'] and file_hash(args.structure/'sidecar.json')==binding['sidecar_sha256'], 'sample or identity binding changed')
         require(file_hash(args.structure/'network.json')==binding['network_sha256'],'topology binding changed')
-        for path in sorted((args.fit/mode/'fitted_models').glob('*.json')):
+        models=sorted((args.fit/mode/'fitted_models').glob('*.json'))
+        require({path.stem for path in models}==expected_groups,'missing/unexpected fitted environment')
+        for path in models:
+            relative=path.relative_to(args.fit).as_posix()
+            require(relative in publication and file_hash(path)==publication[relative]['sha256'],'unpublished fitted model')
             group=path.stem;model=parse(path.read_bytes())
+            if mode=='free_delta':require(mode+'/extensions/'+path.name in publication,'unpublished delta extension')
             extension=parse((args.fit/mode/'extensions'/path.name).read_bytes()) if mode=='free_delta' else None
             engine=Recurrence(model,extension)
             require(set(engine.order)==set(lookup),'fitted identity coverage changed')
