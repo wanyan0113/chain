@@ -274,7 +274,8 @@ def execute(config,checked,*,resume=False):
             natives.append(n/'payload')
             score_name='task/'+target+'/score';score_names.append(score_name)
             def score_action(r,n=n):
-                log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload'])
+                log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload',
+                    '--reuse-native-verification'])
                 require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
                 return [log,*bundle_files(r/'payload','payload')],[]
             s=stage(score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action)

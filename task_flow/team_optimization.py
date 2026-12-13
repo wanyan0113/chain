@@ -24,9 +24,11 @@ def execution_view(chain, raw, scored):
     return view
 
 
-def run_team_optimization(source, registry=None, *, weights=None, max_network_nodes=None):
+def run_team_optimization(source, registry=None, *, weights=None, max_network_nodes=None, source_verifier=None):
+    # Trusted in-process policy, never a serialized `passed` flag. Standalone
+    # callers retain fresh verification unless they explicitly supply a verifier.
     source, registry = deepcopy(source), deepcopy(registry)
-    check = verify_teams(source)
+    check = (source_verifier or verify_teams)(source)
     require(check['status'] == 'passed', 'source team feasibility verification failed: ' + check.get('reason', ''))
     from .primary_standby import enabled as primary_mode, static_roles
     primary = primary_mode(source['input_snapshot']['config'])

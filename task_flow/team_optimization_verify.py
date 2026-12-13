@@ -55,14 +55,14 @@ def _feasible(ids, source):
     return all(chosen[d['after']]['start_s'] >= chosen[d['before']]['end_s'] + d['gap_s'] for d in scene.get('dependencies', []))
 
 
-def verify_team_optimization(report, *, max_reference_combinations=100000):
+def verify_team_optimization(report, *, max_reference_combinations=100000, source_verifier=None):
     try:
-        return _verify(report, max_reference_combinations)
+        return _verify(report, max_reference_combinations, source_verifier)
     except (ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
         return dict(status='failed', reason=str(exc))
 
 
-def _verify(report, reference_limit):
+def _verify(report, reference_limit, source_verifier=None):
     require(type(reference_limit) is int and reference_limit > 0, 'invalid independent reference budget')
     require(report['format_version'] in ('task-flow-team-optimization-1.0', 'task-flow-team-optimization-1.1', 'task-flow-team-optimization-1.2', 'task-flow-team-optimization-1.3') and
             report['policy'] == policy_for(report['source_report']),
@@ -78,7 +78,7 @@ def _verify(report, reference_limit):
             'execution policy/report version mismatch')
     if primary:
         verify_roles(report)
-    check = verify_teams(source)
+    check = (source_verifier or verify_teams)(source)
     require(check['status'] == 'passed' and report['source_verification'] == check, 'source verification failed or changed')
     require(report['source_binding'] == source_binding(source) and report['registry_hash'] == sha(registry), 'source/metric binding changed')
     require(report['source_candidate_search_complete'] == source['candidate_search_complete'] and

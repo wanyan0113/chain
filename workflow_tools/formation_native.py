@@ -35,14 +35,92 @@ def shared_scene(scenes,mappings,budget):
     return scene,dict(communication_model=mappings[0]['communication_model'])
 
 
-def score(native, output):
+class PublishedNativeVerifier:
+    """Same-run byte-bound handoff; not authentication against the local owner.
+
+    Publication damage blocks scoring. Absent or outdated acceptance falls back
+    to full fresh verification. No inferred version compatibility or cross-run cache.
+    """
+    def __init__(self,native,*,consumer_output=None):
+        self.native=Path(native).resolve()
+        self.consumer_output=Path(consumer_output).resolve() if consumer_output is not None else None
+        self.records=[]
+
+    def __call__(self,source):
+        from task_flow.team_verify import verify_teams
+        from task_flow.joint_identity import sha
+        from workflow_tools.formation_runtime import VERSION
+        from workflow_tools.run_formation_analysis import ROOT,code,environment
+        from fdna.formation_publication import verify
+        from fdna.formation_source import within
+        revision=self.native.parent
+        acceptance_path=revision/'acceptance.json'
+        reason='no_committed_native_acceptance'
+        if acceptance_path.is_file():
+            acceptance=parse(acceptance_path.read_bytes())
+            stage=acceptance['stage']
+            require(stage.startswith('task/') and stage.endswith('/native') and len(stage.split('/'))==3,
+                'not a native task acceptance')
+            root=revision
+            for _ in range(len(Path(acceptance['revision']).parts)):root=root.parent
+            require(within(root,acceptance['revision'])==revision,'native revision identity differs')
+            authority=root/'commit.json'
+            if authority.is_file():
+                commit=parse(authority.read_bytes());pointer=commit['stages'].get(stage)
+                if pointer and pointer['revision']==acceptance['revision']:
+                    require(acceptance['run_id']==commit['run_id'],'native run identity differs')
+                    require(file_hash(revision/'publication_manifest.json')==pointer['publication_sha256'],
+                        'native publication identity changed')
+                    publication=verify(revision,['acceptance.json',*pointer['required']])
+                    require(acceptance['signature']==pointer['signature'] and acceptance['required']==pointer['required']
+                        and acceptance['warnings']==pointer['warnings'] and acceptance['status']==pointer['status'],
+                        'native acceptance differs from committed authority')
+                    require(self.native==revision/'payload' and source==parse((self.native/'team_report.json').read_bytes()),
+                        'candidate report differs from published native report')
+                    require(source['input_hash']==sha(source['input_snapshot']),'native input snapshot differs')
+                    signature=acceptance['signature']['inputs']
+                    current=code('task_flow','design','adapters')
+                    dependencies_match=(all(signature['code'].get(k)==v for k,v in current.items())
+                        and bool(signature['files'])
+                        and all(within(ROOT,k).is_file() and file_hash(within(ROOT,k))==v for k,v in signature['files'].items())
+                        and signature['environment']==environment())
+                    evidence=['payload/team_report.json','payload/summary.md']
+                    for i in range(1,len(source['analyses'])+1):
+                        evidence.extend('payload/analysis-%03d-'%i+n for n in
+                            ('knowledge_snapshot.json','reasoning_input.ttl','reasoning_result.ttl'))
+                    check=source.get('independent_verification',{})
+                    eligible=(acceptance['format_version']==VERSION
+                        and (self.consumer_output is None or self.consumer_output.is_relative_to(root/'stages'))
+                        and acceptance['status'] in ('completed','completed_with_warnings')
+                        and set(evidence)<=set(publication['required'])
+                        and bool(source.get('knowledge',{}).get('files'))
+                        and all(signature['files'].get(row['path'])==row['sha256'] for row in source['knowledge']['files'])
+                        and check==dict(status='passed',scope='listed_plans_chains_and_networks_with_fresh_OWL_and_flow_replay',
+                            search_coverage_certified=False,optimality='not_run')
+                        and bool(source['analyses'])
+                        and all(a['owl_reasoning']['status']=='passed' and a['owl_reasoning']['engine']=='HermiT'
+                            for a in source['analyses']))
+                    if dependencies_match and eligible:
+                        self.records.append(dict(mode='reused_committed_native_verification',stage=stage,
+                            run_id=commit['run_id'],revision=pointer['revision'],
+                            publication_sha256=pointer['publication_sha256'],
+                            native_report_sha256=file_hash(self.native/'team_report.json'),
+                            scope='fresh OWL and planning replay performed in native stage, not repeated in scoring'))
+                        return deepcopy(check)
+                    reason='native_dependencies_or_verifier_contract_changed'
+        self.records.append(dict(mode='fresh_verification',reason=reason))
+        return verify_teams(source)
+
+
+def score(native, output, *, reuse_native_verification=False):
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
     report=parse((Path(native)/'team_report.json').read_bytes())
     require(report['input_snapshot']['config'].get('organization_mode')=='primary_standby',
             'first controller requires explicit primary-member scoring')
-    result=run_team_optimization(report)
-    audit=verify_team_optimization(result, max_reference_combinations=1)
+    verifier=PublishedNativeVerifier(native,consumer_output=output) if reuse_native_verification else None
+    result=run_team_optimization(report,source_verifier=verifier)
+    audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
     require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
     evaluation=result['evaluation']; raw=result['raw_metrics']
     pool=[execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
@@ -50,7 +128,9 @@ def score(native, output):
     write_bundle(Path(output),{'candidates.json':dumps(pool),'evaluation.json':dumps(evaluation),
         'raw_metrics.json':dumps(raw),'member-metrics.json':dumps(result['registry']),
         'verification.json':dumps(audit),'source_binding.json':dumps(dict(
-            native_report_sha256=file_hash(Path(native)/'team_report.json'),fresh_owl_verification=True,
+            native_report_sha256=file_hash(Path(native)/'team_report.json'),
+            fresh_owl_verification=not verifier or all(r['mode']=='fresh_verification' for r in verifier.records),
+            native_verification_handoff=verifier.records if verifier else [dict(mode='fresh_verification')],
             candidate_count=len(pool),candidate_search_complete=report['candidate_search_complete']))})
 
 
@@ -157,8 +237,10 @@ def main():
     parser.add_argument('command',choices=['score'])
     parser.add_argument('--native',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--reuse-native-verification',action='store_true',
+        help='Validate and inherit same-run committed native verification; fall back to fresh checks if outdated')
     args=parser.parse_args()
-    score(args.native,args.output)
+    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification)
     return 0
 
 
