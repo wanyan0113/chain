@@ -80,6 +80,12 @@ def member_metric(source, stage):
 
 def fill_registry(source, result):
     from .team_evaluation import plan_keys
+    return _fill_registry(source, result,
+        ((chain, plan_keys(chain)) for chain in source['candidates'].values()))
+
+
+def _fill_registry(source, result, keyed_chains):
+    """Use identities owned by this preparation call, never a passed-result cache."""
     config = source['input_snapshot']['config']
     declaration = config['primary_evaluation']
     unit = source['input_snapshot']['scene']['policies']['cost_unit']
@@ -89,8 +95,8 @@ def fill_registry(source, result):
                   quality_assumption='Direct member activity accuracy; serial product is an index, not a validated success probability.',
                   source_refs=deepcopy(declaration['source_refs']))
     records = {r['plan_key']: r for r in result['records']}
-    for chain in source['candidates'].values():
-        for stage, key in zip(chain['plan']['steps'], plan_keys(chain)):
+    for chain, keys in keyed_chains:
+        for stage, key in zip(chain['plan']['steps'], keys):
             row = records[key]
             m = member_metric(source, stage)
             row['member_metrics'] = {stage['members'][0]: {k: deepcopy(m[k]) for k in ('duration_s', 'cost', 'source_refs')}}

@@ -69,9 +69,11 @@ def source_binding(report):
 
 def scaffold(report):
     require(report.get('format_version') == VERSION, 'expected phase-one team report')
+    # Call-local identities only: later independent validation prepares its own.
+    keyed_chains = [(chain, plan_keys(chain)) for chain in report['candidates'].values()]
     records = {}
-    for chain in report['candidates'].values():
-        for stage, key in zip(chain['plan']['steps'], plan_keys(chain)):
+    for chain, keys in keyed_chains:
+        for stage, key in zip(chain['plan']['steps'], keys):
             records[key] = dict(plan_key=key, task_id=chain['task'], flow_id=chain['flow_id'],
                 step_instance_id=stage['step_instance_id'], members=sorted(stage['members']),
                 capability_assignments=deepcopy(stage['capability_assignments']), hub=stage['hub'],
@@ -89,14 +91,14 @@ def scaffold(report):
         from .team_execution import metric
         result.update(format_version='task-flow-team-evaluation-1.2', policy=EXECUTION_POLICY,
                       reservation_policy='member_stage_and_selected_routes_plus_cooldown_v1')
-        for chain in report['candidates'].values():
-            for stage, key in zip(chain['plan']['steps'], plan_keys(chain)):
+        for chain, keys in keyed_chains:
+            for stage, key in zip(chain['plan']['steps'], keys):
                 record = records[key]
                 record['member_metrics'] = {m: metric(config, stage, m) for m in stage['members']}
                 record['fusion'] = metric(config, stage)
-    from .primary_standby import enabled, fill_registry
+    from .primary_standby import enabled, _fill_registry
     if enabled(config):
-        fill_registry(report, result)
+        _fill_registry(report, result, keyed_chains)
     return result
 
 
