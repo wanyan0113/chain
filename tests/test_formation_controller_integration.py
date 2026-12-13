@@ -69,7 +69,9 @@ class DownstreamIntegrationTests(unittest.TestCase):
             argv=['render','--directory',str(revision/'payload'),'--structure',str(structure)]
             with patch('sys.argv',argv),redirect_stdout(io.StringIO()):self.assertEqual(render_main(),0)
             self.assertEqual(parse((revision/'payload/example_figure_manifest.json').read_bytes())['example_task'],'mission-Alpha')
-            runtime=SimpleNamespace(root=root,commit={'run_id':'synthetic-test-only'},used={'fit_and_publish':{'revision':'fit_revision'}})
+            from workflow_tools.formation_timing import summarize_stages
+            runtime=SimpleNamespace(root=root,commit={'run_id':'synthetic-test-only'},used={'fit_and_publish':{'revision':'fit_revision'}},
+                timing_summary=lambda:summarize_stages([],elapsed_seconds=0))
             required,_=final_report(revision,{'experiment_id':'synthetic-test-only'},runtime,scan_revision,structure,'synthetic.log')
             report=(revision/'payload/能力依赖分析报告.md').read_text(encoding='utf-8')
             self.assertIn('留出RMSE',report);self.assertIn('R0',report);self.assertIn(str(audit['points_checked']),report)

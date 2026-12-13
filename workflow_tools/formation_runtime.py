@@ -8,7 +8,9 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import socket
+import sys
 import uuid
+from time import perf_counter
 
 from fdna.formation_source import parse, file_hash, require, within
 from fdna.formation_publication import publish, verify
@@ -131,8 +133,35 @@ class Runtime:
             self.commit=dict(format_version='formation-run-commit-1.0',experiment_id=experiment_id,
                 run_id=uuid.uuid4().hex,stages={},final=None)
         self.used={};self.plan=[];self.input_checks={}
+        self.timing_started=perf_counter();self.preflight_seconds=0.0;self.timing_events=[]
+        self.timing_path=self.root/('timing-'+uuid.uuid4().hex+'.json')
+        self.timing_write_errors=[]
+
+    def timing_summary(self):
+        from .formation_timing import summarize_stages
+        return dict(summarize_stages(self.timing_events,elapsed_seconds=perf_counter()-self.timing_started,
+            preflight_seconds=self.preflight_seconds),run_id=self.commit['run_id'],experiment_id=self.experiment_id,
+            invocation_id=self.timing_path.stem,observed_at_utc=now(),observation_write_errors=list(self.timing_write_errors))
 
     def stage(self,name,dependencies,inputs,action):
+        start=perf_counter();self._stage_mode='not_started';status='failed'
+        try:
+            result=self._stage(name,dependencies,inputs,action)
+            status='completed';return result
+        finally:
+            end=perf_counter()
+            self.timing_events.append(dict(stage=name,mode=self._stage_mode,status=status,
+                revision=self.used[name]['revision'] if status=='completed' else None,
+                wall_seconds=end-start,start_offset_seconds=start-self.timing_started,end_offset_seconds=end-self.timing_started))
+            try:atomic_json(self.timing_path,self.timing_summary())
+            except OSError as exc:
+                # A diagnostic write must not mask a stage failure or undo a
+                # successfully committed publication. Final authority keeps the
+                # in-memory observations and records this diagnostic failure.
+                self.timing_write_errors.append(dict(error_type=type(exc).__name__,error=str(exc)))
+                print('Timing observation write failed: '+str(exc),file=sys.stderr,flush=True)
+
+    def _stage(self,name,dependencies,inputs,action):
         """action(private_revision) returns required output paths and structured warnings."""
         require(all(d in self.used for d in dependencies),'unpublished parent stage')
         def check_parents():
@@ -159,13 +188,16 @@ class Runtime:
             except (ValueError,OSError,KeyError):pass
             else:
                 self.used[name]=old
+                self._stage_mode='reused'
                 print('Reused '+name,flush=True)
                 return directory
         stage_root=self.root/'stages'/name
+        self._stage_mode='executed'
         stage_root.mkdir(parents=True,exist_ok=True)
         numbers=[int(p.name[1:]) for p in stage_root.iterdir() if p.is_dir() and p.name.startswith('r') and p.name[1:].isdigit()]
         revision=stage_root/('r%04d'%(max(numbers,default=0)+1));revision.mkdir()
         started=now()
+        action_started=perf_counter()
         record=dict(stage=name,run_id=self.commit['run_id'],revision=revision.relative_to(self.root).as_posix(),
             signature=signature,started=started,attempt_kind='recovery_retry' if numbers else 'initial',
             retry_of_revision=old['revision'] if old else (str((stage_root/('r%04d'%max(numbers))).relative_to(self.root)) if numbers else None),
@@ -197,6 +229,7 @@ class Runtime:
             require(all(w.get('decision')=='allowed' for w in warnings),'unapproved structured warning')
             status='completed_with_warnings' if warnings else 'completed'
             acceptance=dict(record,format_version=VERSION,status=status,finished=now(),warnings=warnings,
+                elapsed_seconds=perf_counter()-action_started,
                 required=required,checks='stage-specific semantic gates completed before return',
                 limits='Local trusted account; byte integrity is not authenticated provenance. No cross-run reuse.')
             atomic_json(revision/'acceptance.json',acceptance)
@@ -224,7 +257,7 @@ class Runtime:
             verify(directory,['acceptance.json',*row['required']])
         warnings=[dict(stage=n,**w) for n,r in self.used.items() for w in r['warnings']]
         result=dict(format_version='formation-run-manifest-1.0',run_id=self.commit['run_id'],
-            stages=self.used,plan=self.plan,execution_integrity=dict(status='completed_with_warnings' if warnings else 'completed',
+            stages=self.used,plan=self.plan,timing=self.timing_summary(),execution_integrity=dict(status='completed_with_warnings' if warnings else 'completed',
                 required_stages_complete=True,evidence_verified=True,blockers=[],warnings=warnings),research_conclusion=conclusion)
         # Immutable final revisions; only commit.json makes one authoritative.
         target=self.root/('run_manifest-'+uuid.uuid4().hex+'.json');atomic_json(target,result)

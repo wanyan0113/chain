@@ -8,13 +8,31 @@ from decimal import Decimal
 from itertools import product
 import json
 from pathlib import Path
+from dataclasses import dataclass
+from types import MappingProxyType
+from workflow_tools.formation_timing import measured
 
 from jsonschema import Draft202012Validator
 
 from .contracts import require
 from .joint_identity import canonical, sha
 from design.sequences import connection
-from design.plans import resource_conflicts, communication_resources, message_inventory
+from design.plans import resource_conflicts, communication_resources, message_inventory,prepare_resource_indexes
+
+
+@dataclass(frozen=True)
+class ExecutionIndexes:
+    resources: object
+    links: object
+    relays: object
+
+
+@measured('execution_index_preparation')
+def prepare_indexes(scene,config,*,resources=None):
+    """New scene-local tables; no candidate result or global cache is retained."""
+    return ExecutionIndexes(resources if resources is not None else prepare_resource_indexes(scene),
+        MappingProxyType({(e['from'],e['to']):e for e in scene['links']}),
+        MappingProxyType({r['artifact']:r for r in config['execution']['relay_metrics']}))
 
 
 def milliseconds(value):
@@ -187,15 +205,15 @@ def _cost(values):
     return float(sum((Decimal(str(v)) for v in values), Decimal(0)))
 
 
-def materialize(task, steps, chosen_routes, scene, config, relations):
+@measured('execution_materialization')
+def materialize(task, steps, chosen_routes, scene, config, relations,*,prepared=None):
     """Construct deterministic intervals for one explicitly chosen route tuple.
 
     Does not optimize starts, insert waits, search paths or infer group quality.
     The verifier separately reconstructs reservations from the resulting ledger.
     """
-    artifacts = {a['id']: a for a in scene['artifacts']}
-    relays = {r['artifact']: r for r in config['execution']['relay_metrics']}
-    links = {(e['from'], e['to']): e for e in scene['links']}
+    prepared=prepared if prepared is not None else prepare_indexes(scene,config)
+    artifacts=prepared.resources.artifacts;relays=prepared.relays;links=prepared.links
     clock = milliseconds(task['start_s'])
     uses, messages, schedule = [], [], []
     require(len(chosen_routes) == len(steps), 'route ledger stage count mismatch')
@@ -215,9 +233,9 @@ def materialize(task, steps, chosen_routes, scene, config, relations):
             messages.append(dict(stage_index=i, from_member=a, to_member=b, route=deepcopy(path),
                                  start_s=clock/1000, end_s=end/1000, relay_cost=cost))
             if duration:
-                for n in communication_resources(scene,ids):
+                for n in communication_resources(scene,ids,prepared=prepared.resources):
                     uses.append(dict(artifact=n, capacity=1,
-                                     inventory=message_inventory(scene,n,path['via']),
+                                     inventory=message_inventory(scene,n,path['via'],prepared=prepared.resources),
                                      start_s=clock/1000, end_s=(end+milliseconds(artifacts[n]['cooldown_s']))/1000))
             clock = end
         member = [metric(config, stage, n) for n in stage['members']]
@@ -238,8 +256,9 @@ def materialize(task, steps, chosen_routes, scene, config, relations):
     return ledger, uses
 
 
-def executions(task, steps, template, scene, config, budget, model):
-    links = {(e['from'], e['to']): e for e in scene['links']}
+def executions(task, steps, template, scene, config, budget, model,*,prepared=None):
+    prepared=prepared if prepared is not None else prepare_indexes(scene,config)
+    links=prepared.links
     relations = [s.get('incoming_relation') for s in template['steps']] + [model]
     options = [message_choices(steps[i-1] if i else None, s, relations[i], links, model, config)
                for i, s in enumerate(steps)]
@@ -252,13 +271,13 @@ def executions(task, steps, template, scene, config, budget, model):
             chosen.append(list(selection[offset:offset+len(needed)]))
             offset += len(needed)
         # Unavailable relays reject this route, not unrelated alternatives.
-        artifacts = {a['id']: a for a in scene['artifacts']}
+        artifacts = prepared.resources.artifacts
         if any(not artifacts[n]['available'] or artifacts[n]['blocking_issue_ids']
                for row in chosen for p in row for n in p['via']):
             continue
-        ledger, uses = materialize(task, steps, chosen, scene, config, relations)
+        ledger, uses = materialize(task, steps, chosen, scene, config, relations,prepared=prepared)
         conflicts=resource_conflicts([dict(task=task['id'], plan=dict(steps=steps, resource_usage=uses),
-                                          execution=ledger)], scene)
+                                          execution=ledger)], scene,prepared=prepared.resources)
         if not conflicts:
             yield ledger, uses
         elif scene.get('policies',{}).get('physical_resource_mode')=='shared_equipment_v1':
@@ -268,12 +287,12 @@ def executions(task, steps, template, scene, config, budget, model):
                 budget.physical_rejections.append(dict(task=task['id'],resource_usage=deepcopy(uses),conflicts=conflicts))
 
 
-def verify_execution(chain, task, template, scene, config, model):
+@measured('individual_execution_verification')
+def verify_execution(chain, task, template, scene, config, model,*,prepared=None):
     """Independently reconstruct arithmetic/reservations; never call materialize."""
     steps = chain['plan']['steps']
-    artifacts = {a['id']: a for a in scene['artifacts']}
-    links = {(e['from'], e['to']): e for e in scene['links']}
-    relays = {r['artifact']: r for r in config['execution']['relay_metrics']}
+    prepared=prepared if prepared is not None else prepare_indexes(scene,config)
+    artifacts=prepared.resources.artifacts;links=prepared.links;relays=prepared.relays
     routes = chain['execution']['chosen_routes']
     require(len(routes) == len(steps), 'execution stage count changed')
     clock, uses, messages, schedule = milliseconds(task['start_s']), [], [], []
@@ -299,9 +318,9 @@ def verify_execution(chain, task, template, scene, config, model):
             messages.append(dict(stage_index=i, from_member=left, to_member=right, route=selected,
                                  start_s=clock/1000, end_s=stop/1000, relay_cost=float(cost)))
             if duration:
-                for n in communication_resources(scene,nodes):
+                for n in communication_resources(scene,nodes,prepared=prepared.resources):
                     uses.append(dict(artifact=n, capacity=1,
-                        inventory=message_inventory(scene,n,selected['via']),
+                        inventory=message_inventory(scene,n,selected['via'],prepared=prepared.resources),
                         start_s=clock/1000, end_s=(stop+milliseconds(artifacts[n]['cooldown_s']))/1000))
             relay_total += cost
             clock = stop
@@ -322,7 +341,7 @@ def verify_execution(chain, task, template, scene, config, model):
             'execution timing, selected route, relay cost or reservation changed')
     require(chain['start_s'] == task['start_s'] and chain['end_s'] == expected['schedule'][-1]['end_s'],
             'execution boundary changed')
-    require(not resource_conflicts([chain], scene), 'execution resource conflict')
+    require(not resource_conflicts([chain], scene,prepared=prepared.resources), 'execution resource conflict')
     return uses
 
 

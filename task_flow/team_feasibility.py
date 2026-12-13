@@ -22,7 +22,8 @@ from design.capability_identity import load_capability_ontology
 from design.owl_scene import reason_scene, task_requirements
 from design.ontology_inference import prepare_artifacts
 from design.sequences import step_requirements, connection
-from design.plans import resource_conflicts
+from design.plans import resource_conflicts,prepare_resource_indexes
+from workflow_tools.formation_timing import Timings,measured,measure
 
 
 def contributions(task, step, caps, doc, inference, owl):
@@ -116,11 +117,17 @@ def stage_plans(step, caps, rows, links, model, config, budget):
     return sorted(plans, key=canonical), rejects
 
 
+@measured('chain_construction')
 def generate_chains(task, flow_id, template, domains, doc, config, context, budget, remaining):
-    artifacts = {a['id']: a for a in doc['artifacts']}
+    resources=prepare_resource_indexes(doc)
+    artifacts = resources.artifacts
     links = {(e['from'], e['to']): e for e in doc['links']}
     model = context['communication_model']
     schedule = config['schedules'].get(task['id'])
+    execution_indexes=None
+    if 'execution' in config:
+        from .team_execution import prepare_indexes
+        execution_indexes=prepare_indexes(doc,config,resources=resources)
     if schedule is not None:
         require(len(schedule) == len(domains) and schedule[0]['start_s'] == task['start_s'],
                 'explicit schedule must match every generated flow length and task start')
@@ -134,7 +141,7 @@ def generate_chains(task, flow_id, template, domains, doc, config, context, budg
                 return
             if 'execution' in config:
                 from .team_execution import executions
-                for execution, usage in executions(task, steps, template, doc, config, budget, model):
+                for execution, usage in executions(task, steps, template, doc, config, budget, model,prepared=execution_indexes):
                     if len(chains) >= remaining:
                         budget.hit.add('chains_per_task')
                         return
@@ -152,9 +159,10 @@ def generate_chains(task, flow_id, template, domains, doc, config, context, budg
                          resource_feasibility='passed' if schedule else 'timing_not_provided')
             if schedule:
                 chain.update(start_s=schedule[0]['start_s'], end_s=schedule[-1]['end_s'])
-                for conflict in resource_conflicts([chain], doc):
+                conflicts=resource_conflicts([chain], doc,prepared=resources)
+                for conflict in conflicts:
                     rejections[conflict['code']] += 1
-                if resource_conflicts([chain], doc):
+                if conflicts:
                     return
             if len(chains) >= remaining:
                 budget.hit.add('chains_per_task')
@@ -166,11 +174,11 @@ def generate_chains(task, flow_id, template, domains, doc, config, context, budg
             if 'chains_per_task' in budget.hit or not budget.take('chain_nodes'):
                 return
             from design.plans import reuse_identities
-            members = reuse_identities(doc,plan['members'])
-            if steps and members.intersection(reuse_identities(doc,steps[-1]['members'])) and not config.get('execution', {}).get('allow_adjacent_reuse', False):
+            members = reuse_identities(doc,plan['members'],prepared=resources)
+            if steps and members.intersection(reuse_identities(doc,steps[-1]['members'],prepared=resources)) and not config.get('execution', {}).get('allow_adjacent_reuse', False):
                 rejections['ADJACENT_REUSE'] += 1
                 continue
-            if not template['allow_nonadjacent_reuse'] and any(members.intersection(reuse_identities(doc,s['members'])) for s in steps):
+            if not template['allow_nonadjacent_reuse'] and any(members.intersection(reuse_identities(doc,s['members'],prepared=resources)) for s in steps):
                 rejections['NONADJACENT_REUSE'] += 1
                 continue
             crossing = checked_edges(edge_requests(steps[-1], plan, template['steps'][len(steps)]['incoming_relation']),
@@ -185,6 +193,7 @@ def generate_chains(task, flow_id, template, domains, doc, config, context, budg
     return chains, dict(rejections)
 
 
+@measured('generation')
 def run_teams(jobs, scene, mapping, config):
     jobs, scene, mapping = deepcopy(jobs), deepcopy(scene), deepcopy(mapping)
     legacy, config = prepare(mapping, config)
@@ -239,14 +248,16 @@ def run_teams(jobs, scene, mapping, config):
         request = deepcopy(job['request'])
         request['search']['mode'] = 'enumerate_bounded'
         problem = prepare_problem(job['catalog'], request)
-        search = SearchSession(problem).run(max_candidates=config['budgets']['flows_per_task'])
+        with measure('flow_search'):
+            search = SearchSession(problem).run(max_candidates=config['budgets']['flows_per_task'])
         result['planning'].append(dict(task_id=job['task_id'], search=search))
         complete &= search['search_status'] == 'exhausted' and not search['unknown_conditions_seen']
         owned = dict(task_id=job['task_id'], catalog=problem.catalog, request=problem.request)
         for candidate in search['candidates']:
             if not budget.take('flow_analyses'):
                 break
-            compiled, trace = compile_tuple([owned], [candidate], scene, legacy)
+            with measure('flow_compilation'):
+                compiled, trace = compile_tuple([owned], [candidate], scene, legacy)
             require(compiled is not None, 'unsupported logical mapping: ' + str(trace))
             compiled['knowledge']['sequences_inline']['evaluation']['mode'] = 'feasibility_only'
             flow_id, payload = flow_identity(owned, candidate, legacy)
@@ -254,7 +265,8 @@ def run_teams(jobs, scene, mapping, config):
             context_for_chain = dict(context, task_request=task_context(task_source, owned), flow_semantics=sha(payload))
             with knowledge_context(compiled) as (effective, metadata):
                 validate_document(effective)
-                owl = reason_scene(effective, load_capability_ontology())
+                with measure('generation_scene_reasoning'):
+                    owl = reason_scene(effective, load_capability_ontology())
                 doc, inference = prepare_artifacts(effective, owl_result=owl)
                 if 'execution' in config:
                     complete &= not route_unknowns(doc, config, owl)
@@ -311,13 +323,14 @@ def run_teams(jobs, scene, mapping, config):
     groups = [[c for c in result['candidates'].values() if c['task'] == t] for t in sorted(task_ids)]
     network_complete = all_timed
     if all_timed:
+        network_resources=prepare_resource_indexes(scene)
         # Fresh resource preparation supplies the real capacities; no fake group
         # equipment, score bounds or ranking are introduced.
         for chosen in product(*groups):
             if not budget.take('network_nodes'):
                 network_complete = False
                 break
-            conflicts = resource_conflicts(chosen, scene)
+            conflicts = resource_conflicts(chosen, scene,prepared=network_resources)
             selected = {c['task']: c for c in chosen}
             conflicts += [dict(code='PRECEDENCE', **d) for d in scene.get('dependencies', [])
                           if selected[d['after']]['start_s'] < selected[d['before']]['end_s'] + d['gap_s']]
@@ -351,6 +364,7 @@ def main(argv=None):
     parser.add_argument('--data-origin', choices=['synthetic_simulation', 'expert_assumption', 'real_observational', 'mixed'])
     parser.add_argument('--generator-version')
     args = parser.parse_args(argv)
+    timing=Timings()
     require(not args.output_dir.exists(), 'output directory already exists')
     manifest = read_json(args.jobs)
     require(manifest['format_version'] == 'task-flow-design-jobs-1.0', 'unsupported jobs manifest')
@@ -364,18 +378,21 @@ def main(argv=None):
             data_origin=args.data_origin, generator_version=args.generator_version)
     else:
         require(args.data_origin is None and args.generator_version is None, 'metadata convenience options require minimal profile')
-    result = run_teams(jobs, scene, mapping, read_json(args.config, allow_finite_floats=True))
     from .team_verify import verify_teams
-    result['independent_verification'] = verify_teams(result)
+    with timing.activate():
+        result = run_teams(jobs, scene, mapping, read_json(args.config, allow_finite_floats=True))
+        result['independent_verification'] = verify_teams(result)
     require(result['independent_verification']['status'] == 'passed', 'independent team verification failed')
     args.output_dir.mkdir(parents=True)
-    (args.output_dir / 'team_report.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    with timing.measure('report_json_serialization_and_write'):
+        (args.output_dir / 'team_report.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     if profile_report is not None:
         from .design_bridge import _write_input_profile
         _write_input_profile(args.output_dir, profile_report)
-    for i, analysis in enumerate(result['analyses'], 1):
-        for name, content in knowledge_outputs(analysis['design_input'], analysis).items():
-            (args.output_dir / (f'analysis-{i:03d}-' + name)).write_text(content, encoding='utf-8')
+    with timing.measure('knowledge_evidence_write'):
+        for i, analysis in enumerate(result['analyses'], 1):
+            for name, content in knowledge_outputs(analysis['design_input'], analysis).items():
+                (args.output_dir / (f'analysis-{i:03d}-' + name)).write_text(content, encoding='utf-8')
     lines = ['# Single-active normal candidates' if result.get('organization_mode') == 'primary_standby' else
              '# Complementary team feasibility (phase one)', '', f"Status: {result['status']}",
              f"Chains: {len(result['candidates'])}; feasible networks: {len(result['feasible_networks'])}",
@@ -385,6 +402,7 @@ def main(argv=None):
     for chain in result['candidates'].values():
         lines.append(chain['task'] + ': ' + ' -> '.join('{' + ', '.join(s['members']) + '}' for s in chain['plan']['steps']))
     (args.output_dir / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (args.output_dir / 'timing.json').write_text(json.dumps(timing.report(),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(json.dumps(dict(status=result['status'], chains=len(result['candidates']), networks=len(result['feasible_networks']),
                           independent_verification=result['independent_verification']), ensure_ascii=False))
     return 0

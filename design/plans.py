@@ -4,13 +4,37 @@ Legacy candidates reserve whole-chain intervals. Ordered-step candidates
 provide explicit reservations per execution, including repeated resource uses.
 """
 from collections import Counter
+from dataclasses import dataclass
+from types import MappingProxyType
+from workflow_tools.formation_timing import measured
 
 
 PHYSICAL_RESOURCE_MODE='shared_equipment_v1'
 
 
-def physical_resources(doc):
+@dataclass(frozen=True)
+class ResourceIndexes:
+    """Batch-local lookup tables; consumers never mutate their source scene."""
+    artifacts: object
+    physical: object
+    aliases: object
+
+
+@measured('resource_index_preparation')
+def prepare_resource_indexes(doc):
+    artifacts=MappingProxyType({a['id']:a for a in doc['artifacts']})
+    physical=physical_resources(doc)
+    aliases={}
+    if physical is not None:
+        owners,members=physical
+        for alias,uid in owners.items():aliases.setdefault(uid,[]).append(alias)
+        physical=(MappingProxyType(owners),MappingProxyType(members))
+    return ResourceIndexes(artifacts,physical,MappingProxyType({uid:tuple(v) for uid,v in aliases.items()}))
+
+
+def physical_resources(doc, *, prepared=None):
     """Opt-in only. Role aliases never create capacity or inventory."""
+    if prepared is not None:return prepared.physical
     if doc.get('policies',{}).get('physical_resource_mode')!=PHYSICAL_RESOURCE_MODE:return None
     from .engine import DesignError
     owners={};members={}
@@ -24,9 +48,9 @@ def physical_resources(doc):
     return owners,members
 
 
-def communication_resources(doc,identifiers):
+def communication_resources(doc,identifiers,*,prepared=None):
     """One reservation per physical participant in ONE message action."""
-    groups=physical_resources(doc)
+    groups=physical_resources(doc,prepared=prepared)
     if groups is None:return list(identifiers)
     owners,_=groups;seen=set();result=[]
     for alias in identifiers:
@@ -34,19 +58,21 @@ def communication_resources(doc,identifiers):
     return result
 
 
-def message_inventory(doc,representative,via):
-    physical=physical_resources(doc);artifacts={a['id']:a for a in doc['artifacts']}
+def message_inventory(doc,representative,via,*,prepared=None):
+    physical=physical_resources(doc,prepared=prepared)
+    artifacts=prepared.artifacts if prepared is not None else {a['id']:a for a in doc['artifacts']}
     if physical is None:return int(representative in via and artifacts[representative]['consumable'])
     owners,_=physical
     return int(any(owners[n]==owners[representative] and artifacts[n]['consumable'] for n in via))
 
 
-def reuse_identities(doc,identifiers):
-    physical=physical_resources(doc)
+def reuse_identities(doc,identifiers,*,prepared=None):
+    physical=physical_resources(doc,prepared=prepared)
     if doc.get('policies',{}).get('reuse_identity_scope')=='component':
         from .engine import DesignError
         if physical is None:raise DesignError('组件复用范围要求显式物理资源模式')
-        artifacts={a['id']:a for a in doc['artifacts']};owners={}
+        artifacts=prepared.artifacts if prepared is not None else {a['id']:a for a in doc['artifacts']}
+        owners={}
         for a in artifacts.values():
             component=a['attributes'].get('source_component_id')
             if not isinstance(component,str) or not component.strip():raise DesignError('组件复用范围要求明确source_component_id')
@@ -89,8 +115,8 @@ def member_ids(chain):
     return set(chain['artifacts'].values())
 
 
-def resource_conflicts(chains, doc):
-    artifacts = {a['id']: a for a in doc['artifacts']}
+def resource_conflicts(chains, doc, *, prepared=None):
+    artifacts = prepared.artifacts if prepared is not None else {a['id']: a for a in doc['artifacts']}
     reservations = {identifier: [] for identifier in artifacts}
     uses = Counter()
     for chain in chains:
@@ -117,11 +143,11 @@ def resource_conflicts(chains, doc):
         events = [event for identifier in group['artifacts'] for event in reservations[identifier]]
         if exceeds(events, group['capacity']):
             conflicts.append({'code': 'GROUP_CAPACITY', 'resource': group['id']})
-    physical=physical_resources(doc)
+    physical=physical_resources(doc,prepared=prepared)
     if physical is not None:
         owners,members=physical
         for p,record in members.items():
-            aliases=[a for a,owner in owners.items() if owner==p]
+            aliases=prepared.aliases[p] if prepared is not None else [a for a,owner in owners.items() if owner==p]
             equipment=record['artifact']
             if exceeds([event for a in aliases for event in reservations[a]],equipment['capacity']):
                 conflicts.append(dict(code='PHYSICAL_CAPACITY',resource=p))

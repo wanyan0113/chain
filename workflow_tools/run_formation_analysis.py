@@ -12,6 +12,7 @@ import platform
 import re
 import shutil
 import sys
+from time import perf_counter
 
 ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
@@ -86,7 +87,7 @@ def hashes(paths):
 
 
 def code(*areas):
-    paths=[Path(__file__),Path(__file__).with_name('formation_runtime.py')]
+    paths=[Path(__file__),Path(__file__).with_name('formation_runtime.py'),Path(__file__).with_name('formation_timing.py')]
     for area in areas:
         p=ROOT/area
         if p.is_file():paths.append(p)
@@ -205,7 +206,7 @@ def bundle_files(directory,prefix):
     return [prefix+'/manifest.json',*(prefix+'/'+n for n in logical)]
 
 
-def execute(config,checked,*,resume=False):
+def execute(config,checked,*,resume=False,invocation_started=None,preflight_seconds=0.0):
     from workflow_tools import formation_native as native
     from fdna.formation_task_outputs import load_checked_projection,compile_review
     from fdna.formation_rules import instantiate
@@ -215,6 +216,8 @@ def execute(config,checked,*,resume=False):
     readiness=launch_readiness(config,checked['run'],resume=resume)
     if readiness['blockers']:raise BlockedError(dumps(readiness))
     runtime=Runtime(checked['run'],config['experiment_id'],resume=resume)
+    if invocation_started is not None:runtime.timing_started=invocation_started
+    runtime.preflight_seconds=preflight_seconds
     env=checked['environment'];rules=checked['rule'];stage_names=[]
     frozen_code=code('task_flow','design','adapters','fdna','workflow_tools/formation_native.py',
         'workflow_tools/run_formation_fdna_fits.py','workflow_tools/render_formation_dependency_examples.py',
@@ -264,7 +267,7 @@ def execute(config,checked,*,resume=False):
                 require(report['independent_verification']['status']=='passed' and report['candidates'],'native candidate acceptance failed')
                 require(all(a['owl_reasoning']['status']=='passed' and a['owl_reasoning']['engine']=='HermiT' for a in report['analyses']),
                     'fresh HermiT evidence missing')
-                required=['payload/team_report.json','payload/summary.md',log]
+                required=['payload/team_report.json','payload/summary.md','payload/timing.json',log]
                 for i in range(1,len(report['analyses'])+1):
                     required.extend('payload/analysis-%03d-'%i+n for n in ('knowledge_snapshot.json','reasoning_input.ttl','reasoning_result.ttl'))
                 warnings=[] if report['candidate_search_complete'] else [warning(config,'SEARCH_BOUNDED',name,report['budget'])]
@@ -452,6 +455,17 @@ def final_report(revision,config,runtime,scan,structure,log):
         for row in source_layers['fdna_consumer_rechecks']:
             text.append('| 后续FDNA消费者：'+row['stage']+' | passed | 本次针对同一来源发布摘要重新核验 |')
     else:text.append('本报告辅助输入未包含来源包阶段证据：not_assessed，不声称来源验收通过。')
+    timing=runtime.timing_summary()
+    atomic_json(directory/'timing_before_report_completion.json',timing)
+    text.extend(['','## 运行计时','',
+        '以下仅为本次调用已完成阶段的墙钟时间；阶段复用只计完整性检查耗时，不冒称重新计算。最终完整计时见根Run发布清单的 timing；本报告生成自身尚未计完。',
+        '输入到最后一个原生候选阶段的累计时间包括串行流程中穿插的评分，不能与原生阶段耗时之和混为一谈。','',
+        '| 阶段组 | 本次执行/秒 | 复用检查/秒 | 失败尝试/秒 |','| --- | ---: | ---: | ---: |'])
+    labels={'input_and_native_chains':'输入与原生候选链','scoring_and_joint_network':'评分与联合选网',
+        'source_and_dependency_analysis':'来源准备与后续依赖分析'}
+    for key,row in timing['groups'].items():
+        text.append('| '+labels[key]+' | '+ ' | '.join(format(row[k],'.3f') for k in
+            ('executed_seconds','reuse_check_seconds','failed_seconds'))+' |')
     text.extend(['','## 图件索引',''])
     atomic_json(directory/'source_verification_layers.json',source_layers)
     atomic_json(directory/'stage_evidence.json',dict(run_id=runtime.commit['run_id'],stages=runtime.used,
@@ -464,7 +478,7 @@ def final_report(revision,config,runtime,scan,structure,log):
         text.append('- ['+name+']('+name+')')
     atomic_json(directory/'figure_index.json',figures)
     (directory/'能力依赖分析报告.md').write_text('\n'.join(text)+'\n',encoding='utf-8')
-    required=[log,'payload/能力依赖分析报告.md','payload/stage_evidence.json','payload/source_verification_layers.json','payload/figure_index.json','payload/example_figure_manifest.json',
+    required=[log,'payload/能力依赖分析报告.md','payload/timing_before_report_completion.json','payload/stage_evidence.json','payload/source_verification_layers.json','payload/figure_index.json','payload/example_figure_manifest.json',
         'payload/identity_and_path_context.json','payload/sensitivity_rankings.json','payload/task_results.json','payload/task_results.csv',
         *('payload/'+n for n in figures),*bundle_files(directory,'payload'),'payload/figure_manifest.json']
     return sorted(set(required)),[]
@@ -474,7 +488,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,required=True);parser.add_argument('--check',action='store_true')
     parser.add_argument('--resume',action='store_true');args=parser.parse_args()
+    invocation_started=perf_counter()
     config=parse(args.config.read_bytes());checked=preflight(config)
+    preflight_seconds=perf_counter()-invocation_started
     from workflow_tools.formation_readiness import launch_readiness
     readiness=launch_readiness(config,checked['run'],resume=args.resume)
     if args.check:
@@ -489,7 +505,7 @@ def main():
     if readiness['blockers']:
         print(dumps(dict(status='blocked',input_validation='passed',launch_readiness=readiness,execution='not_run')))
         return 2
-    execute(config,checked,resume=args.resume);return 0
+    execute(config,checked,resume=args.resume,invocation_started=invocation_started,preflight_seconds=preflight_seconds);return 0
 
 
 if __name__=='__main__':raise SystemExit(main())
