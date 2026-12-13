@@ -6,7 +6,7 @@ import math
 from .contracts import require
 from .joint_identity import sha
 from .team_verify import verify_teams
-from .team_evaluation import POLICY, policy_for, plan_key, source_binding, validate_registry
+from .team_evaluation import POLICY, policy_for, plan_keys, source_binding, validate_registry
 from .team_quality_semantics import interpretation
 
 
@@ -111,8 +111,8 @@ def _verify(report, reference_limit, source_verifier=None):
         stages = []
         from .team_execution import chain_schedule, milliseconds
         schedule = chain_schedule(source, chain)
-        for stage, interval in zip(chain['plan']['steps'], schedule):
-            r = records[plan_key(chain, stage)]
+        for stage, interval, key in zip(chain['plan']['steps'], schedule, plan_keys(chain)):
+            r = records[key]
             durations = [m['duration_s'] for m in r['member_metrics'].values()]
             duration = max(durations) + r['fusion']['duration_s']
             if dynamic:

@@ -4,6 +4,7 @@ Member accuracies are never combined. A group quality value and its provenance
 must be supplied for each execution plan, including singleton plans.
 """
 from copy import deepcopy
+import hashlib
 import math
 import json
 from pathlib import Path
@@ -25,13 +26,40 @@ def policy_for(source):
     return EXECUTION_POLICY if 'execution' in source['input_snapshot']['config'] else POLICY
 
 
-def plan_key(chain, stage):
+def _plan_payload(chain, stage):
     payload = dict(task_id=chain['task'], flow_id=chain['flow_id'],
         step_instance_id=stage['step_instance_id'], activity=stage['activity'], role=stage['role'],
         members=sorted(stage['members']), assignments=stage['capability_assignments'], hub=stage['hub'])
+    return payload
+
+
+def plan_key(chain, stage):
+    payload = _plan_payload(chain, stage)
     if 'execution' in chain:
         payload['execution'] = chain['execution']
     return 'team-stage-' + sha(payload)
+
+
+def plan_keys(chain):
+    """Same identities, with one execution normalization per chain call.
+
+    Only the immutable serialized text is shared during this call. No result,
+    object-ID cache or identity survives a call; mutations are read next time.
+    Fixed ASCII payload keys have no NFC collisions. Values still pass through
+    the original canonicalizer, and the original single-stage API is retained.
+    """
+    if not chain['plan']['steps']:
+        return []
+    if 'execution' not in chain:
+        return [plan_key(chain, stage) for stage in chain['plan']['steps']]
+    execution = canonical(chain['execution'])
+    result = []
+    for stage in chain['plan']['steps']:
+        parts = {k: canonical(v) for k, v in _plan_payload(chain, stage).items()}
+        parts['execution'] = execution
+        encoded = '{' + ','.join('"' + k + '":' + parts[k] for k in sorted(parts)) + '}'
+        result.append('team-stage-' + hashlib.sha256(encoded.encode('utf-8')).hexdigest())
+    return result
 
 
 def source_binding(report):
@@ -43,8 +71,7 @@ def scaffold(report):
     require(report.get('format_version') == VERSION, 'expected phase-one team report')
     records = {}
     for chain in report['candidates'].values():
-        for stage in chain['plan']['steps']:
-            key = plan_key(chain, stage)
+        for stage, key in zip(chain['plan']['steps'], plan_keys(chain)):
             records[key] = dict(plan_key=key, task_id=chain['task'], flow_id=chain['flow_id'],
                 step_instance_id=stage['step_instance_id'], members=sorted(stage['members']),
                 capability_assignments=deepcopy(stage['capability_assignments']), hub=stage['hub'],
@@ -63,8 +90,8 @@ def scaffold(report):
         result.update(format_version='task-flow-team-evaluation-1.2', policy=EXECUTION_POLICY,
                       reservation_policy='member_stage_and_selected_routes_plus_cooldown_v1')
         for chain in report['candidates'].values():
-            for stage in chain['plan']['steps']:
-                record = records[plan_key(chain, stage)]
+            for stage, key in zip(chain['plan']['steps'], plan_keys(chain)):
+                record = records[key]
                 record['member_metrics'] = {m: metric(config, stage, m) for m in stage['members']}
                 record['fusion'] = metric(config, stage)
     from .primary_standby import enabled, fill_registry
@@ -178,8 +205,8 @@ def raw_metrics(report, registry):
             missing.append(dict(candidate_id=cid, reason='explicit_time_intervals_required'))
             continue
         stages = []
-        for stage, interval in zip(chain['plan']['steps'], schedule):
-            record = records[plan_key(chain, stage)]
+        for stage, interval, key in zip(chain['plan']['steps'], schedule, plan_keys(chain)):
+            record = records[key]
             duration = max(m['duration_s'] for m in record['member_metrics'].values()) + record['fusion']['duration_s']
             if 'execution' in config:
                 duration = (max(milliseconds(m['duration_s']) for m in record['member_metrics'].values()) +

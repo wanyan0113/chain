@@ -79,7 +79,7 @@ def member_metric(source, stage):
 
 
 def fill_registry(source, result):
-    from .team_evaluation import plan_key
+    from .team_evaluation import plan_keys
     config = source['input_snapshot']['config']
     declaration = config['primary_evaluation']
     unit = source['input_snapshot']['scene']['policies']['cost_unit']
@@ -90,8 +90,8 @@ def fill_registry(source, result):
                   source_refs=deepcopy(declaration['source_refs']))
     records = {r['plan_key']: r for r in result['records']}
     for chain in source['candidates'].values():
-        for stage in chain['plan']['steps']:
-            row = records[plan_key(chain, stage)]
+        for stage, key in zip(chain['plan']['steps'], plan_keys(chain)):
+            row = records[key]
             m = member_metric(source, stage)
             row['member_metrics'] = {stage['members'][0]: {k: deepcopy(m[k]) for k in ('duration_s', 'cost', 'source_refs')}}
             row['fusion'] = dict(duration_s=0, cost=dict(value=0, unit=unit), source_refs=deepcopy(declaration['source_refs']))

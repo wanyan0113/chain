@@ -4,7 +4,7 @@ Legacy resource_usage is retained for stock/legacy checks. New work/role/group
 reservations are separately bound and checked; never recovered from UID aliases.
 """
 from collections import defaultdict
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from functools import lru_cache
 import json
 from ._frozen_json import freeze
@@ -250,11 +250,19 @@ def conflicts(chains, scene, *, reference=False):
     for resource_id, changes in events.items():
         r = resources[resource_id]
         active = Decimal(0)
-        for t, delta in sorted(changes):
-            active = exact_sum([active, delta])
-            if active > quantity(r['limit']):
-                result.append(dict(code='MULTI_ROLE_CAPACITY', resource=resource_id, uid=r['uid'],
-                                   kind=r['kind'], start_s=t / 1000, amount=decimal_text(active),
-                                   limit=r['limit'], unit=r['unit']))
-                break
+        # Every prefix has at most len(changes) terms. This bound represents
+        # their exact sum (including cancellation) without rounding, just as
+        # exact_sum does per addition, but prepares one context per resource.
+        scale = min(0, min(v.as_tuple().exponent for _, v in changes))
+        largest = max(0, max(v.adjusted() for _, v in changes))
+        limit = quantity(r['limit'])
+        with localcontext() as context:
+            context.prec = max(28, largest - scale + len(str(len(changes))) + 3)
+            for t, delta in sorted(changes):
+                active += delta
+                if active > limit:
+                    result.append(dict(code='MULTI_ROLE_CAPACITY', resource=resource_id, uid=r['uid'],
+                                       kind=r['kind'], start_s=t / 1000, amount=decimal_text(active),
+                                       limit=r['limit'], unit=r['unit']))
+                    break
     return result
