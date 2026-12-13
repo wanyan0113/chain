@@ -6,6 +6,7 @@ Call only on a new, private stage workspace after semantic acceptance.
 import hashlib
 from pathlib import Path
 import zipfile
+import zlib
 
 from .formation_source import file_hash, parse, require, within
 from .workflow_common import dumps
@@ -22,11 +23,15 @@ def inspect_archive(path):
             within(Path(path).parent, info.filename)
             require(not info.is_dir(), 'unexpected directory archive entry')
             h = hashlib.sha256()
+            crc = 0
             with archive.open(info) as stream:
                 for block in iter(lambda: stream.read(1024 * 1024), b''):
                     h.update(block)
+                    crc = zlib.crc32(block, crc)
+            # ZipExtFile checks CRC at EOF too. Keep an explicit comparison in
+            # this same pass instead of testzip() inflating every entry again.
+            require(crc == info.CRC, 'archive CRC failure')
             entries[info.filename] = dict(sha256=h.hexdigest(), bytes=info.file_size, crc32=info.CRC)
-        require(archive.testzip() is None, 'archive CRC failure')
     return entries
 
 

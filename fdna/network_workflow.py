@@ -6,6 +6,7 @@ import csv
 import json
 import math
 from pathlib import Path
+from types import MappingProxyType
 
 from .engine import evaluate
 from .additive import evaluate_additive, ADDITIVE_MODEL
@@ -119,10 +120,20 @@ def predictors(row,config):
 
 def recursive(network,local_fits,root_values,forced=None):
     """Unclipped recursive equations; missing fits/roots block descendants explicitly."""
+    return _recursive_values(_recursive_layout(network),local_fits,root_values,forced)
+
+
+def _recursive_layout(network):
+    """Validated, owned topology facts for one call/batch; no prediction cache."""
     model=make_model(network);order=topology(model);incoming={n:[] for n in network['nodes']}
     for e in network['edges']: incoming[e['receiver']].append(e['feeder'])
+    return tuple(order),frozenset(network['nodes']),MappingProxyType({n:tuple(v) for n,v in incoming.items()})
+
+
+def _recursive_values(layout,local_fits,root_values,forced=None):
+    order,nodes,incoming=layout
     forced=forced or {};values={};status=[]
-    if set(forced)-set(network['nodes']): raise ModelError('干预引用未知节点')
+    if set(forced)-nodes: raise ModelError('干预引用未知节点')
     for n,v in forced.items(): number(v,n+'干预值',0,100)
     for n in order:
         if n in forced:
@@ -156,7 +167,9 @@ def outside_training(values,ranges):
 
 
 def fit_network(network,rows,config,progress=None):
+    network=deepcopy(network)
     groups=validate_samples(network,rows,config);model=make_model(network)
+    layout=_recursive_layout(network)
     receivers=sorted({e['receiver'] for e in network['edges']});roots=sorted(set(network['nodes'])-set(receivers));jobs=[]
     for group in groups:
         selected=sorted((r for r in rows if r['fit_group']==group),key=lambda r:r['sample_id'])
@@ -208,7 +221,7 @@ def fit_network(network,rows,config,progress=None):
                     e.update(next({k:p[k] for k in ('alpha','beta')} for p in lookup[e['receiver']]['parameters'] if p['feeder']==e['feeder']))
             for i,r in enumerate(selected):
                 pred=predictors(r,config); root={n:pred.get(n) for n in roots}
-                values,status=recursive(network,lookup,root)
+                values,status=_recursive_values(layout,lookup,root)
                 if all_ready and all(v is not None for v in root.values()) and i in (0,len(selected)-1):
                     scene=dict(id=r['sample_id'],basis='独立标量整网与核心公式交叉核验',node_values=root)
                     ext=dict(model=ADDITIVE_MODEL,basis='训练所得δ或预设固定δ',delta_values={n:lookup[n].get('delta') or 0. for n in receivers},output_policy='no_clipping')
@@ -295,7 +308,8 @@ def analyze_dependencies(report,rows,config):
     validate_analysis(config)
     if digest(rows)!=report['data_sha256']:
         raise ModelError('分析数据与拟合报告不一致；不得将不同来源的样本误标为本报告基准')
-    network=report['network_snapshot'];result=[];paths=[];checks=[]
+    network=deepcopy(report['network_snapshot']);result=[];paths=[];checks=[]
+    layout=None
     fractions=config['retained_fractions'];limit=config['max_paths_per_node']
     for j in report['jobs']:
         local={l['node']:l['fit']['receivers'][0] for l in j['local_fits'] if l.get('fit') is not None}
@@ -307,9 +321,10 @@ def analyze_dependencies(report,rows,config):
         selected=sorted((r for r in rows if r['fit_group']==j['fit_group'] and r['split']=='holdout'),key=lambda r:r['sample_id'])
         if not selected:
             checks.append(dict(group=j['fit_group'],model=j['model'],status='no_holdout_baseline'));continue
+        if layout is None:layout=_recursive_layout(network)
         for baseline_index,r in enumerate(select_baselines(selected,config)):
             predictor=predictors(r,report['config_snapshot']);roots={n:predictor.get(n) for n in report['topology']['roots']}
-            base,status=recursive(network,local,roots)
+            base,status=_recursive_values(layout,local,roots)
             for node in sorted(network['nodes']):
                 graph_paths,truncated=_paths(network,node,limit)
                 if baseline_index==0:
@@ -324,7 +339,7 @@ def analyze_dependencies(report,rows,config):
                 if base[node] is None or not 0<=base[node]<=100:
                     checks.append(dict(group=j['fit_group'],model=j['model'],baseline_sample=r['sample_id'],node=node,status='baseline_missing_or_outside',baseline=base[node]));continue
                 for fraction in fractions:
-                    forced=base[node]*fraction;changed,trace=recursive(network,local,roots,{node:forced})
+                    forced=base[node]*fraction;changed,trace=_recursive_values(layout,local,roots,{node:forced})
                     core_error=None
                     if core_ready and all(v is not None for v in roots.values()):
                         scene=dict(id=r['sample_id'],basis='模型内退化核验',node_values=roots)
