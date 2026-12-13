@@ -1,11 +1,49 @@
 """Fixed canonical bytes and SHA-256 vectors, not generated expected hashes."""
 import hashlib
+import json
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from task_flow.capacity_canonical import canonical_bytes, digest, loads
 
 
 class CapacityCanonicalTests(unittest.TestCase):
+    def test_repeated_escaped_unicode_and_many_distinct_keys_match_json_bytes(self):
+        for count in (0,1,17,300):
+            payload={'rows':[{'能力"\\\n':i,'other':None,'active':True} for i in range(count)],
+                'unique':{f'字段-{i}':str(i) for i in range(count)}}
+            expected=json.dumps(payload,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')
+            self.assertEqual(canonical_bytes(payload),expected)
+
+    def test_encoder_instance_is_reused_without_caching_keys_or_values(self):
+        import task_flow.capacity_canonical as module
+        calls=[];instances=[];original=json.JSONEncoder
+        def encoder(**kwargs):
+            instance=original(**kwargs);instances.append(instance)
+            def encode(value):
+                calls.append(value);return instance.encode(value)
+            return SimpleNamespace(encode=encode)
+        with patch.object(module,'json',SimpleNamespace(JSONEncoder=encoder)):
+            first=canonical_bytes({'rows':[{'same':i} for i in range(100)]})
+            self.assertEqual(len(instances),1)
+            self.assertEqual(calls,['rows']+['same']*100)
+            calls.clear()
+            second=canonical_bytes({'rows':[{'same':999}]})
+            self.assertEqual(calls,['rows','same'])
+            self.assertEqual(len(instances),2)
+            calls.clear()
+            canonical_bytes({'rows':[{'same':'again'},{'same':'again'}]})
+            self.assertEqual(calls,['rows','same','again','same','again'])
+            self.assertEqual(len(instances),3)
+        self.assertNotEqual(first,second)
+        self.assertIn(b'999',second)
+
+    def test_subclass_keys_keep_original_encoding_and_invalid_keys_still_fail(self):
+        class Key(str):pass
+        self.assertEqual(canonical_bytes({Key('key'):1}),b'{"key":1}')
+        with self.assertRaisesRegex(ValueError,'JSON object keys must be strings'):canonical_bytes({1:'invalid'})
+
     def test_fixed_vectors(self):
         vectors = [
             ('{}', b'{}', '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a'),

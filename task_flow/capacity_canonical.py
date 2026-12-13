@@ -31,6 +31,7 @@ def loads(text):
 
 
 def canonical_bytes(value):
+    encode_string=json.JSONEncoder(ensure_ascii=False).encode
     def encode(v, field=None):
         if field in QUANTITIES:
             if isinstance(v, Decimal):
@@ -46,10 +47,10 @@ def canonical_bytes(value):
             check(v.is_finite(), 'nonfinite number')
             return decimal_text(v)
         check(type(v) is not float, 'binary floats are not canonical capacity quantities')
-        if isinstance(v, str): return json.dumps(v, ensure_ascii=False)
+        if isinstance(v, str): return encode_string(v)
         if isinstance(v, dict):
             check(all(isinstance(k, str) for k in v), 'JSON object keys must be strings')
-            return '{' + ','.join(json.dumps(k, ensure_ascii=False) + ':' + encode(v[k], k)
+            return '{' + ','.join(encode_string(k) + ':' + encode(v[k], k)
                                    for k in sorted(v)) + '}'
         check(isinstance(v, list), 'unsupported canonical value')
         if field in UNORDERED:
