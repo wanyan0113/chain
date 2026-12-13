@@ -11,7 +11,12 @@ from design.article_integration import cooperation, cooperation_prefix
 from design.sequences import SEQUENCES
 
 
-def optimize(groups,scene,mapping):
+def optimize(groups,scene,mapping,*,resource_check='stateless',resource_diagnostics=None):
+    if resource_check not in ('stateless','incremental_v1'):
+        raise ValueError('unsupported joint resource checker')
+    if resource_diagnostics is not None:
+        resource_diagnostics.clear()
+        resource_diagnostics.update(requested=resource_check,mode='not_run')
     if any(not g for g in groups):
         return None,dict(algorithm='not_run',optimality='proven_infeasible',search_complete=True,
                          termination_reason='empty_task_pool',evaluated=0,nodes=0)
@@ -23,8 +28,16 @@ def optimize(groups,scene,mapping):
         method = scene['policies'].get('network_search_method','auto')
         total = math.prod(map(len,groups))
         if method == 'branch_and_bound' or (method == 'auto' and total > scene['policies']['max_network_combinations']):
+            factory = None
+            if resource_check == 'incremental_v1':
+                from .incremental_resources import PrefixResourceState
+                factory = lambda doc: PrefixResourceState(doc,diagnostics=resource_diagnostics)
+            elif resource_diagnostics is not None:
+                resource_diagnostics.update(mode='stateless')
             return branch_and_bound(groups,scene,network_conflicts,cooperation_check=check if table else None,
-                                    allow_incomplete=True)
+                                    allow_incomplete=True,conflict_state_factory=factory)
+        if resource_diagnostics is not None:
+            resource_diagnostics.update(mode='stateless',reason='exhaustive_search')
         best, unknown, rejected = None,False,Counter()
         stats = dict(algorithm='exhaustive',candidate_combinations=total,evaluated=0,feasible=0,nodes=0,
                      search_complete=True,termination_reason='search_exhausted',counts_scope='visited_complete_candidates')

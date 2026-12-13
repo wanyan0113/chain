@@ -37,7 +37,8 @@ def effective_stage_config(config,stage):
     elif stage.startswith('task/') and stage.endswith('/native'):
         values=dict(target=stage.split('/')[1],inputs=config['inputs'],candidate_cap=config['candidate_cap'])
     elif stage.startswith('task/') and stage.endswith('/score'):values={}
-    elif stage=='joint_network':values=dict(tasks=config['tasks'],joint_budget=config['joint_budget'])
+    elif stage=='joint_network':values=dict(tasks=config['tasks'],joint_budget=config['joint_budget'],
+        joint_resource_check=config.get('joint_resource_check','stateless'))
     elif stage=='source_package':values=dict(tasks=config['tasks'],input_scope=config['input_scope'])
     elif stage=='capability_facts':values=dict(scenario=config['scenario'])
     elif stage=='task_output_structure':values=dict(rules=config['rules'])
@@ -112,7 +113,7 @@ def resolve_run_directory(value, *, root=ROOT):
 def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','candidate_cap','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
-    require(required<=set(config)<=required|{'report'},'unknown/missing controller configuration fields')
+    require(required<=set(config)<=required|{'report','joint_resource_check'},'unknown/missing controller configuration fields')
     require(config['format_version']=='formation-controller-1.1','requires controller configuration 1.1 with explicit input scope and resources')
     require(config['analysis_adapter']=='task_local_rda_primary_v1','unsupported analysis adapter; do not silently substitute R/D/A assumptions')
     require(isinstance(config['input_scope'],str) and config['input_scope'].strip(),'input scope identity is required')
@@ -121,6 +122,8 @@ def preflight(config):
         and len({t.casefold() for t in tasks})==len(tasks),'expected nonempty unique safe task-directory labels')
     require(type(config['candidate_cap']) is int and 1<=config['candidate_cap']<=100000,'invalid candidate cap')
     require(type(config['joint_budget']) is int and 1<=config['joint_budget']<=1000000,'invalid joint search budget')
+    require(config.get('joint_resource_check','stateless') in ('stateless','incremental_v1'),
+        'unsupported joint resource checker')
     report=config.get('report',{})
     require(isinstance(report,dict) and set(report)<={'example_task'} and
         (report.get('example_task') is None or isinstance(report['example_task'],str)),'unsupported report settings')
@@ -284,7 +287,8 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             s=stage(score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action)
             scores.append(s/'payload')
         def joint_action(r):
-            stats=native.joint(config['tasks'],natives,scores,r/'payload',config['joint_budget'])
+            stats=native.joint(config['tasks'],natives,scores,r/'payload',config['joint_budget'],
+                resource_check=config.get('joint_resource_check','stateless'))
             warnings=[] if stats['optimality']=='proven' else [warning(config,'SEARCH_BOUNDED','joint_network',stats)]
             return bundle_files(r/'payload','payload'),warnings
         j=stage('joint_network',score_names,lambda:inputs(['task_flow','design','workflow_tools/formation_native.py']),joint_action)

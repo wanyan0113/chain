@@ -254,6 +254,19 @@ class JointCollectionTests(unittest.TestCase):
             self.assertEqual(shared['policies']['max_network_search_nodes'],1000)
             self.assertEqual(parse((root/'joint/search_config.json').read_bytes())['max_network_search_nodes'],500)
             self.assertTrue(parse((root/'joint/capacity_audit.json').read_bytes())['feasible'])
+            # Alternative implementation still runs the independent final audit.
+            from task_flow.capacity_execution import reference_attachment
+            from task_flow.capacity_reference import reference_evaluate
+            with (patch('task_flow.capacity_execution.reference_attachment',wraps=reference_attachment) as attachments,
+                  patch('task_flow.capacity_reference.reference_evaluate',wraps=reference_evaluate) as evaluator):
+                joint(['T1','T3'],native,scored,root/'incremental',500,resource_check='incremental_v1')
+                self.assertEqual(attachments.call_count,2)
+                self.assertGreaterEqual(evaluator.call_count,3)
+            for name in ('selected_network.json','selected_chains.json','capacity_audit.json','verification.json'):
+                self.assertEqual(parse((root/'joint'/name).read_bytes()),parse((root/'incremental'/name).read_bytes()))
+            diag=parse((root/'incremental/resource_check_diagnostics.json').read_bytes())
+            self.assertEqual(diag['mode'],'incremental_v1');self.assertEqual(diag['final_depth'],0)
+            self.assertEqual(parse((root/'incremental/search_config.json').read_bytes())['resource_check'],'incremental_v1')
 
 
 if __name__=='__main__':unittest.main()

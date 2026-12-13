@@ -134,7 +134,7 @@ def score(native, output, *, reuse_native_verification=False):
             candidate_count=len(pool),candidate_search_complete=report['candidate_search_complete']))})
 
 
-def joint(tasks, native_dirs, score_dirs, output, budget):
+def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='stateless'):
     from task_flow.joint_network import optimize, network
     from task_flow.capacity_execution import reference_attachment, validate_policy
     from task_flow.capacity_ledger import evaluate, derive_demands
@@ -158,7 +158,9 @@ def joint(tasks, native_dirs, score_dirs, output, budget):
     validate_policy(scene)
     search_scene=deepcopy(scene)
     search_scene['policies']['max_network_search_nodes']=budget
-    best,stats=optimize(groups,search_scene,mapping)
+    resource_diagnostics={}
+    best,stats=optimize(groups,search_scene,mapping,resource_check=resource_check,
+        resource_diagnostics=resource_diagnostics)
     require(best is not None,'no feasible joint network found within declared budget')
     _,chosen,value,_=best
     require(len(chosen)==len(tasks) and len({c['task'] for c in chosen})==len(tasks),'joint task coverage differs')
@@ -180,8 +182,9 @@ def joint(tasks, native_dirs, score_dirs, output, budget):
         targets=tasks,network=net,network_search=stats,joint_search_budget=budget,global_optimality='not_proven')),
         'selected_chains.json':dumps(dict(format_version='formation-multicap-selected-chains-1.0',chains={c['id']:c for c in chosen})),
         'resource_scene.json':dumps(scene),'search_config.json':dumps(dict(max_network_search_nodes=budget,
-            resource_policy_unchanged=True,search_policies={k:search_scene['policies'][k] for k in
+            resource_check=resource_check,resource_policy_unchanged=True,search_policies={k:search_scene['policies'][k] for k in
                 ('max_network_search_nodes','max_network_combinations','network_search_method','article_table10') if k in search_scene['policies']})),
+        'resource_check_diagnostics.json':dumps(resource_diagnostics),
         'capacity_audit.json':dumps(audit),'index.json':dumps(dict(targets=source_rows)),
         'verification.json':dumps(dict(status='passed',selected_task_coverage=True,
             capacity_reference_match=True,optimality_verified=False,network_search=stats))})
