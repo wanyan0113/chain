@@ -1,7 +1,9 @@
 {
-  "format_version": "formation-controller-1.0",
+  "format_version": "formation-controller-1.1",
   "experiment_id": "formation-15-literature-dependency-v1",
   "inputs": "formation_generator/selected_60_aircraft/workflow_inputs_15_multicap",
+  "input_scope": "existing_formal_15_multicap_inputs",
+  "analysis_adapter": "task_local_rda_primary_v1",
   "tasks": ["T1", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11", "T12", "T13", "T15", "T23", "T25"],
   "candidate_cap": 3000,
   "joint_budget": 100000,
@@ -9,6 +11,12 @@
   "scenario": "formation-15-fixed-network",
   "simulation": {"seed": 20261212, "repetitions": 4},
   "fit": {"seed": 20261212, "starts": 12, "max_nfev": 4000},
+  "resources": {
+    "startup_min_free_bytes": 8589934592,
+    "stage_min_free_bytes": 1073741824,
+    "basis": "Conservative planning allowance for this retained-output example only; not measured peak RAM or disk usage. Review and configure per experiment."
+  },
+  "report": {"example_task": "job-T1"},
   "allowed_warnings": [
     "SEARCH_BOUNDED", "BASE_EXPRESSION_ERROR", "PARAMETERS_NOT_IDENTIFIED",
     "LOCAL_RANK_DEFICIENT", "INACTIVE_PARAMETERS", "EDGE_PARAMETER_AT_BOUNDARY",

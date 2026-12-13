@@ -124,13 +124,15 @@ def make_plots(output,grid,series,nodes,structure):
     import matplotlib.pyplot as plt
     import numpy as np
     lookup={n['id']:n for n in nodes}
-    tasks=sorted({n['task_id'] for n in nodes},key=lambda t:int(t.rsplit('T',1)[-1]))
+    tasks=sorted({n['task_id'] for n in nodes})
     colors={'insight':'#1565c0','coordination':'#e07a16','manifestation':'#777777'}
     figures=[]
     lower=min(-2.,math.floor(min(v for s in series for v in s['grid_y'])/5)*5-2)
     upper=max(105.,math.ceil(max(v for s in series for v in s['grid_y'])/5)*5+2)
     for mode,group in sorted({(s['model'],s['group']) for s in series}):
-        fig,axes=plt.subplots(5,3,figsize=(15,17),sharex=True,sharey=True,constrained_layout=True)
+        columns=min(3,len(tasks));rows=math.ceil(len(tasks)/columns)
+        fig,axes=plt.subplots(rows,columns,figsize=(5*columns,3.4*rows),squeeze=False,
+            sharex=True,sharey=True,constrained_layout=True)
         own=[s for s in series if s['model']==mode and s['group']==group]
         for ax,task in zip(axes.flat,tasks):
             for s in own:
@@ -143,8 +145,9 @@ def make_plots(output,grid,series,nodes,structure):
                     ax.plot(grid,y,color=colors[role],linestyle='--',linewidth=1,alpha=.65)
                     ax.plot(grid,np.where(mask,y,np.nan),color=colors[role],linewidth=1.8,label=label)
             ax.axhline(0,color='#444444',linewidth=.6);ax.grid(alpha=.18)
-            ax.set_title(task.replace('job-',''));ax.set_xlim(0,100);ax.set_ylim(lower,upper)
+            ax.set_title(task);ax.set_xlim(0,100);ax.set_ylim(lower,upper)
             ax.legend(fontsize=7,loc='upper left')
+        for ax in list(axes.flat)[len(tasks):]:ax.set_visible(False)
         fig.suptitle(mode+' | '+group+' | terminal task-output response',fontsize=15)
         fig.supxlabel('Intervened output SE (0-100 points)');fig.supylabel('Terminal A output SE (unclipped)')
         name='response_'+mode+'_'+group
@@ -152,18 +155,18 @@ def make_plots(output,grid,series,nodes,structure):
             fig.savefig(output/(name+'.'+suffix),dpi=180)
             figures.append(name+'.'+suffix)
         plt.close(fig)
-    # Actual 45-state dependency graph: repeated aliases are not merged.
-    fig,ax=plt.subplots(figsize=(13,12),constrained_layout=True)
+    # Actual task-output graph, without merging repeated physical aliases.
+    fig,ax=plt.subplots(figsize=(13,max(3,.8*len(tasks))),constrained_layout=True)
     ax.set_xlim(-.6,2.7);ax.set_ylim(-1,len(tasks));ax.axis('off')
     for i,task in enumerate(tasks):
         own=sorted((n for n in nodes if n['task_id']==task),key=lambda n:('insight','coordination','manifestation').index(n['role']))
         y=len(tasks)-1-i
-        ax.text(-.55,y,task.replace('job-',''),va='center',fontsize=10,fontweight='bold')
+        ax.text(-.55,y,task,va='center',fontsize=10,fontweight='bold')
         for j,n in enumerate(own):
-            ax.text(j,y,n['artifact_id']+' @ '+task.replace('job-',''),ha='center',va='center',fontsize=9,
+            ax.text(j,y,n['artifact_id']+' @ '+task,ha='center',va='center',fontsize=9,
                 bbox=dict(boxstyle='round,pad=.35',facecolor=colors[n['role']],alpha=.18,edgecolor=colors[n['role']]))
             if j<2:ax.annotate('',xy=(j+.77,y),xytext=(j+.23,y),arrowprops=dict(arrowstyle='->',color='#555555'))
-    ax.set_title('45 task-output states / 30 supply edges\nShared physical identities do not merge outputs; relay paths remain conditions.',fontsize=13)
+    ax.set_title(f"{len(nodes)} task-output states / {len(structure['edges'])} supply edges\nShared physical identities do not merge outputs; relay paths remain conditions.",fontsize=13)
     for suffix in ('png','pdf'):
         name='task_output_dependency_graph.'+suffix;fig.savefig(output/name,dpi=180);figures.append(name)
     plt.close(fig)

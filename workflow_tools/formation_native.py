@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 import zipfile
 
-from fdna.formation_source import parse, file_hash, require, load_bundle, capacity_binding
+from fdna.formation_source import parse, file_hash, require, load_bundle, capacity_binding, consumer_verification
 from fdna.formation_publication import publish, inspect_archive
 from fdna.workflow_common import dumps, write_bundle
 
@@ -24,14 +24,14 @@ def shared_scene(scenes,mappings,budget):
         # Catalog/mapping identities legitimately differ between tasks. They have
         # already been checked in each native stage and are not optimizer inputs.
         require(mapping['communication_model']==mappings[0]['communication_model'],'communication direction differs')
-        scene['tasks'].extend(doc['tasks']);scene['contexts'].extend(doc['contexts'])
+        scene['tasks'].extend(doc['tasks']);scene['contexts'].extend(doc.get('contexts',[]))
         for link in doc['links']:
             key=link['from'],link['to']
             require(key not in links or links[key]==link,'conflicting task communication links')
             links[key]=link
     scene['links']=[links[k] for k in sorted(links)]
     require(len({t['id'] for t in scene['tasks']})==len(scene['tasks']),'duplicate merged task')
-    require(scene['policies']['max_network_search_nodes']==budget,'budget differs from immutable input policy')
+    require(type(budget) is int and 1<=budget<=1000000,'invalid joint search budget')
     return scene,dict(communication_model=mappings[0]['communication_model'])
 
 
@@ -76,7 +76,9 @@ def joint(tasks, native_dirs, score_dirs, output, budget):
         del report
     scene,mapping=shared_scene(scenes,mappings,budget)
     validate_policy(scene)
-    best,stats=optimize(groups,scene,mapping)
+    search_scene=deepcopy(scene)
+    search_scene['policies']['max_network_search_nodes']=budget
+    best,stats=optimize(groups,search_scene,mapping)
     require(best is not None,'no feasible joint network found within declared budget')
     _,chosen,value,_=best
     require(len(chosen)==len(tasks) and len({c['task'] for c in chosen})==len(tasks),'joint task coverage differs')
@@ -95,22 +97,25 @@ def joint(tasks, native_dirs, score_dirs, output, budget):
     net=network(chosen,value,scene)
     for row,c in zip(source_rows,chosen):row['selected_joint_candidate_id']=c['id']
     write_bundle(Path(output),{'selected_network.json':dumps(dict(format_version='formation-multicap-selected-network-1.0',
-        targets=tasks,network=net,network_search=stats,global_optimality='not_proven')),
+        targets=tasks,network=net,network_search=stats,joint_search_budget=budget,global_optimality='not_proven')),
         'selected_chains.json':dumps(dict(format_version='formation-multicap-selected-chains-1.0',chains={c['id']:c for c in chosen})),
-        'resource_scene.json':dumps(scene),'capacity_audit.json':dumps(audit),'index.json':dumps(dict(targets=source_rows)),
+        'resource_scene.json':dumps(scene),'search_config.json':dumps(dict(max_network_search_nodes=budget,
+            resource_policy_unchanged=True,search_policies={k:search_scene['policies'][k] for k in
+                ('max_network_search_nodes','max_network_combinations','network_search_method','article_table10') if k in search_scene['policies']})),
+        'capacity_audit.json':dumps(audit),'index.json':dumps(dict(targets=source_rows)),
         'verification.json':dumps(dict(status='passed',selected_task_coverage=True,
             capacity_reference_match=True,optimality_verified=False,network_search=stats))})
     return stats
 
 
-def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_hashes, output, workspace):
+def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_hashes, output, workspace, *, input_scope):
     output=Path(output); require(not output.exists(),'source package output must be new')
     output.mkdir(parents=True)
     required=[]
     def write(name,value):
         path=output/name;path.parent.mkdir(parents=True,exist_ok=True)
         path.write_text(dumps(value),encoding='utf-8');required.append(name)
-    for name in ('selected_network.json','selected_chains.json','resource_scene.json','capacity_audit.json'):
+    for name in ('selected_network.json','selected_chains.json','resource_scene.json','capacity_audit.json','search_config.json'):
         dest=output/'joint'/name;dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(Path(joint_dir)/name,dest);required.append('joint/'+name)
     rows=parse((Path(joint_dir)/'index.json').read_bytes())['targets']
@@ -134,9 +139,27 @@ def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_has
         row['files']=dict(evidence=task+'/evidence.zip')
     write('index.json',dict(format_version='formation-multicap-index-1.0',targets=rows))
     write('input_hashes.json',input_hashes);write('program_hashes.json',program_hashes)
+    require(isinstance(input_scope,str) and input_scope.strip(),'source package requires explicit input scope')
+    write('input_scope.json',dict(id=input_scope,input_hashes_sha256=file_hash(output/'input_hashes.json')))
     write('integrity_report.json',dict(status='pending_current_consumer_recheck',
         scope='native generation and score verification bound by stage publications; package rechecked before consumption'))
     publish(output,required)
     bundle=load_bundle(output,workspace)
     capacity_binding(bundle)
-    return dict(status='passed',scope='actual load_bundle and independent capacity reconstruction')
+    audit=consumer_verification(bundle,output,'source_package_outer_acceptance')
+    audit['scope']='This run outer source-package acceptance by actual load_bundle and independent capacity reconstruction'
+    return audit
+
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('command',choices=['score'])
+    parser.add_argument('--native',type=Path,required=True)
+    parser.add_argument('--output',type=Path,required=True)
+    args=parser.parse_args()
+    score(args.native,args.output)
+    return 0
+
+
+if __name__=='__main__':raise SystemExit(main())

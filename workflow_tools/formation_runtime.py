@@ -21,11 +21,15 @@ class BlockedError(ValueError):
     """A missing input/policy/approval, distinct from execution/audit failure."""
 
 
+class ProcessStateUncertain(RuntimeError):
+    """Do not release the durable writer identity after uncertain child cleanup."""
+
+
 def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def process_created():
+def process_created(handle=None):
     if os.name=='nt':
         import ctypes
         from ctypes import wintypes
@@ -33,7 +37,7 @@ def process_created():
         kernel.GetCurrentProcess.restype=wintypes.HANDLE
         kernel.GetProcessTimes.argtypes=[wintypes.HANDLE,*([ctypes.POINTER(wintypes.FILETIME)]*4)]
         times=[wintypes.FILETIME() for _ in range(4)]
-        require(kernel.GetProcessTimes(kernel.GetCurrentProcess(),*(ctypes.byref(v) for v in times)),
+        require(kernel.GetProcessTimes(handle or kernel.GetCurrentProcess(),*(ctypes.byref(v) for v in times)),
                 'cannot determine writer process creation time')
         return dict(representation='Windows FILETIME',value=(times[0].dwHighDateTime<<32)|times[0].dwLowDateTime)
     # First production deployment is Windows. Other systems get a distinct
@@ -47,6 +51,21 @@ def atomic_json(path, value):
         stream.write(dumps(value));stream.flush();os.fsync(stream.fileno())
     # Failed replacement leaves the old authority intact and the temp for diagnosis.
     os.replace(tmp,path)
+
+
+def validate_released_owner(owner):
+    """A released flag alone is not a valid writer identity."""
+    require(isinstance(owner,dict),'invalid writer identity')
+    require(owner.get('state')=='released' and owner.get('host')==socket.gethostname(),'writer host or release state differs')
+    token=owner.get('token')
+    require(isinstance(token,str) and len(token)==32 and all(c in '0123456789abcdef' for c in token),'invalid writer token')
+    require(type(owner.get('pid')) is int and owner['pid']>0,'invalid writer PID')
+    require(all(isinstance(owner.get(k),str) and owner[k] for k in ('acquired','released')),'missing writer lifecycle times')
+    created=owner.get('process_created')
+    require(isinstance(created,dict),'missing writer creation identity')
+    if os.name=='nt':
+        require(created.get('representation')=='Windows FILETIME' and type(created.get('value')) is int and created['value']>0,
+            'missing Windows process creation identity')
 
 
 @contextmanager
@@ -70,14 +89,19 @@ def run_lock(root):
         try:
             if metadata.exists():
                 old=parse(metadata.read_bytes())
-                require(old.get('state')=='released',
+                require(isinstance(old,dict) and old.get('state')=='released',
                     'crash-uncertain owner/child process state; automatic lock takeover is unsupported; retain evidence and inspect processes')
+                validate_released_owner(old)
+            for journal in (root/'stages').rglob('*.process.json'):
+                child=parse(journal.read_bytes())
+                require(isinstance(child,dict) and child.get('state')=='quiescent' and child.get('active_processes')==0,
+                    'child process journal is uncertain; refuse writer takeover: '+str(journal))
             owner=dict(token=token,host=socket.gethostname(),pid=os.getpid(),
                 process_created=process_created(),acquired=now(),process_identity='OS exclusive lock plus this invocation UUID',state='held')
             atomic_json(metadata,owner)
             uncertain=False
             try:yield
-            except (KeyboardInterrupt,SystemExit):
+            except (KeyboardInterrupt,SystemExit,ProcessStateUncertain):
                 uncertain=True
                 atomic_json(metadata,dict(owner,state='uncertain',reason='interrupted; child process state requires inspection'))
                 raise
@@ -160,6 +184,14 @@ class Runtime:
         atomic_json(self.root/'progress.json',dict(record,status='running',non_final=True))
         try:
             required,warnings=action(revision)
+            required=list(required)
+            for artifact_path in list(required):
+                if artifact_path.endswith('.log') and Path(artifact_path).name==artifact_path:
+                    journal=revision/(artifact_path[:-4]+'.process.json')
+                    if journal.exists():
+                        child=parse(journal.read_bytes())
+                        require(child['state']=='quiescent' and child['active_processes']==0,'child job not quiescent')
+                        required.append(journal.name)
             check_parents()
             require(inputs()==signature['inputs'],'stage inputs changed during execution')
             require(all(w.get('decision')=='allowed' for w in warnings),'unapproved structured warning')

@@ -211,7 +211,9 @@ def main():
     require({'network.json','model_template.json','sidecar.json','review.json'}<=set(manifest),'compiled structure manifest incomplete')
     require(all(file_hash(within(structure,name))==value for name,value in manifest.items()),'compiled structure manifest mismatch')
     require(side['review_gate']['status']=='approved_assumption','structure assumptions not approved')
-    projection=load_checked_projection(args.projection,args.source,args.workspace)
+    source_checks=[]
+    projection=load_checked_projection(args.projection,args.source,args.workspace,
+        verification_records=source_checks,consumer='se_generation')
     original_network,original_model,original_side=compile_review(projection,parse((structure/'review.json').read_bytes()))
     require(network==original_network and side==original_side and parse((structure/'model_template.json').read_bytes())==original_model,
             'compiled structure differs from current approved source')
@@ -224,7 +226,8 @@ def main():
     write_bundle(args.config_output,{'simulation_config.json':dumps(config),'source_binding.json':dumps(binding)})
     write_bundle(args.output,{'samples.json':dumps(generated['rows']),'base_cases.json':dumps(generated['base_cases']),
         'baseline_se.json':dumps(dict(basis='explicit noise-free nominal experiment, not selected by prediction quality',node_values=generated['baseline'])),
-        'generation_report.json':dumps(generated['report']),'source_binding.json':dumps(binding)})
+        'generation_report.json':dumps(generated['report']),'source_binding.json':dumps(binding),
+        'source_consumer_verification.json':dumps(source_checks[0])})
     print(dumps(dict(status=generated['report']['status'],counts=generated['report']['counts'])))
     return 0
 

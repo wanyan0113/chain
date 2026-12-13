@@ -31,9 +31,9 @@ class DownstreamIntegrationTests(unittest.TestCase):
         network,side=fixture()
         network['nodes']=network['nodes'][:3];network['edges']=network['edges'][:2]
         side['outputs']=side['outputs'][:3];side['shared_partners']=[]
-        # Actual plotting sorts formal-style task labels; use a synthetic job-T1.
+        # Non-numeric task identity: no T1 or 15-task dependency is permitted.
         for n in side['outputs']:
-            n['task_id']='job-T1';n['artifact_id']=n['id']
+            n['task_id']='mission-Alpha';n['artifact_id']=n['id']
             n['shared_capability_candidate_id']='synthetic-'+n['id']
         side.update(format_version='synthetic-test-only',source_projection_content_sha256='synthetic',
             review_content_sha256='synthetic',dependency_reviews=[],review_gate={'status':'approved_assumption','scope':'synthetic-test-only'})
@@ -68,6 +68,7 @@ class DownstreamIntegrationTests(unittest.TestCase):
             revision=root/'report_revision';revision.mkdir();shutil.copytree(root/'scan',revision/'payload')
             argv=['render','--directory',str(revision/'payload'),'--structure',str(structure)]
             with patch('sys.argv',argv),redirect_stdout(io.StringIO()):self.assertEqual(render_main(),0)
+            self.assertEqual(parse((revision/'payload/example_figure_manifest.json').read_bytes())['example_task'],'mission-Alpha')
             runtime=SimpleNamespace(root=root,commit={'run_id':'synthetic-test-only'},used={'fit_and_publish':{'revision':'fit_revision'}})
             required,_=final_report(revision,{'experiment_id':'synthetic-test-only'},runtime,scan_revision,structure,'synthetic.log')
             report=(revision/'payload/能力依赖分析报告.md').read_text(encoding='utf-8')

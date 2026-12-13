@@ -227,7 +227,9 @@ def main():
     require(not output.exists(),'output must be new')
     for protected in (args.source.resolve(),args.structure.resolve(),args.samples.resolve().parent,args.configs.resolve()):
         require(not output.is_relative_to(protected) and not protected.is_relative_to(output),'output overlaps inputs')
-    projection=load_checked_projection(args.projection,args.source,ROOT)
+    source_checks=[]
+    projection=load_checked_projection(args.projection,args.source,ROOT,
+        verification_records=source_checks,consumer='fit_and_publish')
     network=parse((args.structure/'network.json').read_bytes());side=parse((args.structure/'sidecar.json').read_bytes())
     expected_network,expected_template,expected_side=compile_review(projection,parse((args.structure/'review.json').read_bytes()))
     require(network==expected_network and side==expected_side,'structure no longer matches approved source')
@@ -266,6 +268,7 @@ def main():
             runner_sha256=file_hash(Path(__file__)),core_code_sha256={name:file_hash(ROOT/'fdna'/name) for name in
                 ['network_workflow.py','fitting.py','generation_delta_diagnostics.py','engine.py','additive.py']})
         files['input_binding.json']=dumps(binding)
+        files['source_consumer_verification.json']=dumps(source_checks[0])
         directory=output/mode;write_bundle(directory,files);del files
         archive_native(directory)
         all_reviews.extend(audit['metrics'])

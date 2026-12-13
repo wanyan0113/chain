@@ -171,7 +171,7 @@ def compile_review(projection, review):
     return network, model, side
 
 
-def load_checked_projection(path, source, workspace):
+def load_checked_projection(path, source, workspace, *, verification_records=None, consumer='task_output_structure'):
     projection=parse(Path(path).read_bytes())
     bundle=load_bundle(source,workspace,progress=lambda s:print(s,flush=True))
     capacity=capacity_binding(bundle)
@@ -180,6 +180,12 @@ def load_checked_projection(path, source, workspace):
     require(audit['status']=='passed', 'projection no longer matches independent native-source reference')
     for name,value in projection['implementation_hashes'].items():
         require(file_hash(Path(__file__).with_name(name))==value, 'projection implementation version changed')
+    if verification_records is not None:
+        from .formation_source import consumer_verification
+        record=consumer_verification(bundle,source,consumer)
+        record.update(projection_file_sha256=file_hash(path),projection_verification=audit,
+            projection_capacity_binding_matched=True)
+        verification_records.append(record)
     return projection
 
 

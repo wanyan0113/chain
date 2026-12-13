@@ -79,6 +79,11 @@ def load_bundle(source, workspace, progress=lambda _: None):
     index = read('index.json')['targets']
     historical = read('integrity_report.json')
     input_hashes, program_hashes = read('input_hashes.json'), read('program_hashes.json')
+    declared_scope=None
+    if 'input_scope.json' in manifest:
+        declared_scope=read('input_scope.json')
+        require(isinstance(declared_scope,dict) and isinstance(declared_scope.get('id'),str) and declared_scope['id'].strip()
+            and declared_scope['input_hashes_sha256']==file_hash(source/'input_hashes.json'),'input scope binding differs')
     inputs, programs = [], []
     for name, expected in input_hashes.items():
         path = within(workspace, name)
@@ -171,7 +176,7 @@ def load_bundle(source, workspace, progress=lambda _: None):
         del report, analysis, doc, native
     return dict(network=net, chains=chains, scene=scene, evidence=evidence,
                 historical_audit=audit, historical_integrity=historical, files=files,
-                input_checks=inputs, verifier_checks=programs)
+                input_checks=inputs, verifier_checks=programs,declared_input_scope=declared_scope)
 
 
 def capacity_binding(bundle):
@@ -200,6 +205,22 @@ def capacity_binding(bundle):
                 audit_content_sha256=digest(result), selected_chain_ids=sorted(bundle['chains']),
                 attachments=attachments, works=len(works), demands=len(demands),
                 input_checks=bundle['input_checks'], verifier_checks=bundle['verifier_checks'])
+
+
+def consumer_verification(bundle, source, consumer):
+    """Record this actual load/reconstruction, separately from historical fields."""
+    source=Path(source).resolve()
+    require(isinstance(bundle['historical_integrity'],dict),'source integrity record must be an object')
+    return dict(format_version='formation-source-consumer-verification-1.0',status='passed',consumer=consumer,
+        checks=['load_bundle_current_inputs_and_verifiers','selected_native_execution_reconstruction',
+                'capacity_binding_independent_joint_reconstruction'],
+        source_publication_sha256=file_hash(source/'publication_manifest.json'),
+        internal_integrity_record=dict(path='integrity_report.json',sha256=file_hash(source/'integrity_report.json'),
+            recorded_status=bundle['historical_integrity'].get('status','not_recorded'),
+            interpretation='Retained producer/historical record; not the result of this consumer check'),
+        selected_chain_ids=sorted(bundle['chains']),input_checks=bundle['input_checks'],verifier_checks=bundle['verifier_checks'],
+        verifier_implementation_sha256=file_hash(Path(__file__)),
+        scope='Current native source, execution and capacity checks only; dependency approval and fresh OWL are separate')
 
 
 def extract_facts(bundle, scenario):
@@ -318,7 +339,7 @@ def candidate_graph(facts, scenario):
                 review_status='pending', relay_policy=POLICY)
 
 
-def run(source, workspace, scenario='formation-15-fixed-network', progress=lambda _: None, route_mode='auto'):
+def run(source, workspace, scenario='formation-selected-network', progress=lambda _: None, route_mode='auto'):
     require(isinstance(scenario, str) and scenario.strip(), 'scenario is required')
     result = dict(format_version=VERSION, scope='candidate_projection_only', scenario=scenario,
                   relay_policy=deepcopy(POLICY), route_mode=route_mode, status='blocked', issues=[], checkpoints={},
@@ -331,6 +352,8 @@ def run(source, workspace, scenario='formation-15-fixed-network', progress=lambd
         bundle = load_bundle(source, workspace, progress)
         result['sources'] = bundle['files']
         result['capacity_binding'] = capacity_binding(bundle)
+        result['input_scope']=(bundle.get('declared_input_scope') or {}).get('id')
+        result['source_consumer_verification'] = consumer_verification(bundle,source,'capability_facts')
         result['checkpoints']['source_validated'] = True
         facts = extract_facts(bundle, scenario)
         classes = Counter(m['classification'] for m in facts['communications'])
@@ -363,7 +386,7 @@ def main():
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--workspace', type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument('--scenario', default='formation-15-fixed-network')
+    parser.add_argument('--scenario', default='formation-selected-network')
     parser.add_argument('--route-mode', choices=('auto', 'require_no_relay', 'require_relay_present'), default='auto')
     args = parser.parse_args()
     source, output = args.source.resolve(), args.output.resolve()

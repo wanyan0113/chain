@@ -183,6 +183,7 @@ class RuleBoundaryTests(unittest.TestCase):
         projection['capacity_binding']={'independent_recheck':'passed','scope':'synthetic-fixture-only'}
         policy=parse((Path(__file__).resolve().parents[1]/'docs/task-flow/formation-output-rules-v1.json').read_bytes())
         policy['scope'].update(scenario=projection['scenario'],tasks=['task-1'])
+        projection['input_scope']=policy['scope']['input_scope']
         policy['approval'].update(reviewed_by='synthetic-test',basis='Artificial test policy; not an actual source approval')
         for stage in projection['facts']['stages']:
             policy['roles'][stage['role']].update(activity=stage['activity_id'],capability_uri=stage['capabilities'][0]['capability_uri'])
@@ -211,6 +212,13 @@ class RuleBoundaryTests(unittest.TestCase):
         projection,rule=self.facts();rule['roles']['insight']['metric_definition']='different meaning'
         with self.assertRaises(ValueError):instantiate(projection,rule)
 
+    def test_input_scope_is_generic_but_not_implicitly_extended(self):
+        projection,rule=self.facts()
+        projection['input_scope']='other-approved-fixture'
+        with self.assertRaises(ValueError):instantiate(projection,rule)
+        rule['scope']['input_scope']='other-approved-fixture'
+        self.assertEqual(instantiate(projection,rule)['fact_verification']['status'],'passed')
+
 
 class JointCollectionTests(unittest.TestCase):
     def test_union_task_paths_and_independent_capacity_select_feasible_alternative(self):
@@ -238,11 +246,13 @@ class JointCollectionTests(unittest.TestCase):
                     candidates={c['id']:c for c in pool},candidate_search_complete=True))})
                 write_bundle(s,{'candidates.json':dumps(pool),'source_binding.json':dumps(dict(native_report_sha256=file_hash(n/'team_report.json')))})
                 native.append(n);scored.append(s)
-            joint(['T1','T3'],native,scored,root/'joint',1000)
+            joint(['T1','T3'],native,scored,root/'joint',500)
             selected=parse((root/'joint/selected_network.json').read_bytes())['network']['chains']
             self.assertEqual(selected,['c1','c3'])
             shared=parse((root/'joint/resource_scene.json').read_bytes())
             self.assertEqual(len(shared['contexts']),2);self.assertEqual(len(shared['links']),2)
+            self.assertEqual(shared['policies']['max_network_search_nodes'],1000)
+            self.assertEqual(parse((root/'joint/search_config.json').read_bytes())['max_network_search_nodes'],500)
             self.assertTrue(parse((root/'joint/capacity_audit.json').read_bytes())['feasible'])
 
 

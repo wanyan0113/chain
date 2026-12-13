@@ -27,7 +27,8 @@ def instantiate(projection, rule):
     require(projection['capacity_binding']['independent_recheck'] == 'passed', 'current capacity facts unverified')
     scope = rule['scope']
     require(set(scope) == {'scenario','tasks','input_scope'} and projection['scenario'] == scope['scenario'], 'rule scenario differs')
-    require(scope['input_scope'] == 'existing_formal_15_multicap_inputs', 'unsupported rule input scope')
+    require(isinstance(scope['input_scope'],str) and scope['input_scope'].strip()
+        and projection.get('input_scope')==scope['input_scope'],'source input scope does not match prior approval')
     require(set(n['task_id'] for n in review['nodes']) == set(scope['tasks']), 'rule task coverage differs')
     require(set(rule['roles']) == set(METRICS), 'rule role coverage differs')
     for role, spec in rule['roles'].items():

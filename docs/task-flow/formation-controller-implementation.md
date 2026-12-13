@@ -3,6 +3,10 @@
 2026-12-13。实现入口已加入；**尚未执行正式15任务的新一轮全流程验收**。
 设计基线仍见 [总控契约第0节](formation-controller-contract.md)。不以历史运行、只读预检或合成测试替代正式验收。
 
+**通用性修正**：后续核对已移除具体15任务的代码锁定。当前以配置1.1选择输入、任务、预算、数据范围和资源策略；旧文中的固定案例限制及统一8 GiB公式不再是当前行为，详见[通用性与资源口径修正](formation-controller-generality.md)。
+
+正式运行前另见[四项补查](formation-pre-run-review.md)：有效配置子集摘要、三类来源核验、真实进程测试及磁盘启动门槛已补入。当前只读检查因C盘空间不足而阻断启动；此前“预检通过”的记录仅说明当时的输入/环境检查，不能代表新增磁盘门槛已满足。
+
 ## 使用
 
 在项目根目录使用项目虚拟环境。修改一次配置中的 `run_directory` 为 `generated/` 下的全新本机目录，保留正式输入不动。
@@ -18,7 +22,7 @@
 .\.venv\Scripts\python.exe -B -m workflow_tools.run_formation_analysis --config docs/task-flow/formation-controller.example.json --resume
 ```
 
-当前适配范围固定为既有正式15任务输入、3000候选上限、100000联合预算、单成员主用评分、现有多容量策略和固定SE协议。不承诺任意任务/SE机制/原始资料转换。预算、角色或任务范围不符会阻断，不修改输入来运行。配置允许修改SE种子/重复数以及当前拟合器实际支持的种子、起点数与预算；不暴露虚构的通用参数。
+当前适配器支持单成员主用评分、已有多容量原生输入和任务内R→D→A固定SE协议；任务名称/数量、输入、本体、原生候选上限及联合预算不锁定到15任务案例。候选上限须与给定原生输入一致，联合预算独立作用于搜索副本。不同数据范围必须匹配其已批准规则；不承诺任意SE机制、任意DAG或原始资料转换。
 
 首次运行保留各任务完整原生输出、评分池、联合导出和ZIP来源包，因此磁盘需求会大于历史经过人工收尾的包。没有自动清理功能。
 
@@ -43,11 +47,13 @@
 
 ## 发布及恢复
 
-40个必需阶段：预检、15对原生/评分、联合选网、来源包、事实、结构、SE、拟合输入、拟合发布、扫描、报告。
+若配置含N个任务目录，则有2N+10个必需阶段：预检、N对原生/评分、联合选网、来源包、事实、结构、SE、拟合输入、拟合发布、扫描、报告。当前15任务示例为40阶段。
 
 `formation_runtime`采用同Run串行修订；产物写`stages/<stage>/rNNNN/`，不移动带绝对来源引用的目录。阶段完成先输出验收及排除自身的白名单发布清单，再原子替换唯一权威`commit.json`。工作区内存在文件、甚至已经有清单，但没有权威提交记录，都不是有效缓存。失败保留旧修订、日志、临时记录与失败信息。
 
 恢复核对当前实际文件字节SHA-256、代码、配置、环境、父修订、验收版本、必需输出及ZIP条目。变更使对应阶段及后继退出活动提交；无关文档不属于代码依赖。原生阶段直接绑定各自输入，预检配置快照不作为其数据父产物，避免仅改变拟合设置就使原生成链失效。FDNA阶段的代码依赖采用保守模块集合，尚未承诺全部细粒度缓存。
+
+各阶段签名还保存实际有效配置子集及其具名摘要。原生、评分等需要真实推理的CLI现在由Windows Job Object监管，确保整个后代进程树退出后才释放正常写者身份；状态不确定仍阻断，不自动抢锁。来源三类核验在最终报告中分别列出，不把包内pending当作passed。
 
 所有输入与父发布在提交及最终Run汇总时再核对。Run最终汇总另行原子提交，分别输出运行完整性与研究结论；图文阶段完成不能覆盖先前失败。没有完成全部40阶段就没有Run完整成功提交。
 
@@ -70,9 +76,11 @@
 测试入口：
 
 ```powershell
-.\.venv\Scripts\python.exe -B -m unittest tests.test_formation_controller tests.test_formation_controller_integration tests.test_formation_source tests.test_formation_task_outputs tests.test_formation_simulation tests.test_formation_fit_review tests.test_formation_dependency_sweep tests.test_capacity_canonical tests.test_capacity_ledger tests.test_capacity_execution tests.test_joint_network
+.\.venv\Scripts\python.exe -B -m unittest tests.test_formation_pre_run tests.test_formation_controller tests.test_formation_controller_integration tests.test_formation_source tests.test_formation_task_outputs tests.test_formation_simulation tests.test_formation_fit_review tests.test_formation_dependency_sweep tests.test_capacity_canonical tests.test_capacity_ledger tests.test_capacity_execution tests.test_joint_network
 ```
 
 新测试覆盖临时合成双模型拟合/发布/扫描、全网格篡改、模型缺组、任务路径合并、多容量选网、规则范围、摘要篡改、部分写入、原子提交失败、失败恢复和未知警告。它们不生成正式候选，不伪造新的OWL验收，也不是正式全流程验收。
 
-本次执行记录：上述11模块共155项通过；只读正式预检覆盖15任务、92个输入/知识文件。临时合成集成使用1个R/D/A任务、双模型及3环境，共1818扫描点，并实际导出中文PNG/PDF和含误差/增益表的Markdown报告；没有执行正式15任务的27270点新验收。系统默认Python缺少jsonschema，验证使用项目`.venv`。
+首版实现时执行记录：原11模块共155项通过；只读正式预检覆盖15任务、92个输入/知识文件。临时合成集成使用1个R/D/A任务、双模型及3环境，共1818扫描点，并实际导出中文PNG/PDF和含误差/增益表的Markdown报告；没有执行正式15任务的27270点新验收。系统默认Python缺少jsonschema，验证使用项目`.venv`。
+
+四项补查增加`tests.test_formation_pre_run`。其真实测试进程只覆盖控制和互斥语义，不作为新的OWL或正式任务运行证据。使用`--check`需同时查看输入验证和启动准备状态；当前磁盘余量低于8 GiB门槛。

@@ -4,12 +4,13 @@ Use --check for read-only preflight. Actual runs require a new configured run
 directory; --resume reuses only same-run, accepted, byte-matching revisions.
 """
 import argparse
+from copy import deepcopy
+import hashlib
 from importlib import metadata, util
 from pathlib import Path
 import platform
-import os
+import re
 import shutil
-import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -20,10 +21,56 @@ from fdna.formation_publication import verify
 from fdna.workflow_common import dumps,write_bundle
 from workflow_tools.formation_runtime import Runtime,run_lock,atomic_json,BlockedError
 
-TASKS=['T1','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','T13','T15','T23','T25']
 WARNINGS={'SEARCH_BOUNDED','BASE_EXPRESSION_ERROR','PARAMETERS_NOT_IDENTIFIED','LOCAL_RANK_DEFICIENT',
     'INACTIVE_PARAMETERS','EDGE_PARAMETER_AT_BOUNDARY','DELTA_AT_BOUNDARY','MULTISTART_PARAMETER_SPREAD',
     'PREDICTOR_COVERAGE_EXTRAPOLATION','PREDICTION_OUTSIDE_SE_RANGE','NEGATIVE_EXTRAPOLATION'}
+
+
+def effective_stage_config(config,stage):
+    """Only configuration actually read by this stage or its acceptance gate.
+
+    Native job/mapping/capacity files are separately byte-bound, not omitted by
+    this configuration projection. Fixed first-version scope is validated first.
+    """
+    if stage=='input_preflight':values=deepcopy(config)
+    elif stage.startswith('task/') and stage.endswith('/native'):
+        values=dict(target=stage.split('/')[1],inputs=config['inputs'],candidate_cap=config['candidate_cap'])
+    elif stage.startswith('task/') and stage.endswith('/score'):values={}
+    elif stage=='joint_network':values=dict(tasks=config['tasks'],joint_budget=config['joint_budget'])
+    elif stage=='source_package':values=dict(tasks=config['tasks'],input_scope=config['input_scope'])
+    elif stage=='capability_facts':values=dict(scenario=config['scenario'])
+    elif stage=='task_output_structure':values=dict(rules=config['rules'])
+    elif stage=='se_generation':values=dict(simulation=config['simulation'])
+    elif stage=='fit_inputs':values=dict(fit=config['fit'])
+    elif stage=='final_report':values=dict(report=config.get('report',{}))
+    elif stage in ('fit_and_publish','dependency_scan'):values={}
+    else:raise ValueError('undeclared configuration consumer: '+stage)
+    codes=({'SEARCH_BOUNDED'} if stage.endswith('/native') or stage=='joint_network' else
+           WARNINGS-{'SEARCH_BOUNDED','NEGATIVE_EXTRAPOLATION'} if stage=='fit_and_publish' else
+           {'NEGATIVE_EXTRAPOLATION'} if stage=='dependency_scan' else set())
+    if codes:
+        values['warning_policy']=dict(id=config['experiment_id'],version='1.0',
+            allowed=sorted(codes & set(config['allowed_warnings'])))
+    return deepcopy(values)
+
+
+def configuration_binding(config,stage):
+    values=effective_stage_config(config,stage)
+    # This hash names our exact serialization, not a generic logical canonicalizer.
+    return dict(values=values,algorithm='sha256',representation_version='formation-config-json-utf8-v1',
+        object_scope='stage-effective-config',digest=hashlib.sha256(dumps(values).encode('utf-8')).hexdigest())
+
+
+def bind_run_definition(runtime,config):
+    """Different cases use new runs; resume does not mix task/data identities."""
+    definition={key:deepcopy(config[key]) for key in ('inputs','input_scope','analysis_adapter','tasks')}
+    previous=runtime.commit.get('experiment_definition')
+    if previous is None:
+        if runtime.commit['stages']:raise BlockedError('Existing run lacks definition binding; start a new run for configuration 1.1')
+        runtime.commit['experiment_definition']=definition
+        atomic_json(runtime.authority,runtime.commit)
+    elif previous!=definition:
+        raise BlockedError('Task set, input scope/path or analysis adapter changed; use a new run directory')
 
 
 def environment():
@@ -48,19 +95,31 @@ def code(*areas):
 
 
 def preflight(config):
-    require(set(config)=={'format_version','experiment_id','inputs','tasks','candidate_cap','joint_budget',
-        'rules','scenario','simulation','fit','allowed_warnings','run_directory'},'unknown/missing controller configuration fields')
-    require(config['format_version']=='formation-controller-1.0','unsupported controller configuration')
-    require(config['tasks']==TASKS,'first controller supports the declared formal 15-task study only')
-    require(config['candidate_cap']==3000 and config['joint_budget']==100000,'first adapter requires unchanged formal budgets')
+    required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','candidate_cap','joint_budget',
+        'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
+    require(required<=set(config)<=required|{'report'},'unknown/missing controller configuration fields')
+    require(config['format_version']=='formation-controller-1.1','requires controller configuration 1.1 with explicit input scope and resources')
+    require(config['analysis_adapter']=='task_local_rda_primary_v1','unsupported analysis adapter; do not silently substitute R/D/A assumptions')
+    require(isinstance(config['input_scope'],str) and config['input_scope'].strip(),'input scope identity is required')
+    tasks=config['tasks']
+    require(isinstance(tasks,list) and bool(tasks) and all(isinstance(t,str) and re.fullmatch(r'[A-Za-z0-9_-]+',t) for t in tasks)
+        and len({t.casefold() for t in tasks})==len(tasks),'expected nonempty unique safe task-directory labels')
+    require(type(config['candidate_cap']) is int and 1<=config['candidate_cap']<=100000,'invalid candidate cap')
+    require(type(config['joint_budget']) is int and 1<=config['joint_budget']<=1000000,'invalid joint search budget')
+    report=config.get('report',{})
+    require(isinstance(report,dict) and set(report)<={'example_task'} and
+        (report.get('example_task') is None or isinstance(report['example_task'],str)),'unsupported report settings')
+    from workflow_tools.formation_readiness import validate_resources
+    validate_resources(config['resources'])
     require(set(config['simulation'])=={'seed','repetitions'} and set(config['fit'])=={'seed','starts','max_nfev'},'unknown simulation/fit settings')
     require(set(config['allowed_warnings'])<=WARNINGS and len(config['allowed_warnings'])==len(set(config['allowed_warnings'])),'unknown/duplicate warning policy')
     inputs=within(ROOT,config['inputs']);rules=within(ROOT,config['rules']);run=within(ROOT,config['run_directory'])
-    require(inputs==(ROOT/'formation_generator/selected_60_aircraft/workflow_inputs_15_multicap').resolve(),
-        'first controller requires the existing formal input directory')
+    require(inputs.is_dir(),'input directory missing')
     require(run.is_relative_to(ROOT/'generated') and run!=ROOT/'generated','run directory must be a child of local generated/')
     require(not run.is_relative_to(inputs) and not inputs.is_relative_to(run),'run overlaps formal inputs')
-    env=environment();sources=[];per_task={};knowledge=set();scenes=[];mappings=[]
+    before_hashes=hashes(inputs.rglob('*.json'))
+    before_rule_hash=file_hash(rules)
+    env=environment();sources=[];per_task={};knowledge=set();scenes=[];mappings=[];task_ids={}
     from task_flow.contracts import prepare_problem
     from task_flow.team_contracts import prepare
     from task_flow.team_execution import prepare_execution
@@ -71,47 +130,51 @@ def preflight(config):
     require(type(config['fit']['seed']) is int and 0<=config['fit']['seed']<2**32,'invalid fit seed')
     require(type(config['fit']['starts']) is int and 2<=config['fit']['starts']<=64,'invalid fit starts')
     require(type(config['fit']['max_nfev']) is int and 1<=config['fit']['max_nfev']<=10000,'invalid fit budget')
-    for target in config['tasks']:
+    for target in tasks:
         directory=inputs/target
         paths=[directory/(n+'.json') for n in ('jobs','scene','mapping','config')]
         jobs,scene,mapping,settings=[parse(p.read_bytes()) for p in paths]
         require(jobs['format_version']=='task-flow-design-jobs-1.0' and len(jobs['jobs'])==1,'one native job per target required')
-        require(jobs['jobs'][0]['task_id']=='job-'+target and len(scene['tasks'])==1
-            and scene['tasks'][0]['id']=='job-'+target and scene['tasks'][0]['target']==target,'task/target mapping differs')
+        require(len(scene['tasks'])==1 and scene['tasks'][0]['id']==jobs['jobs'][0]['task_id']
+            and scene['tasks'][0]['target']==target,'task/target mapping differs')
+        task_ids[target]=jobs['jobs'][0]['task_id']
         job=jobs['jobs'][0]
         cat=within(directory,job['catalog_file']);req=within(directory,job['request_file']);paths.extend([cat,req])
         prepare_problem(parse(cat.read_bytes()),parse(req.read_bytes()))
         validate_document(scene);prepare(mapping,settings);prepare_execution(scene,settings)
         require(settings['organization_mode']=='primary_standby' and settings['max_members']==1,'unsupported scoring scope')
         require(settings['budgets']['chains_per_task']==config['candidate_cap'],'candidate cap differs from bound input')
-        require(scene['policies']['max_network_search_nodes']==config['joint_budget'],'joint budget differs from bound input')
-        require(scene['knowledge']==dict(ontology_files=['formation-moonwell-v1.ttl'],source_refs=scene['knowledge']['source_refs']),
-                'formal ontology scope changed')
-        require(all(t['start_s']==0 for t in scene['tasks']),'formal task starts changed')
-        # Existing execution arithmetic accumulates C per message; direct latency must stay zero in this study.
-        execution=settings['execution']
-        require(execution['routing']['direct_latency_s']==0 and
-            all(path.get('latency_s',0)==0 for row in execution['routing']['routes'] for path in row['paths']),
-            'nonzero direct/connection latency outside approved study')
+        require('knowledge' in scene and not any(k in scene['knowledge'] for k in ('sequences_inline','sequences_file')),
+            'native adapter requires real knowledge and planned activity flows')
         with knowledge_context(scene) as (_,snapshot):
-            for item in snapshot['files']:knowledge.add(within(ROOT,item['path']))
+            for item in snapshot['files']:
+                path=within(ROOT,item['path']);key=path.relative_to(ROOT).as_posix()
+                require(key not in before_hashes or before_hashes[key]==item['sha256'],'knowledge changed between task snapshots')
+                before_hashes[key]=item['sha256'];knowledge.add(path)
         per_task[target]=paths;sources.extend(paths)
         scenes.append(scene);mappings.append(mapping)
     from workflow_tools.formation_native import shared_scene
     shared_scene(scenes,mappings,config['joint_budget'])
     rule=parse(rules.read_bytes())
-    require(rule['scope']['tasks']==['job-'+t for t in TASKS] and rule['scope']['scenario']==config['scenario'],'approved rule scope differs')
+    require(len(set(task_ids.values()))==len(tasks),'duplicate native task identity')
+    require(set(rule['scope']['tasks'])==set(task_ids.values()) and rule['scope']['scenario']==config['scenario']
+        and rule['scope']['input_scope']==config['input_scope'],'approved rule scope differs; new case needs its own approval')
+    require(report.get('example_task') is None or report['example_task'] in task_ids.values(),'unknown report example task')
     # Input files stay external; byte bindings include base ontology and local knowledge.
+    input_paths=sorted(set(sources)|knowledge)
+    current_hashes=hashes(input_paths)
+    require(all(before_hashes.get(k)==v for k,v in current_hashes.items()) and file_hash(rules)==before_rule_hash,
+        'formal inputs or knowledge changed during preflight')
     return dict(inputs=inputs,rules=rules,run=run,per_task=per_task,knowledge=sorted(knowledge),
-        input_paths=sorted(set(sources)|knowledge),environment=env,rule=rule)
+        input_paths=input_paths,input_hashes=current_hashes,rule_sha256=before_rule_hash,environment=env,rule=rule,task_ids=task_ids)
 
 
 def command(revision,module,arguments):
+    from workflow_tools.formation_process import run_supervised
     argv=[sys.executable,'-B','-m',module,*map(str,arguments)]
     log=revision/(module.rsplit('.',1)[-1]+'.log')
-    with log.open('xb') as stream:
-        result=subprocess.run(argv,cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT,env=dict(os.environ,PYTHONUTF8='1'))
-    require(result.returncode==0,'stage command failed; see '+str(log))
+    result=run_supervised(argv,log,log.with_suffix('.process.json'),cwd=ROOT)
+    require(result==0,'stage command failed; see '+str(log))
     return log.name
 
 
@@ -135,33 +198,51 @@ def execute(config,checked,*,resume=False):
     from fdna.formation_rules import instantiate
     from fdna.formation_acceptance import audit_samples,audit_sweep
     from fdna.formation_fit_inputs import prepare as prepare_fits
+    from workflow_tools.formation_readiness import launch_readiness,enforce_disk_reserve
+    readiness=launch_readiness(config,checked['run'],resume=resume)
+    if readiness['blockers']:raise BlockedError(dumps(readiness))
     runtime=Runtime(checked['run'],config['experiment_id'],resume=resume)
     env=checked['environment'];rules=checked['rule'];stage_names=[]
     frozen_code=code('task_flow','design','adapters','fdna','workflow_tools/formation_native.py',
-        'workflow_tools/run_formation_fdna_fits.py','workflow_tools/render_formation_dependency_examples.py')
+        'workflow_tools/run_formation_fdna_fits.py','workflow_tools/render_formation_dependency_examples.py',
+        'workflow_tools/formation_readiness.py','workflow_tools/formation_process.py')
     def stage(name,deps,input_fn,action):
-        stage_names.append(name);return runtime.stage(name,deps,input_fn,action)
-    def inputs(areas,settings=None,paths=()):
+        stage_names.append(name)
+        def bound_inputs():
+            declared=input_fn()
+            declared['effective_config']=configuration_binding(config,name)
+            return declared
+        def guarded_action(revision):
+            enforce_disk_reserve(revision,config['resources']['stage_min_free_bytes'])
+            return action(revision)
+        return runtime.stage(name,deps,bound_inputs,guarded_action)
+    def inputs(areas,paths=()):
         current=code(*areas)
+        current.update(code('workflow_tools/formation_process.py'))
         require(all(frozen_code.get(k)==v for k,v in current.items()),'implementation changed during controller invocation')
-        return dict(code=current,files=hashes(paths),digest_representation='sha256/raw-file-bytes-v1',settings=settings,environment=env,
-            warning_policy=dict(id=config['experiment_id'],version='1.0',allowed=config['allowed_warnings']))
+        actual=hashes(paths)
+        frozen_inputs=dict(checked['input_hashes'])
+        frozen_inputs[checked['rules'].relative_to(ROOT).as_posix()]=checked['rule_sha256']
+        require(all(actual[k]==frozen_inputs[k] for k in actual),'formal input or knowledge changed since preflight')
+        return dict(code=current,files=actual,digest_representation='sha256/raw-file-bytes-v1',environment=env)
     with run_lock(runtime.root):
         # Read authority only while holding the writer lock (avoid a stale read
         # when another invocation finished between construction and locking).
         if runtime.authority.exists():runtime.commit=parse(runtime.authority.read_bytes())
         require(runtime.commit['experiment_id']==config['experiment_id'],'experiment identity differs')
+        bind_run_definition(runtime,config)
         def check_action(r):
             fresh=preflight(config)
             write_bundle(r/'payload',{'effective_config.json':dumps(config),'input_hashes.json':dumps(hashes(fresh['input_paths'])),
-                'environment.json':dumps(env),'preflight.json':dumps(dict(status='passed',tasks=TASKS,
+                'environment.json':dumps(env),'launch_readiness.json':dumps(readiness),'preflight.json':dumps(dict(status='passed',tasks=config['tasks'],
                     scope='schema and declared input/knowledge contracts; real HermiT occurs in native stages'))})
             return bundle_files(r/'payload','payload'),[]
-        stage('input_preflight',[],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py'],config,[*checked['input_paths'],checked['rules']]),check_action)
+        stage('input_preflight',[],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py',
+            'workflow_tools/formation_readiness.py'],paths=[*checked['input_paths'],checked['rules']]),check_action)
         natives=[];scores=[];score_names=[]
         # Preflight is an always-checked gate; native signatures bind their actual files,
         # not unrelated fit/simulation options in the effective configuration snapshot.
-        for target in TASKS:
+        for target in config['tasks']:
             directory=checked['inputs']/target;name='task/'+target+'/native'
             def native_action(r,directory=directory):
                 log=command(r,'task_flow.team_feasibility',[*[v for n in ('jobs','scene','mapping','config') for v in ('--'+n,directory/(n+'.json'))],
@@ -176,23 +257,23 @@ def execute(config,checked,*,resume=False):
                 warnings=[] if report['candidate_search_complete'] else [warning(config,'SEARCH_BOUNDED',name,report['budget'])]
                 return required,warnings
             n=stage(name,[],lambda target=target:inputs(['task_flow','design','adapters'],
-                {'candidate_cap':config['candidate_cap']},[*checked['per_task'][target],*checked['knowledge']]),native_action)
+                paths=[*checked['per_task'][target],*checked['knowledge']]),native_action)
             natives.append(n/'payload')
             score_name='task/'+target+'/score';score_names.append(score_name)
             def score_action(r,n=n):
-                native.score(n/'payload',r/'payload')
-                return bundle_files(r/'payload','payload'),[]
+                log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload'])
+                require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
+                return [log,*bundle_files(r/'payload','payload')],[]
             s=stage(score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action)
             scores.append(s/'payload')
         def joint_action(r):
-            stats=native.joint(TASKS,natives,scores,r/'payload',config['joint_budget'])
+            stats=native.joint(config['tasks'],natives,scores,r/'payload',config['joint_budget'])
             warnings=[] if stats['optimality']=='proven' else [warning(config,'SEARCH_BOUNDED','joint_network',stats)]
             return bundle_files(r/'payload','payload'),warnings
-        j=stage('joint_network',score_names,lambda:inputs(['task_flow','design','workflow_tools/formation_native.py'],
-            config['joint_budget']),joint_action)
+        j=stage('joint_network',score_names,lambda:inputs(['task_flow','design','workflow_tools/formation_native.py']),joint_action)
         def package_action(r):
-            audit=native.package(TASKS,natives,scores,j/'payload',hashes(checked['input_paths']),
-                code('task_flow','design','adapters','workflow_tools/formation_native.py'),r/'payload',ROOT)
+            audit=native.package(config['tasks'],natives,scores,j/'payload',hashes(checked['input_paths']),
+                code('task_flow','design','adapters','workflow_tools/formation_native.py'),r/'payload',ROOT,input_scope=config['input_scope'])
             atomic_json(r/'source_acceptance.json',audit)
             manifest=verify(r/'payload',['index.json','joint/selected_network.json'])
             return ['source_acceptance.json','payload/publication_manifest.json',*('payload/'+n for n in manifest['files'])],[]
@@ -203,15 +284,17 @@ def execute(config,checked,*,resume=False):
             projection=parse((r/'payload/projection.json').read_bytes())
             require(projection['status']=='candidate_graph_review_pending','capability projection blocked')
             return [log,'payload/projection.json','payload/independent_verification.json','payload/summary.md'],[]
-        p=stage('capability_facts',['source_package'],lambda:inputs(['fdna','task_flow'],config['scenario']),projection_action)/'payload/projection.json'
+        p=stage('capability_facts',['source_package'],lambda:inputs(['fdna','task_flow']),projection_action)/'payload/projection.json'
         def structure_action(r):
-            projection=load_checked_projection(p,source,ROOT)
+            source_checks=[]
+            projection=load_checked_projection(p,source,ROOT,verification_records=source_checks,consumer='task_output_structure')
             require(parse(checked['rules'].read_bytes())==rules,'rules changed since preflight')
             try:review=instantiate(projection,rules)
             except ValueError as exc:raise BlockedError(str(exc)) from exc
             network,model,side=compile_review(projection,review)
             write_bundle(r/'payload',{'review.json':dumps(review),'network.json':dumps(network),
-                'model_template.json':dumps(model),'sidecar.json':dumps(side),'fact_verification.json':dumps(review['fact_verification'])})
+                'model_template.json':dumps(model),'sidecar.json':dumps(side),'fact_verification.json':dumps(review['fact_verification']),
+                'source_consumer_verification.json':dumps(source_checks[0])})
             return bundle_files(r/'payload','payload'),[]
         structure=stage('task_output_structure',['capability_facts'],lambda:inputs(['fdna','task_flow'],paths=[checked['rules']]),structure_action)/'payload'
         def se_action(r):
@@ -223,12 +306,12 @@ def execute(config,checked,*,resume=False):
                 baseline=parse((r/'payload/baseline_se.json').read_bytes())['node_values'],report=parse((r/'payload/generation_report.json').read_bytes()))
             audit=audit_samples(network,side,cfg,generated);atomic_json(r/'sample_audit.json',audit)
             return [log,'sample_audit.json',*bundle_files(r/'config','config'),*bundle_files(r/'payload','payload')],[]
-        se=stage('se_generation',['task_output_structure'],lambda:inputs(['fdna','task_flow'],config['simulation']),se_action)
+        se=stage('se_generation',['task_output_structure'],lambda:inputs(['fdna','task_flow']),se_action)
         samples=se/'payload/samples.json'
         def fit_input_action(r):
             prepare_fits(structure,samples,r/'payload',**config['fit'])
             return bundle_files(r/'payload','payload'),[]
-        fit_inputs=stage('fit_inputs',['se_generation','task_output_structure'],lambda:inputs(['fdna'],config['fit']),fit_input_action)/'payload'
+        fit_inputs=stage('fit_inputs',['se_generation','task_output_structure'],lambda:inputs(['fdna']),fit_input_action)/'payload'
         def fit_action(r):
             log=command(r,'workflow_tools.run_formation_fdna_fits',['--source',source,'--projection',p,'--structure',structure,
                 '--samples',samples,'--configs',fit_inputs,'--output',r/'payload'])
@@ -259,7 +342,10 @@ def execute(config,checked,*,resume=False):
         def report_action(r):
             # Copy the accepted scan for derived rendering: published scan is immutable.
             shutil.copytree(scan/'payload',r/'payload')
-            log=command(r,'workflow_tools.render_formation_dependency_examples',['--directory',r/'payload','--structure',structure])
+            arguments=['--directory',r/'payload','--structure',structure]
+            if config.get('report',{}).get('example_task') is not None:
+                arguments.extend(['--example-task',config['report']['example_task']])
+            log=command(r,'workflow_tools.render_formation_dependency_examples',arguments)
             return final_report(r,config,runtime,scan,structure,log)
         font=next((Path(p) for p in ['C:/Windows/Fonts/msyh.ttc','C:/Windows/Fonts/simhei.ttf'] if Path(p).is_file()),None)
         require(font is not None,'Chinese report font missing')
@@ -272,10 +358,42 @@ def execute(config,checked,*,resume=False):
         print(dumps(dict(execution_integrity=result['execution_integrity'],report=str(report/'payload/能力依赖分析报告.md'))))
 
 
+def source_verification_layers(runtime):
+    """Read published evidence for three distinct claims; never infer from exit 0."""
+    if 'source_package' not in runtime.used:
+        return dict(status='not_assessed',reason='No source-package stage in supplied evidence; no source acceptance claimed')
+    def location(stage,relative):
+        pointer=runtime.used[stage]
+        return runtime.root/pointer['revision']/relative
+    source=location('source_package','payload')
+    outer_path=location('source_package','source_acceptance.json')
+    outer=parse(outer_path.read_bytes());internal=parse((source/'integrity_report.json').read_bytes())
+    publication=file_hash(source/'publication_manifest.json')
+    require(outer['status']=='passed' and outer['consumer']=='source_package_outer_acceptance'
+        and outer['source_publication_sha256']==publication,'outer source acceptance is missing or differs')
+    consumers=[]
+    paths=[('capability_facts','payload/projection.json'),
+           ('task_output_structure','payload/source_consumer_verification.json'),
+           ('se_generation','payload/source_consumer_verification.json'),
+           ('fit_and_publish','payload/base/source_consumer_verification.json')]
+    for stage,relative in paths:
+        path=location(stage,relative);record=parse(path.read_bytes())
+        if stage=='capability_facts':record=record['source_consumer_verification']
+        require(record['status']=='passed' and record['consumer']==stage and record['source_publication_sha256']==publication,
+            'source consumer verification differs: '+stage)
+        consumers.append(dict(stage=stage,evidence_path=str(path),evidence_file_sha256=file_hash(path),verification=record))
+    return dict(status='separately_recorded',source_publication_sha256=publication,
+        internal_or_historical_record=dict(evidence=internal,file_sha256=file_hash(source/'integrity_report.json'),
+            interpretation='Original producer/historical record only; pending is not passed'),
+        current_outer_acceptance=dict(evidence=outer,evidence_path=str(outer_path),file_sha256=file_hash(outer_path)),
+        fdna_consumer_rechecks=consumers)
+
+
 def final_report(revision,config,runtime,scan,structure,log):
     directory=revision/'payload';side=parse((structure/'sidecar.json').read_bytes())
     qualitative=parse((directory/'qualitative_dependencies.json').read_bytes())
     audit=parse((scan/'sweep_audit.json').read_bytes())
+    source_layers=source_verification_layers(runtime)
     identity_count=len({n['shared_capability_candidate_id'] for n in side['outputs']})
     text=['# 文献式模拟能力依赖分析报告','',
         f"实验：{config['experiment_id']}；Run：{runtime.commit['run_id']}。",'',
@@ -311,9 +429,20 @@ def final_report(revision,config,runtime,scan,structure,log):
         '## 核验及来源','',
         '各阶段原生核验、独立容量重建、逐运行规则匹配、SE确定性回放、拟合标量预测核验和扫描全网格标量审计均由阶段 acceptance.json 及其发布清单绑定。',
         '来源和核验代码与字节摘要见 stage_evidence.json；同一用户可信本机环境，不宣称数字签名或对抗同权限修改。','',
-        '## 图件索引',''])
+        '内部/历史来源记录、本次外层验收、后续FDNA消费者核验分别列于 source_verification_layers.json，不合并为单个来源通过声明。',''])
+    if source_layers['status']=='separately_recorded':
+        internal=source_layers['internal_or_historical_record']['evidence']
+        text.extend(['| 核验层 | 本次记录 | 含义 |','| --- | --- | --- |',
+            '| 来源包内部/历史记录 | '+internal.get('status','not_recorded')+' | 原记录保留；pending不表示已通过 |',
+            '| 本次外层来源包验收 | passed | 实际load_bundle及独立容量重建 |'])
+        for row in source_layers['fdna_consumer_rechecks']:
+            text.append('| 后续FDNA消费者：'+row['stage']+' | passed | 本次针对同一来源发布摘要重新核验 |')
+    else:text.append('本报告辅助输入未包含来源包阶段证据：not_assessed，不声称来源验收通过。')
+    text.extend(['','## 图件索引',''])
+    atomic_json(directory/'source_verification_layers.json',source_layers)
     atomic_json(directory/'stage_evidence.json',dict(run_id=runtime.commit['run_id'],stages=runtime.used,
-        sweep_audit=audit,scope='stage publications before final report; final Run authority is root commit.json'))
+        sweep_audit=audit,source_verification_layers=source_layers,
+        scope='stage publications before final report; final Run authority is root commit.json'))
     figures=parse((directory/'figure_manifest.json').read_bytes())
     examples=parse((directory/'example_figure_manifest.json').read_bytes())['files'];figures.update(examples)
     for name,value in figures.items():
@@ -321,7 +450,7 @@ def final_report(revision,config,runtime,scan,structure,log):
         text.append('- ['+name+']('+name+')')
     atomic_json(directory/'figure_index.json',figures)
     (directory/'能力依赖分析报告.md').write_text('\n'.join(text)+'\n',encoding='utf-8')
-    required=[log,'payload/能力依赖分析报告.md','payload/stage_evidence.json','payload/figure_index.json','payload/example_figure_manifest.json',
+    required=[log,'payload/能力依赖分析报告.md','payload/stage_evidence.json','payload/source_verification_layers.json','payload/figure_index.json','payload/example_figure_manifest.json',
         'payload/identity_and_path_context.json','payload/sensitivity_rankings.json','payload/task_results.json','payload/task_results.csv',
         *('payload/'+n for n in figures),*bundle_files(directory,'payload'),'payload/figure_manifest.json']
     return sorted(set(required)),[]
@@ -332,9 +461,20 @@ def main():
     parser.add_argument('--config',type=Path,required=True);parser.add_argument('--check',action='store_true')
     parser.add_argument('--resume',action='store_true');args=parser.parse_args()
     config=parse(args.config.read_bytes());checked=preflight(config)
+    from workflow_tools.formation_readiness import launch_readiness
+    readiness=launch_readiness(config,checked['run'],resume=args.resume)
     if args.check:
-        print(dumps(dict(status='preflight_passed',tasks=TASKS,input_files=len(checked['input_paths']),
-            run_directory=str(checked['run']),fresh_owl=False,execution='not_run')));return 0
+        print(dumps(dict(status='blocked' if readiness['blockers'] else 'preflight_passed',input_validation='passed',
+            tasks=config['tasks'],input_files=len(checked['input_paths']),
+            implementation_hashes=code('workflow_tools/formation_readiness.py','workflow_tools/formation_process.py'),
+            environment=checked['environment'],
+            input_snapshot_sha256=hashlib.sha256(dumps(checked['input_hashes']).encode('utf-8')).hexdigest(),
+            input_snapshot_representation='UTF-8 dumps of raw-file-byte SHA-256 mapping; not logical content identity',
+            run_directory=str(checked['run']),launch_readiness=readiness,fresh_owl=False,execution='not_run')))
+        return 2 if readiness['blockers'] else 0
+    if readiness['blockers']:
+        print(dumps(dict(status='blocked',input_validation='passed',launch_readiness=readiness,execution='not_run')))
+        return 2
     execute(config,checked,resume=args.resume);return 0
 
 
