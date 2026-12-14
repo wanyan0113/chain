@@ -112,6 +112,23 @@ class PublishedNativeVerifier:
         return verify_teams(source)
 
 
+def _export_execution_view(chain, raw, scored):
+    """Short-lived serialization projection of locally parsed, owned input.
+
+    Nested values are borrowed for synchronous dumps only. Never return this
+    projection from a public API or pass it to search/verification callbacks.
+    The public execution_view continues to provide full copy isolation.
+    """
+    view=dict(chain)
+    view.update(id=chain['candidate_id'],metrics=raw['metrics'],**scored)
+    view['plan']=dict(chain['plan'])
+    roles={s['role'] for s in chain['plan']['steps']}
+    view['plan']['members']={r:sorted({m for s in chain['plan']['steps'] if s['role']==r for m in s['members']}) for r in roles}
+    if 'execution' in chain:
+        view['plan']['members']['relay']=sorted({n for m in chain['execution']['messages'] for n in m['route']['via']})
+    return view
+
+
 def score(native, output, *, reuse_native_verification=False):
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
@@ -123,7 +140,7 @@ def score(native, output, *, reuse_native_verification=False):
     audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
     require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
     evaluation=result['evaluation']; raw=result['raw_metrics']
-    pool=[execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
+    pool=[_export_execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
     require(pool and len(pool)==len({c['id'] for c in pool}),'empty or duplicate candidate pool')
     write_bundle(Path(output),{'candidates.json':dumps(pool),'evaluation.json':dumps(evaluation),
         'raw_metrics.json':dumps(raw),'member-metrics.json':dumps(result['registry']),
