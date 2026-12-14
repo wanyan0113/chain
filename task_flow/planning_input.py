@@ -1,4 +1,4 @@
-"""Exclusive equipment-only or declared-member planning entry.
+"""Explicit flat-equipment, component-equipment or declared-member entry.
 
 The declared-member branch never calls automatic member generation.
 """
@@ -22,12 +22,15 @@ from .physical_scoped_migration import retain_rejection_sample
 
 ROOT=Path(__file__).resolve().parents[1]
 VERSION='planning-input-1.0'
-MODES=('equipment_only','equipment_members')
+MODES=('equipment_only','equipment_members','equipment_components')
 AUTO_VERSIONS=dict(preview='physical-candidate-input-1.0',chains='physical-chain-input-1.0',optimization='physical-optimization-input-1.0')
 
 
 def example(mode,operation):
     require(mode in MODES and operation in AUTO_VERSIONS,'未知输入方式或分析操作')
+    if mode=='equipment_components':
+        from .component_input import example as component_example
+        return component_example()
     if mode=='equipment_only':
         name=dict(preview='step1',chains='step2',optimization='step3')[operation]
         return read_knowledge_json((ROOT/'data/physical_candidates'/name/'input.json').read_text(encoding='utf8'))
@@ -46,7 +49,8 @@ def validate_request(payload):
             and payload['format_version']==VERSION,'入口须且仅须提供一种输入数据')
     require(payload['input_mode'] in MODES and payload['operation'] in AUTO_VERSIONS,'未知输入方式或分析操作')
     require(isinstance(payload['data'],dict),'所选方式的输入须为JSON对象')
-    expected=AUTO_VERSIONS[payload['operation']] if payload['input_mode']=='equipment_only' else 'declared-members-input-1.0'
+    expected=('component-planning-input-1.0' if payload['input_mode']=='equipment_components' else
+              AUTO_VERSIONS[payload['operation']] if payload['input_mode']=='equipment_only' else 'declared-members-input-1.0')
     require(payload['data'].get('format_version')==expected,'输入格式与当前选择不一致，请切换方式或加载对应输入；不会自动混用另一种数据')
     require(payload['input_mode']!='equipment_members' or payload['operation']!='preview','人工成员模式不自动拆分成员')
     digest(payload)
@@ -81,6 +85,8 @@ def compile_members(data):
 
 def native_reports(result):
     report=result['engine_report'];mode=result['input_mode'];op=result['operation']
+    if mode=='equipment_components':
+        return report['team_report'],report['optimization_report']
     if mode=='equipment_members':
         return (report['source_report'],report) if op=='optimization' else (report,None)
     if op=='preview':return None,None
@@ -92,7 +98,10 @@ def native_reports(result):
 def run(payload):
     validate_request(payload)
     mode,op,data=payload['input_mode'],payload['operation'],payload['data']
-    if mode=='equipment_only':
+    if mode=='equipment_components':
+        from .component_input import run as compute,verify as check
+        report=compute(data,op);audit=check(report)
+    elif mode=='equipment_only':
         if op=='preview':
             from .physical_candidates import infer as compute,verify as check
         elif op=='chains':
@@ -113,7 +122,7 @@ def run(payload):
             audit=verify_team_optimization(report,max_reference_combinations=data['max_reference_combinations'])
     require(audit['status']=='passed','所选输入方式核验失败：'+str(audit))
     result=dict(format_version='planning-input-report-1.0',input_snapshot=deepcopy(payload),input_sha256=digest(payload),
-                input_mode=mode,operation=op,automatic_member_generation=mode=='equipment_only',
+                input_mode=mode,operation=op,automatic_member_generation=mode!='equipment_members',
                 engine_report=report,verification=audit,physical_identity=None)
     team,_=native_reports(result)
     if team is not None:result['physical_identity']=registry(team['input_snapshot']['scene'],mode='formal')
@@ -126,9 +135,13 @@ def verify(result):
             result['result_sha256']==digest({k:v for k,v in result.items() if k!='result_sha256'}),'入口报告摘要错误')
     p=result['input_snapshot'];validate_request(p)
     require(result['input_sha256']==digest(p) and result['input_mode']==p['input_mode'] and result['operation']==p['operation']
-            and result['automatic_member_generation']==(p['input_mode']=='equipment_only'),'输入方式与本轮结果不一致')
+            and result['automatic_member_generation']==(p['input_mode']!='equipment_members'),'输入方式与本轮结果不一致')
     report=result['engine_report'];team,optimized=native_reports(result)
-    if p['input_mode']=='equipment_only':
+    if p['input_mode']=='equipment_components':
+        from .component_input import verify as check
+        require(report['input_snapshot']==p['data'] and report['operation']==p['operation'],'组件输入或操作与本轮结果不一致')
+        audit=check(report)
+    elif p['input_mode']=='equipment_only':
         if p['operation']=='preview':from .physical_candidates import verify as check
         elif p['operation']=='chains':from .physical_chains import verify as check
         else:from .physical_optimization import verify as check
@@ -163,11 +176,16 @@ def public_view(result):
         diagnostics+=[r for r in chain_source.get('candidate_report',{}).get('capability_coverage',[]) if r['status'] in ('unproven','blocked')]
         diagnostics+=engine.get('quality_diagnostics',[])
     diagnostics+=(optimized or {}).get('blocked_reasons',[])
+    if result['input_mode']=='equipment_components':
+        diagnostics+=engine.get('identity_trace',{}).get('diagnostics',[]) if engine.get('identity_trace') else []
+        diagnostics+=engine.get('quality_diagnostics',[])
     return dict(input_mode=result['input_mode'],operation=result['operation'],automatic_member_generation=result['automatic_member_generation'],
                 status=(optimized or team or result['engine_report']).get('status'),network=(optimized or {}).get('network'),
                 optimality=(optimized or {}).get('optimality','not_run'),verification=result['verification'],
-                members=[dict(id=a['id'],role=a['role'],physical_id=a['attributes']['physical_id'],enabled=a['available']) for a in artifacts.values()] if team else
-                        [dict(id=a['id'],role=a['role'],physical_id=a['physical_id'],enabled=a['available']) for a in (preview or {}).get('role_entries',[])],
+                members=[dict(id=a['id'],role=a['role'],physical_id=a['attributes']['physical_id'],enabled=a['available'],
+                              **({'component_id':a['attributes']['source_component_id']} if result['input_mode']=='equipment_components' else {})) for a in artifacts.values()] if team else
+                        [dict(id=a['id'],role=a['role'],physical_id=a['physical_id'],enabled=a['available'],
+                              **({'component_id':a['component_id']} if result['input_mode']=='equipment_components' else {})) for a in (preview or {}).get('role_entries',[])],
                 chains=rows,feasible_networks=len((team or {}).get('feasible_networks',[])),
                 standby=[dict(task=s['task_id'],activity=s['activity'],primary=s['primary']['artifact'],
                     physical_id=s['primary']['physical_id'],complete=s['complete'],

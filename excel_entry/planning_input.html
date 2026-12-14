@@ -6,6 +6,7 @@
 <body><main><nav><a href="/">返回能力依赖网分析</a><a href="/physical-input/lab">分步核验与十五案例迁移对照</a><a href="/recovery-fdna">恢复后 FDNA 评价</a></nav><h1>装备与成员输入</h1>
 <section><h2>1. 选择本次输入方式</h2><p class="hint">每次只处理当前选择的输入。切换方式或操作会加载对应示例，并清空上轮结果。</p><div class="modes">
 <label><input type="radio" name="input-mode" value="equipment_only" checked>只输入装备，程序生成成员</label>
+<label><input type="radio" name="input-mode" value="equipment_components">装备公共属性与功能组件，推理生成成员</label>
 <label><input type="radio" name="input-mode" value="equipment_members">输入装备和已划分的成员</label></div>
 <p id="mode-description" class="hint"></p><label for="operation">本次操作</label> <select id="operation"></select>
 <h2 id="input-heading">2. 输入装备及任务</h2><p id="input-help" class="hint"></p><label for="input">当前方式的输入JSON</label><textarea id="input" spellcheck="false"></textarea>
