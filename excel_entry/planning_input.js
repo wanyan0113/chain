@@ -32,7 +32,7 @@ $('run').onclick=async()=>{
   const state={draft:'成员候选预览完成',selected:'求解器报告候选集内最优方案',feasible:'已找到可行方案，最优性未证',feasible_networks:'可行链及资源可行组合已生成',blocked:'评分条件待补充',blocked_source:'成链条件待补充',blocked_missing_execution_inputs:'执行条件待补充',no_feasible_network:'本次候选集内无可行网',no_feasible_network_in_bounds:'声明范围内无资源可行网',no_feasible_chain_in_bounds:'声明范围内无可行链',feasible_chains_timing_unverified:'已有候选链，时序尚未核验',undetermined:'搜索尚未确定结果'};
   $('summary').textContent=(state[r.status]||r.status)+'；'+r.chains.length+'条完整候选链，'+r.feasible_networks+'组资源可行组合；核验'+(data.verification.status==='passed'?'通过':'未通过')+'。'+(r.network?' 分数 '+r.network.score.toFixed(10)+'，完成跨度 '+r.network.makespan_s+' 秒。':'');
   $('result-mode').textContent='本轮输入方式：'+labels[r.input_mode]+'。'+(r.automatic_member_generation?'成员由本轮能力证据生成。':'保留本轮提供的成员ID、角色及属性，未调用自动成员生成。');
-  $('members').innerHTML=table(['成员ID','角色','所属装备','当前可用设置'],r.members.map(m=>[m.id,roles[m.role]||m.role,m.physical_id,m.enabled?'可用':'不可用']));
+  $('members').innerHTML=table(['成员ID','角色','所属装备','当前可用设置'],r.members.map(m=>[m.id,m.service_scope?'通信服务':roles[m.role]||m.role,m.physical_id,m.enabled?'可用':'不可用']));
   const path=c=>c.members.map(s=>s.activity+'：'+s.ids.join('＋')).join(' → '),n=v=>typeof v==='number'?v.toFixed(6):'—';
   $('selected').innerHTML=table(['任务','选中成员链','物理装备','链分数'],r.chains.filter(c=>c.selected).map(c=>[c.task,path(c),c.members.map(s=>s.physical.join('＋')).join(' → '),n(c.score)]));
   $('chains').innerHTML=table(['任务','成员链','完成时间','链分数'],r.chains.map(c=>[c.task,path(c),c.end_s??'—',n(c.score)]));

@@ -15,13 +15,16 @@ from .team_execution import prepare_execution
 from design.engine import validate_document
 
 VERSION='flat-native-task-input-1.0'
+COMM_VERSION='flat-native-task-input-1.1'
 REPORT='flat-native-task-report-1.0'
 
 
 def validate(data):
     fields={'format_version','physical_input','attribute_projections','scene','jobs','mapping','config',
         'task_starts','max_network_nodes','max_reference_combinations','metrics','activity_metrics'}
-    require(isinstance(data,dict) and set(data)==fields and data['format_version']==VERSION,'invalid task-scoped equipment input')
+    communication=isinstance(data,dict) and data.get('format_version')==COMM_VERSION
+    if communication:fields|={'communication','transport_service_rules'}
+    require(isinstance(data,dict) and set(data)==fields and data['format_version'] in (VERSION,COMM_VERSION),'invalid task-scoped equipment input')
     digest(data)
     raw=validate_input(data['physical_input'])
     require(isinstance(data['config'],dict) and isinstance(data['config'].get('execution'),dict)
@@ -31,21 +34,34 @@ def validate(data):
         and {j.get('task_id') for j in data['jobs']}==set(ids),'each task requires exactly one native job')
     require(set(data['task_starts'])==set(ids),'task start identities mismatch')
     require(data['metrics'] is None,'task-scoped metric registry/scoring integration is not enabled')
+    if communication:
+        require(not {'routing','relay_metrics','local_handoffs','declared_routes_only'}.intersection(data['config']['execution']),
+            'communication config must omit generated routing/relay/local fields')
+        require(data['scene'].get('links')==[],'communication input must not duplicate scene links')
+        require('multi_role_capacity' not in data['scene']['policies'],
+            'multi-role resource member-reference integration requires phase C; communication projection remains separately usable')
     return raw
 
 
 def _legacy(data, metrics, members):
-    legacy={k:deepcopy(v) for k,v in data.items() if k!='activity_metrics'}
+    legacy={k:deepcopy(v) for k,v in data.items() if k not in ('activity_metrics','communication','transport_service_rules')}
     legacy['format_version']='flat-native-input-1.0'
     # Only bridge already allocated rows into the unchanged flat scene compiler.
     # Actual assignment was performed by the shared allocation core above.
     rows=deepcopy(metrics)
     for row in rows:row['artifact']=members[row['artifact']]['physical_id']
     legacy['config']['execution']['member_metrics']=rows
+    if data['format_version']==COMM_VERSION:
+        # Private scene-only scaffolding. Full original declarations are applied
+        # and independently checked before any native planning consumes config.
+        first=data['communication']['tasks'][0]
+        legacy['config']['execution']['routing']=dict(deepcopy(first['routing']),routes=[])
+        legacy['config']['execution']['relay_metrics']=[]
+        if 'declared_routes_only' in first:legacy['config']['execution']['declared_routes_only']=first['declared_routes_only']
     return legacy
 
 
-def compile_tasks(data,evidence):
+def compile_tasks(data,evidence,*,return_communication=False):
     raw=validate(data)
     require(evidence['input_snapshot']==raw,'task input capability evidence mismatch')
     verify_candidates(evidence)
@@ -54,6 +70,18 @@ def compile_tasks(data,evidence):
     context=dict(equipment_ids=[e['id'] for e in raw['equipment']],members=members,
         task_ids=[t['id'] for t in raw['tasks']],cost_unit=data['scene']['policies']['cost_unit'])
     projection=allocation.prepare(data['activity_metrics'],**context)
+    communication=None
+    all_members={name:dict(physical_id=b['physical_id'],scope=b['role']) for name,b in members.items()}
+    if data['format_version']==COMM_VERSION:
+        from .transport_services import generate
+        from .equipment_communication import prepare as prepare_communication
+        services,service_bindings,service_trace=generate(raw,evidence,data['transport_service_rules'])
+        all_members.update(service_bindings)
+        communication=dict(transport_artifacts=services,transport_bindings=service_bindings,transport_trace=service_trace,
+            communication_projection=prepare_communication(data['communication'],equipment_ids=context['equipment_ids'],
+                members=all_members,relay_members=list(service_bindings),task_ids=context['task_ids'],cost_unit=context['cost_unit']))
+        require(not any('resource_id' in i for i in data['communication'].get('interfaces',[])),
+            'interface-specific resource accounting requires phase C; no interface quota is silently ignored')
     # First task supplies a real, declared metric set for the legacy validator;
     # no dummy values or preassigned members are inserted into user input.
     legacy=_legacy(data,projection['tasks'][0]['member_metrics'],members)
@@ -66,13 +94,27 @@ def compile_tasks(data,evidence):
         compiled['scene']['tasks']=[t for t in compiled['scene']['tasks'] if t['id']==tid]
         compiled['scene']['contexts']=[c for c in compiled['scene'].get('contexts',[]) if c['task']==tid]
         compiled['config']['execution']['member_metrics']=deepcopy(task['member_metrics'])
+        if communication is not None:
+            compiled['scene']['artifacts'].extend(deepcopy(communication['transport_artifacts']))
+            row=communication['communication_projection']['tasks'][len(configs)]
+            compiled['scene']['links']=deepcopy(row['links'])
+            for key in ('routing','relay_metrics','local_handoffs','declared_routes_only'):
+                compiled['config']['execution'].pop(key,None)
+                if key in row:compiled['config']['execution'][key]=deepcopy(row[key])
+            compiled['scene']['resource_groups']=[]
+            for group in data['scene']['resource_groups']:
+                ids=[name for pid in group['artifacts'] for name,b in all_members.items() if b['physical_id']==pid]
+                if ids:compiled['scene']['resource_groups'].append(dict(deepcopy(group),artifacts=ids))
+            compiled['scene']['contexts']=[dict(deepcopy(c),artifact=name) for c in data['scene'].get('contexts',[]) if c['task']==tid
+                for name,b in all_members.items() if b['physical_id']==c['artifact']]
         prepare(compiled['mapping'],compiled['config'])
         validate_document(compiled['scene']);prepare_execution(compiled['scene'],compiled['config'])
         configs.append(dict(task_id=tid,compiled_input=compiled))
-    return configs,projection,members
+    result=(configs,projection,members)
+    return (*result,communication) if return_communication else result
 
 
-def verify_compilation(data,evidence,configs,projection,members):
+def verify_compilation(data,evidence,configs,projection,members,communication=None):
     """Independently match emitted task configs to source and allocation evidence."""
     raw=validate(data)
     require(evidence['input_snapshot']==raw,'task evidence input mismatch')
@@ -80,12 +122,30 @@ def verify_compilation(data,evidence,configs,projection,members):
     ctx=dict(equipment_ids=[e['id'] for e in raw['equipment']],members=members,
         task_ids=[t['id'] for t in raw['tasks']],cost_unit=data['scene']['policies']['cost_unit'])
     metric_check=verify_projection(projection,data['activity_metrics'],**ctx)
+    all_members={name:dict(physical_id=b['physical_id'],scope=b['role']) for name,b in members.items()}
+    communication_check=None
+    if data['format_version']==COMM_VERSION:
+        from .transport_services import verify as verify_services
+        from .equipment_communication_verify import verify as verify_communication
+        require(isinstance(communication,dict) and set(communication)=={'transport_artifacts','transport_bindings','transport_trace','communication_projection'},'communication compilation data missing')
+        verify_services(raw,evidence,data['transport_service_rules'],communication['transport_artifacts'],communication['transport_bindings'],communication['transport_trace'])
+        require(not set(members)&set(communication['transport_bindings']),'activity and transport identities collide')
+        all_members.update(communication['transport_bindings'])
+        communication_check=verify_communication(communication['communication_projection'],data['communication'],
+            equipment_ids=ctx['equipment_ids'],members=all_members,relay_members=list(communication['transport_bindings']),
+            task_ids=ctx['task_ids'],cost_unit=ctx['cost_unit'])
+    else:require(communication is None,'old scoped protocol cannot contain communication output')
     require([t['task_id'] for t in configs]==ctx['task_ids'],'emitted native task order mismatch')
     for record, task_metrics in zip(configs,projection['tasks']):
         tid=record['task_id'];compiled=record['compiled_input']
         require(set(record)=={'task_id','compiled_input'} and set(compiled)=={'jobs','scene','mapping','config'},'invalid native task output fields')
         expected_config=deepcopy(data['config'])
         expected_config['execution']['member_metrics']=task_metrics['member_metrics']
+        comm_row=None
+        if communication is not None:
+            comm_row=next(r for r in communication['communication_projection']['tasks'] if r['task_id']==tid)
+            for key in ('routing','relay_metrics','local_handoffs','declared_routes_only'):
+                if key in comm_row:expected_config['execution'][key]=comm_row[key]
         require(compiled['config']==expected_config,'native task config differs from declared template or scoped metrics')
         require(compiled['jobs']==[j for j in data['jobs'] if j['task_id']==tid]
             and compiled['mapping']==data['mapping'],'native task job/mapping mismatch')
@@ -94,7 +154,7 @@ def verify_compilation(data,evidence,configs,projection,members):
         expected_context=[]
         for row in data['scene'].get('contexts',[]):
             if row['task']==tid:
-                for name,binding in members.items():
+                for name,binding in all_members.items():
                     if binding['physical_id']==row['artifact']:expected_context.append(dict(deepcopy(row),artifact=name))
         require(compiled['scene'].get('contexts',[])==expected_context,'native task context scope mismatch')
         require(compiled['scene']['policies']==dict(data['scene']['policies'],physical_resource_mode='shared_equipment_v1',
@@ -110,10 +170,10 @@ def verify_compilation(data,evidence,configs,projection,members):
             if left and right:
                 link={k:deepcopy(v) for k,v in row.items() if k not in ('from_role','to_role')}
                 link.update({'from':left[0],'to':right[0]});links.append(link)
-        require(scene['links']==links,'native task link facts changed')
+        require(scene['links']==(comm_row['links'] if comm_row is not None else links),'native task link facts changed')
         groups=[]
         for group in source_scene['resource_groups']:
-            names=[name for pid in group['artifacts'] for name,b in members.items() if b['physical_id']==pid]
+            names=[name for pid in group['artifacts'] for name,b in all_members.items() if b['physical_id']==pid]
             if names:groups.append(dict(deepcopy(group),artifacts=names))
         require(scene['resource_groups']==groups,'native task resource group changed')
         relations=[]
@@ -123,17 +183,33 @@ def verify_compilation(data,evidence,configs,projection,members):
                     object=dict(kind='capability',id=cap),source_refs=['flat-equipment-HermiT:'+evidence['result_sha256']],blocking_issue_ids=[]))
         require(scene['ontology_relations']==relations,'native task capability evidence changed')
         legacy=_legacy(data,task_metrics['member_metrics'],members)
-        verify_flat_business_data(legacy,evidence,compiled,members)
+        business=compiled
+        if communication is not None:
+            business=deepcopy(compiled)
+            service_ids=set(communication['transport_bindings'])
+            require([a for a in scene['artifacts'] if a['id'] in service_ids]==communication['transport_artifacts'],'native transport artifacts changed')
+            business['scene']['artifacts']=[a for a in scene['artifacts'] if a['id'] not in service_ids]
+        verify_flat_business_data(legacy,evidence,business,members)
         prepare(compiled['mapping'],compiled['config']);validate_document(compiled['scene']);prepare_execution(compiled['scene'],compiled['config'])
-    return dict(status='passed',tasks=len(configs),assignments=len(projection['assignments']),allocation=metric_check,
+    audit=dict(status='passed',tasks=len(configs),assignments=len(projection['assignments']),allocation=metric_check,
         scope='native task configs; no cross-task feasibility or joint optimum')
+    if communication_check is not None:audit['communication']=communication_check
+    return audit
+
+
+def _rows(configs,members,communication):
+    artifacts={a['id']:a for a in configs[0]['compiled_input']['scene']['artifacts']}
+    rows=[dict(id=name,physical_id=b['physical_id'],role=b['role'],available=artifacts[name]['available']) for name,b in members.items()]
+    if communication is not None:
+        rows.extend(dict(id=name,physical_id=b['physical_id'],role='coordination',service_scope=b['scope'],available=artifacts[name]['available']) for name,b in communication['transport_bindings'].items())
+    return rows
 
 
 def run(data,operation):
     require(operation in ('preview','chains'),'task-scoped joint optimization is not enabled')
     evidence=infer(validate(data))
-    configs,projection,members=compile_tasks(data,evidence)
-    audit=verify_compilation(data,evidence,configs,projection,members)
+    configs,projection,members,communication=compile_tasks(data,evidence,return_communication=True)
+    audit=verify_compilation(data,evidence,configs,projection,members,communication)
     reports=[]
     if operation=='chains':
         from .team_feasibility import run_teams
@@ -143,20 +219,21 @@ def run(data,operation):
             report=run_teams(**task['compiled_input']);retain_rejection_sample(report)
             require(verify_teams(report)['status']=='passed','task-scoped native chain verification failed')
             reports.append(dict(task_id=task['task_id'],team_report=report))
-    rows=[dict(id=name,physical_id=b['physical_id'],role=b['role'],available=next(a['available'] for a in configs[0]['compiled_input']['scene']['artifacts'] if a['id']==name)) for name,b in members.items()]
+    rows=_rows(configs,members,communication)
     result=dict(format_version=REPORT,input_snapshot=deepcopy(data),operation=operation,candidate_report=evidence,
         compiled_tasks=configs,metric_projection=projection,member_bindings=members,role_entries=rows,task_reports=reports,
         status='compiled_native_task_configs' if operation=='preview' else 'task_chains_generated_not_joint_network',
         verification=audit,optimality='not_run',cross_task_resource_feasibility='not_checked')
+    if communication is not None:result['communication']=communication
     result['result_sha256']=digest(result)
     return result
 
 
 def verify(result):
     require(result.get('format_version')==REPORT and result.get('result_sha256')==digest({k:v for k,v in result.items() if k!='result_sha256'}),'invalid task-scoped report')
-    audit=verify_compilation(result['input_snapshot'],result['candidate_report'],result['compiled_tasks'],result['metric_projection'],result['member_bindings'])
-    artifacts=result['compiled_tasks'][0]['compiled_input']['scene']['artifacts']
-    expected=[dict(id=name,physical_id=b['physical_id'],role=b['role'],available=next(a['available'] for a in artifacts if a['id']==name)) for name,b in result['member_bindings'].items()]
+    communication=result.get('communication')
+    audit=verify_compilation(result['input_snapshot'],result['candidate_report'],result['compiled_tasks'],result['metric_projection'],result['member_bindings'],communication)
+    expected=_rows(result['compiled_tasks'],result['member_bindings'],communication)
     require(result['role_entries']==expected and result['verification']==audit,'task-scoped identity or verification mismatch')
     require(result['optimality']=='not_run' and result['cross_task_resource_feasibility']=='not_checked','task-scoped output cannot claim joint feasibility')
     require(result['operation'] in ('preview','chains'),'invalid task-scoped operation')

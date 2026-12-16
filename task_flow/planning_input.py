@@ -46,10 +46,10 @@ def validate_request(payload):
             and payload['format_version']==VERSION,'入口须且仅须提供一种输入数据')
     require(payload['input_mode'] in MODES and payload['operation'] in AUTO_VERSIONS,'未知输入方式或分析操作')
     require(isinstance(payload['data'],dict),'所选方式的输入须为JSON对象')
-    expected=((AUTO_VERSIONS[payload['operation']],'flat-native-input-1.0','flat-native-task-input-1.0') if payload['input_mode']=='equipment_only' else 'declared-members-input-1.0')
+    expected=((AUTO_VERSIONS[payload['operation']],'flat-native-input-1.0','flat-native-task-input-1.0','flat-native-task-input-1.1') if payload['input_mode']=='equipment_only' else 'declared-members-input-1.0')
     require(payload['data'].get('format_version') in ((expected,) if isinstance(expected,str) else expected),'输入格式与当前选择不一致，请切换方式或加载对应输入；不会自动混用另一种数据')
     require(payload['input_mode']!='equipment_members' or payload['operation']!='preview','人工成员模式不自动拆分成员')
-    require(payload['data'].get('format_version')!='flat-native-task-input-1.0' or payload['operation']!='optimization',
+    require(payload['data'].get('format_version') not in ('flat-native-task-input-1.0','flat-native-task-input-1.1') or payload['operation']!='optimization',
         'task-scoped joint optimization is not enabled')
     digest(payload)
 
@@ -98,7 +98,7 @@ def run(payload):
     validate_request(payload)
     mode,op,data=payload['input_mode'],payload['operation'],payload['data']
     if mode=='equipment_only':
-        if data['format_version']=='flat-native-task-input-1.0':
+        if data['format_version'] in ('flat-native-task-input-1.0','flat-native-task-input-1.1'):
             from .task_scoped_input import run as compute,verify as check
             report=compute(data,op);audit=check(report)
         elif data['format_version']=='flat-native-input-1.0':
@@ -110,7 +110,7 @@ def run(payload):
             from .physical_chains import run as compute,verify as check
         else:
             from .physical_optimization import run as compute,verify as check
-        if data['format_version'] not in ('flat-native-input-1.0','flat-native-task-input-1.0'):report=compute(data);audit=check(report)
+        if data['format_version'] not in ('flat-native-input-1.0','flat-native-task-input-1.0','flat-native-task-input-1.1'):report=compute(data);audit=check(report)
     else:
         inputs=compile_members(data)
         source=run_teams(**inputs);retain_rejection_sample(source)
@@ -140,13 +140,13 @@ def verify(result):
             and result['automatic_member_generation']==(p['input_mode']!='equipment_members'),'输入方式与本轮结果不一致')
     report=result['engine_report'];team,optimized=native_reports(result)
     if p['input_mode']=='equipment_only':
-        if p['data']['format_version']=='flat-native-task-input-1.0':from .task_scoped_input import verify as check
+        if p['data']['format_version'] in ('flat-native-task-input-1.0','flat-native-task-input-1.1'):from .task_scoped_input import verify as check
         elif p['data']['format_version']=='flat-native-input-1.0':from .flat_native_input import verify as check
         elif p['operation']=='preview':from .physical_candidates import verify as check
         elif p['operation']=='chains':from .physical_chains import verify as check
         else:from .physical_optimization import verify as check
         require(report['input_snapshot']==p['data'],'自动输入结果与本轮输入不一致')
-        if p['data']['format_version'] in ('flat-native-input-1.0','flat-native-task-input-1.0'):require(report['operation']==p['operation'],'扁平报告操作不一致')
+        if p['data']['format_version'] in ('flat-native-input-1.0','flat-native-task-input-1.0','flat-native-task-input-1.1'):require(report['operation']==p['operation'],'扁平报告操作不一致')
         audit=check(report)
     else:
         require(team['input_snapshot']==compile_members(p['data']),'人工成员、参数或关系被更改')
@@ -165,7 +165,7 @@ def public_view(result):
     if scoped.get('format_version')=='flat-native-task-report-1.0':
         return dict(input_mode=result['input_mode'],operation=result['operation'],automatic_member_generation=True,
             status=scoped['status'],network=None,optimality='not_run',verification=result['verification'],
-            members=[dict(id=a['id'],role=a['role'],physical_id=a['physical_id'],enabled=a['available']) for a in scoped['role_entries']],
+            members=[dict(id=a['id'],role=a['role'],physical_id=a['physical_id'],enabled=a['available'],**({'service_scope':a['service_scope']} if 'service_scope' in a else {})) for a in scoped['role_entries']],
             tasks=[dict(task_id=r['task_id'],member_metrics=len(r['compiled_input']['config']['execution']['member_metrics'])) for r in scoped['compiled_tasks']],
             chains=[dict(id=cid,task=c['task'],members=[dict(activity=s['activity'],ids=s['members']) for s in c['plan']['steps']],selected=False,score=None,end_s=c.get('end_s')) for r in scoped['task_reports'] for cid,c in r['team_report']['candidates'].items()],
             feasible_networks=None,standby=[],diagnostics=[dict(code='TASK_LOCAL_ONLY',scope='no cross-task feasibility or joint optimum')],
@@ -208,6 +208,7 @@ def outputs(result,audit):
     if result['engine_report'].get('format_version')=='flat-native-task-report-1.0':
         files['task_configs.json']=dumps(result['engine_report']['compiled_tasks'])
         files['metric_projection.json']=dumps(result['engine_report']['metric_projection'])
+        if 'communication' in result['engine_report']:files['communication_projection.json']=dumps(result['engine_report']['communication']['communication_projection'])
         if result['engine_report']['task_reports']:files['task_chain_reports.json']=dumps(result['engine_report']['task_reports'])
     return files
 
