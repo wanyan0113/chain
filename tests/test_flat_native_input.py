@@ -112,6 +112,29 @@ class FlatNativeInputTests(unittest.TestCase):
         compiled['scene']['artifacts'][0]['attributes']['target_types'].append('changed')
         self.assertEqual(digest(self.data), original)
 
+    def test_independent_business_check_does_not_use_compiler_or_accept_wrong_values(self):
+        from task_flow.equipment_activity_metrics_verify import verify_flat_business_data
+        with patch('task_flow.flat_native_input.compile_input',side_effect=AssertionError('compiler called')):
+            self.assertEqual(verify_flat_business_data(self.data,self.evidence,self.compiled,self.bindings)['status'],'passed')
+        for kind in ('attribute','metric','identity'):
+            compiled=deepcopy(self.compiled)
+            if kind=='attribute':compiled['scene']['artifacts'][0]['attributes']['target_types']=[]
+            if kind=='metric':compiled['config']['execution']['member_metrics'][0]['duration_s']+=1
+            if kind=='identity':compiled['scene']['artifacts'][0]['attributes']['physical_id']='wrong-platform'
+            with self.subTest(kind=kind),self.assertRaises(ValueError):verify_flat_business_data(self.data,self.evidence,compiled,self.bindings)
+
+    def test_shared_compiler_error_cannot_pass_independent_business_check(self):
+        from task_flow.flat_native_input import presentation
+        wrong=deepcopy(self.compiled)
+        wrong['config']['execution']['member_metrics'][0]['duration_s']+=1
+        rows,trace=presentation(wrong,self.bindings)
+        report=dict(format_version='flat-native-report-1.0',input_snapshot=deepcopy(self.data),operation='preview',
+            candidate_report=self.evidence,compiled_input=wrong,role_entries=rows,identity_trace=trace,
+            quality_diagnostics=[],team_report=None,optimization_report=None,status='draft')
+        report['result_sha256']=digest(report)
+        with patch('task_flow.flat_native_input.compile_input',return_value=(wrong,self.bindings)):
+            with self.assertRaisesRegex(ValueError,'independent activity metric allocation'):verify(report)
+
     def test_retired_component_mode_cannot_dispatch(self):
         payload = dict(format_version='planning-input-1.0', input_mode='equipment_components', operation='preview', data=self.data)
         with self.assertRaisesRegex(ValueError, '未知输入方式'): validate_request(payload)

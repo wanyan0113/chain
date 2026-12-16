@@ -160,6 +160,8 @@ def verify(result):
     rows, trace = presentation(compiled, bindings)
     require(result['compiled_input'] == compiled and result['role_entries'] == rows and result['identity_trace'] == trace
             and not result['quality_diagnostics'], '扁平属性投影或物理归属不一致')
+    from .equipment_activity_metrics_verify import verify_flat_business_data
+    verify_flat_business_data(data, result['candidate_report'], compiled, bindings)
     team, optimized, op = result['team_report'], result['optimization_report'], result['operation']
     require(op in ('preview', 'chains', 'optimization'), '未知扁平操作')
     if op == 'preview':
