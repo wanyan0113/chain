@@ -18,7 +18,7 @@ def get(path):
         return 200,(ROOT/'excel_entry/planning_input.js').read_bytes(),'text/javascript; charset=utf-8'
     if path==PREFIX+'/lab':
         return 200,(ROOT/'excel_entry/physical_candidates.html').read_bytes(),'text/html; charset=utf-8'
-    entry_example=re.fullmatch(re.escape(PREFIX)+r'/entry-example/(equipment_only|equipment_members|equipment_components)/(preview|chains|optimization)\.json',path)
+    entry_example=re.fullmatch(re.escape(PREFIX)+r'/entry-example/(equipment_only|equipment_members)/(preview|chains|optimization)\.json',path)
     if entry_example:
         from task_flow.planning_input import example
         try:value=example(entry_example[1],entry_example[2])
@@ -80,13 +80,13 @@ def post(handler,*,chains=False,optimization=False,intake=False,scoping=False,sc
             if payload['input_mode']=='equipment_members':
                 if len(raw['scene']['tasks'])>6 or len(raw['scene']['artifacts'])>100 or raw['config']['budgets']['network_nodes']>1000000:raise ValueError('人工输入超过网页范围，请使用命令行')
             else:
-                component=payload['input_mode']=='equipment_components'
-                base=raw['chain_input'] if component or payload['operation']=='optimization' else raw
-                physical=base['physical_input'] if component or payload['operation']!='preview' else base
+                native_flat=payload['input_mode']=='equipment_only' and raw.get('format_version')=='flat-native-input-1.0'
+                native_protocol=native_flat
+                base=raw if native_protocol else raw['chain_input'] if payload['operation']=='optimization' else raw
+                physical=base['physical_input'] if native_protocol or payload['operation']!='preview' else base
                 if len(physical['tasks'])>6 or len(physical['equipment'])>30:raise ValueError('自动输入超过网页范围，请使用命令行')
-                if component and sum(len(e['components']) for e in physical['equipment'])>100:raise ValueError('组件数量超过网页范围，请使用命令行')
-                if payload['operation']!='preview' and (base['config']['budgets']['network_nodes']>10000 or base['config']['budgets']['chains_per_task']>500):raise ValueError('自动成链预算超过网页范围，请使用命令行')
-                if payload['operation']=='optimization' and (raw['max_network_nodes']>20000 or raw['max_reference_combinations']>10000):raise ValueError('自动选网预算超过网页范围，请使用命令行')
+                if payload['operation']!='preview' and (base['config']['budgets']['network_nodes']>(1000000 if native_protocol else 10000) or base['config']['budgets']['chains_per_task']>(10000 if native_protocol else 500)):raise ValueError('自动成链预算超过网页范围，请使用命令行')
+                if payload['operation']=='optimization' and (raw['max_network_nodes']>(1000000 if native_protocol else 20000) or raw['max_reference_combinations']>(100000 if native_protocol else 10000)):raise ValueError('自动选网预算超过网页范围，请使用命令行')
             result=run(payload);audit=verify(result);files=outputs(result,audit);artifact_id=uuid.uuid4().hex
             write_bundle(ROOT/'generated/planning-input-web'/artifact_id,files)
             artifact_root=PREFIX+'/entry-artifacts/'+artifact_id+'/'

@@ -1,0 +1,10 @@
+{
+  "mappings": [
+    {"id":"partial-sensor-target","kind":"artifact","field":"sensor_supports_moonwell","property":"urn:partial-equipment-attributes:v1:sensorSupportsMoonwell","datatype":"boolean","required":false,"source_refs":["partial-equipment-experiment-v1"]},
+    {"id":"partial-sensor-range","kind":"artifact","field":"sensor_range","property":"urn:partial-equipment-attributes:v1:sensorRange","datatype":"decimal","unit":"sim-distance","required":false,"source_refs":["partial-equipment-experiment-v1"]},
+    {"id":"partial-processor-present","kind":"artifact","field":"processor_present","property":"urn:partial-equipment-attributes:v1:processorPresent","datatype":"boolean","required":false,"source_refs":["partial-equipment-experiment-v1"]},
+    {"id":"partial-processing-limit","kind":"artifact","field":"processor_processing_limit","property":"urn:partial-equipment-attributes:v1:processingLimit","datatype":"decimal","unit":"sim-work","required":false,"source_refs":["partial-equipment-experiment-v1"]},
+    {"id":"partial-effector-target","kind":"artifact","field":"effector_supports_moonwell","property":"urn:partial-equipment-attributes:v1:effectorSupportsTaskTarget","datatype":"boolean","required":false,"source_refs":["partial-equipment-experiment-v1"]},
+    {"id":"partial-effector-range","kind":"artifact","field":"effector_range","property":"urn:partial-equipment-attributes:v1:effectorRange","datatype":"decimal","unit":"sim-distance","required":false,"source_refs":["partial-equipment-experiment-v1"]}
+  ]
+}

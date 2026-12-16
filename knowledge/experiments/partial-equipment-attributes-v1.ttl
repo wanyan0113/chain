@@ -1,0 +1,29 @@
+@prefix p: <urn:partial-equipment-attributes:v1:> .
+@prefix f: <urn:formation:moonwell-v1:> .
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Experimental input protocol. These synthetic attributes and >0 conditions
+# are newly declared for this comparison, not recovered measured properties.
+p:Ontology a owl:Ontology ; owl:versionInfo "1.0 experimental qualified physical attributes" .
+p:sensorSupportsMoonwell a owl:DatatypeProperty .
+p:sensorRange a owl:DatatypeProperty .
+p:processorPresent a owl:DatatypeProperty .
+p:processingLimit a owl:DatatypeProperty .
+p:effectorSupportsMoonwell a owl:DatatypeProperty .
+p:effectorRange a owl:DatatypeProperty .
+
+p:ObservingDevice a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty p:sensorSupportsMoonwell ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty p:sensorRange ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue f:Observe ] .
+p:ProcessingDevice a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty p:processorPresent ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty p:processingLimit ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue f:Decide ] .
+p:ActingDevice a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty p:effectorSupportsMoonwell ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty p:effectorRange ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue f:Act ] .

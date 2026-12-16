@@ -1,0 +1,12 @@
+@prefix f: <urn:formation:moonwell-v1:> .
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+f:Ontology a owl:Ontology ; owl:versionInfo "1.0" .
+f:Observe a owl:NamedIndividual, kw:InsightCapability .
+f:SourceR a owl:Class ; rdfs:subClassOf kw:InsightArtifact, [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue f:Observe ] .
+f:Decide a owl:NamedIndividual, kw:CoordinationCapability .
+f:SourceD a owl:Class ; rdfs:subClassOf kw:CoordinationArtifact, [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue f:Decide ] .
+f:Act a owl:NamedIndividual, kw:ManifestationCapability .
+f:SourceA a owl:Class ; rdfs:subClassOf kw:ManifestationArtifact, [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue f:Act ] .
+f:MoonwellMission a owl:Class ; rdfs:subClassOf kw:ArcaneMission, [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue f:Observe ], [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue f:Decide ], [ a owl:Restriction ; owl:onProperty kw:requiresCapability ; owl:hasValue f:Act ] .

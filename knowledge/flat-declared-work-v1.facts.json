@@ -1,0 +1,13 @@
+{
+  "mappings": [
+    {"id":"target-type","kind":"target","field":"target_type","property":"http://example.org/arcaneweb#targetType","datatype":"string","required":true,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"sensor-air","kind":"artifact","field":"sensor_supports_air","property":"urn:flat-declared-work:v1:sensorSupportsAir","datatype":"boolean","required":false,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"sensor-surface","kind":"artifact","field":"sensor_supports_surface","property":"urn:flat-declared-work:v1:sensorSupportsSurface","datatype":"boolean","required":false,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"sensor-range","kind":"artifact","field":"sensor_range","property":"urn:flat-declared-work:v1:sensorRange","datatype":"decimal","unit":"sim-distance","required":false,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"processor-present","kind":"artifact","field":"processor_is_controller","property":"urn:flat-declared-work:v1:processorPresent","datatype":"boolean","required":false,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"processor-limit","kind":"artifact","field":"processor_processing_limit","property":"urn:flat-declared-work:v1:processingLimit","datatype":"decimal","unit":"source-IC","required":false,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"effector-air","kind":"artifact","field":"effector_supports_air","property":"urn:flat-declared-work:v1:effectorSupportsAir","datatype":"boolean","required":false,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"effector-surface","kind":"artifact","field":"effector_supports_surface","property":"urn:flat-declared-work:v1:effectorSupportsSurface","datatype":"boolean","required":false,"source_refs":["qualified-flat-declared-work-v1"]},
+    {"id":"action-range","kind":"artifact","field":"effector_max_range","property":"urn:flat-declared-work:v1:actionRange","datatype":"decimal","unit":"sim-distance","required":false,"source_refs":["qualified-flat-declared-work-v1"]}
+  ]
+}

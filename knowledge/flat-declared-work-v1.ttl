@@ -1,0 +1,39 @@
+@prefix f: <urn:flat-declared-work:v1:> .
+@prefix d: <urn:declared-work:demo-v1:> .
+@prefix kw: <http://example.org/arcaneweb#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+f:Ontology a owl:Ontology ; owl:versionInfo "1.0 qualified flat facts; same declared synthetic capability predicates" .
+f:sensorSupportsAir a owl:DatatypeProperty .
+f:sensorSupportsSurface a owl:DatatypeProperty .
+f:sensorRange a owl:DatatypeProperty .
+f:processorPresent a owl:DatatypeProperty .
+f:processingLimit a owl:DatatypeProperty .
+f:effectorSupportsAir a owl:DatatypeProperty .
+f:effectorSupportsSurface a owl:DatatypeProperty .
+f:actionRange a owl:DatatypeProperty .
+
+# Qualification retains the original >0 conditions and capability identities.
+# No role type is a prerequisite and no performance number is inferred.
+f:AirSensor a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty f:sensorSupportsAir ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty f:sensorRange ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:AirObserve ] .
+f:SurfaceSensor a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty f:sensorSupportsSurface ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty f:sensorRange ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:SurfaceObserve ] .
+f:Processor a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty f:processorPresent ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty f:processingLimit ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:Dispatch ] .
+f:AirEffector a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty f:effectorSupportsAir ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty f:actionRange ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:AirAct ] .
+f:SurfaceEffector a owl:Class ; owl:equivalentClass [ a owl:Class ; owl:intersectionOf (
+ kw:Artifact [ a owl:Restriction ; owl:onProperty f:effectorSupportsSurface ; owl:hasValue true ]
+ [ a owl:Restriction ; owl:onProperty f:actionRange ; owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:decimal ; owl:withRestrictions ([ xsd:minExclusive "0"^^xsd:decimal ]) ] ]) ] ;
+ rdfs:subClassOf [ a owl:Restriction ; owl:onProperty kw:hasCapability ; owl:hasValue d:SurfaceAct ] .
