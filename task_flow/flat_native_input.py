@@ -67,12 +67,9 @@ def validate(data):
     return raw
 
 
-def compile_input(data, evidence):
-    raw = validate(data)
-    require(evidence['input_snapshot'] == raw, '扁平能力证据未绑定当前输入')
-    verify_candidates(evidence)
-    aliases, bindings = defaultdict(list), {}
-    artifacts, relations = [], []
+def inferred_role_views(raw, evidence):
+    """Only derive role identities/capabilities; no metric or resource allocation."""
+    result = []
     with knowledge_context(physical_scene(raw)):
         graph = load_capability_ontology()
         for unit in raw['equipment']:
@@ -85,23 +82,34 @@ def compile_input(data, evidence):
                 require(len(roles) == 1, '能力须有唯一规范角色映射：' + cap)
                 by_role[roles[0]].append(cap)
             for role, caps in sorted(by_role.items()):
-                require(role in data['attribute_projections'], '已推得能力缺少属性投影：' + role)
-                projection = data['attribute_projections'][role]
-                enabled = unit['attributes'].get(projection['enabled_field'])
-                require(type(enabled) is bool, '已推得功能缺少启用设置：' + pid + '/' + role)
-                require(all(field in unit['attributes'] for field in projection['fields'].values()), '功能业务属性缺失，不自动补值')
-                alias = candidate_id(pid, role)
-                aliases[pid].append(alias); bindings[alias] = dict(physical_id=pid, role=role)
-                artifact = deepcopy(unit)
-                artifact.update(id=alias, role=role, ontology_types=[str(ARTIFACT_TYPES[role])], metrics=None, available=unit['available'] and enabled)
-                artifact['attributes'].update({a: deepcopy(unit['attributes'][b]) for a, b in projection['fields'].items()})
-                # Native reuse policy names this field component, but here it
-                # identifies a generated functional view, not an input module.
-                artifact['attributes'].update(physical_id=pid, source_component_id=alias, physical_proven_capabilities=caps)
-                artifacts.append(artifact)
-                relations.extend(dict(subject=dict(kind='artifact', id=alias), predicate=str(KW.hasCapability),
-                    object=dict(kind='capability', id=cap), source_refs=['flat-equipment-HermiT:' + evidence['result_sha256']],
-                    blocking_issue_ids=[]) for cap in caps)
+                result.append((unit, role, caps))
+    return result
+
+
+def compile_input(data, evidence):
+    raw = validate(data)
+    require(evidence['input_snapshot'] == raw, '扁平能力证据未绑定当前输入')
+    verify_candidates(evidence)
+    aliases, bindings = defaultdict(list), {}
+    artifacts, relations = [], []
+    for unit, role, caps in inferred_role_views(raw, evidence):
+        pid = unit['id']
+        require(role in data['attribute_projections'], '已推得能力缺少属性投影：' + role)
+        projection = data['attribute_projections'][role]
+        enabled = unit['attributes'].get(projection['enabled_field'])
+        require(type(enabled) is bool, '已推得功能缺少启用设置：' + pid + '/' + role)
+        require(all(field in unit['attributes'] for field in projection['fields'].values()), '功能业务属性缺失，不自动补值')
+        alias = candidate_id(pid, role)
+        aliases[pid].append(alias); bindings[alias] = dict(physical_id=pid, role=role)
+        artifact = deepcopy(unit)
+        artifact.update(id=alias, role=role, ontology_types=[str(ARTIFACT_TYPES[role])], metrics=None, available=unit['available'] and enabled)
+        artifact['attributes'].update({a: deepcopy(unit['attributes'][b]) for a, b in projection['fields'].items()})
+        # Compatibility identity of a generated functional view, not input hardware.
+        artifact['attributes'].update(physical_id=pid, source_component_id=alias, physical_proven_capabilities=caps)
+        artifacts.append(artifact)
+        relations.extend(dict(subject=dict(kind='artifact', id=alias), predicate=str(KW.hasCapability),
+            object=dict(kind='capability', id=cap), source_refs=['flat-equipment-HermiT:' + evidence['result_sha256']],
+            blocking_issue_ids=[]) for cap in caps)
     require(artifacts, '没有可证明能力的装备，不能进入原生规划')
     scene = deepcopy(data['scene']); devices = {e['id'] for e in raw['equipment']}
     require(all(row['artifact'] in devices for row in scene['contexts']), '上下文引用未知装备')
@@ -123,8 +131,8 @@ def compile_input(data, evidence):
     require(scene['policies'].get('physical_resource_mode', PHYSICAL_RESOURCE_MODE) == PHYSICAL_RESOURCE_MODE, '物理资源策略冲突')
     scene['policies'].update(physical_resource_mode=PHYSICAL_RESOURCE_MODE, role_capability_projection='physical_evidence_v1', reuse_identity_scope='component')
     config = deepcopy(data['config'])
-    config['execution']['member_metrics'] = [dict(deepcopy(row), artifact=candidate_id(row['artifact'], ACTIVITY_ROLES[row['activity']]))
-        for row in config['execution']['member_metrics'] if candidate_id(row['artifact'], ACTIVITY_ROLES[row['activity']]) in bindings]
+    from .equipment_activity_metrics import map_legacy_rows
+    config['execution']['member_metrics'] = map_legacy_rows(config['execution']['member_metrics'], bindings)
     validate_document(scene); prepare_execution(scene, config)
     return dict(jobs=deepcopy(data['jobs']), scene=scene, mapping=deepcopy(data['mapping']), config=config), bindings
 

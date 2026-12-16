@@ -80,7 +80,7 @@ def post(handler,*,chains=False,optimization=False,intake=False,scoping=False,sc
             if payload['input_mode']=='equipment_members':
                 if len(raw['scene']['tasks'])>6 or len(raw['scene']['artifacts'])>100 or raw['config']['budgets']['network_nodes']>1000000:raise ValueError('人工输入超过网页范围，请使用命令行')
             else:
-                native_flat=payload['input_mode']=='equipment_only' and raw.get('format_version')=='flat-native-input-1.0'
+                native_flat=payload['input_mode']=='equipment_only' and raw.get('format_version') in ('flat-native-input-1.0','flat-native-task-input-1.0')
                 native_protocol=native_flat
                 base=raw if native_protocol else raw['chain_input'] if payload['operation']=='optimization' else raw
                 physical=base['physical_input'] if native_protocol or payload['operation']!='preview' else base

@@ -68,9 +68,15 @@ audit = verify_projection(projection, document, **context)
 
 ## 与既有入口的关系
 
-既有`flat-native-input-1.0`装备指标关联逻辑和公开格式保持不变。其verify新增独立业务分配检查，从已核验OWL事实和原始字段核对成员、属性和活动指标，不调用旧编译器生成期望值，也不另跑一轮HermiT。
+2026-12-17收尾：统一JSON入口新增`flat-native-task-input-1.0`，支持preview和逐任务chains。原`flat-native-input-1.0`格式及验证次序保留；其指标映射现在通过兼容适配调用同一个`_assign_row`核心，不再保留第二套生成分配算法。
 
-新增带task_id的分配API独立可用；尚未把它加入统一JSON入口的新格式，也未将多任务不同指标塞入原来的共享config。这类完整消费属于C集成，须与B2的中继及资源身份适配衔接。不要把分配API输出直接当作已验收的十五任务规划输入。
+新格式在原扁平字段之外增加`activity_metrics`，使用本页的装备指标文档；`config.execution`必须省略`member_metrics`，避免两份指标来源。编译器调用公开prepare，生成每个任务的原生config，将对应指标写入`config.execution.member_metrics`。输出`compiled_tasks`每项包含单任务jobs、scene、mapping、config，可直接交给原`run_teams`；不再依靠实验案例准备工具执行转换。
+
+统一入口同时适用于命令行和原HTTP API。输出包含`task_configs.json`及`metric_projection.json`。逐任务chains模式实际调用原规划引擎并独立核验；不声明跨任务资源可行性、不执行联合优化，尚未检查的联合网络数量为null而非0。
+
+新协议仍受当前直连及规范功能视图范围限制，中继、多接口和十五任务的完整输入集成属于B2/C。所有数据示例仍有各自的模拟性质；本次三任务原生验收不替代正式十五任务全流程。
+
+两个入口的verify都保留独立业务分配检查，从已核验OWL事实和原始字段核对成员、属性和指标，不调用生成分配器来产生期望。旧格式异常触发路径通过回归核对；新协议不接受双份指标源或未支持的联合优化操作。
 
 ## 开发对照
 

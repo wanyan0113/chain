@@ -17,6 +17,25 @@ RULE = 'direct_activity_task_selector_v1'
 _ROW = json.loads(Path(__file__).with_name('team_execution.schema.json').read_text(encoding='utf-8'))['properties']['member_metrics']['items']
 
 
+def _assign_row(row, by_role):
+    member = by_role.get((row['artifact'], ACTIVITY_ROLES[row['activity']]))
+    if member is None:
+        return None
+    output = {k: deepcopy(v) for k, v in row.items() if k != 'task_id'}
+    output['artifact'] = member
+    return output
+
+
+def map_legacy_rows(rows, members):
+    """Compatibility adapter: old callers retain their existing validation order."""
+    by_role = {(row['physical_id'], row['role']): name for name, row in members.items()}
+    result = []
+    for row in rows:
+        assigned = _assign_row(row, by_role)
+        if assigned is not None: result.append(assigned)
+    return result
+
+
 def validate_inputs(document, equipment_ids, members, task_ids, cost_unit):
     """Format/identity contract only; no assignment or scope resolution here."""
     require(isinstance(document, dict) and set(document) == {'format_version', 'member_metrics', 'source_refs'}
@@ -77,12 +96,11 @@ are invented, and unproven roles are reported as not applicable.
             if 'task_id' not in row and selector(row) in overrides:
                 excluded.append(dict(task_id=task, input_index=index, reason='task_specific_same_selector'))
                 continue
-            member = by_role.get((row['artifact'], ACTIVITY_ROLES[row['activity']]))
-            if member is None:
+            output = _assign_row(row, by_role)
+            if output is None:
                 excluded.append(dict(task_id=task, input_index=index, reason='no_proven_member_for_activity'))
                 continue
-            output = {k: deepcopy(v) for k, v in row.items() if k != 'task_id'}
-            output['artifact'] = member
+            member = output['artifact']
             metrics.append(output)
             trace.append(dict(task_id=task, input_index=index, output_index=len(metrics)-1,
                 physical_id=row['artifact'], member_id=member, activity=row['activity'],

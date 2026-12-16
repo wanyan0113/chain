@@ -62,7 +62,7 @@ Routes/resources retain the existing verifier; this is B1 allocation only.
 """
     from design.knowledge import knowledge_context
     from design.capability_identity import capability_binding, load_capability_ontology
-    from design.vocabulary import KW, CAPABILITY_TYPES
+    from design.vocabulary import KW, CAPABILITY_TYPES, ARTIFACT_TYPES
     from design.owl_scene import scene_uri
     from .physical_candidates import candidate_id, physical_scene
     raw=data['physical_input'];facts=candidate_report['owl_reasoning']['facts']
@@ -92,6 +92,11 @@ Routes/resources retain the existing verifier; this is B1 allocation only.
         cid=artifact['id']
         require(artifact['role']==expected[cid]['role'] and artifact['attributes']==expected_attributes[cid]
             and artifact['available']==expected_enabled[cid], 'independent attribute allocation mismatch')
+        unit=next(u for u in raw['equipment'] if u['id']==expected[cid]['physical_id'])
+        whole=deepcopy(unit)
+        whole.update(id=cid,role=expected[cid]['role'],ontology_types=[str(ARTIFACT_TYPES[expected[cid]['role']])],
+            attributes=expected_attributes[cid],metrics=None,available=expected_enabled[cid])
+        require(artifact==whole,'independent member resource or source declaration mismatch')
     metrics=[]
     for row in data['config']['execution']['member_metrics']:
         for member in artifacts:
