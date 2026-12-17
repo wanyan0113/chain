@@ -16,15 +16,17 @@ from design.engine import validate_document
 
 VERSION='flat-native-task-input-1.0'
 COMM_VERSION='flat-native-task-input-1.1'
+RESOURCE_VERSION='flat-native-task-input-1.2'
+COMM_VERSIONS=(COMM_VERSION,RESOURCE_VERSION)
 REPORT='flat-native-task-report-1.0'
 
 
 def validate(data):
     fields={'format_version','physical_input','attribute_projections','scene','jobs','mapping','config',
         'task_starts','max_network_nodes','max_reference_combinations','metrics','activity_metrics'}
-    communication=isinstance(data,dict) and data.get('format_version')==COMM_VERSION
+    communication=isinstance(data,dict) and data.get('format_version') in COMM_VERSIONS
     if communication:fields|={'communication','transport_service_rules'}
-    require(isinstance(data,dict) and set(data)==fields and data['format_version'] in (VERSION,COMM_VERSION),'invalid task-scoped equipment input')
+    require(isinstance(data,dict) and set(data)==fields and data['format_version'] in (VERSION,*COMM_VERSIONS),'invalid task-scoped equipment input')
     digest(data)
     raw=validate_input(data['physical_input'])
     require(isinstance(data['config'],dict) and isinstance(data['config'].get('execution'),dict)
@@ -38,8 +40,23 @@ def validate(data):
         require(not {'routing','relay_metrics','local_handoffs','declared_routes_only'}.intersection(data['config']['execution']),
             'communication config must omit generated routing/relay/local fields')
         require(data['scene'].get('links')==[],'communication input must not duplicate scene links')
-        require('multi_role_capacity' not in data['scene']['policies'],
+        require(data['format_version']==RESOURCE_VERSION or 'multi_role_capacity' not in data['scene']['policies'],
             'multi-role resource member-reference integration requires phase C; communication projection remains separately usable')
+    if data['format_version']==RESOURCE_VERSION:
+        from .equipment_resources import validate_groups
+        require(all('source_role' not in u['attributes'] for u in raw['equipment'])
+            and all('source_role' not in p['fields'] for p in data['attribute_projections'].values()),
+            'source_role is a derived legacy business field, not an equipment input fact')
+        devices={u['id'] for u in raw['equipment']}
+        validate_groups(data['scene']['resource_groups'], devices)
+        require(isinstance(data['scene'].get('contexts'),list),'task contexts must be a list')
+        for row in data['scene']['contexts']:
+            require(isinstance(row,dict) and row.get('task') in ids,'context references unknown task')
+            selector=row.get('artifact')
+            require(isinstance(selector,dict) and {'physical_id'}<=set(selector)<={'physical_id','scope'}
+                and selector['physical_id'] in devices,'context requires known equipment selector')
+            require('scope' not in selector or isinstance(selector['scope'],str) and selector['scope'].strip(),
+                'invalid task context scope')
     return raw
 
 
@@ -51,13 +68,19 @@ def _legacy(data, metrics, members):
     rows=deepcopy(metrics)
     for row in rows:row['artifact']=members[row['artifact']]['physical_id']
     legacy['config']['execution']['member_metrics']=rows
-    if data['format_version']==COMM_VERSION:
+    if data['format_version'] in COMM_VERSIONS:
         # Private scene-only scaffolding. Full original declarations are applied
         # and independently checked before any native planning consumes config.
         first=data['communication']['tasks'][0]
         legacy['config']['execution']['routing']=dict(deepcopy(first['routing']),routes=[])
         legacy['config']['execution']['relay_metrics']=[]
         if 'declared_routes_only' in first:legacy['config']['execution']['declared_routes_only']=first['declared_routes_only']
+    if data['format_version']==RESOURCE_VERSION:
+        # Private activity-only scaffold, never executed or returned. Apply and
+        # validate the full declared resource policy after transport is present.
+        legacy['scene']['policies'].pop('multi_role_capacity',None)
+        legacy['scene']['resource_groups']=[]
+        legacy['scene']['contexts']=[]
     return legacy
 
 
@@ -72,7 +95,7 @@ def compile_tasks(data,evidence,*,return_communication=False):
     projection=allocation.prepare(data['activity_metrics'],**context)
     communication=None
     all_members={name:dict(physical_id=b['physical_id'],scope=b['role']) for name,b in members.items()}
-    if data['format_version']==COMM_VERSION:
+    if data['format_version'] in COMM_VERSIONS:
         from .transport_services import generate
         from .equipment_communication import prepare as prepare_communication
         services,service_bindings,service_trace=generate(raw,evidence,data['transport_service_rules'])
@@ -81,12 +104,23 @@ def compile_tasks(data,evidence,*,return_communication=False):
             communication_projection=prepare_communication(data['communication'],equipment_ids=context['equipment_ids'],
                 members=all_members,relay_members=list(service_bindings),task_ids=context['task_ids'],cost_unit=context['cost_unit']))
         require(not any('resource_id' in i for i in data['communication'].get('interfaces',[])),
-            'interface-specific resource accounting requires phase C; no interface quota is silently ignored')
+            'interface-specific accounting is unsupported by this native resource protocol; no interface quota is silently ignored')
     # First task supplies a real, declared metric set for the legacy validator;
     # no dummy values or preassigned members are inserted into user input.
     legacy=_legacy(data,projection['tasks'][0]['member_metrics'],members)
     base,bindings=compile_flat(legacy,evidence)
     require(bindings==members,'task-scoped member bindings mismatch')
+    if data['format_version']==RESOURCE_VERSION and any(
+            c['field']=='artifact.source_role' or c.get('ref')=='artifact.source_role'
+            for rule in data['scene']['artifact_rules'] for c in rule['when']):
+        # Historical business rules may read this field. Materialize it only
+        # AFTER OWL evidence and role generation; it never grants a capability.
+        for artifact in base['scene']['artifacts']:
+            artifact['attributes']['source_role']={'insight':'R','coordination':'D','manifestation':'A'}[bindings[artifact['id']]['role']]
+    resource_data=None
+    if data['format_version']==RESOURCE_VERSION:
+        from .equipment_resources import prepare as prepare_resources
+        resource_data=prepare_resources(data['scene'],all_members,set(communication['transport_bindings']))
     configs=[]
     for task in projection['tasks']:
         tid=task['task_id'];compiled=deepcopy(base)
@@ -102,13 +136,21 @@ def compile_tasks(data,evidence,*,return_communication=False):
                 compiled['config']['execution'].pop(key,None)
                 if key in row:compiled['config']['execution'][key]=deepcopy(row[key])
             compiled['scene']['resource_groups']=[]
-            for group in data['scene']['resource_groups']:
+            for group in ([] if data['format_version']==RESOURCE_VERSION else data['scene']['resource_groups']):
                 ids=[name for pid in group['artifacts'] for name,b in all_members.items() if b['physical_id']==pid]
                 if ids:compiled['scene']['resource_groups'].append(dict(deepcopy(group),artifacts=ids))
             compiled['scene']['contexts']=[dict(deepcopy(c),artifact=name) for c in data['scene'].get('contexts',[]) if c['task']==tid
                 for name,b in all_members.items() if b['physical_id']==c['artifact']]
+        if resource_data is not None:
+            compiled['scene']['contexts']=[deepcopy(c) for c in resource_data[2] if c['task']==tid]
+            compiled['scene']['resource_groups']=deepcopy(resource_data[0])
+            compiled['scene']['policies']=dict(deepcopy(resource_data[1]),physical_resource_mode='shared_equipment_v1',
+                role_capability_projection='physical_evidence_v1',reuse_identity_scope='component')
         prepare(compiled['mapping'],compiled['config'])
         validate_document(compiled['scene']);prepare_execution(compiled['scene'],compiled['config'])
+        if data['format_version']==RESOURCE_VERSION:
+            from .primary_standby import validate_scene
+            validate_scene(compiled['scene'],compiled['config'])
         configs.append(dict(task_id=tid,compiled_input=compiled))
     result=(configs,projection,members)
     return (*result,communication) if return_communication else result
@@ -124,7 +166,7 @@ def verify_compilation(data,evidence,configs,projection,members,communication=No
     metric_check=verify_projection(projection,data['activity_metrics'],**ctx)
     all_members={name:dict(physical_id=b['physical_id'],scope=b['role']) for name,b in members.items()}
     communication_check=None
-    if data['format_version']==COMM_VERSION:
+    if data['format_version'] in COMM_VERSIONS:
         from .transport_services import verify as verify_services
         from .equipment_communication_verify import verify as verify_communication
         require(isinstance(communication,dict) and set(communication)=={'transport_artifacts','transport_bindings','transport_trace','communication_projection'},'communication compilation data missing')
@@ -136,6 +178,7 @@ def verify_compilation(data,evidence,configs,projection,members,communication=No
             task_ids=ctx['task_ids'],cost_unit=ctx['cost_unit'])
     else:require(communication is None,'old scoped protocol cannot contain communication output')
     require([t['task_id'] for t in configs]==ctx['task_ids'],'emitted native task order mismatch')
+    resource_checks=[]
     for record, task_metrics in zip(configs,projection['tasks']):
         tid=record['task_id'];compiled=record['compiled_input']
         require(set(record)=={'task_id','compiled_input'} and set(compiled)=={'jobs','scene','mapping','config'},'invalid native task output fields')
@@ -156,9 +199,11 @@ def verify_compilation(data,evidence,configs,projection,members,communication=No
             if row['task']==tid:
                 for name,binding in all_members.items():
                     if binding['physical_id']==row['artifact']:expected_context.append(dict(deepcopy(row),artifact=name))
-        require(compiled['scene'].get('contexts',[])==expected_context,'native task context scope mismatch')
-        require(compiled['scene']['policies']==dict(data['scene']['policies'],physical_resource_mode='shared_equipment_v1',
-            role_capability_projection='physical_evidence_v1',reuse_identity_scope='component'),'native task resource policy changed')
+        if data['format_version']!=RESOURCE_VERSION:
+            require(compiled['scene'].get('contexts',[])==expected_context,'native task context scope mismatch')
+        if data['format_version']!=RESOURCE_VERSION:
+            require(compiled['scene']['policies']==dict(data['scene']['policies'],physical_resource_mode='shared_equipment_v1',
+                role_capability_projection='physical_evidence_v1',reuse_identity_scope='component'),'native task resource policy changed')
         require(compiled['scene']['knowledge']==raw['knowledge'],'native task knowledge changed')
         source_scene=data['scene'];scene=compiled['scene']
         managed={'artifacts','tasks','knowledge','ontology_relations','links','contexts','resource_groups','policies'}
@@ -172,10 +217,13 @@ def verify_compilation(data,evidence,configs,projection,members,communication=No
                 link.update({'from':left[0],'to':right[0]});links.append(link)
         require(scene['links']==(comm_row['links'] if comm_row is not None else links),'native task link facts changed')
         groups=[]
-        for group in source_scene['resource_groups']:
+        for group in ([] if data['format_version']==RESOURCE_VERSION else source_scene['resource_groups']):
             names=[name for pid in group['artifacts'] for name,b in all_members.items() if b['physical_id']==pid]
             if names:groups.append(dict(deepcopy(group),artifacts=names))
-        require(scene['resource_groups']==groups,'native task resource group changed')
+        if data['format_version']==RESOURCE_VERSION:
+            from .equipment_resources import verify as verify_resources
+            resource_checks.append(dict(task_id=tid,**verify_resources(source_scene,scene,all_members,set(communication['transport_bindings']))))
+        else:require(scene['resource_groups']==groups,'native task resource group changed')
         relations=[]
         for a in scene['artifacts']:
             for cap in a['attributes']['physical_proven_capabilities']:
@@ -189,11 +237,15 @@ def verify_compilation(data,evidence,configs,projection,members,communication=No
             service_ids=set(communication['transport_bindings'])
             require([a for a in scene['artifacts'] if a['id'] in service_ids]==communication['transport_artifacts'],'native transport artifacts changed')
             business['scene']['artifacts']=[a for a in scene['artifacts'] if a['id'] not in service_ids]
-        verify_flat_business_data(legacy,evidence,business,members)
+        verify_flat_business_data(legacy,evidence,business,members,derived_role_labels=data['format_version']==RESOURCE_VERSION)
         prepare(compiled['mapping'],compiled['config']);validate_document(compiled['scene']);prepare_execution(compiled['scene'],compiled['config'])
+        if data['format_version']==RESOURCE_VERSION:
+            from .primary_standby import validate_scene
+            validate_scene(compiled['scene'],compiled['config'])
     audit=dict(status='passed',tasks=len(configs),assignments=len(projection['assignments']),allocation=metric_check,
         scope='native task configs; no cross-task feasibility or joint optimum')
     if communication_check is not None:audit['communication']=communication_check
+    if resource_checks:audit['resources']=resource_checks
     return audit
 
 

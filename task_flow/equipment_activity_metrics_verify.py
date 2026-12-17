@@ -53,7 +53,7 @@ def verify_projection(result, document, *, equipment_ids, members, task_ids, cos
         method='independent source-row and member scan; no allocator invocation', result_sha256=result['result_sha256'])
 
 
-def verify_flat_business_data(data, candidate_report, compiled, bindings):
+def verify_flat_business_data(data, candidate_report, compiled, bindings, *, derived_role_labels=False):
     """Verify current flat attribute/metric allocation from verified OWL facts.
 
 Caller independently verifies candidate_report before this check. This function
@@ -83,6 +83,9 @@ Routes/resources retain the existing verifier; this is B1 allocation only.
                 rule=data['attribute_projections'][role]
                 for target,source in rule['fields'].items():attrs[target]=deepcopy(unit['attributes'][source])
                 attrs.update(physical_id=unit['id'],source_component_id=cid,physical_proven_capabilities=sorted(caps))
+                if derived_role_labels and any(c['field']=='artifact.source_role' or c.get('ref')=='artifact.source_role'
+                        for rule in data['scene']['artifact_rules'] for c in rule['when']):
+                    attrs['source_role']={'insight':'R','coordination':'D','manifestation':'A'}[role]
                 expected_attributes[cid]=attrs
                 expected_enabled[cid]=unit['available'] and unit['attributes'][rule['enabled_field']]
     require(bindings==expected,'independent member identity allocation mismatch')

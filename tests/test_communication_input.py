@@ -126,5 +126,51 @@ kw:Artifact [ a owl:Restriction ; owl:onProperty t:forwardingEnabled ; owl:hasVa
             if kind=='interface':d['communication']['interfaces']=[dict(physical_id='physical-33',interface_id='radio',allowed_scopes=['insight','coordination'],resource_id='independent-radio-slots',source_refs=['synthetic-b2-test'])]
             with self.subTest(kind=kind),self.local(),self.assertRaises(ValueError):run(p)
 
+    def test_resource_protocol_compiles_and_native_execution_checks_full_policy(self):
+        from task_flow.task_scoped_input import compile_tasks,verify_compilation
+        from tests.test_capacity_execution import configure
+        from task_flow.team_feasibility import run_teams
+        from task_flow.team_verify import verify_teams
+        data=deepcopy(self.data);data['format_version']='flat-native-task-input-1.2'
+        for rule in data['scene']['artifact_rules']:
+            rule['when'].append(dict(field='artifact.source_role',op='eq',value={'insight':'R','coordination':'D','manifestation':'A'}[rule['role']]))
+        source_scene=deepcopy(self.result['engine_report']['compiled_tasks'][0]['compiled_input']['scene'])
+        services=set(self.result['engine_report']['communication']['transport_bindings'])
+        codes={a['id']:('C' if a['id'] in services else {'insight':'R','coordination':'D','manifestation':'A'}[a['role']]) for a in source_scene['artifacts']}
+        # Synthetic capacity declarations reuse the existing native fixture model.
+        for a in source_scene['artifacts']:a['cooldown_s']=0
+        configure(source_scene,codes)
+        model=deepcopy(source_scene['policies']['multi_role_capacity']);model.pop('role_codes')
+        for rule in model['rules']:
+            uid=next(r['uid'] for r in model['resources'] if r['resource_id']==rule['resource_id'])
+            unit=next(e for e in data['physical_input']['equipment'] if e['id']==uid)
+            rule['cooldown_ms']=int(unit['cooldown_s']*1000)
+        data['scene']['policies']['multi_role_capacity']=model
+        for row in data['scene']['contexts']:row['artifact']=dict(physical_id=row['artifact'])
+        data['scene']['resource_groups']=[dict(id=g['id'],capacity=g['capacity'],members=[dict(physical_id=p) for p in g['artifacts']]) for g in data['scene']['resource_groups']]
+        data['scene']['resource_groups'].append(dict(id='shared-radio-test',capacity=2,members=[dict(physical_id='physical-122',scope='forwarding')]))
+        evidence=self.result['engine_report']['candidate_report']
+        with self.local():
+            configs,projection,members,comm=compile_tasks(data,evidence,return_communication=True)
+            self.assertEqual(verify_compilation(data,evidence,configs,projection,members,comm)['status'],'passed')
+            report=run_teams(**configs[0]['compiled_input'])
+            self.assertEqual(verify_teams(report)['status'],'passed')
+            self.assertTrue(report['candidates'])
+            self.assertTrue(all('capacity_ledger' in c['execution'] for c in report['candidates'].values()))
+            for artifact in configs[0]['compiled_input']['scene']['artifacts']:
+                if artifact['id'] not in services:
+                    self.assertEqual(artifact['attributes']['source_role'],codes[artifact['id']])
+            for kind in ('quota','code','group','legacy-label'):
+                altered=deepcopy(configs);scene=altered[0]['compiled_input']['scene']
+                if kind=='quota':scene['policies']['multi_role_capacity']['resources'][0]['limit']+=1
+                if kind=='code':scene['policies']['multi_role_capacity']['role_codes'][next(iter(services))]='D'
+                if kind=='group':scene['resource_groups'][0]['capacity']+=1
+                if kind=='legacy-label':
+                    next(a for a in scene['artifacts'] if a['id'] not in services)['attributes']['source_role']='C'
+                with self.subTest(kind=kind),self.assertRaises(ValueError):verify_compilation(data,evidence,altered,projection,members,comm)
+            from task_flow.task_scoped_input import validate
+            contaminated=deepcopy(data);contaminated['physical_input']['equipment'][0]['attributes']['source_role']='D'
+            with self.assertRaisesRegex(ValueError,'derived legacy business field'):validate(contaminated)
+
 
 if __name__=='__main__':unittest.main()
