@@ -133,11 +133,13 @@ class ScoringObserver:
         from jsonschema import Draft202012Validator
         from task_flow import team_evaluation as evaluation,team_optimization as optimization
         from task_flow import team_optimization_verify as verification,primary_standby,team_execution
-        original_scaffold=evaluation.scaffold
+        scaffold_name='_scaffold' if hasattr(evaluation,'_scaffold') else 'scaffold'
+        original_scaffold=getattr(evaluation,scaffold_name)
         def scaffold(*args,**kwargs):
             with self.measure('scaffold'):return original_scaffold(*args,**kwargs)
-        stack.enter_context(patch.object(evaluation,'scaffold',scaffold))
-        stack.enter_context(patch.object(optimization,'scaffold',scaffold))
+        stack.enter_context(patch.object(evaluation,scaffold_name,scaffold))
+        if scaffold_name=='scaffold':
+            stack.enter_context(patch.object(optimization,'scaffold',scaffold))
         # The audit imports deepcopy locally. Clone only that import binding;
         # never patch copy.deepcopy globally (its recursive calls would distort counts).
         tree=ast.parse(textwrap.dedent(inspect.getsource(verification._verify)))
@@ -163,10 +165,11 @@ class ScoringObserver:
             yield from original_descend(validator,instance,schema,*args,**kwargs)
         stack.enter_context(patch.object(Draft202012Validator,'descend',descend))
         factory=self.schema_factory(Draft202012Validator)
-        observed=self.registry_function(evaluation.validate_registry,factory)
-        namespace['validate_registry']=observed
-        stack.enter_context(patch.object(evaluation,'validate_registry',observed))
-        stack.enter_context(patch.object(verification,'validate_registry',observed))
+        registry_name='_validate_registry' if hasattr(evaluation,'_validate_registry') else 'validate_registry'
+        observed=self.registry_function(getattr(evaluation,registry_name),factory)
+        namespace[registry_name]=observed
+        stack.enter_context(patch.object(evaluation,registry_name,observed))
+        stack.enter_context(patch.object(verification,registry_name,observed))
         original_optimize=optimization.optimize
         def optimize(groups,*args,**kwargs):
             self.boundaries.append(dict(event='search_entry',views=sum(len(g) for g in groups),

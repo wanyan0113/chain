@@ -6,7 +6,7 @@ import math
 from .contracts import require
 from .joint_identity import sha
 from .team_verify import verify_teams
-from .team_evaluation import POLICY, policy_for, plan_keys, source_binding, validate_registry
+from .team_evaluation import POLICY, policy_for, source_binding, _validate_registry
 from .team_quality_semantics import interpretation
 
 
@@ -96,7 +96,7 @@ def _verify(report, reference_limit, source_verifier=None):
                                  'quality_interpretation' not in report), 'cannot downgrade a new quality contract to legacy replay')
     if not legacy_report:
         require(report['quality_interpretation'] == interpretation(source, registry), 'quality meaning/probability/length statement changed')
-    records, missing = validate_registry(source, registry, legacy_replay=legacy_report)
+    records, missing, identities = _validate_registry(source, registry, legacy_replay=legacy_report)
     missing_timing = not dynamic and any(c['task'] not in source['input_snapshot']['config']['schedules'] for c in source['candidates'].values())
     task_ids = sorted(j['task_id'] for j in source['input_snapshot']['jobs'])
     empty_task = any(not any(c['task'] == task for c in source['candidates'].values()) for task in task_ids)
@@ -111,7 +111,7 @@ def _verify(report, reference_limit, source_verifier=None):
         stages = []
         from .team_execution import chain_schedule, milliseconds
         schedule = chain_schedule(source, chain)
-        for stage, interval, key in zip(chain['plan']['steps'], schedule, plan_keys(chain)):
+        for stage, interval, key in zip(chain['plan']['steps'], schedule, identities[cid]):
             r = records[key]
             durations = [m['duration_s'] for m in r['member_metrics'].values()]
             duration = max(durations) + r['fusion']['duration_s']

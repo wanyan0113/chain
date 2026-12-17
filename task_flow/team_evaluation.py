@@ -68,9 +68,16 @@ def source_binding(report):
 
 
 def scaffold(report):
+    return _scaffold(report)
+
+
+def _scaffold(report, *, identities=None):
+    """Optionally retain immutable keys for this caller's later arithmetic."""
     require(report.get('format_version') == VERSION, 'expected phase-one team report')
     # Call-local identities only: later independent validation prepares its own.
     keyed_chains = [(chain, plan_keys(chain)) for chain in report['candidates'].values()]
+    if identities is not None:
+        identities.update((cid, tuple(keys)) for cid, (_, keys) in zip(report['candidates'], keyed_chains))
     records = {}
     for chain, keys in keyed_chains:
         for stage, key in zip(chain['plan']['steps'], keys):
@@ -112,6 +119,12 @@ def _number(v, low=0, high=None):
 
 
 def validate_registry(report, registry, *, legacy_replay=False):
+    records, missing, _ = _validate_registry(report, registry, legacy_replay=legacy_replay)
+    return records, missing
+
+
+def _validate_registry(report, registry, *, legacy_replay=False):
+    """Private keys are computed after schema validation, never caller-supplied."""
     require(type(registry) is dict, 'expected team evaluation object')
     legacy = registry.get('format_version') == 'task-flow-team-evaluation-1.0'
     dynamic = 'execution' in report['input_snapshot']['config']
@@ -123,7 +136,8 @@ def validate_registry(report, registry, *, legacy_replay=False):
     schema = json.loads(Path(__file__).with_name(schema_name).read_text(encoding='utf-8'))
     errors = list(Draft202012Validator(schema).iter_errors(registry))
     require(not errors, 'invalid explicit team metrics: ' + '; '.join(e.message for e in errors[:3]))
-    expected = scaffold(report)
+    identities = {}
+    expected = _scaffold(report, identities=identities)
     if primary:
         require(registry == expected, 'primary metrics must equal the bound active-member activity metrics')
     if legacy:
@@ -190,12 +204,12 @@ def validate_registry(report, registry, *, legacy_replay=False):
                     r['quality']['population'].strip()]
             require(len({(q['semantics'], q['comparison_scale_id'], q['population']) for q in rows}) <= 1,
                     'cannot compare mixed quality semantics, scales or populations within a task')
-    return actual, missing
+    return actual, missing, identities
 
 
 def raw_metrics(report, registry):
     """All candidates must be evaluable; never silently drop unscored teams."""
-    records, missing = validate_registry(report, registry)
+    records, missing, identities = _validate_registry(report, registry)
     if missing:
         return {}, missing
     result = {}
@@ -207,7 +221,7 @@ def raw_metrics(report, registry):
             missing.append(dict(candidate_id=cid, reason='explicit_time_intervals_required'))
             continue
         stages = []
-        for stage, interval, key in zip(chain['plan']['steps'], schedule, plan_keys(chain)):
+        for stage, interval, key in zip(chain['plan']['steps'], schedule, identities[cid]):
             record = records[key]
             duration = max(m['duration_s'] for m in record['member_metrics'].values()) + record['fusion']['duration_s']
             if 'execution' in config:
