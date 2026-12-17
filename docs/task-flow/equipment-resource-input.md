@@ -42,3 +42,13 @@
 原`flat-native-input-1.0`、任务范围1.0、通信1.1以及直接给成员的入口保持原格式。1.1仍拒绝多容量政策；应显式使用1.2，不能在旧版本下悄悄改变输入含义。指标分配继续使用B1共用核心，未引入第二套指标分配逻辑。
 
 开发案例准备、旧编号回对、文件摘要盘点和选定任务对照均在`workflow_tools`运行，不进入正式逐候选路径。案例准备会读取历史成员进行声明转换，不等于生产适配器依赖旧成员编号。
+
+## 接入既有原生总控
+
+公开的`task_flow.task_scoped_export`接口接受统一入口报告，先独立核验，再将逐任务配置原样序列化成既有jobs/scene/mapping/config/catalog/request目录。它同时保存完整入口报告和绑定记录，供下游输入摘要覆盖；不再次分配指标或更换成员身份。
+
+```powershell
+.\.venv\Scripts\python.exe -B -m task_flow.task_scoped_export --report INPUT_REPORT.json --output-dir NEW_NATIVE_INPUTS
+```
+
+导出要求新目录和安全、唯一的任务目录名。导出本身不代表联合资源可行或FDNA验收；这些仍由既有消费者、明确的实验规则及其独立核验完成。

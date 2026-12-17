@@ -113,5 +113,22 @@ class ScopedInputTests(unittest.TestCase):
             self.assertIsNone(result['result']['network'])
         finally:server.shutdown();server.server_close();thread.join(timeout=5)
 
+    def test_checked_native_export_preserves_all_task_inputs_and_rejects_tamper(self):
+        import tempfile
+        from task_flow.task_scoped_export import export_native
+        with tempfile.TemporaryDirectory(dir=ROOT/'tmp') as temp:
+            target=Path(temp)/'native';audit=export_native(self.report,target)
+            self.assertEqual(audit['status'],'passed')
+            for task in self.report['engine_report']['compiled_tasks']:
+                original=task['compiled_input'];path=target/original['scene']['tasks'][0]['target']
+                for key in ('scene','mapping','config'):self.assertEqual(read(path/(key+'.json')),original[key])
+                self.assertEqual(read(path/'catalog.json'),original['jobs'][0]['catalog'])
+                self.assertEqual(read(path/'request.json'),original['jobs'][0]['request'])
+            self.assertEqual(read(target/'intake/report.json'),self.report)
+            with self.assertRaises(ValueError):export_native(self.report,target)
+            damaged=deepcopy(self.report);damaged['engine_report']['compiled_tasks'][0]['compiled_input']['config']['max_members']=99
+            with self.assertRaises(ValueError):export_native(damaged,Path(temp)/'bad')
+            self.assertFalse((Path(temp)/'bad').exists())
+
 
 if __name__=='__main__':unittest.main()
