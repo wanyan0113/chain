@@ -100,7 +100,19 @@ class PipelineProbe:
             p = (entry['path']/relative).resolve()
             require(p.is_relative_to(entry['path'].resolve()), 'probe receipt escapes revision')
             hashes[relative] = file_hash(p)
+        for relative in self._expected_required(entry,dict(required=owned_required)):
+            hashes[relative]=file_hash(entry['path']/relative)
         return dict(required=owned_required, warnings=deepcopy(warnings), hashes=hashes)
+
+    def _expected_required(self,entry,receipt):
+        # Runtime adds root-level command supervision journals after action.
+        # Match that exact ordered augmentation, not arbitrary extra files.
+        required=list(receipt['required'])
+        for relative in list(required):
+            if relative.endswith('.log') and Path(relative).name==relative:
+                journal=entry['path']/(relative[:-4]+'.process.json')
+                if journal.exists():required.append(journal.name)
+        return required
 
     def _throw(self, entry, error):
         try:
@@ -160,7 +172,7 @@ class PipelineProbe:
             acceptance = parse((entry['path']/'acceptance.json').read_bytes())
             publication = file_hash(entry['path']/'publication_manifest.json')
             require(pointer['publication_sha256'] == publication and acceptance['run_id'] == old['run_id'], 'release/run differs')
-            require(pointer['required'] == list(receipt['required']) and pointer['warnings'] == receipt['warnings'], 'output commitment differs')
+            require(pointer['required'] == self._expected_required(entry,receipt) and pointer['warnings'] == receipt['warnings'], 'output commitment differs')
             require(pointer['status'] == ('completed_with_warnings' if receipt['warnings'] else 'completed'), 'unexpected commitment status')
             require(all(acceptance[k] == pointer[k] for k in ('required','warnings','status')), 'acceptance differs from commitment')
             require(acceptance['signature'] == pointer['signature'] and entry['spec'].inputs() == pointer['signature']['inputs'], 'signature differs')
