@@ -31,6 +31,18 @@ def stages():
 
 
 class ConfigurationScopeTests(unittest.TestCase):
+    def test_parallel_policy_and_planning_only_scope_are_explicit(self):
+        before=config();after=deepcopy(before)
+        after['task_parallelism']=dict(workers=2,min_available_memory_bytes=1024,basis='synthetic test')
+        expected={'input_preflight',*(s for t in TASKS for s in ('task/'+t+'/native','task/'+t+'/score'))}
+        self.assertEqual(self.changed(before,after),expected)
+        for workers in (0,True,3):
+            invalid=deepcopy(after);invalid['task_parallelism']['workers']=workers
+            with self.assertRaises(ValueError):preflight(invalid)
+        with tempfile.TemporaryDirectory() as tmp:
+            rt=Runtime(Path(tmp)/'run','scope')
+            bind_run_definition(rt,before,until='joint_network')
+            with self.assertRaises(ValueError):bind_run_definition(rt,before)
     def test_output_location_preserves_workspace_boundary_and_allows_external_volume(self):
         with tempfile.TemporaryDirectory() as tmp:
             base=Path(tmp).resolve();workspace=base/'workspace'

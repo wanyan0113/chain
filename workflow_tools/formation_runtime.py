@@ -162,7 +162,84 @@ class Runtime:
                 print('Timing observation write failed: '+str(exc),file=sys.stderr,flush=True)
 
     def _stage(self,name,dependencies,inputs,action):
-        """action(private_revision) returns required output paths and structured warnings."""
+        lifecycle=self._stage_steps(name,dependencies,inputs)
+        try:revision=next(lifecycle)
+        except StopIteration as complete:return complete.value
+        try:outputs=action(revision)
+        except BaseException as exc:
+            lifecycle.throw(exc)
+            raise
+        try:lifecycle.send(outputs)
+        except StopIteration as complete:return complete.value
+        raise RuntimeError('stage lifecycle did not finish')
+
+    def stage_batch(self,specs,*,max_workers=2):
+        """Independent actions run concurrently; only this caller publishes state.
+
+        Batches are deliberately limited to two and committed in supplied order.
+        Every child has drained before an error can release the outer run lock.
+        """
+        from concurrent.futures import ThreadPoolExecutor,wait
+        require(type(max_workers) is int and max_workers in (1,2),'supported task workers are 1 or 2')
+        require(0<len(specs)<=max_workers,'batch exceeds configured workers')
+        names=[s[0] for s in specs]
+        require(len(names)==len(set(names)) and all(not set(s[1])&set(names) for s in specs),'batch stages must be independent')
+        opened=[];results=[None]*len(specs);errors=[]
+        def record(entry,status):
+            end=perf_counter();name=entry['name']
+            event=dict(stage=name,mode=entry['mode'],status=status,
+                revision=self.used[name]['revision'] if status=='completed' else None,
+                wall_seconds=end-entry['started'],start_offset_seconds=entry['started']-self.timing_started,
+                end_offset_seconds=end-self.timing_started,parallel_batch=list(names))
+            if 'action_started' in entry:
+                event.update(action_start_offset_seconds=entry['action_started']-self.timing_started,
+                    action_end_offset_seconds=entry['action_finished']-self.timing_started,
+                    action_wall_seconds=entry['action_finished']-entry['action_started'])
+            self.timing_events.append(event);entry['recorded']=True
+            try:atomic_json(self.timing_path,self.timing_summary())
+            except OSError as exc:self.timing_write_errors.append(dict(error_type=type(exc).__name__,error=str(exc)))
+        def action(entry):
+            entry['action_started']=perf_counter()
+            try:return entry['action'](entry['revision'])
+            finally:entry['action_finished']=perf_counter()
+        try:
+            for i,(name,deps,inputs,fn) in enumerate(specs):
+                entry=dict(index=i,name=name,started=perf_counter(),mode='not_started',action=fn,recorded=False)
+                opened.append(entry);self._stage_mode='not_started'
+                lifecycle=self._stage_steps(name,deps,inputs);entry['lifecycle']=lifecycle
+                try:entry['revision']=next(lifecycle)
+                except StopIteration as complete:
+                    entry['mode']=self._stage_mode;results[i]=complete.value;record(entry,'completed')
+                else:entry['mode']=self._stage_mode
+            pending=[e for e in opened if not e['recorded']]
+            with ThreadPoolExecutor(max_workers=max_workers,thread_name_prefix='formation-action') as pool:
+                futures=[pool.submit(action,e) for e in pending]
+                wait(futures)
+                for entry,future in zip(pending,futures):
+                    lifecycle=entry['lifecycle']
+                    try:outputs=future.result()
+                    except BaseException as exc:
+                        try:lifecycle.throw(exc)
+                        except BaseException as recorded:errors.append(recorded)
+                        record(entry,'failed');continue
+                    try:lifecycle.send(outputs)
+                    except StopIteration as complete:
+                        results[entry['index']]=complete.value;record(entry,'completed')
+                    except BaseException as exc:errors.append(exc);record(entry,'failed')
+                    else:raise RuntimeError('batch stage lifecycle did not finish')
+            if errors:
+                raise next((e for e in errors if isinstance(e,ProcessStateUncertain)),errors[0])
+            return results
+        except BaseException as exc:
+            for entry in opened:
+                if not entry['recorded']:
+                    try:entry['lifecycle'].throw(exc)
+                    except BaseException:pass
+                    record(entry,'failed')
+            raise
+
+    def _stage_steps(self,name,dependencies,inputs):
+        """Prepare/yield/validate/publish lifecycle, always driven by one writer."""
         require(all(d in self.used for d in dependencies),'unpublished parent stage')
         def check_parents():
             for d in dependencies:
@@ -215,7 +292,7 @@ class Runtime:
         atomic_json(self.authority,self.commit)
         atomic_json(self.root/'progress.json',dict(record,status='running',non_final=True))
         try:
-            required,warnings=action(revision)
+            required,warnings=yield revision
             required=list(required)
             for artifact_path in list(required):
                 if artifact_path.endswith('.log') and Path(artifact_path).name==artifact_path:

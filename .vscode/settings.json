@@ -1,0 +1,30 @@
+{
+  "python.analysis.exclude": [
+    "**/.git/**",
+    "**/.venv/**",
+    "**/__pycache__/**",
+    "**/tmp/**",
+    "**/generated/**",
+    "**/.publish/**",
+    "fdna_workflow/**",
+    "selected_60_aircraft备份/**",
+    "优化时间/**"
+  ],
+  "python.analysis.diagnosticMode": "openFilesOnly",
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/tmp/**": true,
+    "**/generated/**": true,
+    "**/.publish/**": true
+  },
+  "search.exclude": {
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/tmp/**": true,
+    "**/generated/**": true,
+    "**/.publish/**": true,
+    "fdna_workflow/**": true
+  }
+}

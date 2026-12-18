@@ -64,6 +64,14 @@ def summarize_stages(events,*,elapsed_seconds,preflight_seconds=0.0):
     native=[e for e in events if e['stage'].endswith('/native') and e['status']=='completed']
     joint=[e for e in events if e['stage']=='joint_network' and e['status']=='completed']
     analysis=[e for e in events if stage_group(e['stage'])=='source_and_dependency_analysis']
+    for name,row in groups.items():
+        intervals=sorted((e['start_offset_seconds'],e['end_offset_seconds']) for e in events
+                         if stage_group(e['stage'])==name and e['status']=='completed' and e['mode']!='reused')
+        merged=[]
+        for start,end in intervals:
+            if merged and start<=merged[-1][1]:merged[-1][1]=max(end,merged[-1][1])
+            else:merged.append([start,end])
+        row['executed_wall_seconds']=sum(end-start for start,end in merged)
     return dict(format_version='formation-run-timing-1.0',clock='perf_counter/seconds',
         invocation_wall_seconds=elapsed_seconds,initial_preflight_seconds=preflight_seconds,
         groups=groups,stages=events,
@@ -71,4 +79,4 @@ def summarize_stages(events,*,elapsed_seconds,preflight_seconds=0.0):
         input_to_joint_network_wall_seconds=joint[-1]['end_offset_seconds'] if joint else None,
         source_and_dependency_analysis_wall_seconds=(analysis[-1]['end_offset_seconds']-analysis[0]['start_offset_seconds']) if analysis else None,
         input_to_last_native_scope='invocation start to last completed native stage, including interleaved scoring and reuse checks',
-        interpretation='current invocation only; reused stages are checks, not fresh computation; groups are disjoint stage-call sums; nested task timers are separate')
+        interpretation='current invocation only; executed_seconds sums task intervals and may overlap; executed_wall_seconds unions intervals per group; reused stages are checks; nested task timers are separate')

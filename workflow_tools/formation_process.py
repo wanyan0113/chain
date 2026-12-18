@@ -15,6 +15,17 @@ from fdna.formation_source import file_hash
 from .formation_runtime import atomic_json,process_created,ProcessStateUncertain,BlockedError
 
 
+def available_physical_memory():
+    """Read current available RAM; not a peak or guaranteed reservation."""
+    class Memory(ctypes.Structure):
+        _fields_=[('length',w.DWORD),('load',w.DWORD),*[(n,ctypes.c_ulonglong) for n in
+            ('total','available','page_total','page_available','virtual_total','virtual_available','extended')]]
+    if os.name!='nt':raise BlockedError('Parallel task memory check currently requires Windows')
+    row=Memory();row.length=ctypes.sizeof(row)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(row)):raise ctypes.WinError()
+    return row.available
+
+
 class _BasicLimits(ctypes.Structure):
     _fields_=[('process_time',ctypes.c_longlong),('job_time',ctypes.c_longlong),('flags',w.DWORD),
         ('min_working_set',ctypes.c_size_t),('max_working_set',ctypes.c_size_t),('active_limit',w.DWORD),

@@ -29,9 +29,17 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(got['input_to_last_native_wall_seconds'],15)
         self.assertEqual(got['input_to_joint_network_wall_seconds'],19)
         self.assertEqual(got['source_and_dependency_analysis_wall_seconds'],3)
-        self.assertEqual(got['groups']['input_and_native_chains'],dict(executed_seconds=12,reuse_check_seconds=2,failed_seconds=0))
-        self.assertEqual(got['groups']['scoring_and_joint_network'],dict(executed_seconds=4,reuse_check_seconds=1,failed_seconds=0))
+        self.assertEqual(got['groups']['input_and_native_chains'],dict(executed_seconds=12,reuse_check_seconds=2,failed_seconds=0,executed_wall_seconds=12))
+        self.assertEqual(got['groups']['scoring_and_joint_network'],dict(executed_seconds=4,reuse_check_seconds=1,failed_seconds=0,executed_wall_seconds=4))
         self.assertEqual(got['groups']['source_and_dependency_analysis']['failed_seconds'],3)
+
+    def test_parallel_task_intervals_are_unioned_for_wall_time(self):
+        events=[dict(stage='task/'+task+'/native',mode='executed',status='completed',wall_seconds=end-start,
+                     start_offset_seconds=start,end_offset_seconds=end) for task,start,end in [('A',1,6),('B',2,7)]]
+        result=summarize_stages(events,elapsed_seconds=8)
+        group=result['groups']['input_and_native_chains']
+        self.assertEqual(group['executed_seconds'],10)
+        self.assertEqual(group['executed_wall_seconds'],6)
 
     def test_runtime_records_fresh_reuse_failure_and_final_publication(self):
         with tempfile.TemporaryDirectory() as tmp:
