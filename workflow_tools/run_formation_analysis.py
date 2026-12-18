@@ -44,14 +44,17 @@ def effective_stage_config(config,stage):
     elif stage=='task_output_structure':values=dict(rules=config['rules'])
     elif stage=='se_generation':values=dict(simulation=config['simulation'])
     elif stage=='fit_inputs':values=dict(fit=config['fit'])
-    elif stage=='final_report':values=dict(report=config.get('report',{}))
+    elif stage=='final_report':
+        values=dict(report=config.get('report',{}))
+        if 'interactive_query' in config:values['interactive_query']=config['interactive_query']
+    elif stage=='interactive_point':values=dict(interactive_query=config['interactive_query'])
     elif stage in ('fit_and_publish','dependency_scan'):values={}
     else:raise ValueError('undeclared configuration consumer: '+stage)
     if (stage.endswith('/native') or stage.endswith('/score')) and 'task_parallelism' in config:
         values['task_parallelism']=deepcopy(config['task_parallelism'])
     codes=({'SEARCH_BOUNDED'} if stage.endswith('/native') or stage=='joint_network' else
            WARNINGS-{'SEARCH_BOUNDED','NEGATIVE_EXTRAPOLATION'} if stage=='fit_and_publish' else
-           {'NEGATIVE_EXTRAPOLATION'} if stage=='dependency_scan' else set())
+           {'NEGATIVE_EXTRAPOLATION'} if stage in ('dependency_scan','interactive_point') else set())
     if codes:
         values['warning_policy']=dict(id=config['experiment_id'],version='1.0',
             allowed=sorted(codes & set(config['allowed_warnings'])))
@@ -69,6 +72,7 @@ def bind_run_definition(runtime,config,*,until=None):
     """Different cases use new runs; resume does not mix task/data identities."""
     definition={key:deepcopy(config[key]) for key in ('inputs','input_scope','analysis_adapter','tasks')}
     if until is not None:definition['until']=until
+    if 'interactive_query' in config:definition['interactive_query']=deepcopy(config['interactive_query'])
     previous=runtime.commit.get('experiment_definition')
     if previous is None:
         if runtime.commit['stages']:raise BlockedError('Existing run lacks definition binding; start a new run for configuration 1.1')
@@ -116,7 +120,10 @@ def resolve_run_directory(value, *, root=ROOT):
 def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
-    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism'},'unknown/missing controller configuration fields')
+    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query'},'unknown/missing controller configuration fields')
+    if 'interactive_query' in config:
+        from workflow_tools.formation_interactive_stage import validate_query
+        validate_query(config['interactive_query'])
     parallel=config.get('task_parallelism')
     if parallel is not None:
         require(isinstance(parallel,dict) and set(parallel)=={'workers','min_available_memory_bytes','basis'},'invalid task parallelism policy')
@@ -186,6 +193,7 @@ def preflight(config):
     shared_scene(scenes,mappings,config['joint_budget'])
     rule=parse(rules.read_bytes())
     require(len(set(task_ids.values()))==len(tasks),'duplicate native task identity')
+    if 'interactive_query' in config:require(config['interactive_query']['task'] in task_ids.values(),'unknown interactive query task')
     require(set(rule['scope']['tasks'])==set(task_ids.values()) and rule['scope']['scenario']==config['scenario']
         and rule['scope']['input_scope']==config['input_scope'],'approved rule scope differs; new case needs its own approval')
     require(report.get('example_task') is None or report['example_task'] in task_ids.values(),'unknown report example task')
@@ -224,6 +232,7 @@ def bundle_files(directory,prefix):
 
 def execute(config,checked,*,resume=False,invocation_started=None,preflight_seconds=0.0,until=None):
     require(until in (None,'joint_network'),'unsupported requested execution scope')
+    require(until is None or 'interactive_query' not in config,'interactive initialization cannot stop at joint network')
     require(until=='joint_network' or checked.get('downstream_capacity_supported',True),
         'current source/FDNA adapter requires multi-role capacity; this resource protocol supports --until joint_network only')
     from workflow_tools import formation_native as native
@@ -240,7 +249,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
     env=checked['environment'];rules=checked['rule'];stage_names=[]
     frozen_code=code('task_flow','design','adapters','fdna','workflow_tools/formation_native.py',
         'workflow_tools/run_formation_fdna_fits.py','workflow_tools/render_formation_dependency_examples.py',
-        'workflow_tools/formation_readiness.py','workflow_tools/formation_process.py')
+        'workflow_tools/formation_readiness.py','workflow_tools/formation_process.py','workflow_tools/formation_interactive_stage.py')
     def stage_spec(name,deps,input_fn,action):
         stage_names.append(name)
         def bound_inputs():
@@ -390,6 +399,27 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             return [log,'payload/publication_manifest.json',*('payload/'+n for n in manifest['files'])],warnings
         fit=stage('fit_and_publish',['fit_inputs','se_generation','task_output_structure','capability_facts','source_package'],
             lambda:inputs(['fdna','task_flow','workflow_tools/run_formation_fdna_fits.py']),fit_action)/'payload'
+        if 'interactive_query' in config:
+            from workflow_tools.formation_interactive_stage import prepare as prepare_interactive,report as interactive_report
+            def point_action(r):
+                point=prepare_interactive(fit,structure,samples,config['interactive_query'],runtime.commit['run_id'],r/'payload')
+                warnings=[]
+                if any(n['current']<0 for n in point['nodes']):
+                    require(not point['supported'],'negative interactive prediction inside marked training support')
+                    warnings.append(warning(config,'NEGATIVE_EXTRAPOLATION','interactive_point',point))
+                return bundle_files(r/'payload','payload'),warnings
+            point=stage('interactive_point',['fit_and_publish','task_output_structure','se_generation'],
+                lambda:inputs(['fdna','workflow_tools/formation_interactive_stage.py']),point_action)
+            report=stage('final_report',['interactive_point','fit_and_publish','task_output_structure'],
+                lambda:inputs(['workflow_tools/formation_interactive_stage.py']),
+                lambda r:interactive_report(r,point,runtime,source_verification_layers(runtime)))
+            require(environment()==env,'execution environment changed during run')
+            result=runtime.finish(stage_names,dict(requested_scope='interactive_initialization_and_one_point',
+                formal_full_analysis=False,full_scan_executed=False,parameter_identifiability='not_established',
+                applicability='declared_synthetic_task_output_model',empirical_validation='not_claimed'))
+            print(dumps(dict(execution_integrity=result['execution_integrity'],requested_scope='interactive_initialization_and_one_point',
+                report=str(report/'payload/交互初始化与单点传播报告.md'))))
+            return
         def scan_action(r):
             log=command(r,'fdna.formation_dependency_sweep',['--fit',fit,'--structure',structure,'--samples',samples,'--output',r/'payload'])
             audit=audit_sweep(r/'payload',parse((structure/'network.json').read_bytes()),parse((structure/'sidecar.json').read_bytes()))

@@ -59,6 +59,16 @@ class DownstreamIntegrationTests(unittest.TestCase):
             (fit/'comparison.json').write_text(dumps(dict(metrics=metrics,input_bindings=[dict(model=m) for m in protocol['order']])),encoding='utf-8')
             finalize_publication(fit,protocol)
             verify(fit,['comparison.json'])
+            # The interactive initialization consumer must work before any
+            # sweep exists, using only the accepted fit, structure and samples.
+            from workflow_tools.formation_interactive_stage import prepare as prepare_point
+            selected=side['outputs'][0]
+            q=dict(task=selected['task_id'],model='free_delta',group=generated['rows'][0]['fit_group'],
+                role=selected['role'],se=37.5,basis='synthetic single-point integration')
+            point=prepare_point(fit,structure,samples/'samples.json',q,'synthetic-point',root/'point')
+            self.assertEqual(point['se'],37.5)
+            self.assertFalse(parse((root/'point/protocol.json').read_bytes())['full_scan_executed'])
+            self.assertFalse((root/'scan').exists())
             argv=['scan','--fit',str(fit),'--structure',str(structure),'--samples',str(samples/'samples.json'),'--output',str(root/'scan')]
             with patch('sys.argv',argv),redirect_stdout(io.StringIO()):self.assertEqual(scan_main(),0)
             audit=audit_sweep(root/'scan',network,side)

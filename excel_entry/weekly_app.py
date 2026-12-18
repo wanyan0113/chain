@@ -10,6 +10,8 @@ from .app import Handler, ROOT
 class WeeklyHandler(Handler):
     def do_GET(self):
         path=urlsplit(self.path).path
+        presentation=getattr(self.server,'presentation',None)
+        if presentation is not None:return self.send(*presentation.get(self.path))
         if path=='/recovery-fdna' or path.startswith('/recovery-fdna/'):
             from .recovered_fdna_lab import get
             return self.send(*get(path))
@@ -31,6 +33,8 @@ class WeeklyHandler(Handler):
         return self.send(404,b'Not found','text/plain')
 
     def do_POST(self):
+        if getattr(self.server,'presentation',None) is not None:
+            return self.send(405,b'Read-only result presentation','text/plain')
         path=urlsplit(self.path).path
         if path in ('/recovery-fdna/api/import','/recovery-fdna/api/evaluate','/recovery-fdna/api/compare'):
             from .recovered_fdna_lab import post
@@ -46,9 +50,16 @@ class WeeklyHandler(Handler):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port',type=int,default=8878)
+    from pathlib import Path
+    parser.add_argument('--presentation',type=Path,help='已验收全流程结果展示包；启用单页只读展示')
     args=parser.parse_args()
     server=HTTPServer(('127.0.0.1',args.port),WeeklyHandler)
-    print(f'能力依赖网独立页面：http://127.0.0.1:{args.port} ，按 Ctrl+C 停止。',flush=True)
+    if args.presentation is not None:
+        from .formation_presentation import Presentation
+        try:server.presentation=Presentation(args.presentation)
+        except (ValueError,OSError,KeyError) as exc:server.server_close();parser.error(str(exc))
+    title='任务规划与能力依赖全流程' if args.presentation else '能力依赖网独立页面'
+    print(f'{title}：http://127.0.0.1:{args.port} ，按 Ctrl+C 停止。',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
     finally:server.server_close()
