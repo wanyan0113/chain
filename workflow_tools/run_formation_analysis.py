@@ -120,7 +120,7 @@ def preflight(config):
     parallel=config.get('task_parallelism')
     if parallel is not None:
         require(isinstance(parallel,dict) and set(parallel)=={'workers','min_available_memory_bytes','basis'},'invalid task parallelism policy')
-        require(type(parallel['workers']) is int and parallel['workers'] in (1,2),'supported task workers are 1 or 2')
+        require(type(parallel['workers']) is int and parallel['workers'] in (1,2,3),'supported task workers are 1, 2 or 3')
         require(type(parallel['min_available_memory_bytes']) is int and parallel['min_available_memory_bytes']>=0
                 and (parallel['workers']==1 or parallel['min_available_memory_bytes']>0),'invalid task parallelism memory floor')
         require(isinstance(parallel['basis'],str) and parallel['basis'].strip(),'parallelism policy basis missing')

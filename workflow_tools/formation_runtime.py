@@ -176,11 +176,11 @@ class Runtime:
     def stage_batch(self,specs,*,max_workers=2):
         """Independent actions run concurrently; only this caller publishes state.
 
-        Batches are deliberately limited to two and committed in supplied order.
+        Batches are deliberately limited to three and committed in supplied order.
         Every child has drained before an error can release the outer run lock.
         """
         from concurrent.futures import ThreadPoolExecutor,wait
-        require(type(max_workers) is int and max_workers in (1,2),'supported task workers are 1 or 2')
+        require(type(max_workers) is int and max_workers in (1,2,3),'supported task workers are 1, 2 or 3')
         require(0<len(specs)<=max_workers,'batch exceeds configured workers')
         names=[s[0] for s in specs]
         require(len(names)==len(set(names)) and all(not set(s[1])&set(names) for s in specs),'batch stages must be independent')

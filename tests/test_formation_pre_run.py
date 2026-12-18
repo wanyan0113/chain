@@ -36,7 +36,9 @@ class ConfigurationScopeTests(unittest.TestCase):
         after['task_parallelism']=dict(workers=2,min_available_memory_bytes=1024,basis='synthetic test')
         expected={'input_preflight',*(s for t in TASKS for s in ('task/'+t+'/native','task/'+t+'/score'))}
         self.assertEqual(self.changed(before,after),expected)
-        for workers in (0,True,3):
+        third=deepcopy(after);third['task_parallelism']['workers']=3
+        self.assertEqual(self.changed(before,third),expected)
+        for workers in (0,True,4):
             invalid=deepcopy(after);invalid['task_parallelism']['workers']=workers
             with self.assertRaises(ValueError):preflight(invalid)
         with tempfile.TemporaryDirectory() as tmp:

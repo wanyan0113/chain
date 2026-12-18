@@ -11,6 +11,26 @@ from workflow_tools.formation_runtime import Runtime,ProcessStateUncertain,run_l
 
 
 class ParallelStagesTests(unittest.TestCase):
+    def test_three_actions_overlap_with_single_writer_and_failure_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/'run';runtime=Runtime(root,'three');owner=threading.get_ident()
+            barrier=threading.Barrier(3);writes=[];workers=[];write=module.atomic_json
+            def save(path,value):writes.append(threading.get_ident());return write(path,value)
+            def action(path):
+                workers.append(threading.get_ident());barrier.wait(timeout=5)
+                if path.parent.name=='B':raise ValueError('ordinary three-worker failure')
+                (path/'x').write_text('valid');return ['x'],[]
+            specs=[(n,[],lambda:1,action) for n in ('A','B','C')]
+            with patch.object(module,'atomic_json',side_effect=save),self.assertRaisesRegex(ValueError,'three-worker failure'):
+                runtime.stage_batch(specs,max_workers=3)
+            self.assertEqual(len(set(workers)),3);self.assertNotIn(owner,workers)
+            self.assertEqual(set(writes),{owner});self.assertEqual(list(runtime.commit['stages']),['A','C'])
+            resumed=Runtime(root,'three',resume=True)
+            def success(path):(path/'x').write_text('valid');return ['x'],[]
+            paths=resumed.stage_batch([(n,[],lambda:1,success) for n in ('A','B','C')],max_workers=3)
+            self.assertEqual([p.name for p in paths],['r0001','r0002','r0001'])
+            self.assertEqual(len(resumed.commit['stages']),3)
+
     def test_workers_overlap_but_all_state_writes_are_on_owner_thread(self):
         with tempfile.TemporaryDirectory() as tmp:
             runtime=Runtime(Path(tmp)/'run','parallel');owner=threading.get_ident();barrier=threading.Barrier(2)
