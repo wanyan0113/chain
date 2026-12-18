@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 from fdna.workflow_common import write_bundle
@@ -66,13 +67,24 @@ class FormationFitReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             directory=Path(tmp)/'new'
             write_bundle(directory,{'workflow_report.json':'{"evidence":1}\n','逐条预测.csv':'a,b\n1,2\n','review.json':'{}'})
-            archive_native(directory)
+            with patch('zipfile.ZipFile.testzip',side_effect=AssertionError('duplicate decompression')):
+                archive_native(directory)
             self.assertFalse((directory/'workflow_report.json').exists())
             self.assertTrue((directory/'review.json').exists())
             with zipfile.ZipFile(directory/'evidence.zip') as z:
                 self.assertEqual(z.read('workflow_report.json'),b'{"evidence":1}\n')
                 self.assertIsNone(z.testzip())
             self.assertIn('workflow_report.json',parse((directory/'storage_manifest.json').read_bytes())['entries'])
+
+    def test_archive_failure_keeps_original_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp)/'new'
+            write_bundle(directory,{'workflow_report.json':'{"evidence":1}\n','review.json':'{}'})
+            (directory/'workflow_report.json').write_text('{"tampered":true}',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'archive content mismatch'):
+                archive_native(directory)
+            self.assertTrue((directory/'workflow_report.json').exists())
+            self.assertFalse((directory/'storage_manifest.json').exists())
 
 
 if __name__=='__main__':unittest.main()

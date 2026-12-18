@@ -132,6 +132,17 @@ class NetworkWorkflowTests(unittest.TestCase):
             with self.assertRaises(ModelError): write_bundle(tmp,{'new.txt':'x'})
             self.assertTrue((Path(tmp)/'manifest.json').is_file())
 
+    def test_compact_report_preserves_every_value_and_other_exports(self):
+        before=deepcopy(self.report)
+        pretty=export_outputs(self.report);compact=export_outputs(self.report,compact_report=True)
+        self.assertEqual(set(pretty),set(compact))
+        self.assertEqual(json.loads(compact['workflow_report.json']),self.report)
+        self.assertEqual(json.loads(pretty['workflow_report.json']),json.loads(compact['workflow_report.json']))
+        self.assertLess(len(compact['workflow_report.json']),len(pretty['workflow_report.json']))
+        for name in pretty:
+            if name!='workflow_report.json':self.assertEqual(pretty[name],compact[name])
+        self.assertEqual(self.report,before)
+
     def test_ragged_csv_rows_are_not_silently_accepted(self):
         header='sample_id,base_case_id,scenario_id,fit_group,split,A,B,T,Q\n'
         with tempfile.TemporaryDirectory() as tmp:

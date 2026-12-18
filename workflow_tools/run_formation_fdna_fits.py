@@ -178,16 +178,15 @@ def archive_native(directory):
     archive=directory/'evidence.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for name in names:z.write(directory/name,name)
+    verified=inspect_archive(archive)
+    require(set(verified)==set(names),'archive entry coverage mismatch')
     entries={}
     with zipfile.ZipFile(archive) as z:
         for name in names:
-            h=hashlib.sha256()
-            with z.open(name) as stream:
-                for block in iter(lambda:stream.read(1024*1024),b''):h.update(block)
-            require(h.hexdigest()==logical[name]==file_hash(directory/name),'archive content mismatch')
+            actual=verified[name]
+            require(actual['sha256']==logical[name]==file_hash(directory/name),'archive content mismatch')
             info=z.getinfo(name)
-            entries[name]=dict(sha256=h.hexdigest(),uncompressed_bytes=info.file_size,compressed_bytes=info.compress_size,crc32=info.CRC)
-        require(z.testzip() is None,'archive CRC verification failed')
+            entries[name]=dict(sha256=actual['sha256'],uncompressed_bytes=actual['bytes'],compressed_bytes=info.compress_size,crc32=actual['crc32'])
     for name in names:(directory/name).unlink()
     (directory/'storage_manifest.json').write_text(dumps(dict(archive='evidence.zip',sha256=file_hash(archive),entries=entries,
         logical_manifest='manifest.json',note='Archived exports remain available as ZIP entries; small parameter/status/metric tables remain ordinary files.')),encoding='utf-8')
@@ -260,7 +259,7 @@ def main():
             warning_counts=dict(Counter(flag for n in audit['node_results'] for flag in n['flags'])),
             dependency_analysis_scope='Exploratory output-state clamps of selected fitted model; not physical-member failure or proven causal effects.',
             elapsed_seconds=time.perf_counter()-started)
-        files=export_outputs(report,analysis)
+        files=export_outputs(report,analysis,compact_report=True)
         files.update(fitted_exports(report,expected_template,baseline,side))
         files['review.json']=dumps(review)
         binding=dict(samples_sha256=file_hash(args.samples),network_sha256=file_hash(args.structure/'network.json'),

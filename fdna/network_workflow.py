@@ -364,7 +364,7 @@ def analyze_dependencies(report,rows,config):
         limits=['节点退化结果是拟合模型中的情景推演，不证明真实干预因果。','结构可达路径不保证实际数值变化，多路径影响不能简单相加。','超出训练供给范围的推演只能视为外推。'])
 
 
-def export_outputs(report,analysis=None):
+def export_outputs(report,analysis=None,*,compact_report=False):
     parameters=[];status=[];metrics=[];points=[];omissions=[]
     for j in report['jobs']:
         head=dict(fit_group=j['fit_group'],model=j['model'])
@@ -374,7 +374,9 @@ def export_outputs(report,analysis=None):
             status.append(dict(**head,node=l['node'],status=l['status'],flags=l['flags'],rank=row.get('sensitivity',{}).get('local_jacobian_rank'),parameter_count=row.get('sensitivity',{}).get('parameter_count'),delta=row.get('delta')))
             parameters.extend(dict(**head,receiver=l['node'],delta=row.get('delta'),flags=l['flags'],**p) for p in row.get('parameters',[]))
             omissions.extend(dict(**head,node=l['node'],**p) for p in row.get('omitted',[]))
-    outputs={'workflow_report.json':dumps(report),'边参数.csv':csv_text(parameters),'节点状态.csv':csv_text(status),
+    report_text=(json.dumps(report,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n'
+                 if compact_report else dumps(report))
+    outputs={'workflow_report.json':report_text,'边参数.csv':csv_text(parameters),'节点状态.csv':csv_text(status),
         '预测指标.csv':csv_text(metrics),'逐条预测.csv':csv_text(points),'局部排除记录.csv':csv_text(omissions,['fit_group','model','node','id','reason'])}
     if analysis is not None:
         outputs.update({'dependency_analysis.json':dumps(analysis),'节点退化影响.csv':csv_text(analysis['effects']),
