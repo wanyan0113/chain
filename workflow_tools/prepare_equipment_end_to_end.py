@@ -40,6 +40,9 @@ def prepare(source,case,baseline,output,run_directory,input_scope,basis):
     print('Fresh public equipment inference and native input export',flush=True)
     native=output/'native-inputs';result,audit,export=prepare_native(payload,native)
     config=read(baseline)
+    # Per-task native budgets are authoritative. Do not carry an unrelated
+    # example's duplicate assertion into newly generated controller settings.
+    config.pop('candidate_cap',None)
     if set(config['tasks'])!=set(export['tasks']):raise ValueError('Baseline task set differs; separate experiment design required')
     rules=read(ROOT/config['rules'])
     if set(rules['scope']['tasks'])!={t['id'] for t in raw['tasks']}:raise ValueError('Analysis task approval differs')

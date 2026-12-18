@@ -153,7 +153,7 @@ def score(native, output, *, reuse_native_verification=False):
 
 def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='stateless'):
     from task_flow.joint_network import optimize, network
-    from task_flow.capacity_execution import reference_attachment, validate_policy
+    from task_flow.capacity_execution import reference_attachment, validate_policy, enabled
     from task_flow.capacity_ledger import evaluate, derive_demands
     from task_flow.capacity_reference import reconstruct, reference_evaluate
     from design.engine import network_conflicts
@@ -172,7 +172,7 @@ def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='sta
         scenes.append(deepcopy(scene)); mappings.append(snapshot['mapping']); groups.append(pool)
         del report
     scene,mapping=shared_scene(scenes,mappings,budget)
-    validate_policy(scene)
+    if enabled(scene):validate_policy(scene)
     search_scene=deepcopy(scene)
     search_scene['policies']['max_network_search_nodes']=budget
     resource_diagnostics={}
@@ -182,22 +182,27 @@ def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='sta
     _,chosen,value,_=best
     require(len(chosen)==len(tasks) and len({c['task'] for c in chosen})==len(tasks),'joint task coverage differs')
     require(not network_conflicts(chosen,scene),'selected network conflicts')
-    works=[]
-    for c in chosen:
-        expected=reference_attachment(c['task'],c['plan']['steps'],c['execution'],scene)
-        require(expected==c['execution']['capacity_ledger'],'selected capacity attachment changed')
-        works.extend(expected['works'])
-    config=scene['policies']['multi_role_capacity']
-    demands=derive_demands(config['resources'],works,config['rules'])
-    reference_demands=reconstruct(config['resources'],works,config['rules'])
-    audit=evaluate(config['resources'],works,demands)
-    reference=reference_evaluate(config['resources'],works,reference_demands)
-    require(audit==reference and audit['feasible'],'independent joint capacity failed')
+    if enabled(scene):
+        works=[]
+        for c in chosen:
+            expected=reference_attachment(c['task'],c['plan']['steps'],c['execution'],scene)
+            require(expected==c['execution']['capacity_ledger'],'selected capacity attachment changed')
+            works.extend(expected['works'])
+        config=scene['policies']['multi_role_capacity']
+        demands=derive_demands(config['resources'],works,config['rules'])
+        reference_demands=reconstruct(config['resources'],works,config['rules'])
+        audit=evaluate(config['resources'],works,demands)
+        reference=reference_evaluate(config['resources'],works,reference_demands)
+        require(audit==reference and audit['feasible'],'independent joint capacity failed')
+    else:
+        from task_flow.joint_resources_verify import audit_legacy_resources
+        audit=audit_legacy_resources(chosen,scene)
+        require(audit['feasible'],'independent joint capacity failed')
     net=network(chosen,value,scene)
     for row,c in zip(source_rows,chosen):row['selected_joint_candidate_id']=c['id']
-    write_bundle(Path(output),{'selected_network.json':dumps(dict(format_version='formation-multicap-selected-network-1.0',
+    write_bundle(Path(output),{'selected_network.json':dumps(dict(format_version='formation-multicap-selected-network-1.0' if enabled(scene) else 'formation-selected-network-1.0',
         targets=tasks,network=net,network_search=stats,joint_search_budget=budget,global_optimality='not_proven')),
-        'selected_chains.json':dumps(dict(format_version='formation-multicap-selected-chains-1.0',chains={c['id']:c for c in chosen})),
+        'selected_chains.json':dumps(dict(format_version='formation-multicap-selected-chains-1.0' if enabled(scene) else 'formation-selected-chains-1.0',chains={c['id']:c for c in chosen})),
         'resource_scene.json':dumps(scene),'search_config.json':dumps(dict(max_network_search_nodes=budget,
             resource_check=resource_check,resource_policy_unchanged=True,search_policies={k:search_scene['policies'][k] for k in
                 ('max_network_search_nodes','max_network_combinations','network_search_method','article_table10') if k in search_scene['policies']})),

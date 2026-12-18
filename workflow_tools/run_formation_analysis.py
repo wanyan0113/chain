@@ -35,7 +35,7 @@ def effective_stage_config(config,stage):
     """
     if stage=='input_preflight':values=deepcopy(config)
     elif stage.startswith('task/') and stage.endswith('/native'):
-        values=dict(target=stage.split('/')[1],inputs=config['inputs'],candidate_cap=config['candidate_cap'])
+        values=dict(target=stage.split('/')[1],inputs=config['inputs'],candidate_cap=config.get('candidate_cap'))
     elif stage.startswith('task/') and stage.endswith('/score'):values={}
     elif stage=='joint_network':values=dict(tasks=config['tasks'],joint_budget=config['joint_budget'],
         joint_resource_check=config.get('joint_resource_check','stateless'))
@@ -114,9 +114,9 @@ def resolve_run_directory(value, *, root=ROOT):
 
 
 def preflight(config):
-    required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','candidate_cap','joint_budget',
+    required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
-    require(required<=set(config)<=required|{'report','joint_resource_check','task_parallelism'},'unknown/missing controller configuration fields')
+    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism'},'unknown/missing controller configuration fields')
     parallel=config.get('task_parallelism')
     if parallel is not None:
         require(isinstance(parallel,dict) and set(parallel)=={'workers','min_available_memory_bytes','basis'},'invalid task parallelism policy')
@@ -130,7 +130,8 @@ def preflight(config):
     tasks=config['tasks']
     require(isinstance(tasks,list) and bool(tasks) and all(isinstance(t,str) and re.fullmatch(r'[A-Za-z0-9_-]+',t) for t in tasks)
         and len({t.casefold() for t in tasks})==len(tasks),'expected nonempty unique safe task-directory labels')
-    require(type(config['candidate_cap']) is int and 1<=config['candidate_cap']<=100000,'invalid candidate cap')
+    if 'candidate_cap' in config:
+        require(type(config['candidate_cap']) is int and 1<=config['candidate_cap']<=100000,'invalid candidate cap')
     require(type(config['joint_budget']) is int and 1<=config['joint_budget']<=1000000,'invalid joint search budget')
     require(config.get('joint_resource_check','stateless') in ('stateless','incremental_v1'),
         'unsupported joint resource checker')
@@ -170,7 +171,8 @@ def preflight(config):
         prepare_problem(parse(cat.read_bytes()),parse(req.read_bytes()))
         validate_document(scene);prepare(mapping,settings);prepare_execution(scene,settings)
         require(settings['organization_mode']=='primary_standby' and settings['max_members']==1,'unsupported scoring scope')
-        require(settings['budgets']['chains_per_task']==config['candidate_cap'],'candidate cap differs from bound input')
+        if 'candidate_cap' in config:
+            require(settings['budgets']['chains_per_task']==config['candidate_cap'],'candidate cap differs from bound input')
         require('knowledge' in scene and not any(k in scene['knowledge'] for k in ('sequences_inline','sequences_file')),
             'native adapter requires real knowledge and planned activity flows')
         with knowledge_context(scene) as (_,snapshot):
@@ -193,7 +195,8 @@ def preflight(config):
     require(all(before_hashes.get(k)==v for k,v in current_hashes.items()) and file_hash(rules)==before_rule_hash,
         'formal inputs or knowledge changed during preflight')
     return dict(inputs=inputs,rules=rules,run=run,per_task=per_task,knowledge=sorted(knowledge),
-        input_paths=input_paths,input_hashes=current_hashes,rule_sha256=before_rule_hash,environment=env,rule=rule,task_ids=task_ids)
+        input_paths=input_paths,input_hashes=current_hashes,rule_sha256=before_rule_hash,environment=env,rule=rule,task_ids=task_ids,
+        downstream_capacity_supported='multi_role_capacity' in scenes[0]['policies'])
 
 
 def command(revision,module,arguments):
@@ -221,6 +224,8 @@ def bundle_files(directory,prefix):
 
 def execute(config,checked,*,resume=False,invocation_started=None,preflight_seconds=0.0,until=None):
     require(until in (None,'joint_network'),'unsupported requested execution scope')
+    require(until=='joint_network' or checked.get('downstream_capacity_supported',True),
+        'current source/FDNA adapter requires multi-role capacity; this resource protocol supports --until joint_network only')
     from workflow_tools import formation_native as native
     from fdna.formation_task_outputs import load_checked_projection,compile_review
     from fdna.formation_rules import instantiate
