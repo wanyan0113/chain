@@ -129,7 +129,7 @@ def _export_execution_view(chain, raw, scored):
     return view
 
 
-def score(native, output, *, reuse_native_verification=False):
+def score(native, output, *, reuse_native_verification=False,compact_json=False):
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
     report=parse((Path(native)/'team_report.json').read_bytes())
@@ -142,8 +142,8 @@ def score(native, output, *, reuse_native_verification=False):
     evaluation=result['evaluation']; raw=result['raw_metrics']
     pool=[_export_execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
     require(pool and len(pool)==len({c['id'] for c in pool}),'empty or duplicate candidate pool')
-    write_bundle(Path(output),{'candidates.json':dumps(pool),'evaluation.json':dumps(evaluation),
-        'raw_metrics.json':dumps(raw),'member-metrics.json':dumps(result['registry']),
+    write_bundle(Path(output),{'candidates.json':dumps(pool,compact=compact_json),'evaluation.json':dumps(evaluation,compact=compact_json),
+        'raw_metrics.json':dumps(raw,compact=compact_json),'member-metrics.json':dumps(result['registry']),
         'verification.json':dumps(audit),'source_binding.json':dumps(dict(
             native_report_sha256=file_hash(Path(native)/'team_report.json'),
             fresh_owl_verification=not verifier or all(r['mode']=='fresh_verification' for r in verifier.records),
@@ -264,8 +264,9 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--reuse-native-verification',action='store_true',
         help='Validate and inherit same-run committed native verification; fall back to fresh checks if outdated')
+    parser.add_argument('--compact-json',action='store_true',help='Lossless compact candidate and scoring business JSON')
     args=parser.parse_args()
-    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification)
+    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json)
     return 0
 
 

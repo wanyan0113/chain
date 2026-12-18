@@ -52,6 +52,8 @@ def effective_stage_config(config,stage):
     else:raise ValueError('undeclared configuration consumer: '+stage)
     if (stage.endswith('/native') or stage.endswith('/score')) and 'task_parallelism' in config:
         values['task_parallelism']=deepcopy(config['task_parallelism'])
+    if (stage.endswith('/native') or stage.endswith('/score')) and 'compact_business_json' in config:
+        values['compact_business_json']=config['compact_business_json']
     codes=({'SEARCH_BOUNDED'} if stage.endswith('/native') or stage=='joint_network' else
            WARNINGS-{'SEARCH_BOUNDED','NEGATIVE_EXTRAPOLATION'} if stage=='fit_and_publish' else
            {'NEGATIVE_EXTRAPOLATION'} if stage in ('dependency_scan','interactive_point') else set())
@@ -120,7 +122,8 @@ def resolve_run_directory(value, *, root=ROOT):
 def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
-    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query'},'unknown/missing controller configuration fields')
+    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json'},'unknown/missing controller configuration fields')
+    require('compact_business_json' not in config or type(config['compact_business_json']) is bool,'compact business JSON flag must be boolean')
     if 'interactive_query' in config:
         from workflow_tools.formation_interactive_stage import validate_query
         validate_query(config['interactive_query'])
@@ -297,7 +300,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             directory=checked['inputs']/target;name='task/'+target+'/native'
             def native_action(r,directory=directory):
                 log=command(r,'task_flow.team_feasibility',[*[v for n in ('jobs','scene','mapping','config') for v in ('--'+n,directory/(n+'.json'))],
-                    '--output-dir',r/'payload'])
+                    '--output-dir',r/'payload',*(['--compact-report'] if config.get('compact_business_json',False) else [])])
                 report=parse((r/'payload/team_report.json').read_bytes())
                 require(report['independent_verification']['status']=='passed' and report['candidates'],'native candidate acceptance failed')
                 require(all(a['owl_reasoning']['status']=='passed' and a['owl_reasoning']['engine']=='HermiT' for a in report['analyses']),
@@ -314,7 +317,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             score_name='task/'+target+'/score';score_names.append(score_name)
             def score_action(r,n=n):
                 log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload',
-                    '--reuse-native-verification'])
+                    '--reuse-native-verification',*(['--compact-json'] if config.get('compact_business_json',False) else [])])
                 require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
                 return [log,*bundle_files(r/'payload','payload')],[]
             return score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action

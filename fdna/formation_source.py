@@ -29,6 +29,12 @@ def require(ok, message):
 
 
 def _pairs(pairs):
+    # The decoder supplies a list of string-key pairs. C-level construction
+    # retains insertion order; a count mismatch takes the historical error path
+    # so the first duplicate and its error message remain unchanged.
+    result = dict(pairs)
+    if len(result) == len(pairs):
+        return result
     result = {}
     for key, value in pairs:
         require(key not in result, 'duplicate JSON key: ' + key)

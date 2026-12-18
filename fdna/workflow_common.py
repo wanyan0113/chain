@@ -122,5 +122,6 @@ def write_bundle(directory,outputs):
     (path/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')
 
 
-def dumps(value):
-    return json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False)+'\n'
+def dumps(value,*,compact=False):
+    options=dict(separators=(',',':')) if compact else dict(indent=2)
+    return json.dumps(value,ensure_ascii=False,allow_nan=False,**options)+'\n'

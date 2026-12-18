@@ -360,6 +360,11 @@ def run_teams(jobs, scene, mapping, config):
     return result
 
 
+def serialize_report(result,*,compact=False):
+    options=dict(separators=(',',':')) if compact else dict(indent=2)
+    return json.dumps(result,ensure_ascii=False,**options)+'\n'
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('jobs', 'scene', 'mapping', 'config', 'output-dir'):
@@ -367,6 +372,7 @@ def main(argv=None):
     parser.add_argument('--input-profile', choices=['strict', 'minimal'], default='strict')
     parser.add_argument('--data-origin', choices=['synthetic_simulation', 'expert_assumption', 'real_observational', 'mixed'])
     parser.add_argument('--generator-version')
+    parser.add_argument('--compact-report',action='store_true',help='Lossless compact business report; identities and checks unchanged')
     args = parser.parse_args(argv)
     timing=Timings()
     require(not args.output_dir.exists(), 'output directory already exists')
@@ -389,7 +395,7 @@ def main(argv=None):
     require(result['independent_verification']['status'] == 'passed', 'independent team verification failed')
     args.output_dir.mkdir(parents=True)
     with timing.measure('report_json_serialization_and_write'):
-        (args.output_dir / 'team_report.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        (args.output_dir / 'team_report.json').write_text(serialize_report(result,compact=args.compact_report), encoding='utf-8')
     if profile_report is not None:
         from .design_bridge import _write_input_profile
         _write_input_profile(args.output_dir, profile_report)
