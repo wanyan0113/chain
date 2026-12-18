@@ -87,9 +87,13 @@ def inferred_role_views(raw, evidence):
 
 
 def compile_input(data, evidence):
+    return _compile_input(data,evidence)
+
+
+def _compile_input(data,evidence,*,capability_check=None):
     raw = validate(data)
     require(evidence['input_snapshot'] == raw, '扁平能力证据未绑定当前输入')
-    verify_candidates(evidence)
+    (verify_candidates if capability_check is None else capability_check)(evidence)
     aliases, bindings = defaultdict(list), {}
     artifacts, relations = [], []
     for unit, role, caps in inferred_role_views(raw, evidence):

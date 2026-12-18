@@ -85,9 +85,13 @@ def _legacy(data, metrics, members):
 
 
 def compile_tasks(data,evidence,*,return_communication=False):
+    return _compile_tasks(data,evidence,return_communication=return_communication)
+
+
+def _compile_tasks(data,evidence,*,return_communication=False,capability_check=None):
     raw=validate(data)
     require(evidence['input_snapshot']==raw,'task input capability evidence mismatch')
-    verify_candidates(evidence)
+    (verify_candidates if capability_check is None else capability_check)(evidence)
     members={candidate_id(unit['id'],role):dict(physical_id=unit['id'],role=role)
         for unit,role,caps in inferred_role_views(raw,evidence)}
     context=dict(equipment_ids=[e['id'] for e in raw['equipment']],members=members,
@@ -108,7 +112,10 @@ def compile_tasks(data,evidence,*,return_communication=False):
     # First task supplies a real, declared metric set for the legacy validator;
     # no dummy values or preassigned members are inserted into user input.
     legacy=_legacy(data,projection['tasks'][0]['member_metrics'],members)
-    base,bindings=compile_flat(legacy,evidence)
+    if capability_check is None:base,bindings=compile_flat(legacy,evidence)
+    else:
+        from .flat_native_input import _compile_input
+        base,bindings=_compile_input(legacy,evidence,capability_check=capability_check)
     require(bindings==members,'task-scoped member bindings mismatch')
     if data['format_version']==RESOURCE_VERSION and any(
             c['field']=='artifact.source_role' or c.get('ref')=='artifact.source_role'
@@ -157,10 +164,14 @@ def compile_tasks(data,evidence,*,return_communication=False):
 
 
 def verify_compilation(data,evidence,configs,projection,members,communication=None):
+    return _verify_compilation(data,evidence,configs,projection,members,communication)
+
+
+def _verify_compilation(data,evidence,configs,projection,members,communication=None,*,capability_check=None):
     """Independently match emitted task configs to source and allocation evidence."""
     raw=validate(data)
     require(evidence['input_snapshot']==raw,'task evidence input mismatch')
-    verify_candidates(evidence)
+    (verify_candidates if capability_check is None else capability_check)(evidence)
     ctx=dict(equipment_ids=[e['id'] for e in raw['equipment']],members=members,
         task_ids=[t['id'] for t in raw['tasks']],cost_unit=data['scene']['policies']['cost_unit'])
     metric_check=verify_projection(projection,data['activity_metrics'],**ctx)
@@ -258,10 +269,19 @@ def _rows(configs,members,communication):
 
 
 def run(data,operation):
+    return _run(data,operation)
+
+
+def _run(data,operation,*,capability_check=None,compilation_check=None):
     require(operation in ('preview','chains'),'task-scoped joint optimization is not enabled')
     evidence=infer(validate(data))
-    configs,projection,members,communication=compile_tasks(data,evidence,return_communication=True)
-    audit=verify_compilation(data,evidence,configs,projection,members,communication)
+    if capability_check is None:
+        configs,projection,members,communication=compile_tasks(data,evidence,return_communication=True)
+        audit=verify_compilation(data,evidence,configs,projection,members,communication)
+    else:
+        configs,projection,members,communication=_compile_tasks(data,evidence,return_communication=True,capability_check=capability_check)
+        args=(data,evidence,configs,projection,members,communication)
+        audit=(_verify_compilation(*args,capability_check=capability_check) if compilation_check is None else compilation_check(*args))
     reports=[]
     if operation=='chains':
         from .team_feasibility import run_teams
@@ -282,9 +302,16 @@ def run(data,operation):
 
 
 def verify(result):
+    return _verify(result)
+
+
+def _verify(result,*,capability_check=None,compilation_check=None):
     require(result.get('format_version')==REPORT and result.get('result_sha256')==digest({k:v for k,v in result.items() if k!='result_sha256'}),'invalid task-scoped report')
     communication=result.get('communication')
-    audit=verify_compilation(result['input_snapshot'],result['candidate_report'],result['compiled_tasks'],result['metric_projection'],result['member_bindings'],communication)
+    args=(result['input_snapshot'],result['candidate_report'],result['compiled_tasks'],result['metric_projection'],result['member_bindings'],communication)
+    if capability_check is None:audit=verify_compilation(*args)
+    elif compilation_check is not None:audit=compilation_check(*args)
+    else:audit=_verify_compilation(*args,capability_check=capability_check)
     expected=_rows(result['compiled_tasks'],result['member_bindings'],communication)
     require(result['role_entries']==expected and result['verification']==audit,'task-scoped identity or verification mismatch')
     require(result['optimality']=='not_run' and result['cross_task_resource_feasibility']=='not_checked','task-scoped output cannot claim joint feasibility')

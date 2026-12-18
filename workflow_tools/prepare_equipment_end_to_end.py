@@ -10,8 +10,7 @@ import hashlib,json,shutil
 from datetime import datetime
 from fdna.workflow_common import dumps
 from fdna.formation_source import file_hash
-from task_flow.planning_input import run,verify
-from task_flow.task_scoped_export import export_native
+from task_flow.task_scoped_export import prepare_native
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -39,8 +38,7 @@ def prepare(source,case,baseline,output,run_directory,input_scope,basis):
     # No monkeypatch of knowledge roots; the normal production entry reads
     # project-relative, content-checked isolated knowledge like any other input.
     print('Fresh public equipment inference and native input export',flush=True)
-    result=run(payload);audit=verify(result)
-    output.mkdir();native=output/'native-inputs';export=export_native(result,native)
+    native=output/'native-inputs';result,audit,export=prepare_native(payload,native)
     config=read(baseline)
     if set(config['tasks'])!=set(export['tasks']):raise ValueError('Baseline task set differs; separate experiment design required')
     rules=read(ROOT/config['rules'])

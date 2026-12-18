@@ -13,11 +13,18 @@ from .planning_input import verify
 
 
 def export_native(result,output):
+    return _export_native(result,output)
+
+
+def _export_native(result,output,*,capability_check=None,compilation_check=None):
     output=Path(output)
     require(not output.exists(),'native export needs a fresh directory')
     require(result.get('engine_report',{}).get('format_version')=='flat-native-task-report-1.0',
             'native task export requires a task-scoped entry report')
-    audit=verify(result)
+    if capability_check is None:audit=verify(result)
+    else:
+        from .planning_input import _verify
+        audit=_verify(result,capability_check=capability_check,compilation_check=compilation_check)
     records=result['engine_report']['compiled_tasks'];targets=[];files={}
     for record in records:
         native=record['compiled_input'];tasks=native['scene']['tasks'];jobs=native['jobs']
@@ -39,6 +46,23 @@ def export_native(result,output):
     write_bundle(output,files)
     return dict(status='passed',tasks=targets,source_result_sha256=result['result_sha256'],
                 report_file_sha256=file_hash(output/'intake/report.json'))
+
+
+def prepare_native(payload,output):
+    """Single synchronous entry/export; no reusable serialized passed flag."""
+    from .planning_input import run as compute,verify as check
+    scoped=(isinstance(payload,dict) and payload.get('input_mode')=='equipment_only' and payload.get('operation')=='preview'
+            and isinstance(payload.get('data'),dict) and payload['data'].get('format_version')=='flat-native-task-input-1.2')
+    if not scoped:
+        result=compute(payload);audit=check(result)
+        return result,audit,export_native(result,output)
+    from .planning_input import _run,_verify
+    from .intake_replay import _CapabilityReplay
+    with _CapabilityReplay() as replay:
+        result=_run(payload,capability_check=replay.check,compilation_check=replay.compilation)
+        audit=_verify(result,capability_check=replay.check,compilation_check=replay.compilation)
+        exported=_export_native(result,output,capability_check=replay.check,compilation_check=replay.compilation)
+        return result,audit,exported
 
 
 def main():

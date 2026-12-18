@@ -95,12 +95,20 @@ def native_reports(result):
 
 
 def run(payload):
+    return _run(payload)
+
+
+def _run(payload,*,capability_check=None,compilation_check=None):
     validate_request(payload)
     mode,op,data=payload['input_mode'],payload['operation'],payload['data']
     if mode=='equipment_only':
         if data['format_version'] in ('flat-native-task-input-1.0','flat-native-task-input-1.1','flat-native-task-input-1.2'):
             from .task_scoped_input import run as compute,verify as check
-            report=compute(data,op);audit=check(report)
+            if capability_check is not None and data['format_version']=='flat-native-task-input-1.2' and op=='preview':
+                from .task_scoped_input import _run as compute_checked,_verify as check_checked
+                report=compute_checked(data,op,capability_check=capability_check,compilation_check=compilation_check)
+                audit=check_checked(report,capability_check=capability_check,compilation_check=compilation_check)
+            else:report=compute(data,op);audit=check(report)
         elif data['format_version']=='flat-native-input-1.0':
             from .flat_native_input import run as compute,verify as check
             report=compute(data,op);audit=check(report)
@@ -133,6 +141,10 @@ def run(payload):
 
 
 def verify(result):
+    return _verify(result)
+
+
+def _verify(result,*,capability_check=None,compilation_check=None):
     require(result.get('format_version')=='planning-input-report-1.0' and
             result['result_sha256']==digest({k:v for k,v in result.items() if k!='result_sha256'}),'入口报告摘要错误')
     p=result['input_snapshot'];validate_request(p)
@@ -147,7 +159,10 @@ def verify(result):
         else:from .physical_optimization import verify as check
         require(report['input_snapshot']==p['data'],'自动输入结果与本轮输入不一致')
         if p['data']['format_version'] in ('flat-native-input-1.0','flat-native-task-input-1.0','flat-native-task-input-1.1','flat-native-task-input-1.2'):require(report['operation']==p['operation'],'扁平报告操作不一致')
-        audit=check(report)
+        if capability_check is not None and p['data']['format_version']=='flat-native-task-input-1.2' and p['operation']=='preview':
+            from .task_scoped_input import _verify as check_checked
+            audit=check_checked(report,capability_check=capability_check,compilation_check=compilation_check)
+        else:audit=check(report)
     else:
         require(team['input_snapshot']==compile_members(p['data']),'人工成员、参数或关系被更改')
         audit=verify_team_optimization(report,max_reference_combinations=p['data']['max_reference_combinations']) if optimized is not None else verify_teams(team)
