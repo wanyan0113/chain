@@ -99,7 +99,9 @@ class PipelineLifecycle:
             require(p.is_relative_to(entry['path'].resolve()), 'pipeline receipt escapes revision')
             hashes[relative] = file_hash(p)
         for relative in self._expected_required(entry,dict(required=owned_required)):
-            hashes[relative]=file_hash(entry['path']/relative)
+            if relative in hashes:
+                continue
+            hashes[relative] = file_hash(entry['path']/relative)
         return dict(required=owned_required, warnings=deepcopy(warnings), hashes=hashes)
 
     def _expected_required(self,entry,receipt):
