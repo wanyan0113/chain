@@ -76,6 +76,20 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse(binding['fresh_owl_verification'])
         self.assertEqual(len(binding['native_verification_handoff']),2)
 
+    def test_loaded_report_cannot_accept_changed_candidate_or_stale_digest(self):
+        raw=(self.native/'team_report.json').read_bytes()
+        reference=parse(raw)
+        digest=file_hash(self.native/'team_report.json')
+        verifier=PublishedNativeVerifier(self.native,_loaded_report=(reference,digest))
+        self.assertEqual(verifier(deepcopy(reference)),CHECK)
+        changed=deepcopy(reference)
+        changed['candidates'].clear()
+        with self.assertRaisesRegex(ValueError,'candidate report differs'):
+            verifier(changed)
+        stale=PublishedNativeVerifier(self.native,_loaded_report=(reference,'stale'))
+        with self.assertRaisesRegex(ValueError,'published input'):
+            stale(deepcopy(reference))
+
     def test_dependency_and_reasoner_changes_force_fresh_verification(self):
         for kind in ('knowledge','verifier','reasoner'):
             with self.subTest(kind=kind):

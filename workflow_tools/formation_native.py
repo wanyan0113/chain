@@ -42,10 +42,11 @@ class PublishedNativeVerifier:
     Publication damage blocks scoring. Absent or outdated acceptance falls back
     to full fresh verification. No inferred version compatibility or cross-run cache.
     """
-    def __init__(self,native,*,consumer_output=None):
+    def __init__(self,native,*,consumer_output=None,_loaded_report=None):
         self.native=Path(native).resolve()
         self.consumer_output=Path(consumer_output).resolve() if consumer_output is not None else None
         self.records=[]
+        self._loaded_report=_loaded_report
 
     def __call__(self,source):
         from task_flow.team_verify import verify_teams
@@ -76,8 +77,15 @@ class PublishedNativeVerifier:
                     require(acceptance['signature']==pointer['signature'] and acceptance['required']==pointer['required']
                         and acceptance['warnings']==pointer['warnings'] and acceptance['status']==pointer['status'],
                         'native acceptance differs from committed authority')
-                    require(self.native==revision/'payload' and source==parse((self.native/'team_report.json').read_bytes()),
-                        'candidate report differs from published native report')
+                    require(self.native==revision/'payload','candidate report differs from published native report')
+                    report_digest=publication['files']['payload/team_report.json']['sha256']
+                    if self._loaded_report is None:
+                        reference=parse((self.native/'team_report.json').read_bytes())
+                    else:
+                        reference, loaded_digest=self._loaded_report
+                        require(loaded_digest==report_digest and source is not reference,
+                            'loaded candidate report is not an independent copy of the published input')
+                    require(source==reference,'candidate report differs from published native report')
                     require(source['input_hash']==sha(source['input_snapshot']),'native input snapshot differs')
                     signature=acceptance['signature']['inputs']
                     current=code('task_flow','design','adapters')
@@ -105,7 +113,7 @@ class PublishedNativeVerifier:
                         self.records.append(dict(mode='reused_committed_native_verification',stage=stage,
                             run_id=commit['run_id'],revision=pointer['revision'],
                             publication_sha256=pointer['publication_sha256'],
-                            native_report_sha256=file_hash(self.native/'team_report.json'),
+                            native_report_sha256=report_digest,
                             scope='fresh OWL and planning replay performed in native stage, not repeated in scoring'))
                         return deepcopy(check)
                     reason='native_dependencies_or_verifier_contract_changed'
@@ -133,10 +141,17 @@ def _export_execution_view(chain, raw, scored):
 def score(native, output, *, reuse_native_verification=False,compact_json=False):
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
-    report=parse((Path(native)/'team_report.json').read_bytes())
+    report_path=Path(native)/'team_report.json'
+    report_bytes=report_path.read_bytes()
+    report_digest=hashlib.sha256(report_bytes).hexdigest()
+    report=parse(report_bytes)
+    del report_bytes
     require(report['input_snapshot']['config'].get('organization_mode')=='primary_standby',
             'first controller requires explicit primary-member scoring')
-    verifier=PublishedNativeVerifier(native,consumer_output=output) if reuse_native_verification else None
+    # Optimization owns a deep copy. Keep the original parsed object private as
+    # the equality reference for both source checks.
+    verifier=PublishedNativeVerifier(native,consumer_output=output,
+        _loaded_report=(report,report_digest)) if reuse_native_verification else None
     result=run_team_optimization(report,source_verifier=verifier)
     audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
     require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
