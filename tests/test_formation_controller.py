@@ -20,6 +20,22 @@ from fdna.formation_task_outputs import compile_review
 
 
 class PublicationTests(unittest.TestCase):
+    def test_publish_rejects_archive_changed_after_inspection(self):
+        from fdna import formation_publication as publication
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            archive=root/'evidence.zip'
+            with zipfile.ZipFile(archive,'w') as z:z.writestr('native.json','{}')
+            verify=publication._verify
+
+            def replace_then_verify(*args, **kwargs):
+                with zipfile.ZipFile(archive,'w') as z:z.writestr('native.json','[]')
+                return verify(*args, **kwargs)
+
+            with patch.object(publication,'_verify',side_effect=replace_then_verify):
+                with self.assertRaisesRegex(ValueError,'publication mismatch'):
+                    publication.publish(root,['evidence.zip'])
+
     def test_missing_required_output_cannot_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)

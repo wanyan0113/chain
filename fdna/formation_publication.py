@@ -4,6 +4,7 @@ This is not the capacity canonicalizer or a logical content identity scheme.
 Call only on a new, private stage workspace after semantic acceptance.
 """
 import hashlib
+import os
 from pathlib import Path
 import zipfile
 import zlib
@@ -15,8 +16,12 @@ VERSION = 'formation-byte-publication-1.0'
 
 
 def inspect_archive(path):
+    return _inspect_archive(path, path)
+
+
+def _inspect_archive(path, source):
     entries = {}
-    with zipfile.ZipFile(path) as archive:
+    with zipfile.ZipFile(source) as archive:
         names = archive.namelist()
         require(len(names) == len(set(names)), 'duplicate archive entries')
         for info in archive.infolist():
@@ -46,19 +51,32 @@ def publish(directory, required, *, additional=()):
     for name in names:
         path = within(directory, name)
         require(path.is_file() and not path.is_symlink(), 'missing publication output: ' + name)
-        row = dict(sha256=file_hash(path), bytes=path.stat().st_size)
         if path.suffix.lower() == '.zip':
-            row['entries'] = inspect_archive(path)
+            with path.open('rb') as stream:
+                before = os.fstat(stream.fileno())
+                digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+                stream.seek(0)
+                entries = _inspect_archive(path, stream)
+                after = os.fstat(stream.fileno())
+                require((before.st_size, before.st_mtime_ns) == (after.st_size, after.st_mtime_ns),
+                        'archive changed during inspection: ' + name)
+            row = dict(sha256=digest, bytes=before.st_size, entries=entries)
+        else:
+            row = dict(sha256=file_hash(path), bytes=path.stat().st_size)
         files[name] = row
     path = directory / 'publication_manifest.json'
     require(not path.exists(), 'publication already exists')
     path.write_text(dumps(dict(format_version=VERSION, digest_algorithm='file-bytes-sha256',
         required=required, files=files, excludes=['publication_manifest.json'])), encoding='utf-8')
-    verify(directory, required)
+    _verify(directory, required, inspected=files)
     return file_hash(path)
 
 
 def verify(directory, required):
+    return _verify(directory, required)
+
+
+def _verify(directory, required, *, inspected=None):
     directory = Path(directory).resolve()
     manifest = parse((directory / 'publication_manifest.json').read_bytes())
     require(manifest.get('format_version') == VERSION, 'unsupported byte publication')
@@ -69,5 +87,9 @@ def verify(directory, required):
         require(path.is_file() and file_hash(path) == row['sha256'] and path.stat().st_size == row['bytes'],
                 'publication mismatch: ' + name)
         if path.suffix.lower() == '.zip':
+            # Within publish(), the archive was already inspected. The fresh
+            # byte digest above and exact manifest row bind that inspection.
+            if inspected is not None and row == inspected.get(name):
+                continue
             require(inspect_archive(path) == row['entries'], 'archive entries changed')
     return manifest
