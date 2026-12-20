@@ -1,0 +1,73 @@
+{
+  "format_version": "formation-output-rules-1.0",
+  "id": "production_pipeline_fifteen_20261220",
+  "version": "1.0",
+  "approval": {
+    "status": "approved_assumption",
+    "reviewed_by": "user_authorized_stage_D_existing_case_comparison",
+    "date": "2026-12-20",
+    "basis": "User authorized production pipeline integration; existing case semantics and unchanged resources, budgets and numerical protocol.",
+    "source_refs": [
+      "user_request_continue_stage_D",
+      "prior_analysis_protocol:generated/equipment-intake-compact-business-20261218/analysis_rules.json"
+    ]
+  },
+  "scope": {
+    "scenario": "formation-15-fixed-network",
+    "tasks": [
+      "job-T1",
+      "job-T3",
+      "job-T4",
+      "job-T5",
+      "job-T6",
+      "job-T7",
+      "job-T8",
+      "job-T9",
+      "job-T10",
+      "job-T11",
+      "job-T12",
+      "job-T13",
+      "job-T15",
+      "job-T23",
+      "job-T25"
+    ],
+    "input_scope": "production_pipeline_fifteen_20261220"
+  },
+  "roles": {
+    "insight": {
+      "activity": "observe",
+      "capability_uri": "urn:formation:moonwell-v1:Observe",
+      "metric_definition": "本任务所需侦察信息的有效满足程度（模拟效能指标）"
+    },
+    "coordination": {
+      "activity": "decide",
+      "capability_uri": "urn:formation:moonwell-v1:Decide",
+      "metric_definition": "给定本任务上游信息与自身条件，决策产出的有效程度（模拟效能指标）"
+    },
+    "manifestation": {
+      "activity": "act",
+      "capability_uri": "urn:formation:moonwell-v1:Act",
+      "metric_definition": "给定本任务上游决策与自身条件，预定执行效果的达成程度（模拟效能指标）"
+    }
+  },
+  "supply": [
+    [
+      "insight",
+      "coordination"
+    ],
+    [
+      "coordination",
+      "manifestation"
+    ]
+  ],
+  "relay_policy": {
+    "id": "relay-as-channel-condition",
+    "version": "1.0",
+    "communication_degradation": false,
+    "independent_relay_se": false,
+    "condition": "recorded communication paths satisfy execution prerequisites",
+    "capacity_effect": "unchanged_within_all_capacity_constraints"
+  },
+  "node_semantics": "task_conditioned_outputs",
+  "capacity_effect": "unchanged_within_all_capacity_constraints"
+}

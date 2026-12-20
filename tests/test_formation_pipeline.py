@@ -1,0 +1,142 @@
+"""Production task adapter, configuration compatibility and safe resume gates."""
+from copy import deepcopy
+from pathlib import Path
+from threading import Event,get_ident
+from unittest.mock import patch
+import os,tempfile,unittest
+from fdna.formation_source import parse
+from fdna.workflow_common import dumps
+from workflow_tools.formation_runtime import Runtime,run_lock,ProcessStateUncertain,BlockedError
+from workflow_tools.formation_pipeline import run_pipeline,TaskPipeline
+from workflow_tools.run_formation_analysis import task_scheduler,bind_run_definition
+ROOT=Path(__file__).resolve().parents[1]
+
+class ProductionAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory(dir=ROOT/'tmp');self.addCleanup(self.temp.cleanup)
+        self.runtime=Runtime(Path(self.temp.name)/'run','synthetic-production-adapter');self.owner=get_ident()
+        self.names=[];self.constructed=[]
+    def write(self,path,value):
+        (path/'payload').mkdir();(path/'payload/value.json').write_text(dumps(value),encoding='utf-8')
+        (path/'child.process.json').write_text('{"state":"quiescent","active_processes":0}')
+        return ['payload/value.json','child.process.json'],[]
+    def native(self,target):return f'task/{target}/native',[],lambda:target,lambda path:self.write(path,target)
+    def score(self,target,parent):
+        self.assertEqual(get_ident(),self.owner);self.constructed.append(target)
+        def action(path):
+            self.assertNotEqual(get_ident(),self.owner)
+            return self.write(path,parse((parent/'payload/value.json').read_bytes()))
+        return f'task/{target}/score',[f'task/{target}/native'],lambda:target,action
+    def spec(self,*values):self.names.append(values[0]);return values
+    def run_tasks(self,tasks,native=None,score=None):
+        return run_pipeline(self.runtime,tasks,native or self.native,score or self.score,self.spec,memory_floor=1)
+    def test_preserves_preflight_configuration_order_and_controller_finalization(self):
+        tasks=['Alpha','Beta','Gamma','Delta']
+        with run_lock(self.runtime.root):
+            self.runtime.stage('input_preflight',[],lambda:1,lambda path:self.write(path,1))
+            pairs=self.run_tasks(tasks)
+            self.assertEqual(self.constructed,tasks)
+            self.assertEqual([n for n in self.names],[f'task/{t}/{k}' for t in tasks for k in ('native','score')])
+            self.assertEqual([n for n,s in pairs],[self.runtime.root/self.runtime.used[f'task/{t}/native']['revision'] for t in tasks])
+            self.assertIsNone(parse(self.runtime.authority.read_bytes())['final'])
+            self.runtime.stage('joint_network',[f'task/{t}/score' for t in tasks],lambda:1,lambda path:self.write(path,'joint'))
+            self.runtime.finish(['input_preflight',*self.names,'joint_network'],{'scope':'synthetic'})
+        summary=parse(next(self.runtime.root.glob('pipeline-summary-*.json')).read_bytes())
+        self.assertEqual(summary['event_replay'],'passed');self.assertEqual(summary['counts']['credits'],0)
+        self.assertEqual(len([r for r in self.runtime.timing_events if r.get('scheduler')=='pipeline_v1']),8)
+    def test_requires_writer_and_rejects_unsafe_or_duplicate_tasks(self):
+        with self.assertRaises((OSError,ValueError)):self.run_tasks(['Alpha'])
+        with run_lock(self.runtime.root):
+            for tasks in ([],['../bad'],['Alpha','alpha']):
+                with self.assertRaises(ValueError):self.run_tasks(tasks)
+    def test_score_starts_without_waiting_for_other_native(self):
+        release=Event()
+        def native(target):
+            def action(path):
+                if target=='Beta':self.assertTrue(release.wait(5),'batch barrier remains')
+                return self.write(path,target)
+            return f'task/{target}/native',[],lambda:target,action
+        def score(target,parent):
+            raw=self.score(target,parent)
+            def action(path):
+                if target=='Alpha':release.set()
+                return raw[3](path)
+            return (*raw[:3],action)
+        try:
+            with run_lock(self.runtime.root):self.run_tasks(['Alpha','Beta'],native,score)
+        finally:release.set()
+    def test_runtime_added_supervision_journal_is_bound(self):
+        def native(target):
+            def action(path):
+                self.write(path,target);(path/'command.log').write_text('fixture')
+                (path/'command.process.json').write_text('{"state":"quiescent","active_processes":0}')
+                return ['command.log','payload/value.json'],[]
+            return f'task/{target}/native',[],lambda:target,action
+        with run_lock(self.runtime.root):self.run_tasks(['Alpha'],native)
+        self.assertEqual(self.runtime.used['task/Alpha/native']['required'],['command.log','payload/value.json','command.process.json'])
+    def test_admission_log_failure_cannot_launch_worker(self):
+        original=TaskPipeline._persist_last_event;started=[]
+        def fail(instance):
+            if instance.events[-1]['event']=='admitted':raise OSError('event fsync failure')
+            return original(instance)
+        def native(target):return f'task/{target}/native',[],lambda:1,lambda path:started.append(target)
+        with patch.object(TaskPipeline,'_persist_last_event',fail):
+            with self.assertRaisesRegex(ProcessStateUncertain,'event persistence failed'):
+                with run_lock(self.runtime.root):self.run_tasks(['Alpha'],native)
+        self.assertEqual(started,[]);self.assertEqual(parse((self.runtime.root/'lock_owner.json').read_bytes())['state'],'uncertain')
+        summary=parse(next(self.runtime.root.glob('pipeline-summary-*.json')).read_bytes())
+        self.assertEqual(summary['event_replay'],'not_claimed_incomplete_log')
+    def test_failed_diagnostic_close_cannot_hide_uncertain_state(self):
+        original=TaskPipeline._persist_last_event
+        def fail(instance):
+            if instance.events[-1]['event']=='admitted':raise OSError('admission log lost')
+            return original(instance)
+        def bad_close(instance):instance.stream.close();raise OSError('summary write lost')
+        with patch.object(TaskPipeline,'_persist_last_event',fail),patch.object(TaskPipeline,'close',bad_close):
+            with self.assertRaises(ProcessStateUncertain) as caught:
+                with run_lock(self.runtime.root):self.run_tasks(['Alpha'])
+        self.assertEqual(parse((self.runtime.root/'lock_owner.json').read_bytes())['state'],'uncertain')
+        self.assertTrue(any('finalization' in note for note in caught.exception.__notes__))
+    def test_success_returns_exact_durable_evidence_bindings(self):
+        from fdna.formation_source import file_hash
+        evidence=[]
+        with run_lock(self.runtime.root):
+            run_pipeline(self.runtime,['Alpha'],self.native,self.score,self.spec,memory_floor=1,evidence_files=evidence)
+        self.assertEqual(len(evidence),2)
+        self.assertTrue(all(file_hash(path)==digest for path,digest in evidence))
+    def test_abort_discovered_uncertainty_overrides_ordinary_scheduler_error(self):
+        def abort(instance,error):
+            instance.errors.append((instance.pending_fixture,ProcessStateUncertain('child closure cannot be established')))
+        def unexpected(instance,specs):
+            instance.pending_fixture=specs[0];raise RuntimeError('unexpected scheduler failure')
+        with patch.object(TaskPipeline,'_run_locked',unexpected),patch.object(TaskPipeline,'abort_open_lifecycles',abort):
+            with self.assertRaisesRegex(ProcessStateUncertain,'child closure'):
+                with run_lock(self.runtime.root):self.run_tasks(['Alpha'])
+        self.assertEqual(parse((self.runtime.root/'lock_owner.json').read_bytes())['state'],'uncertain')
+
+class SchedulerConfigurationTests(unittest.TestCase):
+    def test_legacy_defaults_and_unsupported_values(self):
+        self.assertEqual(task_scheduler({}),'batch_v1')
+        self.assertEqual(task_scheduler({'task_parallelism':{'workers':3}}),'batch_v1')
+        for mode,workers in (('unknown',3),('pipeline_v1',2),('pipeline_v1',3.0),(True,3)):
+            with self.subTest(mode=mode,workers=workers),self.assertRaises(ValueError):
+                task_scheduler({'task_parallelism':{'workers':workers,'scheduler':mode}})
+    def test_legacy_resume_assumes_batch_and_cannot_switch_scheduler(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'tmp') as directory:
+            runtime=Runtime(Path(directory)/'run','fixture')
+            config=dict(inputs='input',input_scope='scope',analysis_adapter='adapter',tasks=['Alpha'],task_parallelism={'workers':3})
+            bind_run_definition(runtime,config);self.assertEqual(runtime.commit['experiment_definition']['task_scheduler'],'batch_v1')
+            del runtime.commit['experiment_definition']['task_scheduler']
+            before=deepcopy(runtime.commit);bind_run_definition(runtime,config);self.assertEqual(runtime.commit,before)
+            changed=deepcopy(config);changed['task_parallelism']['scheduler']='pipeline_v1'
+            with self.assertRaises(BlockedError):bind_run_definition(runtime,changed)
+    def test_explicit_pipeline_resume_cannot_switch_back_to_batch(self):
+        with tempfile.TemporaryDirectory(dir=ROOT/'tmp') as directory:
+            runtime=Runtime(Path(directory)/'run','fixture')
+            config=dict(inputs='input',input_scope='scope',analysis_adapter='adapter',tasks=['Alpha'],
+                task_parallelism={'workers':3,'scheduler':'pipeline_v1'})
+            bind_run_definition(runtime,config);bind_run_definition(runtime,config)
+            changed=deepcopy(config);changed['task_parallelism']['scheduler']='batch_v1'
+            with self.assertRaises(BlockedError):bind_run_definition(runtime,changed)
+
+if __name__=='__main__':unittest.main()

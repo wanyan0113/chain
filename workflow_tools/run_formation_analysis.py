@@ -27,6 +27,22 @@ WARNINGS={'SEARCH_BOUNDED','BASE_EXPRESSION_ERROR','PARAMETERS_NOT_IDENTIFIED','
     'PREDICTOR_COVERAGE_EXTRAPOLATION','PREDICTION_OUTSIDE_SE_RANGE','NEGATIVE_EXTRAPOLATION'}
 
 
+def source_listing_mode(config):
+    mode=config.get('source_package_listing','original_report')
+    require(isinstance(mode,str) and mode in ('original_report','committed_manifest'),'unsupported source package listing mode')
+    return mode
+
+
+def task_scheduler(config):
+    parallel=config.get('task_parallelism')
+    if parallel is None:return 'batch_v1'
+    require(isinstance(parallel,dict),'invalid task parallelism policy')
+    mode=parallel.get('scheduler','batch_v1')
+    require(isinstance(mode,str) and mode in ('batch_v1','pipeline_v1'),'unsupported task scheduler')
+    require(mode!='pipeline_v1' or (type(parallel.get('workers')) is int and parallel['workers']==3),'pipeline_v1 requires three workers')
+    return mode
+
+
 def effective_stage_config(config,stage):
     """Only configuration actually read by this stage or its acceptance gate.
 
@@ -39,7 +55,9 @@ def effective_stage_config(config,stage):
     elif stage.startswith('task/') and stage.endswith('/score'):values={}
     elif stage=='joint_network':values=dict(tasks=config['tasks'],joint_budget=config['joint_budget'],
         joint_resource_check=config.get('joint_resource_check','stateless'))
-    elif stage=='source_package':values=dict(tasks=config['tasks'],input_scope=config['input_scope'])
+    elif stage=='source_package':
+        values=dict(tasks=config['tasks'],input_scope=config['input_scope'])
+        if 'source_package_listing' in config:values['source_package_listing']=source_listing_mode(config)
     elif stage=='capability_facts':values=dict(scenario=config['scenario'])
     elif stage=='task_output_structure':values=dict(rules=config['rules'])
     elif stage=='se_generation':values=dict(simulation=config['simulation'])
@@ -73,6 +91,7 @@ def configuration_binding(config,stage):
 def bind_run_definition(runtime,config,*,until=None):
     """Different cases use new runs; resume does not mix task/data identities."""
     definition={key:deepcopy(config[key]) for key in ('inputs','input_scope','analysis_adapter','tasks')}
+    definition['task_scheduler']=task_scheduler(config)
     if until is not None:definition['until']=until
     if 'interactive_query' in config:definition['interactive_query']=deepcopy(config['interactive_query'])
     previous=runtime.commit.get('experiment_definition')
@@ -80,7 +99,7 @@ def bind_run_definition(runtime,config,*,until=None):
         if runtime.commit['stages']:raise BlockedError('Existing run lacks definition binding; start a new run for configuration 1.1')
         runtime.commit['experiment_definition']=definition
         atomic_json(runtime.authority,runtime.commit)
-    elif previous!=definition:
+    elif dict(previous,task_scheduler=previous.get('task_scheduler','batch_v1'))!=definition:
         raise BlockedError('Task set, input scope/path or analysis adapter changed; use a new run directory')
 
 
@@ -122,18 +141,21 @@ def resolve_run_directory(value, *, root=ROOT):
 def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
-    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json'},'unknown/missing controller configuration fields')
+    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json','source_package_listing'},'unknown/missing controller configuration fields')
+    source_listing_mode(config)
     require('compact_business_json' not in config or type(config['compact_business_json']) is bool,'compact business JSON flag must be boolean')
     if 'interactive_query' in config:
         from workflow_tools.formation_interactive_stage import validate_query
         validate_query(config['interactive_query'])
     parallel=config.get('task_parallelism')
     if parallel is not None:
-        require(isinstance(parallel,dict) and set(parallel)=={'workers','min_available_memory_bytes','basis'},'invalid task parallelism policy')
+        require(isinstance(parallel,dict) and {'workers','min_available_memory_bytes','basis'}<=set(parallel)
+            <={'workers','min_available_memory_bytes','basis','scheduler'},'invalid task parallelism policy')
         require(type(parallel['workers']) is int and parallel['workers'] in (1,2,3),'supported task workers are 1, 2 or 3')
         require(type(parallel['min_available_memory_bytes']) is int and parallel['min_available_memory_bytes']>=0
                 and (parallel['workers']==1 or parallel['min_available_memory_bytes']>0),'invalid task parallelism memory floor')
         require(isinstance(parallel['basis'],str) and parallel['basis'].strip(),'parallelism policy basis missing')
+    task_scheduler(config)
     require(config['format_version']=='formation-controller-1.1','requires controller configuration 1.1 with explicit input scope and resources')
     require(config['analysis_adapter']=='task_local_rda_primary_v1','unsupported analysis adapter; do not silently substitute R/D/A assumptions')
     require(isinstance(config['input_scope'],str) and config['input_scope'].strip(),'input scope identity is required')
@@ -250,7 +272,8 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
     if invocation_started is not None:runtime.timing_started=invocation_started
     runtime.preflight_seconds=preflight_seconds
     env=checked['environment'];rules=checked['rule'];stage_names=[]
-    frozen_code=code('task_flow','design','adapters','fdna','workflow_tools/formation_native.py',
+    frozen_code=code('task_flow','design','adapters','fdna','workflow_tools/formation_native.py','workflow_tools/formation_archive_inputs.py',
+        'workflow_tools/formation_pipeline.py','workflow_tools/formation_pipeline_state.py',
         'workflow_tools/run_formation_fdna_fits.py','workflow_tools/render_formation_dependency_examples.py',
         'workflow_tools/formation_readiness.py','workflow_tools/formation_process.py','workflow_tools/formation_interactive_stage.py')
     def stage_spec(name,deps,input_fn,action):
@@ -271,7 +294,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         require(available_physical_memory()>=policy['min_available_memory_bytes'],'insufficient available memory for configured task batch')
         return runtime.stage_batch([stage_spec(*s) for s in specs],max_workers=policy['workers'])
     def inputs(areas,paths=()):
-        current=code(*areas)
+        current=code(*areas,'workflow_tools/formation_pipeline.py','workflow_tools/formation_pipeline_state.py')
         current.update(code('workflow_tools/formation_process.py'))
         require(all(frozen_code.get(k)==v for k,v in current.items()),'implementation changed during controller invocation')
         actual=hashes(paths)
@@ -322,7 +345,14 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 return [log,*bundle_files(r/'payload','payload')],[]
             return score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action
         workers=config.get('task_parallelism',{}).get('workers',1)
-        if workers==1:
+        pipeline_evidence=[]
+        if task_scheduler(config)=='pipeline_v1':
+            from workflow_tools.formation_pipeline import run_pipeline
+            pairs=run_pipeline(runtime,config['tasks'],native_spec,score_spec,stage_spec,
+                memory_floor=config['task_parallelism']['min_available_memory_bytes'],evidence_files=pipeline_evidence)
+            natives.extend(n/'payload' for n,s in pairs)
+            scores.extend(s/'payload' for n,s in pairs)
+        elif workers==1:
             for target in config['tasks']:
                 n=stage(*native_spec(target));natives.append(n/'payload')
                 s=stage(*score_spec(target,n));scores.append(s/'payload')
@@ -334,10 +364,17 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 scored=batch([score_spec(t,n) for t,n in zip(tasks,revisions)])
                 scores.extend(s/'payload' for s in scored)
         def joint_action(r):
+            scheduler_outputs=[]
+            for path,digest in pipeline_evidence:
+                require(file_hash(path)==digest,'pipeline evidence changed before joint publication')
+                target=r/'scheduler'/path.name;target.parent.mkdir(exist_ok=True)
+                shutil.copyfile(path,target)
+                require(file_hash(target)==digest,'pipeline evidence copy differs')
+                scheduler_outputs.append('scheduler/'+path.name)
             stats=native.joint(config['tasks'],natives,scores,r/'payload',config['joint_budget'],
                 resource_check=config.get('joint_resource_check','stateless'))
             warnings=[] if stats['optimality']=='proven' else [warning(config,'SEARCH_BOUNDED','joint_network',stats)]
-            return bundle_files(r/'payload','payload'),warnings
+            return [*bundle_files(r/'payload','payload'),*scheduler_outputs],warnings
         j=stage('joint_network',score_names,lambda:inputs(['task_flow','design','workflow_tools/formation_native.py']),joint_action)
         if until=='joint_network':
             require(environment()==env,'execution environment changed during run')
@@ -347,13 +384,18 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 selected_network=str(j/'payload/selected_network.json'),downstream_analysis='not_requested')))
             return result
         def package_action(r):
+            listing_records=[]
             audit=native.package(config['tasks'],natives,scores,j/'payload',hashes(checked['input_paths']),
-                code('task_flow','design','adapters','workflow_tools/formation_native.py'),r/'payload',ROOT,input_scope=config['input_scope'])
+                code('task_flow','design','adapters','workflow_tools/formation_native.py'),r/'payload',ROOT,input_scope=config['input_scope'],
+                native_run=runtime.root if source_listing_mode(config)=='committed_manifest' else None,listing_records=listing_records)
+            atomic_json(r/'native_archive_listing.json',dict(scope='current_run_archive_input_listing_only',records=listing_records,
+                independent_source_consumer_checks='unchanged'))
             atomic_json(r/'source_acceptance.json',audit)
             manifest=verify(r/'payload',['index.json','joint/selected_network.json'])
-            return ['source_acceptance.json','payload/publication_manifest.json',*('payload/'+n for n in manifest['files'])],[]
+            return ['source_acceptance.json','native_archive_listing.json','payload/publication_manifest.json',*('payload/'+n for n in manifest['files'])],[]
         source=stage('source_package',['joint_network',*score_names],lambda:inputs(
-            ['task_flow','design','adapters','fdna/formation_source.py','workflow_tools/formation_native.py'],paths=checked['input_paths']),package_action)/'payload'
+            ['task_flow','design','adapters','fdna/formation_source.py','workflow_tools/formation_native.py',
+             'workflow_tools/formation_archive_inputs.py'],paths=checked['input_paths']),package_action)/'payload'
         def projection_action(r):
             log=command(r,'fdna.formation_source',['--source',source,'--workspace',ROOT,'--scenario',config['scenario'],'--output',r/'payload'])
             projection=parse((r/'payload/projection.json').read_bytes())

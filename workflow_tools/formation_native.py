@@ -213,7 +213,8 @@ def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='sta
     return stats
 
 
-def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_hashes, output, workspace, *, input_scope):
+def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_hashes, output, workspace, *, input_scope,
+            native_run=None,listing_records=None):
     output=Path(output); require(not output.exists(),'source package output must be new')
     output.mkdir(parents=True)
     required=[]
@@ -227,17 +228,20 @@ def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_has
     for task,native,scored,row in zip(tasks,native_dirs,score_dirs,rows):
         require(row['target']==task,'package task index order changed')
         directory=output/task;directory.mkdir()
-        # Explicit native outputs: analyses have deterministic numbered evidence names.
-        report=parse((Path(native)/'team_report.json').read_bytes())
-        names=['team_report.json','summary.md']
-        for i in range(1,len(report['analyses'])+1):
-            names.extend(f'analysis-{i:03d}-'+n for n in ('knowledge_snapshot.json','reasoning_input.ttl','reasoning_result.ttl'))
-        del report
+        # Current controller may list already accepted outputs without decoding
+        # every candidate again; standalone calls retain the report path.
+        from workflow_tools.formation_archive_inputs import archive_inputs,verify_archived_inputs
+        selection=archive_inputs(native,task=task,run=native_run,consumer_output=output)
+        names=selection.names
+        if listing_records is not None:
+            listing_records.append(dict(task=task,mode=selection.mode,outputs=list(names),
+                publication_sha256=selection.publication_sha256,fallback_reason=selection.fallback_reason))
         with zipfile.ZipFile(directory/'evidence.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as archive:
             for name in names:archive.write(Path(native)/name,'feasibility/'+name)
             for name in ('evaluation.json','raw_metrics.json','member-metrics.json','verification.json','source_binding.json'):
                 archive.write(Path(scored)/name,'score/'+name)
         entries=inspect_archive(directory/'evidence.zip')
+        verify_archived_inputs(selection,entries)
         for name in names:require(entries['feasibility/'+name]['sha256']==file_hash(Path(native)/name),'native archive differs')
         write(task+'/storage_manifest.json',dict(original_entries=entries))
         required.append(task+'/evidence.zip')

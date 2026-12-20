@@ -1,0 +1,75 @@
+{
+  "format_version": "formation-controller-1.1",
+  "experiment_id": "production_pipeline_fifteen_20261220",
+  "inputs": "generated/intake-pipeline-production-fifteen-20261220/native-inputs",
+  "input_scope": "production_pipeline_fifteen_20261220",
+  "analysis_adapter": "task_local_rda_primary_v1",
+  "tasks": [
+    "T1",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T15",
+    "T23",
+    "T25"
+  ],
+  "joint_budget": 100000,
+  "rules": "优化时间/五分钟尝试/流水正式接入_20261220/下次运行规则.json",
+  "scenario": "formation-15-fixed-network",
+  "simulation": {
+    "seed": 20261212,
+    "repetitions": 4
+  },
+  "fit": {
+    "seed": 20261212,
+    "starts": 12,
+    "max_nfev": 4000
+  },
+  "resources": {
+    "startup_min_free_bytes": 8589934592,
+    "stage_min_free_bytes": 1073741824,
+    "basis": "Conservative planning allowance for this retained-output example only; not measured peak RAM or disk usage. Review and configure per experiment."
+  },
+  "report": {
+    "example_task": "job-T1"
+  },
+  "allowed_warnings": [
+    "SEARCH_BOUNDED",
+    "BASE_EXPRESSION_ERROR",
+    "PARAMETERS_NOT_IDENTIFIED",
+    "LOCAL_RANK_DEFICIENT",
+    "INACTIVE_PARAMETERS",
+    "EDGE_PARAMETER_AT_BOUNDARY",
+    "DELTA_AT_BOUNDARY",
+    "MULTISTART_PARAMETER_SPREAD",
+    "PREDICTOR_COVERAGE_EXTRAPOLATION",
+    "PREDICTION_OUTSIDE_SE_RANGE",
+    "NEGATIVE_EXTRAPOLATION"
+  ],
+  "run_directory": "D:\\formation-runs\\pipeline-production-fifteen-20261220",
+  "joint_resource_check": "incremental_v1",
+  "task_parallelism": {
+    "workers": 3,
+    "min_available_memory_bytes": 3221225472,
+    "scheduler": "pipeline_v1",
+    "basis": "Production migration of validated fixed-three pipeline; admission threshold, not reserved memory."
+  },
+  "interactive_query": {
+    "task": "job-T5",
+    "model": "free_delta",
+    "group": "normal",
+    "role": "insight",
+    "se": 37.5,
+    "basis": "User requested fresh input-to-analysis run using an arbitrary selected chain and one point instead of a full sweep; same fifteen-task planning and fitting inputs retained."
+  },
+  "compact_business_json": true,
+  "source_package_listing": "committed_manifest"
+}
