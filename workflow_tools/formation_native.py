@@ -286,8 +286,21 @@ def package(tasks, native_dirs, score_dirs, joint_dir, input_hashes, program_has
     write('integrity_report.json',dict(status='pending_current_consumer_recheck',
         scope='native generation and score verification bound by stage publications; package rechecked before consumption'))
     publish(output,required)
-    bundle=load_bundle(output,workspace)
+    selected_files={}
+    def write_selected(name,value):
+        data=dumps(value,compact=True).encode('utf-8')
+        path=output/name
+        with path.open('xb') as stream:
+            stream.write(data)
+        selected_files[name]=dict(sha256=hashlib.sha256(data).hexdigest(),bytes=len(data))
+    bundle=load_bundle(output,workspace,selected_record_sink=write_selected)
     capacity_binding(bundle)
+    publication_path=output/'publication_manifest.json'
+    publication=parse(publication_path.read_bytes())
+    require(not set(selected_files)&set(publication['files']), 'duplicate selected native publication')
+    publication['files'].update(selected_files)
+    publication['required'].extend(selected_files)
+    publication_path.write_text(dumps(publication),encoding='utf-8')
     audit=consumer_verification(bundle,output,'source_package_outer_acceptance')
     audit['scope']='This run outer source-package acceptance by actual load_bundle and independent capacity reconstruction'
     return audit

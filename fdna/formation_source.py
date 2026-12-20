@@ -61,7 +61,7 @@ def within(root, relative):
     return path
 
 
-def load_bundle(source, workspace, progress=lambda _: None):
+def load_bundle(source, workspace, progress=lambda _: None, *, selected_record_sink=None):
     """Read bounded native entries one target at a time; retain selected evidence only."""
     source, workspace = Path(source).resolve(), Path(workspace).resolve()
     files = []
@@ -133,7 +133,20 @@ def load_bundle(source, workspace, progress=lambda _: None):
             raw = z.read(name)
         entry_hash = hashlib.sha256(raw).hexdigest()
         require(entry_hash == storage['original_entries'][name]['sha256'], 'native entry hash mismatch')
-        report = parse(raw)
+        index_name = target + '/selected_native_record.json'
+        if index_name in manifest and selected_record_sink is None:
+            index_bytes = within(source, index_name).read_bytes()
+            row_manifest = manifest[index_name]
+            require(len(index_bytes) == row_manifest['bytes']
+                    and hashlib.sha256(index_bytes).hexdigest() == row_manifest['sha256'],
+                    'selected native record publication mismatch: ' + target)
+            record = parse(index_bytes)
+            require(record['binding'] == dict(target=target, candidate_id=cid,
+                    archive_sha256=manifest[relative]['sha256'], report_sha256=entry_hash),
+                    'selected native record source mismatch: ' + target)
+            report = record['report']
+        else:
+            report = parse(raw)
         del raw
         require(sha(report['input_snapshot']) == report['input_hash'], 'native input hash mismatch')
         # Compare actual current inputs with native snapshots, not only manifests.
@@ -173,6 +186,13 @@ def load_bundle(source, workspace, progress=lambda _: None):
         require(len(templates) == 1, 'selected native tuple must have one unambiguous template')
         template = templates[0]
         verify_execution(native, task, template, doc, config, report['context']['communication_model'])
+        if selected_record_sink is not None:
+            selected = {key: report[key] for key in ('input_snapshot', 'input_hash', 'context')}
+            selected.update(candidates={cid: native}, analyses=analyses)
+            selected_record_sink(index_name, dict(
+                binding=dict(target=target, candidate_id=cid, archive_sha256=manifest[relative]['sha256'],
+                             report_sha256=entry_hash),
+                report=selected))
         evidence[cid] = dict(analysis=deepcopy(analysis), native=deepcopy(native),
                              source=dict(archive=relative, entry=name, sha256=entry_hash,
                                          input_hash=report['input_hash'], candidate_id=cid),
