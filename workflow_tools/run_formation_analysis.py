@@ -324,11 +324,19 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             def native_action(r,directory=directory):
                 log=command(r,'task_flow.team_feasibility',[*[v for n in ('jobs','scene','mapping','config') for v in ('--'+n,directory/(n+'.json'))],
                     '--output-dir',r/'payload',*(['--compact-report'] if config.get('compact_business_json',False) else [])])
-                report=parse((r/'payload/team_report.json').read_bytes())
+                raw=(r/'payload/team_report.json').read_bytes()
+                report_sha256=hashlib.sha256(raw).hexdigest()
+                report=parse(raw)
+                del raw
                 require(report['independent_verification']['status']=='passed' and report['candidates'],'native candidate acceptance failed')
                 require(all(a['owl_reasoning']['status']=='passed' and a['owl_reasoning']['engine']=='HermiT' for a in report['analyses']),
                     'fresh HermiT evidence missing')
                 required=['payload/team_report.json','payload/summary.md','payload/timing.json',log]
+                index=dict(task=target,report_sha256=report_sha256,
+                    input_snapshot={key:report['input_snapshot'][key] for key in ('scene','mapping')},
+                    candidates=list(report['candidates']),candidate_search_complete=report['candidate_search_complete'])
+                (r/'payload/joint_native_index.json').write_text(dumps(index,compact=True),encoding='utf-8')
+                required.append('payload/joint_native_index.json')
                 for i in range(1,len(report['analyses'])+1):
                     required.extend('payload/analysis-%03d-'%i+n for n in ('knowledge_snapshot.json','reasoning_input.ttl','reasoning_result.ttl'))
                 warnings=[] if report['candidate_search_complete'] else [warning(config,'SEARCH_BOUNDED',name,report['budget'])]
@@ -372,7 +380,8 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 require(file_hash(target)==digest,'pipeline evidence copy differs')
                 scheduler_outputs.append('scheduler/'+path.name)
             stats=native.joint(config['tasks'],natives,scores,r/'payload',config['joint_budget'],
-                resource_check=config.get('joint_resource_check','stateless'))
+                resource_check=config.get('joint_resource_check','stateless'),
+                native_publications={task:runtime.used[f'task/{task}/native'] for task in config['tasks']})
             warnings=[] if stats['optimality']=='proven' else [warning(config,'SEARCH_BOUNDED','joint_network',stats)]
             return [*bundle_files(r/'payload','payload'),*scheduler_outputs],warnings
         j=stage('joint_network',score_names,lambda:inputs(['task_flow','design','workflow_tools/formation_native.py']),joint_action)

@@ -5,6 +5,7 @@ No formula, input file, candidate identity or capacity policy is changed here.
 """
 from copy import deepcopy
 from pathlib import Path
+import hashlib
 import shutil
 import zipfile
 
@@ -151,7 +152,7 @@ def score(native, output, *, reuse_native_verification=False,compact_json=False)
             candidate_count=len(pool),candidate_search_complete=report['candidate_search_complete']))})
 
 
-def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='stateless'):
+def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='stateless', native_publications=None):
     from task_flow.joint_network import optimize, network
     from task_flow.capacity_execution import reference_attachment, validate_policy, enabled
     from task_flow.capacity_ledger import evaluate, derive_demands
@@ -160,13 +161,30 @@ def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='sta
     scenes=[]; mappings=[]; groups=[]; source_rows=[]
     # Read only native snapshots/analyses one task at a time.
     for task,native,scored in zip(tasks,native_dirs,score_dirs):
-        report=parse((Path(native)/'team_report.json').read_bytes())
+        report_path=Path(native)/'team_report.json'
+        report_hash=None
+        if native_publications is not None and 'payload/joint_native_index.json' in native_publications[task]['required']:
+            pointer=native_publications[task]
+            manifest_path=Path(native).parent/'publication_manifest.json'
+            raw=manifest_path.read_bytes()
+            require(hashlib.sha256(raw).hexdigest()==pointer['publication_sha256'],'native index publication changed')
+            manifest=parse(raw)['files']
+            raw=(Path(native)/'joint_native_index.json').read_bytes()
+            require(hashlib.sha256(raw).hexdigest()==manifest['payload/joint_native_index.json']['sha256'],'native index changed')
+            index=parse(raw)
+            report_hash=file_hash(report_path)
+            require(index['task']==task and index['report_sha256']==report_hash==manifest['payload/team_report.json']['sha256'],
+                'native index report binding differs')
+            require(len(index['candidates'])==len(set(index['candidates'])),'duplicate indexed native candidate')
+            report=index
+        else:
+            report=parse(report_path.read_bytes())
         snapshot=report['input_snapshot']; scene=snapshot['scene']
         require(len(scene['tasks'])==1 and scene['tasks'][0]['target']==task,'native target mismatch')
         require(not scene.get('dependencies'),'cross-task precedence collection not supported by first adapter')
         pool=parse((Path(scored)/'candidates.json').read_bytes())
         binding=parse((Path(scored)/'source_binding.json').read_bytes())
-        require(binding['native_report_sha256']==file_hash(Path(native)/'team_report.json'),'score source changed')
+        require(binding['native_report_sha256']==(report_hash or file_hash(report_path)),'score source changed')
         require({c['id'] for c in pool}==set(report['candidates']),'scored pool coverage differs')
         source_rows.append(dict(target=task,candidate_count=len(pool),candidate_search_complete=report['candidate_search_complete']))
         scenes.append(deepcopy(scene)); mappings.append(snapshot['mapping']); groups.append(pool)
