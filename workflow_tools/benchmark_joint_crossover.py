@@ -18,8 +18,9 @@ from workflow_tools.diagnose_joint_runtime import without_statistics
 from workflow_tools.joint_domain_prototype import AdditiveCapacityConflict, Domain, search_domains
 
 
-def synthetic(tasks, width, slots, seed, node_limit):
-    scene = fixture_scene()
+def synthetic(tasks, width, slots, seed, node_limit, *, scene=None):
+    if scene is None:
+        scene = fixture_scene()
     scene['policies']['max_network_search_nodes'] = node_limit
     rng = Random(seed)
     groups = []
