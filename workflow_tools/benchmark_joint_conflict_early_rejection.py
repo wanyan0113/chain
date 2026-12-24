@@ -21,8 +21,8 @@ from workflow_tools.joint_resource_preparation_experiment import make_state
 
 def early_state(base, counters):
     class EvidenceFirst(base):
-        def __init__(self, scene):
-            super().__init__(scene)
+        def __init__(self, scene, *, diagnostics=None):
+            super().__init__(scene, diagnostics=diagnostics)
             self.prefix = []
             self.keys = set()
             self.index = {}

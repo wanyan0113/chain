@@ -65,6 +65,13 @@ class EarlyRejectionTests(unittest.TestCase):
         self.assertEqual(early['stats']['optimality'], 'not_proven')
         self.assertGreater(early['counters']['evidence_rejected'], 0)
 
+    def test_production_adapter_can_supply_diagnostics_sink(self):
+        scene, _ = inputs(3, 3, 2, 61, 20, cumulative=False)
+        diagnostics = {}
+        state = early_state(PrefixResourceState, Counter())(scene, diagnostics=diagnostics)
+        state.close()
+        self.assertEqual(diagnostics['mode'], 'incremental_v1')
+
     def test_scene_isolation_and_fractional_fallback(self):
         low, groups = inputs(3, 3, 1, 61, 10000, cumulative=False)
         high, _ = inputs(3, 3, 1, 61, 10000, cumulative=True)
