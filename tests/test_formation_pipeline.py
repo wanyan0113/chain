@@ -8,7 +8,7 @@ from fdna.formation_source import parse
 from fdna.workflow_common import dumps
 from workflow_tools.formation_runtime import Runtime,run_lock,ProcessStateUncertain,BlockedError
 from workflow_tools.formation_pipeline import run_pipeline,TaskPipeline
-from workflow_tools.run_formation_analysis import task_scheduler,bind_run_definition
+from workflow_tools.run_formation_analysis import task_scheduler,bind_run_definition,effective_stage_config
 ROOT=Path(__file__).resolve().parents[1]
 
 class ProductionAdapterTests(unittest.TestCase):
@@ -116,19 +116,27 @@ class ProductionAdapterTests(unittest.TestCase):
 
 class SchedulerConfigurationTests(unittest.TestCase):
     def test_legacy_defaults_and_unsupported_values(self):
-        self.assertEqual(task_scheduler({}),'batch_v1')
-        self.assertEqual(task_scheduler({'task_parallelism':{'workers':3}}),'batch_v1')
+        self.assertEqual(task_scheduler({}),'pipeline_v1')
+        self.assertEqual(task_scheduler({'task_parallelism':{'workers':3}}),'pipeline_v1')
         for mode,workers in (('unknown',3),('pipeline_v1',2),('pipeline_v1',3.0),(True,3)):
             with self.subTest(mode=mode,workers=workers),self.assertRaises(ValueError):
                 task_scheduler({'task_parallelism':{'workers':workers,'scheduler':mode}})
-    def test_legacy_resume_assumes_batch_and_cannot_switch_scheduler(self):
+    def test_default_is_bound_to_native_and_score_stages(self):
+        config=dict(tasks=['Alpha'],inputs='input',experiment_id='fixture',allowed_warnings=[])
+        for stage in ('task/Alpha/native','task/Alpha/score'):
+            policy=effective_stage_config(config,stage)['task_parallelism']
+            self.assertEqual((policy['scheduler'],policy['workers']),('pipeline_v1',3))
+            self.assertGreater(policy['min_available_memory_bytes'],0)
+        self.assertEqual(task_scheduler({'task_parallelism':{'workers':1,'scheduler':'batch_v1'}}),'batch_v1')
+
+    def test_legacy_resume_assumes_pipeline_and_cannot_switch_scheduler(self):
         with tempfile.TemporaryDirectory(dir=ROOT/'tmp') as directory:
             runtime=Runtime(Path(directory)/'run','fixture')
             config=dict(inputs='input',input_scope='scope',analysis_adapter='adapter',tasks=['Alpha'],task_parallelism={'workers':3})
-            bind_run_definition(runtime,config);self.assertEqual(runtime.commit['experiment_definition']['task_scheduler'],'batch_v1')
+            bind_run_definition(runtime,config);self.assertEqual(runtime.commit['experiment_definition']['task_scheduler'],'pipeline_v1')
             del runtime.commit['experiment_definition']['task_scheduler']
             before=deepcopy(runtime.commit);bind_run_definition(runtime,config);self.assertEqual(runtime.commit,before)
-            changed=deepcopy(config);changed['task_parallelism']['scheduler']='pipeline_v1'
+            changed=deepcopy(config);changed['task_parallelism']['scheduler']='batch_v1'
             with self.assertRaises(BlockedError):bind_run_definition(runtime,changed)
     def test_explicit_pipeline_resume_cannot_switch_back_to_batch(self):
         with tempfile.TemporaryDirectory(dir=ROOT/'tmp') as directory:

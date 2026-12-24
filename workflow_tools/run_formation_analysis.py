@@ -26,6 +26,8 @@ WARNINGS={'SEARCH_BOUNDED','BASE_EXPRESSION_ERROR','PARAMETERS_NOT_IDENTIFIED','
     'INACTIVE_PARAMETERS','EDGE_PARAMETER_AT_BOUNDARY','DELTA_AT_BOUNDARY','MULTISTART_PARAMETER_SPREAD',
     'PREDICTOR_COVERAGE_EXTRAPOLATION','PREDICTION_OUTSIDE_SE_RANGE','NEGATIVE_EXTRAPOLATION'}
 
+DEFAULT_PIPELINE_MEMORY_FLOOR = 3 * 1024**3
+
 
 def source_listing_mode(config):
     mode=config.get('source_package_listing','original_report')
@@ -35,9 +37,9 @@ def source_listing_mode(config):
 
 def task_scheduler(config):
     parallel=config.get('task_parallelism')
-    if parallel is None:return 'batch_v1'
+    if parallel is None:return 'pipeline_v1'
     require(isinstance(parallel,dict),'invalid task parallelism policy')
-    mode=parallel.get('scheduler','batch_v1')
+    mode=parallel.get('scheduler','pipeline_v1')
     require(isinstance(mode,str) and mode in ('batch_v1','pipeline_v1'),'unsupported task scheduler')
     require(mode!='pipeline_v1' or (type(parallel.get('workers')) is int and parallel['workers']==3),'pipeline_v1 requires three workers')
     return mode
@@ -68,8 +70,12 @@ def effective_stage_config(config,stage):
     elif stage=='interactive_point':values=dict(interactive_query=config['interactive_query'])
     elif stage in ('fit_and_publish','dependency_scan'):values={}
     else:raise ValueError('undeclared configuration consumer: '+stage)
-    if (stage.endswith('/native') or stage.endswith('/score')) and 'task_parallelism' in config:
-        values['task_parallelism']=deepcopy(config['task_parallelism'])
+    if stage.endswith('/native') or stage.endswith('/score'):
+        if 'task_parallelism' in config:
+            values['task_parallelism']=deepcopy(config['task_parallelism'])
+        else:
+            values['task_parallelism']=dict(workers=3, scheduler='pipeline_v1',
+                                            min_available_memory_bytes=DEFAULT_PIPELINE_MEMORY_FLOOR)
     if (stage.endswith('/native') or stage.endswith('/score')) and 'compact_business_json' in config:
         values['compact_business_json']=config['compact_business_json']
     codes=({'SEARCH_BOUNDED'} if stage.endswith('/native') or stage=='joint_network' else
@@ -99,7 +105,7 @@ def bind_run_definition(runtime,config,*,until=None):
         if runtime.commit['stages']:raise BlockedError('Existing run lacks definition binding; start a new run for configuration 1.1')
         runtime.commit['experiment_definition']=definition
         atomic_json(runtime.authority,runtime.commit)
-    elif dict(previous,task_scheduler=previous.get('task_scheduler','batch_v1'))!=definition:
+    elif dict(previous,task_scheduler=previous.get('task_scheduler','pipeline_v1'))!=definition:
         raise BlockedError('Task set, input scope/path or analysis adapter changed; use a new run directory')
 
 
@@ -356,8 +362,10 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         pipeline_evidence=[]
         if task_scheduler(config)=='pipeline_v1':
             from workflow_tools.formation_pipeline import run_pipeline
+            parallel=config.get('task_parallelism') or {}
             pairs=run_pipeline(runtime,config['tasks'],native_spec,score_spec,stage_spec,
-                memory_floor=config['task_parallelism']['min_available_memory_bytes'],evidence_files=pipeline_evidence)
+                memory_floor=parallel.get('min_available_memory_bytes',DEFAULT_PIPELINE_MEMORY_FLOOR),
+                evidence_files=pipeline_evidence)
             natives.extend(n/'payload' for n,s in pairs)
             scores.extend(s/'payload' for n,s in pairs)
         elif workers==1:
