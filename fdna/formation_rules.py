@@ -13,8 +13,7 @@ VERSION = 'formation-task-output-rule-review-2.0'
 
 def instantiate(projection, rule):
     from .formation_task_outputs import draft, METRICS
-    version = rule.get('format_version')
-    require(version in ('formation-output-rules-1.0', 'formation-output-rules-1.1'), 'unsupported approved rules')
+    require(rule.get('format_version') == 'formation-output-rules-1.0', 'unsupported approved rules')
     require(set(rule) == {'format_version','id','version','approval','scope','roles','supply','relay_policy',
                           'node_semantics','capacity_effect'}, 'rule fields differ')
     approval = rule['approval']
@@ -32,16 +31,9 @@ def instantiate(projection, rule):
         and projection.get('input_scope')==scope['input_scope'],'source input scope does not match prior approval')
     require(set(n['task_id'] for n in review['nodes']) == set(scope['tasks']), 'rule task coverage differs')
     require(set(rule['roles']) == set(METRICS), 'rule role coverage differs')
-    scoped = version == 'formation-output-rules-1.1'
-    uri_field = 'capability_by_task' if scoped else 'capability_uri'
     for role, spec in rule['roles'].items():
-        require(set(spec) == {'activity',uri_field,'metric_definition'} and spec['metric_definition'] == METRICS[role],
+        require(set(spec) == {'activity','capability_uri','metric_definition'} and spec['metric_definition'] == METRICS[role],
                 'unapproved metric semantics')
-        if scoped:
-            bindings = spec[uri_field]
-            require(isinstance(bindings,dict) and set(bindings)==set(scope['tasks']) and
-                    all(isinstance(uri,str) and uri.strip() for uri in bindings.values()),
-                    'each role needs an exact capability binding per task')
     by_id = {n['id']: n for n in review['nodes']}
     for task in scope['tasks']:
         own = [n for n in review['nodes'] if n['task_id'] == task]
@@ -49,8 +41,7 @@ def instantiate(projection, rule):
         require(len({n['chain_id'] for n in own}) == 1, 'multiple selected chains for one task')
     for n in review['nodes']:
         spec = rule['roles'][n['role']]
-        uri = spec[uri_field][n['task_id']] if scoped else spec[uri_field]
-        require((n['activity_id'], n['capability_uri']) == (spec['activity'], uri), 'new capability/activity needs approval')
+        require((n['activity_id'], n['capability_uri']) == (spec['activity'], spec['capability_uri']), 'new capability/activity needs approval')
         n.update(review_status='approved_assumption', review_note=approval['basis'])
         n['metric'].update(status='approved_assumption', note=approval['basis'])
     pairs = set()

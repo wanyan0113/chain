@@ -216,22 +216,6 @@ class RuleBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):checked_instance(other,envelope)
         self.assertEqual(compile_review(other,rebound)[0]['nodes'],network['nodes'])
 
-    def test_task_local_role_bindings_are_exact_and_versioned(self):
-        projection,rule=self.facts()
-        task,=rule['scope']['tasks']
-        for spec in rule['roles'].values():
-            spec['capability_by_task']={task:spec.pop('capability_uri')}
-        with self.assertRaises(ValueError):
-            instantiate(projection,rule)
-        rule['format_version']='formation-output-rules-1.1'
-        review=instantiate(projection,rule)
-        checked_instance(projection,review)
-        for wrong in ({}, {task:'urn:unexpected'}, {task:'*'}, {task:'', 'other':'urn:new'}):
-            copy=deepcopy(rule)
-            next(iter(copy['roles'].values()))['capability_by_task']=wrong
-            with self.subTest(binding=wrong),self.assertRaises(ValueError):
-                instantiate(projection,copy)
-
     def test_new_capability_and_new_task_are_not_implicitly_approved(self):
         projection,rule=self.facts();projection['facts']['stages'][0]['capabilities'][0]['capability_uri']='urn:new:capability'
         with self.assertRaises(ValueError):instantiate(projection,rule)

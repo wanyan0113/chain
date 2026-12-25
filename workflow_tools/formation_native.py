@@ -138,7 +138,7 @@ def _export_execution_view(chain, raw, scored):
     return view
 
 
-def score(native, output, *, reuse_native_verification=False,compact_json=False,audit_target=None):
+def score(native, output, *, reuse_native_verification=False,compact_json=False):
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
     report_path=Path(native)/'team_report.json'
@@ -152,31 +152,13 @@ def score(native, output, *, reuse_native_verification=False,compact_json=False,
     # the equality reference for both source checks.
     verifier=PublishedNativeVerifier(native,consumer_output=output,
         _loaded_report=(report,report_digest)) if reuse_native_verification else None
-    events = None
-    if audit_target is not None:
-        from time import monotonic
-        from .score_audit_controller import identity
-        folder = Path(output).resolve().parent
-        root = folder.parents[4]
-        plan = parse((root/'commit.json').read_bytes())['score_audit']['plan']
-        require(folder.parent==root/'stages'/'task'/audit_target/'score' and
-                audit_target in plan['tasks'] and plan['code']==identity(),'audit task or code changed')
-        started = monotonic()
     result=run_team_optimization(report,source_verifier=verifier)
-    if audit_target is not None:
-        boundary = monotonic()
     audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
-    if audit_target is not None:
-        ended = monotonic()
-        spans = dict(generation=[started,boundary],verification=[boundary,ended])
-        events=dict(task=audit_target, revision=folder.relative_to(root).as_posix(),
-                    native_sha256=report_digest,run_id=plan['run_id'],code=plan['code'],spans=spans)
     require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
     evaluation=result['evaluation']; raw=result['raw_metrics']
     pool=[_export_execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
     require(pool and len(pool)==len({c['id'] for c in pool}),'empty or duplicate candidate pool')
-    write_bundle(Path(output),{**({'audit_events.json':dumps(events)} if events is not None else {}),
-        'candidates.json':dumps(pool,compact=compact_json),'evaluation.json':dumps(evaluation,compact=compact_json),
+    write_bundle(Path(output),{'candidates.json':dumps(pool,compact=compact_json),'evaluation.json':dumps(evaluation,compact=compact_json),
         'raw_metrics.json':dumps(raw,compact=compact_json),'member-metrics.json':dumps(result['registry']),
         'verification.json':dumps(audit),'source_binding.json':dumps(dict(
             native_report_sha256=file_hash(Path(native)/'team_report.json'),
@@ -333,10 +315,8 @@ def main():
     parser.add_argument('--reuse-native-verification',action='store_true',
         help='Validate and inherit same-run committed native verification; fall back to fresh checks if outdated')
     parser.add_argument('--compact-json',action='store_true',help='Lossless compact candidate and scoring business JSON')
-    parser.add_argument('--audit-target',help=argparse.SUPPRESS)
     args=parser.parse_args()
-    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json,
-          **({'audit_target':args.audit_target} if args.audit_target is not None else {}))
+    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json)
     return 0
 
 

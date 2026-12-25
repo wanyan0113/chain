@@ -261,7 +261,7 @@ def bundle_files(directory,prefix):
     return [prefix+'/manifest.json',*(prefix+'/'+n for n in logical)]
 
 
-def execute(config,checked,*,resume=False,invocation_started=None,preflight_seconds=0.0,until=None,_audit_limits=None):
+def execute(config,checked,*,resume=False,invocation_started=None,preflight_seconds=0.0,until=None):
     require(until in (None,'joint_network'),'unsupported requested execution scope')
     require(until is None or 'interactive_query' not in config,'interactive initialization cannot stop at joint network')
     require(until=='joint_network' or checked.get('downstream_capacity_supported',True),
@@ -274,17 +274,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
     from workflow_tools.formation_readiness import launch_readiness,enforce_disk_reserve
     readiness=launch_readiness(config,checked['run'],resume=resume)
     if readiness['blockers']:raise BlockedError(dumps(readiness))
-    # Private qualification hook; the public parser and production profile are unchanged.
-    from workflow_tools.score_audit_controller import business_scope
-    audited=_audit_limits is not None
-    obligations=business_scope(config,until)
-    if audited:
-        obligations.add('score_audit')
-    if audited:
-        from workflow_tools.score_audit_controller import AuditRuntime
-        runtime=AuditRuntime(checked['run'],config,_audit_limits,resume=resume,defer=True,until=until)
-    else:
-        runtime=Runtime(checked['run'],config['experiment_id'],resume=resume)
+    runtime=Runtime(checked['run'],config['experiment_id'],resume=resume)
     if invocation_started is not None:runtime.timing_started=invocation_started
     runtime.preflight_seconds=preflight_seconds
     env=checked['environment'];rules=checked['rule'];stage_names=[]
@@ -292,9 +282,6 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         'workflow_tools/formation_pipeline.py','workflow_tools/formation_pipeline_state.py',
         'workflow_tools/run_formation_fdna_fits.py','workflow_tools/render_formation_dependency_examples.py',
         'workflow_tools/formation_readiness.py','workflow_tools/formation_process.py','workflow_tools/formation_interactive_stage.py')
-    def finish(names,conclusion):
-        require(set(names)==obligations and len(names)==len(obligations),'requested endpoint coverage differs')
-        return runtime.finish(names,conclusion)
     def stage_spec(name,deps,input_fn,action):
         stage_names.append(name)
         def bound_inputs():
@@ -326,10 +313,6 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         # when another invocation finished between construction and locking).
         if runtime.authority.exists():runtime.commit=parse(runtime.authority.read_bytes())
         require(runtime.commit['experiment_id']==config['experiment_id'],'experiment identity differs')
-        if audited:
-            runtime.activate(resume)
-        else:
-            require('score_audit' not in runtime.commit,'audit Run requires the original audit contract')
         bind_run_definition(runtime,config,until=until)
         def check_action(r):
             fresh=preflight(config)
@@ -371,14 +354,10 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             score_name='task/'+target+'/score';score_names.append(score_name)
             def score_action(r,n=n):
                 log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload',
-                    *(['--audit-target',target] if audited else []),
                     '--reuse-native-verification',*(['--compact-json'] if config.get('compact_business_json',False) else [])])
                 require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
                 return [log,*bundle_files(r/'payload','payload')],[]
-            score_inputs=lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py'])
-            if audited:
-                score_inputs=runtime.scoring_inputs(target,score_inputs)
-            return score_name,[name],score_inputs,score_action
+            return score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action
         workers=config.get('task_parallelism',{}).get('workers',1)
         pipeline_evidence=[]
         if task_scheduler(config)=='pipeline_v1':
@@ -400,10 +379,6 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 natives.extend(n/'payload' for n in revisions)
                 scored=batch([score_spec(t,n) for t,n in zip(tasks,revisions)])
                 scores.extend(s/'payload' for s in scored)
-        if audited:
-            enforce_disk_reserve(runtime.root,config['resources']['stage_min_free_bytes'])
-            runtime.audit_scores()
-            stage_names.append('score_audit')
         def joint_action(r):
             scheduler_outputs=[]
             for path,digest in pipeline_evidence:
@@ -417,10 +392,10 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 native_publications={task:runtime.used[f'task/{task}/native'] for task in config['tasks']})
             warnings=[] if stats['optimality']=='proven' else [warning(config,'SEARCH_BOUNDED','joint_network',stats)]
             return [*bundle_files(r/'payload','payload'),*scheduler_outputs],warnings
-        j=stage('joint_network',score_names+(['score_audit'] if audited else []),lambda:inputs(['task_flow','design','workflow_tools/formation_native.py']),joint_action)
+        j=stage('joint_network',score_names,lambda:inputs(['task_flow','design','workflow_tools/formation_native.py']),joint_action)
         if until=='joint_network':
             require(environment()==env,'execution environment changed during run')
-            result=finish(stage_names,dict(requested_scope='through_joint_network',
+            result=runtime.finish(stage_names,dict(requested_scope='through_joint_network',
                 downstream_analysis='not_requested',global_optimality='see_joint_search_and_warnings',empirical_validation='not_claimed'))
             print(dumps(dict(execution_integrity=result['execution_integrity'],requested_scope='through_joint_network',
                 selected_network=str(j/'payload/selected_network.json'),downstream_analysis='not_requested')))
@@ -501,7 +476,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 lambda:inputs(['workflow_tools/formation_interactive_stage.py']),
                 lambda r:interactive_report(r,point,runtime,source_verification_layers(runtime)))
             require(environment()==env,'execution environment changed during run')
-            result=finish(stage_names,dict(requested_scope='interactive_initialization_and_one_point',
+            result=runtime.finish(stage_names,dict(requested_scope='interactive_initialization_and_one_point',
                 formal_full_analysis=False,full_scan_executed=False,parameter_identifiability='not_established',
                 applicability='declared_synthetic_task_output_model',empirical_validation='not_claimed'))
             print(dumps(dict(execution_integrity=result['execution_integrity'],requested_scope='interactive_initialization_and_one_point',
@@ -532,7 +507,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         report=stage('final_report',['dependency_scan','fit_and_publish','task_output_structure'],lambda:dict(
             **inputs(['workflow_tools/render_formation_dependency_examples.py']),font_sha256=file_hash(font)),report_action)
         require(environment()==env,'execution environment changed during run')
-        result=finish(stage_names,dict(parameter_identifiability='not_established',
+        result=runtime.finish(stage_names,dict(parameter_identifiability='not_established',
             applicability='declared_synthetic_task_output_model',empirical_validation='not_claimed',
             business_error_acceptance='not_assessed',business_assumptions='approved_assumption',extrapolation='see_stage_warnings'))
         print(dumps(dict(execution_integrity=result['execution_integrity'],report=str(report/'payload/能力依赖分析报告.md'))))
