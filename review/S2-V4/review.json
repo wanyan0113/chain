@@ -1,0 +1,120 @@
+{
+  "evidence_sha256": "1ebf70d4773f97b9ac22542bd8b1cd80ea6f2aa45915ea88dd95afb137d69541",
+  "inventory_sha256": "f0c492d37f8d2a64e336d4c066fbf6b441c5302ad5fa860ac419315c860a6f19",
+  "negative_checks": [
+    "array",
+    "badcli",
+    "boolean",
+    "clash",
+    "empty",
+    "number",
+    "pin-rev",
+    "policy-rev",
+    "rule-raw",
+    "typo",
+    "unbound",
+    "version-shift",
+    "worker-absent",
+    "worker-digest",
+    "worker-mixed"
+  ],
+  "performance_approved": false,
+  "policy": "s2-v4-structure-1",
+  "production_enabled": false,
+  "required": {
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "referencing": "0.37.0"
+  },
+  "review_cases": {
+    "batch-dev-03": {
+      "digest": "37a7aaa0d552a11ddc6962c3c7a5573ebc2c253a69dd546fd9f91abbddd5b665",
+      "evidence_files": 256,
+      "mode": "development",
+      "parent_edges": 26,
+      "routes": {
+        "development": 6
+      },
+      "scheduler": "batch_v1",
+      "stage_modes": {
+        "executed": 16
+      },
+      "stages": 16,
+      "target_covered": false,
+      "warning_count": 13,
+      "workers": 3
+    },
+    "default-01": {
+      "digest": "e4e7f638eaff30448017862987619c27c65ac2435de706d751732bce3e9c11cd",
+      "evidence_files": 258,
+      "mode": "development",
+      "parent_edges": 26,
+      "routes": {
+        "development": 6
+      },
+      "scheduler": "pipeline_v1",
+      "stage_modes": {
+        "reused": 16
+      },
+      "stages": 16,
+      "target_covered": false,
+      "warning_count": 13,
+      "workers": 3
+    },
+    "fallback-06": {
+      "digest": "0a2da0f67f4b6aa047823f08089ac8caa6e00cadea13064e31b4834ae558b507",
+      "evidence_files": 258,
+      "mode": "production",
+      "parent_edges": 26,
+      "routes": {
+        "dependency": 6
+      },
+      "scheduler": "pipeline_v1",
+      "stage_modes": {
+        "executed": 16
+      },
+      "stages": 16,
+      "target_covered": false,
+      "warning_count": 13,
+      "workers": 3
+    },
+    "production-02": {
+      "digest": "a09b40ceb1cdb0a51b8afac59aaa123a2456b3870ed81096ba29ecf7a06cd738",
+      "evidence_files": 258,
+      "mode": "production",
+      "parent_edges": 26,
+      "routes": {
+        "eligible": 6
+      },
+      "scheduler": "pipeline_v1",
+      "stage_modes": {
+        "reused": 16
+      },
+      "stages": 16,
+      "target_covered": true,
+      "warning_count": 13,
+      "workers": 3
+    },
+    "serial-prod-04": {
+      "digest": "fc52635264feba1a79ca7f65cd58c69cbbecd4b134ffc6bed1a4b5b8c1211884",
+      "evidence_files": 256,
+      "mode": "production",
+      "parent_edges": 26,
+      "routes": {
+        "eligible": 6
+      },
+      "scheduler": "batch_v1",
+      "stage_modes": {
+        "executed": 16
+      },
+      "stages": 16,
+      "target_covered": true,
+      "warning_count": 13,
+      "workers": 1
+    }
+  },
+  "rule_authority_sha256": "b94b41d6a91b21258a133a1a3a80a18099d680605ca76611b8450f31fc47316c",
+  "schema": "task_flow/team_evaluation.primary.schema.json",
+  "scope": "approved three-task internal simulation only",
+  "type": "source review only"
+}
