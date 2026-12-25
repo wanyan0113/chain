@@ -22,6 +22,8 @@ from fdna.formation_publication import verify
 from fdna.workflow_common import dumps,write_bundle
 from workflow_tools.formation_runtime import Runtime,run_lock,atomic_json,BlockedError
 
+from task_flow import registry_policy as registry_policy, freeze_approval
+
 WARNINGS={'SEARCH_BOUNDED','BASE_EXPRESSION_ERROR','PARAMETERS_NOT_IDENTIFIED','LOCAL_RANK_DEFICIENT',
     'INACTIVE_PARAMETERS','EDGE_PARAMETER_AT_BOUNDARY','DELTA_AT_BOUNDARY','MULTISTART_PARAMETER_SPREAD',
     'PREDICTOR_COVERAGE_EXTRAPOLATION','PREDICTION_OUTSIDE_SE_RANGE','NEGATIVE_EXTRAPOLATION'}
@@ -98,6 +100,7 @@ def bind_run_definition(runtime,config,*,until=None):
     """Different cases use new runs; resume does not mix task/data identities."""
     definition={key:deepcopy(config[key]) for key in ('inputs','input_scope','analysis_adapter','tasks')}
     definition['task_scheduler']=task_scheduler(config)
+    definition['validation']=registry_policy.for_config(config)
     if until is not None:definition['until']=until
     if 'interactive_query' in config:definition['interactive_query']=deepcopy(config['interactive_query'])
     previous=runtime.commit.get('experiment_definition')
@@ -105,12 +108,14 @@ def bind_run_definition(runtime,config,*,until=None):
         if runtime.commit['stages']:raise BlockedError('Existing run lacks definition binding; start a new run for configuration 1.1')
         runtime.commit['experiment_definition']=definition
         atomic_json(runtime.authority,runtime.commit)
-    elif dict(previous,task_scheduler=previous.get('task_scheduler','pipeline_v1'))!=definition:
+    else:registry_policy.require_same(previous.get('validation'),definition['validation'])
+    if previous is not None and dict(previous,task_scheduler=previous.get('task_scheduler','pipeline_v1'))!=definition:
         raise BlockedError('Task set, input scope/path or analysis adapter changed; use a new run directory')
 
 
 def environment():
     packages={p:metadata.version(p) for p in ('jsonschema','rdflib','owlready2','numpy','scipy','matplotlib')}
+    packages.update(registry_policy.dependency_versions())
     java=shutil.which('java');require(java is not None,'Java required for real HermiT')
     return dict(python=sys.version,executable=sys.executable,platform=platform.platform(),packages=packages,
         java=dict(path=java,sha256=file_hash(java)),
@@ -145,7 +150,8 @@ def resolve_run_directory(value, *, root=ROOT):
 
 
 def preflight(config):
-    required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
+    config=dict(config, mode=registry_policy.mode_of(config))
+    required={'mode','format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
     require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json','source_package_listing'},'unknown/missing controller configuration fields')
     source_listing_mode(config)
@@ -180,11 +186,18 @@ def preflight(config):
     validate_resources(config['resources'])
     require(set(config['simulation'])=={'seed','repetitions'} and set(config['fit'])=={'seed','starts','max_nfev'},'unknown simulation/fit settings')
     require(set(config['allowed_warnings'])<=WARNINGS and len(config['allowed_warnings'])==len(set(config['allowed_warnings'])),'unknown/duplicate warning policy')
-    inputs=within(ROOT,config['inputs']);rules=within(ROOT,config['rules']);run=resolve_run_directory(config['run_directory'])
+    binding=registry_policy.for_config(config)
+    approved=binding['freeze']['rule']
+    inputs=within(ROOT,config['inputs'])
+    rules=Path(approved['absolute_path']) if approved else within(ROOT,config['rules'])
+    run=resolve_run_directory(config['run_directory'])
+    require(not rules.is_relative_to(run),'rule cannot be supplied by the Run')
     require(inputs.is_dir(),'input directory missing')
     require(not run.is_relative_to(inputs) and not inputs.is_relative_to(run),'run overlaps formal inputs')
     before_hashes=hashes(inputs.rglob('*.json'))
     before_rule_hash=file_hash(rules)
+    if approved:
+        require(before_rule_hash==approved['sha256'],'external rule identity changed at input read')
     env=environment();sources=[];per_task={};knowledge=set();scenes=[];mappings=[];task_ids={}
     from task_flow.contracts import prepare_problem
     from task_flow.team_contracts import prepare
@@ -222,7 +235,9 @@ def preflight(config):
         scenes.append(scene);mappings.append(mapping)
     from workflow_tools.formation_native import shared_scene
     shared_scene(scenes,mappings,config['joint_budget'])
-    rule=parse(rules.read_bytes())
+    original=rules.read_bytes()
+    require(hashlib.sha256(original).hexdigest()==before_rule_hash,'rules changed before parse')
+    rule=parse(original)
     require(len(set(task_ids.values()))==len(tasks),'duplicate native task identity')
     if 'interactive_query' in config:require(config['interactive_query']['task'] in task_ids.values(),'unknown interactive query task')
     require(set(rule['scope']['tasks'])==set(task_ids.values()) and rule['scope']['scenario']==config['scenario']
@@ -233,7 +248,9 @@ def preflight(config):
     current_hashes=hashes(input_paths)
     require(all(before_hashes.get(k)==v for k,v in current_hashes.items()) and file_hash(rules)==before_rule_hash,
         'formal inputs or knowledge changed during preflight')
-    return dict(inputs=inputs,rules=rules,run=run,per_task=per_task,knowledge=sorted(knowledge),
+    registry_policy.require_same(binding,registry_policy.for_config(config))
+    registry_policy.check_resume(run,binding)
+    return dict(validation=binding,inputs=inputs,rules=rules,run=run,per_task=per_task,knowledge=sorted(knowledge),
         input_paths=input_paths,input_hashes=current_hashes,rule_sha256=before_rule_hash,environment=env,rule=rule,task_ids=task_ids,
         downstream_capacity_supported='multi_role_capacity' in scenes[0]['policies'])
 
@@ -278,6 +295,9 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
     if invocation_started is not None:runtime.timing_started=invocation_started
     runtime.preflight_seconds=preflight_seconds
     env=checked['environment'];rules=checked['rule'];stage_names=[]
+    binding=checked['validation']
+    registry_policy.require_same(binding,registry_policy.for_config(config))
+    require(all(env['packages'].get(p)==v for p,v in binding['installed'].items()),'preflight validator versions changed')
     frozen_code=code('task_flow','design','adapters','fdna','workflow_tools/formation_native.py','workflow_tools/formation_archive_inputs.py',
         'workflow_tools/formation_pipeline.py','workflow_tools/formation_pipeline_state.py',
         'workflow_tools/run_formation_fdna_fits.py','workflow_tools/render_formation_dependency_examples.py',
@@ -287,6 +307,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         def bound_inputs():
             declared=input_fn()
             declared['effective_config']=configuration_binding(config,name)
+            declared['validation']=deepcopy(binding)
             return declared
         def guarded_action(revision):
             enforce_disk_reserve(revision,config['resources']['stage_min_free_bytes'])
@@ -303,9 +324,11 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         current=code(*areas,'workflow_tools/formation_pipeline.py','workflow_tools/formation_pipeline_state.py')
         current.update(code('workflow_tools/formation_process.py'))
         require(all(frozen_code.get(k)==v for k,v in current.items()),'implementation changed during controller invocation')
-        actual=hashes(paths)
+        registry_policy.require_same(binding,registry_policy.renewed(binding))
+        def key(p):return freeze_approval.file_key(p,ROOT,binding)
+        actual={key(p):file_hash(p) for p in sorted(set(map(Path,paths)))}
         frozen_inputs=dict(checked['input_hashes'])
-        frozen_inputs[checked['rules'].relative_to(ROOT).as_posix()]=checked['rule_sha256']
+        frozen_inputs[key(checked['rules'])]=checked['rule_sha256']
         require(all(actual[k]==frozen_inputs[k] for k in actual),'formal input or knowledge changed since preflight')
         return dict(code=current,files=actual,digest_representation='sha256/raw-file-bytes-v1',environment=env)
     with run_lock(runtime.root):
@@ -313,11 +336,17 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         # when another invocation finished between construction and locking).
         if runtime.authority.exists():runtime.commit=parse(runtime.authority.read_bytes())
         require(runtime.commit['experiment_id']==config['experiment_id'],'experiment identity differs')
+        registry_policy.require_same(binding,registry_policy.for_config(config))
+        if resume and not runtime.commit.get('experiment_definition',{}).get('validation'):
+            raise BlockedError('unverifiable historical policy: use a new Run')
         bind_run_definition(runtime,config,until=until)
+        registry_policy.require_same(runtime.commit['experiment_definition']['validation'],binding)
         def check_action(r):
             fresh=preflight(config)
-            write_bundle(r/'payload',{'effective_config.json':dumps(config),'input_hashes.json':dumps(hashes(fresh['input_paths'])),
-                'environment.json':dumps(env),'launch_readiness.json':dumps(readiness),'preflight.json':dumps(dict(status='passed',tasks=config['tasks'],
+            registry_policy.require_same(fresh['validation'],binding)
+            write_bundle(r/'payload',{'effective_config.json':dumps(dict(config,mode=binding['mode'])),
+                'validation_policy.json':dumps(binding),'input_hashes.json':dumps(hashes(fresh['input_paths'])),
+                'environment.json':dumps(env),'launch_readiness.json':dumps(readiness),'preflight.json':dumps(dict(status='passed',tasks=config['tasks'],validation=binding,
                     scope='schema and declared input/knowledge contracts; real HermiT occurs in native stages'))})
             return bundle_files(r/'payload','payload'),[]
         stage('input_preflight',[],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py',
@@ -354,9 +383,13 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             score_name='task/'+target+'/score';score_names.append(score_name)
             def score_action(r,n=n):
                 log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload',
+                    '--mode',binding['mode'],'--policy-identity',binding['policy_identity'],
                     '--reuse-native-verification',*(['--compact-json'] if config.get('compact_business_json',False) else [])])
                 require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
-                return [log,*bundle_files(r/'payload','payload')],[]
+                evidence=parse((r/'registry_dispatch.json').read_bytes())
+                registry_policy.require_same(evidence['identity'],binding)
+                registry_policy.check_events(binding,evidence['checks'])
+                return [log,'registry_dispatch.json',*bundle_files(r/'payload','payload')],[]
             return score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action
         workers=config.get('task_parallelism',{}).get('workers',1)
         pipeline_evidence=[]
@@ -625,11 +658,17 @@ def final_report(revision,config,runtime,scan,structure,log):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,required=True);parser.add_argument('--check',action='store_true')
+    parser.add_argument('--mode',choices=('development','production'))
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--until',choices=['joint_network'],help='Publish the requested planning scope without running downstream FDNA')
     args=parser.parse_args()
     invocation_started=perf_counter()
-    config=parse(args.config.read_bytes());checked=preflight(config)
+    config=parse(args.config.read_bytes())
+    if args.mode is not None:
+        require('mode' not in config or config['mode']==args.mode,'conflicting mode requests')
+        config['mode']=args.mode
+    config.setdefault('mode',registry_policy.DEFAULT)
+    checked=preflight(config)
     preflight_seconds=perf_counter()-invocation_started
     from workflow_tools.formation_readiness import launch_readiness
     readiness=launch_readiness(config,checked['run'],resume=args.resume)
@@ -637,7 +676,7 @@ def main():
         print(dumps(dict(status='blocked' if readiness['blockers'] else 'preflight_passed',input_validation='passed',
             tasks=config['tasks'],input_files=len(checked['input_paths']),
             implementation_hashes=code('workflow_tools/formation_readiness.py','workflow_tools/formation_process.py'),
-            environment=checked['environment'],
+            environment=checked['environment'],validation=checked['validation'],
             input_snapshot_sha256=hashlib.sha256(dumps(checked['input_hashes']).encode('utf-8')).hexdigest(),
             input_snapshot_representation='UTF-8 dumps of raw-file-byte SHA-256 mapping; not logical content identity',
             run_directory=str(checked['run']),launch_readiness=readiness,fresh_owl=False,execution='not_run')))

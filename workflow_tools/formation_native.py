@@ -138,7 +138,11 @@ def _export_execution_view(chain, raw, scored):
     return view
 
 
-def score(native, output, *, reuse_native_verification=False,compact_json=False):
+def score(native, output, *, reuse_native_verification=False,compact_json=False,
+          mode='development', policy_identity=None):
+    from task_flow.registry_policy import authorize_score, invocation, check_events
+    binding=authorize_score(output,mode,policy_identity)
+    evidence=[]
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
     report_path=Path(native)/'team_report.json'
@@ -152,9 +156,15 @@ def score(native, output, *, reuse_native_verification=False,compact_json=False)
     # the equality reference for both source checks.
     verifier=PublishedNativeVerifier(native,consumer_output=output,
         _loaded_report=(report,report_digest)) if reuse_native_verification else None
-    result=run_team_optimization(report,source_verifier=verifier)
-    audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
+    with invocation(binding,'generation',evidence):
+        result=run_team_optimization(report,source_verifier=verifier)
+    with invocation(binding,'verification',evidence):
+        audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
+    check_events(binding,evidence)
     require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
+    if policy_identity is not None:
+        from workflow_tools.formation_runtime import atomic_json
+        atomic_json(Path(output).parent/'registry_dispatch.json',dict(identity=binding,checks=evidence))
     evaluation=result['evaluation']; raw=result['raw_metrics']
     pool=[_export_execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
     require(pool and len(pool)==len({c['id'] for c in pool}),'empty or duplicate candidate pool')
@@ -315,8 +325,11 @@ def main():
     parser.add_argument('--reuse-native-verification',action='store_true',
         help='Validate and inherit same-run committed native verification; fall back to fresh checks if outdated')
     parser.add_argument('--compact-json',action='store_true',help='Lossless compact candidate and scoring business JSON')
+    parser.add_argument('--mode',choices=('development','production'),default='development')
+    parser.add_argument('--policy-identity')
     args=parser.parse_args()
-    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json)
+    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json,
+          mode=args.mode,policy_identity=args.policy_identity)
     return 0
 
 

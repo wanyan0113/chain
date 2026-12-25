@@ -1,0 +1,45 @@
+{
+  "bindings": {
+    "approved-external-rule-sha256:219d0e145f149979fa368c6082154aaf56835bd910501de9e907d3f8ee1ccda4": {
+      "absolute_path": "D:/formation-approved-inputs/S2-V4/219d0e145f149979fa368c6082154aaf56835bd910501de9e907d3f8ee1ccda4/formation-output-rules-v1.json",
+      "approval_date": "2026-12-13",
+      "approval_sources": [
+        "user_request_2026-12-13_confirmed_experiment_scope",
+        "formation_generator/selected_60_aircraft/fdna_inputs/task_outputs_v1/review_approved.json"
+      ],
+      "approval_status": "approved_assumption",
+      "format_version": "formation-output-rules-1.0",
+      "historical_signature": "997c71e8cd686581b61a221627fa19a5863c0ce9bad2490b4ebb0aae5c678c3d",
+      "identity_encoding": "raw-bytes-sha256",
+      "input_directory": "formation_generator/selected_60_aircraft/workflow_inputs_15_multicap",
+      "logical_rule": "docs/task-flow/formation-output-rules-v1.json",
+      "rule_document_id": "formation-15-task-local-output-assumptions",
+      "scenario": "formation-15-fixed-network",
+      "scope": "existing_formal_15_multicap_inputs",
+      "sha256": "219d0e145f149979fa368c6082154aaf56835bd910501de9e907d3f8ee1ccda4",
+      "tasks": [
+        "T1",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T15",
+        "T23",
+        "T25"
+      ]
+    }
+  },
+  "dependencies": {
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "referencing": "0.37.0"
+  },
+  "name": "S2-V4-external-approval-01"
+}

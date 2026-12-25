@@ -332,10 +332,34 @@ class Runtime:
             directory=within(self.root,row['revision'])
             require(file_hash(directory/'publication_manifest.json')==row['publication_sha256'],'final stage release changed')
             verify(directory,['acceptance.json',*row['required']])
+        audit={}
+        validation=self.commit.get('experiment_definition',{}).get('validation')
+        if validation is not None:
+            from task_flow.registry_policy import renewed, require_same, check_events
+            require_same(validation,renewed(validation))
+            persisted=parse(self.authority.read_bytes())
+            require(persisted==self.commit and persisted['stages']==self.used,'authority changed at final validation')
+            pre=self.root/self.used['input_preflight']['revision']/'payload'
+            require_same(parse((pre/'validation_policy.json').read_bytes()),validation)
+            require_same(parse((pre/'preflight.json').read_bytes())['validation'],validation)
+            require(parse((pre/'effective_config.json').read_bytes())['mode']==validation['mode'],'effective mode changed')
+            routed={}
+            for key,item in self.used.items():
+                require_same(item['signature']['inputs']['validation'],validation)
+                if key.endswith('/score'):
+                    require('registry_dispatch.json' in item['required'],'dispatch missing from signed outputs')
+                    evidence=parse((within(self.root,item['revision'])/'registry_dispatch.json').read_bytes())
+                    require_same(evidence['identity'],validation)
+                    check_events(validation,evidence['checks'])
+                    routed[key]=evidence['checks']
+            expected={'task/'+t+'/score' for t in self.commit['experiment_definition']['tasks']}
+            require(set(routed)==expected,'incomplete scoring evidence')
+            audit=dict(validation=validation,registry_routes=routed,
+                       target_covered=all(check_events(validation,e) for e in routed.values()))
         warnings=[dict(stage=n,**w) for n,r in self.used.items() for w in r['warnings']]
         result=dict(format_version='formation-run-manifest-1.0',run_id=self.commit['run_id'],
             stages=self.used,plan=self.plan,timing=self.timing_summary(),execution_integrity=dict(status='completed_with_warnings' if warnings else 'completed',
-                required_stages_complete=True,evidence_verified=True,blockers=[],warnings=warnings),research_conclusion=conclusion)
+                required_stages_complete=True,evidence_verified=True,blockers=[],warnings=warnings),research_conclusion=conclusion,**audit)
         # Immutable final revisions; only commit.json makes one authoritative.
         target=self.root/('run_manifest-'+uuid.uuid4().hex+'.json');atomic_json(target,result)
         new=dict(self.commit,final=dict(path=target.name,sha256=file_hash(target)))

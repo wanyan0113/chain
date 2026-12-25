@@ -8,7 +8,6 @@ import hashlib
 import math
 import json
 from pathlib import Path
-from jsonschema import Draft202012Validator
 
 from .contracts import require
 from .joint_identity import sha, canonical
@@ -133,8 +132,8 @@ def _validate_registry(report, registry, *, legacy_replay=False):
     schema_name = ('team_evaluation.primary.schema.json' if primary else
                    'team_evaluation.execution.schema.json' if dynamic else
                    'team_evaluation.v1.schema.json' if legacy else 'team_evaluation.schema.json')
-    schema = json.loads(Path(__file__).with_name(schema_name).read_text(encoding='utf-8'))
-    errors = list(Draft202012Validator(schema).iter_errors(registry))
+    from .primary_registry_check import registry_errors
+    errors = registry_errors(Path(__file__).with_name(schema_name), registry, primary=primary)
     require(not errors, 'invalid explicit team metrics: ' + '; '.join(e.message for e in errors[:3]))
     identities = {}
     expected = _scaffold(report, identities=identities)
