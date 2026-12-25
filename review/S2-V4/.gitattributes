@@ -1,4 +1,0 @@
-*.md text eol=lf
-*.json text eol=lf
-*.py text eol=lf
-source/**/*.py -text whitespace=cr-at-eol
