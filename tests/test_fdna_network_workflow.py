@@ -1,11 +1,13 @@
 """End-to-end data mapping, held-out isolation, partial failure and interventions."""
+from concurrent.futures import ProcessPoolExecutor
+import multiprocessing
 from copy import deepcopy
 import csv
 import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import numpy as np
 
 from fdna.model import ModelError
@@ -24,6 +26,30 @@ class NetworkWorkflowTests(unittest.TestCase):
             a,b=map(float,x);t=scalar_forward([a,b],[.4,.65],[20,35]);q=scalar_forward([t],[.5],[15])
             cls.rows.append(dict(sample_id=f's{i:03d}',base_case_id=f'b{i}',scenario_id='fixed',fit_group='g',split='train' if i<112 else 'holdout',node_values=dict(A=a,B=b,T=t,Q=q)))
         cls.report=fit_network(cls.network,cls.rows,cls.config)
+
+    def test_spawn_pool_matches_serial_results_and_progress(self):
+        rows = [dict(row, fit_group=group) for group in ('z', 'b', 'a') for row in self.rows]
+        expected_events, events = [], []
+        expected = fit_network(self.network, rows, self.config, expected_events.append)
+        with ProcessPoolExecutor(3, mp_context=multiprocessing.get_context('spawn')) as pool:
+            actual = fit_network(self.network, rows, self.config, events.append, group_pool=pool)
+        self.assertEqual(expected, actual)
+        self.assertEqual(expected_events, events)
+
+    def test_cross_group_leakage_blocks_submission(self):
+        pool = Mock()
+        rows = self.rows + [dict(self.rows[0], fit_group='other', split='holdout')]
+        with self.assertRaises(ModelError):
+            fit_network(self.network, rows, self.config, group_pool=pool)
+        pool.submit.assert_not_called()
+
+    def test_wrong_worker_result_blocks_progress(self):
+        for result in ([], [dict(model='base', fit_group='other')]):
+            pool, progress = Mock(), Mock()
+            pool.submit.return_value.result.return_value = result
+            with self.assertRaisesRegex(ModelError, 'Unexpected fit group/model'):
+                fit_network(self.network, self.rows, self.config, progress, group_pool=pool)
+            progress.assert_not_called()
 
     def test_fits_and_recurses_from_roots_without_intermediate_leakage(self):
         self.assertEqual(self.report['status'],'complete')

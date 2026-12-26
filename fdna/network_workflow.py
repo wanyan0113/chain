@@ -166,97 +166,112 @@ def outside_training(values,ranges):
     return [n for n,(lo,hi) in ranges.items() if values.get(n) is not None and not lo-1e-8<=values[n]<=hi+1e-8]
 
 
-def fit_network(network,rows,config,progress=None):
-    network=deepcopy(network)
-    groups=validate_samples(network,rows,config);model=make_model(network)
+def _fit_group(network,selected,config,group):
+    # Worker-local, including the read-only evaluator layout. No publication here.
+    model=make_model(network)
     layout=_recursive_layout(network)
     receivers=sorted({e['receiver'] for e in network['edges']});roots=sorted(set(network['nodes'])-set(receivers));jobs=[]
-    for group in groups:
-        selected=sorted((r for r in rows if r['fit_group']==group),key=lambda r:r['sample_id'])
-        for mode,setting in config['models'].items():
-            local=[]; lookup={}
-            for receiver in receivers:
-                projected=deepcopy(model)
-                projected['edges']=[e for e in model['edges'] if e['receiver']==receiver]
-                projected['case_extension']['delta']={receiver:None}
-                projected['id']+='_'+receiver
-                data=[]
-                for r in selected:
-                    values=deepcopy(predictors(r,config));values[receiver]=r['node_values'].get(receiver)
-                    data.append(dict(id=r['sample_id'],split=r['split'],node_values=values))
-                samples=dict(format_version='1.0',id=group+'_'+receiver,data_kind='method_check' if config.get('data_kind')=='simulated' else 'user_supplied_se',
-                    basis='统一入口按给定拓扑映射；接收目标和供给输入显式分开；只按训练损失优化。',case_sha256=digest(projected),records=data)
-                local_setting=deepcopy(setting)
-                for key in ('delta_bounds','delta_values'):
-                    if key in local_setting: local_setting[key]={receiver:local_setting[key][receiver]}
-                # Invalid data/settings raise before this point; numerical failures remain node records.
-                try:
-                    fit=fit_parameters(projected,samples,local_setting)
-                    row=fit['receivers'][0]
-                    geometry=None
-                    if fit['status']=='complete' and row['metrics'].get('holdout'):
-                        diagnostic_input=deepcopy(fit)
-                        needed=row['feeders']+[receiver]
-                        original_records=diagnostic_input['samples_snapshot']['records']
-                        diagnostic_input['samples_snapshot']['records']=[r for r in original_records if all(r['node_values'].get(n) is not None for n in needed)]
-                        geometry=training_geometry(diagnostic_input,dict(near_training_rmse_tolerance=1e-6,prediction_equivalence_tolerance=1e-6,null_step_fraction=.1))
-                        geometry['omitted_incomplete_records']=len(original_records)-len(diagnostic_input['samples_snapshot']['records'])
-                    flags=parameter_flags(row)
-                    if row.get('metrics',{}).get('holdout') is None: flags.append('NO_HOLDOUT_PREDICTION')
-                    entry=dict(node=receiver,status=row['status'],flags=flags,fit=fit,diagnostic=geometry)
-                    lookup[receiver]=row
-                except (FloatingPointError,RuntimeError) as exc:
-                    entry=dict(node=receiver,status='numerical_failure',flags=['NUMERICAL_FAILURE'],error=str(exc),fit=None,diagnostic=None)
-                local.append(entry)
-            ranges={l['node']:training_ranges(l) for l in local}
-            for l in local:
-                l['training_predictor_ranges']=ranges[l['node']]
-                if any(hi-lo<1e-10 for lo,hi in ranges[l['node']].values()): l['flags'].append('CONSTANT_PREDICTOR')
-            points=[];metric_rows=[];recursive_checks=0;max_check=0.
-            # Reconstitute a core model for independent scalar/core cross-checks.
-            core_model=deepcopy(model)
-            all_ready=all(n in lookup and lookup[n]['status']=='fitted' for n in receivers)
-            if all_ready:
-                for e in core_model['edges']:
-                    e.update(next({k:p[k] for k in ('alpha','beta')} for p in lookup[e['receiver']]['parameters'] if p['feeder']==e['feeder']))
-            for i,r in enumerate(selected):
-                pred=predictors(r,config); root={n:pred.get(n) for n in roots}
-                values,status=_recursive_values(layout,lookup,root)
-                if all_ready and all(v is not None for v in root.values()) and i in (0,len(selected)-1):
-                    scene=dict(id=r['sample_id'],basis='独立标量整网与核心公式交叉核验',node_values=root)
-                    ext=dict(model=ADDITIVE_MODEL,basis='训练所得δ或预设固定δ',delta_values={n:lookup[n].get('delta') or 0. for n in receivers},output_policy='no_clipping')
-                    core=evaluate_additive(core_model,scene,ext) if setting['model']==ADDITIVE_MODEL else evaluate(core_model,scene)
-                    max_check=max(max_check,max(abs(v['value']-values[v['id']]) for v in core['nodes']))
-                    recursive_checks+=1
-                for n in receivers:
-                    fitrow=lookup.get(n);parents=[e['feeder'] for e in model['edges'] if e['receiver']==n]
-                    lp=predict_receiver(fitrow,pred) if fitrow and fitrow['status']=='fitted' and all(pred.get(p) is not None for p in parents) else None
-                    target=r['node_values'].get(n)
-                    bound=max(0,min(pred[p] for p in parents)-target) if target is not None and all(pred.get(p) is not None for p in parents) and setting['model']!=ADDITIVE_MODEL else None
-                    points.append(dict(sample_id=r['sample_id'],base_case_id=r['base_case_id'],scenario_id=r['scenario_id'],split=r['split'],node=n,
-                        target=target,local_prediction=lp,recursive_prediction=values[n],recursive_status=next(s['status'] for s in status if s['node']==n),base_local_deficit=bound,
-                        local_extrapolated_inputs=outside_training(pred,ranges[n]),recursive_extrapolated_inputs=outside_training(values,ranges[n])))
-            for l in local:
-                own=[p for p in points if p['node']==l['node']]
-                if any(p[k] is not None and not 0<=p[k]<=100 for p in own for k in ('local_prediction','recursive_prediction')):
-                    l['flags'].append('PREDICTION_OUTSIDE_SE_RANGE')
-                if any(p['local_extrapolated_inputs'] or p['recursive_extrapolated_inputs'] for p in own):
-                    l['flags'].append('PREDICTOR_COVERAGE_EXTRAPOLATION')
+    for mode,setting in config['models'].items():
+        local=[]; lookup={}
+        for receiver in receivers:
+            projected=deepcopy(model)
+            projected['edges']=[e for e in model['edges'] if e['receiver']==receiver]
+            projected['case_extension']['delta']={receiver:None}
+            projected['id']+='_'+receiver
+            data=[]
+            for r in selected:
+                values=deepcopy(predictors(r,config));values[receiver]=r['node_values'].get(receiver)
+                data.append(dict(id=r['sample_id'],split=r['split'],node_values=values))
+            samples=dict(format_version='1.0',id=group+'_'+receiver,data_kind='method_check' if config.get('data_kind')=='simulated' else 'user_supplied_se',
+                basis='统一入口按给定拓扑映射；接收目标和供给输入显式分开；只按训练损失优化。',case_sha256=digest(projected),records=data)
+            local_setting=deepcopy(setting)
+            for key in ('delta_bounds','delta_values'):
+                if key in local_setting: local_setting[key]={receiver:local_setting[key][receiver]}
+            # Invalid data/settings raise before this point; numerical failures remain node records.
+            try:
+                fit=fit_parameters(projected,samples,local_setting)
+                row=fit['receivers'][0]
+                geometry=None
+                if fit['status']=='complete' and row['metrics'].get('holdout'):
+                    diagnostic_input=deepcopy(fit)
+                    needed=row['feeders']+[receiver]
+                    original_records=diagnostic_input['samples_snapshot']['records']
+                    diagnostic_input['samples_snapshot']['records']=[r for r in original_records if all(r['node_values'].get(n) is not None for n in needed)]
+                    geometry=training_geometry(diagnostic_input,dict(near_training_rmse_tolerance=1e-6,prediction_equivalence_tolerance=1e-6,null_step_fraction=.1))
+                    geometry['omitted_incomplete_records']=len(original_records)-len(diagnostic_input['samples_snapshot']['records'])
+                flags=parameter_flags(row)
+                if row.get('metrics',{}).get('holdout') is None: flags.append('NO_HOLDOUT_PREDICTION')
+                entry=dict(node=receiver,status=row['status'],flags=flags,fit=fit,diagnostic=geometry)
+                lookup[receiver]=row
+            except (FloatingPointError,RuntimeError) as exc:
+                entry=dict(node=receiver,status='numerical_failure',flags=['NUMERICAL_FAILURE'],error=str(exc),fit=None,diagnostic=None)
+            local.append(entry)
+        ranges={l['node']:training_ranges(l) for l in local}
+        for l in local:
+            l['training_predictor_ranges']=ranges[l['node']]
+            if any(hi-lo<1e-10 for lo,hi in ranges[l['node']].values()): l['flags'].append('CONSTANT_PREDICTOR')
+        points=[];metric_rows=[];recursive_checks=0;max_check=0.
+        # Reconstitute a core model for independent scalar/core cross-checks.
+        core_model=deepcopy(model)
+        all_ready=all(n in lookup and lookup[n]['status']=='fitted' for n in receivers)
+        if all_ready:
+            for e in core_model['edges']:
+                e.update(next({k:p[k] for k in ('alpha','beta')} for p in lookup[e['receiver']]['parameters'] if p['feeder']==e['feeder']))
+        for i,r in enumerate(selected):
+            pred=predictors(r,config); root={n:pred.get(n) for n in roots}
+            values,status=_recursive_values(layout,lookup,root)
+            if all_ready and all(v is not None for v in root.values()) and i in (0,len(selected)-1):
+                scene=dict(id=r['sample_id'],basis='独立标量整网与核心公式交叉核验',node_values=root)
+                ext=dict(model=ADDITIVE_MODEL,basis='训练所得δ或预设固定δ',delta_values={n:lookup[n].get('delta') or 0. for n in receivers},output_policy='no_clipping')
+                core=evaluate_additive(core_model,scene,ext) if setting['model']==ADDITIVE_MODEL else evaluate(core_model,scene)
+                max_check=max(max_check,max(abs(v['value']-values[v['id']]) for v in core['nodes']))
+                recursive_checks+=1
             for n in receivers:
-                for split in ('train','holdout'):
-                    candidates=[p for p in points if p['node']==n and p['split']==split]
-                    for kind in ('local','recursive'):
-                        valid=[p for p in candidates if p['target'] is not None and p[kind+'_prediction'] is not None]
-                        stat=_stats([p['target'] for p in valid],[p[kind+'_prediction'] for p in valid]) if valid else None
-                        metric_rows.append(dict(node=n,split=split,prediction=kind,available=len(candidates),evaluated=len(valid),omitted=len(candidates)-len(valid),
-                            outside=sum(not 0<=p[kind+'_prediction']<=100 for p in valid),
-                            rmse_lower_bound=math.sqrt(math.fsum(p['base_local_deficit']**2 for p in valid)/len(valid)) if valid and kind=='local' and all(p['base_local_deficit'] is not None for p in valid) else None,
-                            **(stat or dict(count=0,rmse=None,mae=None,max_absolute_error=None,mean_residual=None,r_squared=None))))
-            if max_check>1e-8: raise ModelError('独立递推与核心公式不一致')
-            job=dict(fit_group=group,model=mode,status='complete' if all_ready else 'incomplete',local_fits=local,points=points,metrics=metric_rows,
-                core_crosscheck_count=recursive_checks,core_max_difference=max_check)
+                fitrow=lookup.get(n);parents=[e['feeder'] for e in model['edges'] if e['receiver']==n]
+                lp=predict_receiver(fitrow,pred) if fitrow and fitrow['status']=='fitted' and all(pred.get(p) is not None for p in parents) else None
+                target=r['node_values'].get(n)
+                bound=max(0,min(pred[p] for p in parents)-target) if target is not None and all(pred.get(p) is not None for p in parents) and setting['model']!=ADDITIVE_MODEL else None
+                points.append(dict(sample_id=r['sample_id'],base_case_id=r['base_case_id'],scenario_id=r['scenario_id'],split=r['split'],node=n,
+                    target=target,local_prediction=lp,recursive_prediction=values[n],recursive_status=next(s['status'] for s in status if s['node']==n),base_local_deficit=bound,
+                    local_extrapolated_inputs=outside_training(pred,ranges[n]),recursive_extrapolated_inputs=outside_training(values,ranges[n])))
+        for l in local:
+            own=[p for p in points if p['node']==l['node']]
+            if any(p[k] is not None and not 0<=p[k]<=100 for p in own for k in ('local_prediction','recursive_prediction')):
+                l['flags'].append('PREDICTION_OUTSIDE_SE_RANGE')
+            if any(p['local_extrapolated_inputs'] or p['recursive_extrapolated_inputs'] for p in own):
+                l['flags'].append('PREDICTOR_COVERAGE_EXTRAPOLATION')
+        for n in receivers:
+            for split in ('train','holdout'):
+                candidates=[p for p in points if p['node']==n and p['split']==split]
+                for kind in ('local','recursive'):
+                    valid=[p for p in candidates if p['target'] is not None and p[kind+'_prediction'] is not None]
+                    stat=_stats([p['target'] for p in valid],[p[kind+'_prediction'] for p in valid]) if valid else None
+                    metric_rows.append(dict(node=n,split=split,prediction=kind,available=len(candidates),evaluated=len(valid),omitted=len(candidates)-len(valid),
+                        outside=sum(not 0<=p[kind+'_prediction']<=100 for p in valid),
+                        rmse_lower_bound=math.sqrt(math.fsum(p['base_local_deficit']**2 for p in valid)/len(valid)) if valid and kind=='local' and all(p['base_local_deficit'] is not None for p in valid) else None,
+                        **(stat or dict(count=0,rmse=None,mae=None,max_absolute_error=None,mean_residual=None,r_squared=None))))
+        if max_check>1e-8: raise ModelError('独立递推与核心公式不一致')
+        job=dict(fit_group=group,model=mode,status='complete' if all_ready else 'incomplete',local_fits=local,points=points,metrics=metric_rows,
+            core_crosscheck_count=recursive_checks,core_max_difference=max_check)
+        jobs.append(job)
+    return jobs
+
+
+def fit_network(network,rows,config,progress=None,*,group_pool=None):
+    network=deepcopy(network)
+    groups=validate_samples(network,rows,config);model=make_model(network)
+    receivers=sorted({e['receiver'] for e in network['edges']});roots=sorted(set(network['nodes'])-set(receivers));jobs=[]
+    # Check the full data contract (including cross-group leakage) before dispatch.
+    batches=[(g,sorted((r for r in rows if r['fit_group']==g), key=lambda r:r['sample_id'])) for g in groups]
+    pending={g:group_pool.submit(_fit_group,network,selected,config,g)
+             for g,selected in batches} if group_pool is not None else {}
+    for group,selected in batches:
+        group_jobs=pending[group].result() if group_pool is not None else _fit_group(network,selected,config,group)
+        if [j['model'] for j in group_jobs]!=list(config['models']) or any(j['fit_group']!=group for j in group_jobs):
+            raise ModelError('Unexpected fit group/model returned by worker')
+        for job in group_jobs:
             jobs.append(job)
-            if progress: progress(dict(group=group,model=mode,status=job['status'],nodes=len(local)))
+            if progress:progress(dict(group=group,model=job['model'],status=job['status'],nodes=len(job['local_fits'])))
     return dict(stage='given_network_fitting_workflow',status='complete' if all(j['status']=='complete' for j in jobs) else 'incomplete',
         network_snapshot=deepcopy(network),config_snapshot=deepcopy(config),data_sha256=digest(rows),input_sha256=digest(dict(network=network,rows=rows,config=config)),
         topology=dict(order=topology(model),roots=roots,receivers=receivers),jobs=jobs,

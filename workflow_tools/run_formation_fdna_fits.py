@@ -5,6 +5,8 @@ and point tables are losslessly archived; small diagnostic/model outputs stay
 ordinary JSON. No generated mechanism coefficients initialize fitted parameters.
 """
 import argparse
+from concurrent.futures import ProcessPoolExecutor
+import multiprocessing
 from collections import Counter, defaultdict
 from copy import deepcopy
 import hashlib
@@ -242,43 +244,45 @@ def main():
     require(file_hash(args.samples)==protocol['samples_sha256'] and file_hash(args.structure/'network.json')==protocol['network_sha256'],'declared protocol input mismatch')
     baseline=parse((args.samples.parent/'baseline_se.json').read_bytes())['node_values']
     all_reviews=[];analysis_summaries=[];bindings=[]
-    for mode in protocol['order']:
-        conf=parse((args.configs/(mode+'_config.json')).read_bytes())
-        require(list(conf['models'])==[mode],'model order/configuration mismatch')
-        setting=conf['models'][mode]
-        require(all(setting[k]==protocol[k] for k in ('seed','starts','max_nfev','solver')),'fit settings differ from predeclared protocol')
-        if mode=='free_delta':require(all(v==protocol['extension_delta_bounds'] for v in setting['delta_bounds'].values()),'delta bounds differ from protocol')
-        print('Fitting '+mode,flush=True);started=time.perf_counter()
-        report=fit_network(network,rows,conf,progress=lambda r:print(dumps(r).strip(),flush=True))
-        require(report['status']=='complete','required fits incomplete: '+mode)
-        audit=audit_and_summarize(report,rows)
-        print('Analyzing fitted-model clamps: '+mode,flush=True)
-        analysis=analyze_dependencies(report,rows,conf['analysis'])
-        review=dict(native_computation_status=report['status'],independent_prediction_audit=audit,
-            identifiability_counts=dict(Counter(n['identifiability']['status'] for n in audit['node_results'])),
-            warning_counts=dict(Counter(flag for n in audit['node_results'] for flag in n['flags'])),
-            dependency_analysis_scope='Exploratory output-state clamps of selected fitted model; not physical-member failure or proven causal effects.',
-            elapsed_seconds=time.perf_counter()-started)
-        files=export_outputs(report,analysis,compact_report=True)
-        files.update(fitted_exports(report,expected_template,baseline,side))
-        files['review.json']=dumps(review)
-        binding=dict(samples_sha256=file_hash(args.samples),network_sha256=file_hash(args.structure/'network.json'),
-            sidecar_sha256=file_hash(args.structure/'sidecar.json'),config_sha256=file_hash(args.configs/(mode+'_config.json')),
-            runner_sha256=file_hash(Path(__file__)),core_code_sha256={name:file_hash(ROOT/'fdna'/name) for name in
-                ['network_workflow.py','fitting.py','generation_delta_diagnostics.py','engine.py','additive.py']})
-        files['input_binding.json']=dumps(binding)
-        files['source_consumer_verification.json']=dumps(source_checks[0])
-        directory=output/mode;write_bundle(directory,files);del files
-        archive_native(directory)
-        all_reviews.extend(audit['metrics'])
-        analysis_summaries.append(dict(model=mode,effect_rows=len(analysis['effects']),checks=len(analysis['checks']),
-            paths=len(analysis['paths']),outside_effect_predictions=sum(r.get('outside',False) for r in analysis['effects']),
-            extrapolated_effect_predictions=sum(bool(r.get('extrapolated_inputs')) for r in analysis['effects']),
-            non_descendant_invariant=all(r.get('non_descendant_invariant',True) for r in analysis['checks']),
-            core_max_difference=max((r.get('core_max_difference') or 0. for r in analysis['checks']),default=0.)))
-        bindings.append(dict(model=mode,**binding))
-        print('Completed '+mode,flush=True)
-        del report,audit,analysis
+    # Limit parallelism to the independent fit groups. Never overlap model modes.
+    with ProcessPoolExecutor(max_workers=3, mp_context=multiprocessing.get_context('spawn')) as executor:
+        for mode in protocol['order']:
+            conf=parse((args.configs/(mode+'_config.json')).read_bytes())
+            require(list(conf['models'])==[mode],'model order/configuration mismatch')
+            setting=conf['models'][mode]
+            require(all(setting[k]==protocol[k] for k in ('seed','starts','max_nfev','solver')),'fit settings differ from predeclared protocol')
+            if mode=='free_delta':require(all(v==protocol['extension_delta_bounds'] for v in setting['delta_bounds'].values()),'delta bounds differ from protocol')
+            print('Fitting '+mode,flush=True);started=time.perf_counter()
+            report=fit_network(network,rows,conf,group_pool=executor,progress=lambda r:print(dumps(r).strip(),flush=True))
+            require(report['status']=='complete','required fits incomplete: '+mode)
+            audit=audit_and_summarize(report,rows)
+            print('Analyzing fitted-model clamps: '+mode,flush=True)
+            analysis=analyze_dependencies(report,rows,conf['analysis'])
+            review=dict(native_computation_status=report['status'],independent_prediction_audit=audit,
+                identifiability_counts=dict(Counter(n['identifiability']['status'] for n in audit['node_results'])),
+                warning_counts=dict(Counter(flag for n in audit['node_results'] for flag in n['flags'])),
+                dependency_analysis_scope='Exploratory output-state clamps of selected fitted model; not physical-member failure or proven causal effects.',
+                elapsed_seconds=time.perf_counter()-started)
+            files=export_outputs(report,analysis,compact_report=True)
+            files.update(fitted_exports(report,expected_template,baseline,side))
+            files['review.json']=dumps(review)
+            binding=dict(samples_sha256=file_hash(args.samples),network_sha256=file_hash(args.structure/'network.json'),
+                sidecar_sha256=file_hash(args.structure/'sidecar.json'),config_sha256=file_hash(args.configs/(mode+'_config.json')),
+                runner_sha256=file_hash(Path(__file__)),core_code_sha256={name:file_hash(ROOT/'fdna'/name) for name in
+                    ['network_workflow.py','fitting.py','generation_delta_diagnostics.py','engine.py','additive.py']})
+            files['input_binding.json']=dumps(binding)
+            files['source_consumer_verification.json']=dumps(source_checks[0])
+            directory=output/mode;write_bundle(directory,files);del files
+            archive_native(directory)
+            all_reviews.extend(audit['metrics'])
+            analysis_summaries.append(dict(model=mode,effect_rows=len(analysis['effects']),checks=len(analysis['checks']),
+                paths=len(analysis['paths']),outside_effect_predictions=sum(r.get('outside',False) for r in analysis['effects']),
+                extrapolated_effect_predictions=sum(bool(r.get('extrapolated_inputs')) for r in analysis['effects']),
+                non_descendant_invariant=all(r.get('non_descendant_invariant',True) for r in analysis['checks']),
+                core_max_difference=max((r.get('core_max_difference') or 0. for r in analysis['checks']),default=0.)))
+            bindings.append(dict(model=mode,**binding))
+            print('Completed '+mode,flush=True)
+            del report,audit,analysis
     require(file_hash(args.samples)==protocol['samples_sha256'],'samples changed during comparison')
     (output/'comparison.json').write_text(dumps(dict(metrics=all_reviews,analysis=analysis_summaries,input_bindings=bindings,
         policy='Same frozen samples/splits; base first; separate delta model; no clipping; no parameter-truth claim.')),encoding='utf-8')
