@@ -1,4 +1,4 @@
-"""One configured serial formation study, starting at existing formal inputs.
+"""One configured formation study, starting at existing formal inputs.
 
 Use --check for read-only preflight. Actual runs require a new configured run
 directory; --resume reuses only same-run, accepted, byte-matching revisions.
@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 from fdna.formation_source import parse,file_hash,require,within
 from fdna.formation_publication import verify
 from fdna.workflow_common import dumps,write_bundle
+from workflow_tools.formation_pipeline_state import DEFAULT_PIPELINE_WORKERS, PIPELINE_WIDTHS
 from workflow_tools.formation_runtime import Runtime,run_lock,atomic_json,BlockedError
 
 WARNINGS={'SEARCH_BOUNDED','BASE_EXPRESSION_ERROR','PARAMETERS_NOT_IDENTIFIED','LOCAL_RANK_DEFICIENT',
@@ -36,13 +37,29 @@ def source_listing_mode(config):
 
 
 def task_scheduler(config):
-    parallel=config.get('task_parallelism')
-    if parallel is None:return 'pipeline_v1'
+    if 'task_parallelism' not in config:return 'pipeline_v1'
+    parallel=config['task_parallelism']
     require(isinstance(parallel,dict),'invalid task parallelism policy')
     mode=parallel.get('scheduler','pipeline_v1')
     require(isinstance(mode,str) and mode in ('batch_v1','pipeline_v1'),'unsupported task scheduler')
-    require(mode!='pipeline_v1' or (type(parallel.get('workers')) is int and parallel['workers']==3),'pipeline_v1 requires three workers')
+    allowed=PIPELINE_WIDTHS if mode=='pipeline_v1' else (1,2,3)
+    require(type(parallel.get('workers')) is int and parallel['workers'] in allowed,
+            f'{mode} workers must be one of {allowed}')
     return mode
+
+
+def select_pipeline_workers(config, workers):
+    """Resolve the optional CLI choice before preflight and configuration binding."""
+    if workers is None:return config
+    require(type(workers) is int and workers in PIPELINE_WIDTHS,'invalid pipeline width')
+    if 'task_parallelism' in config:
+        require(task_scheduler(config)=='pipeline_v1','--workers only applies to pipeline_v1')
+        require(config['task_parallelism']['workers']==workers,
+                '--workers conflicts with task_parallelism.workers; choose one width')
+        return config
+    if workers==DEFAULT_PIPELINE_WORKERS:return config
+    return dict(config,task_parallelism=dict(scheduler='pipeline_v1',workers=workers,
+        min_available_memory_bytes=DEFAULT_PIPELINE_MEMORY_FLOOR,basis='Explicit --workers; default admission floor'))
 
 
 def effective_stage_config(config,stage):
@@ -74,7 +91,7 @@ def effective_stage_config(config,stage):
         if 'task_parallelism' in config:
             values['task_parallelism']=deepcopy(config['task_parallelism'])
         else:
-            values['task_parallelism']=dict(workers=3, scheduler='pipeline_v1',
+            values['task_parallelism']=dict(workers=DEFAULT_PIPELINE_WORKERS, scheduler='pipeline_v1',
                                             min_available_memory_bytes=DEFAULT_PIPELINE_MEMORY_FLOOR)
     if (stage.endswith('/native') or stage.endswith('/score')) and 'compact_business_json' in config:
         values['compact_business_json']=config['compact_business_json']
@@ -98,6 +115,8 @@ def bind_run_definition(runtime,config,*,until=None):
     """Different cases use new runs; resume does not mix task/data identities."""
     definition={key:deepcopy(config[key]) for key in ('inputs','input_scope','analysis_adapter','tasks')}
     definition['task_scheduler']=task_scheduler(config)
+    if definition['task_scheduler']=='pipeline_v1':
+        definition['pipeline_workers']=config.get('task_parallelism',{}).get('workers',DEFAULT_PIPELINE_WORKERS)
     if until is not None:definition['until']=until
     if 'interactive_query' in config:definition['interactive_query']=deepcopy(config['interactive_query'])
     previous=runtime.commit.get('experiment_definition')
@@ -105,8 +124,13 @@ def bind_run_definition(runtime,config,*,until=None):
         if runtime.commit['stages']:raise BlockedError('Existing run lacks definition binding; start a new run for configuration 1.1')
         runtime.commit['experiment_definition']=definition
         atomic_json(runtime.authority,runtime.commit)
-    elif dict(previous,task_scheduler=previous.get('task_scheduler','pipeline_v1'))!=definition:
-        raise BlockedError('Task set, input scope/path or analysis adapter changed; use a new run directory')
+    else:
+        # Runs created before width selection supported only three pipeline workers.
+        bound=dict(previous,task_scheduler=previous.get('task_scheduler','pipeline_v1'))
+        if bound['task_scheduler']=='pipeline_v1':
+            bound.setdefault('pipeline_workers',DEFAULT_PIPELINE_WORKERS)
+        if bound!=definition:
+            raise BlockedError('Run definition or pipeline width changed; use a new run directory')
 
 
 def environment():
@@ -153,15 +177,14 @@ def preflight(config):
     if 'interactive_query' in config:
         from workflow_tools.formation_interactive_stage import validate_query
         validate_query(config['interactive_query'])
+    task_scheduler(config)
     parallel=config.get('task_parallelism')
     if parallel is not None:
         require(isinstance(parallel,dict) and {'workers','min_available_memory_bytes','basis'}<=set(parallel)
             <={'workers','min_available_memory_bytes','basis','scheduler'},'invalid task parallelism policy')
-        require(type(parallel['workers']) is int and parallel['workers'] in (1,2,3),'supported task workers are 1, 2 or 3')
         require(type(parallel['min_available_memory_bytes']) is int and parallel['min_available_memory_bytes']>=0
                 and (parallel['workers']==1 or parallel['min_available_memory_bytes']>0),'invalid task parallelism memory floor')
         require(isinstance(parallel['basis'],str) and parallel['basis'].strip(),'parallelism policy basis missing')
-    task_scheduler(config)
     require(config['format_version']=='formation-controller-1.1','requires controller configuration 1.1 with explicit input scope and resources')
     require(config['analysis_adapter']=='task_local_rda_primary_v1','unsupported analysis adapter; do not silently substitute R/D/A assumptions')
     require(isinstance(config['input_scope'],str) and config['input_scope'].strip(),'input scope identity is required')
@@ -358,12 +381,13 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
                 return [log,*bundle_files(r/'payload','payload')],[]
             return score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action
-        workers=config.get('task_parallelism',{}).get('workers',1)
+        workers=config.get('task_parallelism',{}).get('workers',DEFAULT_PIPELINE_WORKERS)
         pipeline_evidence=[]
         if task_scheduler(config)=='pipeline_v1':
             from workflow_tools.formation_pipeline import run_pipeline
-            parallel=config.get('task_parallelism') or {}
+            parallel=config.get('task_parallelism',{})
             pairs=run_pipeline(runtime,config['tasks'],native_spec,score_spec,stage_spec,
+                workers=parallel.get('workers',DEFAULT_PIPELINE_WORKERS),
                 memory_floor=parallel.get('min_available_memory_bytes',DEFAULT_PIPELINE_MEMORY_FLOOR),
                 evidence_files=pipeline_evidence)
             natives.extend(n/'payload' for n,s in pairs)
@@ -625,16 +649,22 @@ def final_report(revision,config,runtime,scan,structure,log):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,required=True);parser.add_argument('--check',action='store_true')
+    parser.add_argument('--workers',type=int,choices=PIPELINE_WIDTHS,
+        help='Pipeline workers for native and score stages (default: 3). Must match any configured width.')
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--until',choices=['joint_network'],help='Publish the requested planning scope without running downstream FDNA')
     args=parser.parse_args()
     invocation_started=perf_counter()
-    config=parse(args.config.read_bytes());checked=preflight(config)
+    config=parse(args.config.read_bytes())
+    try:config=select_pipeline_workers(config,args.workers)
+    except ValueError as exc:parser.error(str(exc))
+    checked=preflight(config)
     preflight_seconds=perf_counter()-invocation_started
     from workflow_tools.formation_readiness import launch_readiness
     readiness=launch_readiness(config,checked['run'],resume=args.resume)
     if args.check:
         print(dumps(dict(status='blocked' if readiness['blockers'] else 'preflight_passed',input_validation='passed',
+            scheduler=task_scheduler(config),workers=config.get('task_parallelism',{}).get('workers',DEFAULT_PIPELINE_WORKERS),
             tasks=config['tasks'],input_files=len(checked['input_paths']),
             implementation_hashes=code('workflow_tools/formation_readiness.py','workflow_tools/formation_process.py'),
             environment=checked['environment'],

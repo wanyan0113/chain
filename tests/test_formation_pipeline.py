@@ -1,14 +1,15 @@
 """Production task adapter, configuration compatibility and safe resume gates."""
 from copy import deepcopy
 from pathlib import Path
-from threading import Event,get_ident
+from threading import Barrier,Event,get_ident
 from unittest.mock import patch
 import os,tempfile,unittest
 from fdna.formation_source import parse
 from fdna.workflow_common import dumps
 from workflow_tools.formation_runtime import Runtime,run_lock,ProcessStateUncertain,BlockedError
 from workflow_tools.formation_pipeline import run_pipeline,TaskPipeline
-from workflow_tools.run_formation_analysis import task_scheduler,bind_run_definition,effective_stage_config
+from workflow_tools.run_formation_analysis import task_scheduler,bind_run_definition,effective_stage_config,select_pipeline_workers
+from workflow_tools.formation_pipeline_state import replay_events
 ROOT=Path(__file__).resolve().parents[1]
 
 class ProductionAdapterTests(unittest.TestCase):
@@ -44,6 +45,31 @@ class ProductionAdapterTests(unittest.TestCase):
         summary=parse(next(self.runtime.root.glob('pipeline-summary-*.json')).read_bytes())
         self.assertEqual(summary['event_replay'],'passed');self.assertEqual(summary['counts']['credits'],0)
         self.assertEqual(len([r for r in self.runtime.timing_events if r.get('scheduler')=='pipeline_v1']),8)
+    def test_four_workers_reach_four_and_replay_only_with_the_correct_limit(self):
+        gate=Barrier(4,timeout=10)
+        def native(target):
+            def action(path):
+                gate.wait()
+                return self.write(path,target)
+            return f'task/{target}/native',[],lambda:target,action
+        with run_lock(self.runtime.root):
+            pairs=run_pipeline(self.runtime,['A','B','C','D'],native,self.score,self.spec,
+                               memory_floor=1,workers=4)
+        self.assertEqual(len(pairs),4)
+        summary=parse(next(self.runtime.root.glob('pipeline-summary-*.json')).read_bytes())
+        self.assertEqual(summary['workers'],4)
+        events=[parse(line) for line in (self.runtime.root/summary['events_file']).read_bytes().splitlines()]
+        self.assertEqual(max(row['executing'] for row in events),4)
+        self.assertEqual(replay_events(events,workers=4)['admissions'],8)
+        with self.assertRaises(ValueError):replay_events(events)
+
+    def test_four_workers_still_obey_memory_floor(self):
+        with patch('workflow_tools.formation_pipeline.available_physical_memory',return_value=0),run_lock(self.runtime.root):
+            with self.assertRaises(BlockedError):
+                run_pipeline(self.runtime,['A','B','C','D'],self.native,self.score,self.spec,
+                             memory_floor=1,workers=4)
+        self.assertFalse(self.runtime.used)
+
     def test_requires_writer_and_rejects_unsafe_or_duplicate_tasks(self):
         with self.assertRaises((OSError,ValueError)):self.run_tasks(['Alpha'])
         with run_lock(self.runtime.root):
@@ -121,6 +147,44 @@ class SchedulerConfigurationTests(unittest.TestCase):
         for mode,workers in (('unknown',3),('pipeline_v1',2),('pipeline_v1',3.0),(True,3)):
             with self.subTest(mode=mode,workers=workers),self.assertRaises(ValueError):
                 task_scheduler({'task_parallelism':{'workers':workers,'scheduler':mode}})
+    def test_worker_selection_preserves_policy_and_rejects_conflicts(self):
+        config=dict(tasks=['Alpha'],inputs='input',experiment_id='fixture',allowed_warnings=[])
+        self.assertIs(select_pipeline_workers(config,None),config)
+        self.assertIs(select_pipeline_workers(config,3),config)
+        four=select_pipeline_workers(config,4)
+        self.assertNotIn('task_parallelism',config)
+        self.assertEqual(task_scheduler(four),'pipeline_v1')
+        for stage in ('task/Alpha/native','task/Alpha/score'):
+            policy=effective_stage_config(four,stage)['task_parallelism']
+            self.assertEqual(policy['workers'],4)
+            self.assertEqual(policy['min_available_memory_bytes'],3*1024**3)
+        four['task_parallelism']['min_available_memory_bytes']=5*1024**3
+        self.assertIs(select_pipeline_workers(four,4),four)
+        with self.assertRaises(ValueError):select_pipeline_workers(four,3)
+        for width in (True,0,2,3.0,4.0,5):
+            with self.subTest(width=width),self.assertRaises(ValueError):
+                select_pipeline_workers(config,width)
+        with self.assertRaises(ValueError):task_scheduler(dict(task_parallelism=dict(scheduler='batch_v1',workers=4)))
+        with self.assertRaises(ValueError):select_pipeline_workers(dict(task_parallelism=dict(scheduler='batch_v1',workers=3)),3)
+
+    def test_resume_cannot_switch_pipeline_width_in_either_direction(self):
+        for width in (3,4):
+            with self.subTest(width=width),tempfile.TemporaryDirectory(dir=ROOT/'tmp') as directory:
+                runtime=Runtime(Path(directory)/'run','width')
+                config=dict(inputs='input',input_scope='scope',analysis_adapter='adapter',tasks=['Alpha'])
+                current=select_pipeline_workers(config,width)
+                bind_run_definition(runtime,current)
+                before=deepcopy(runtime.commit)
+                with self.assertRaises(BlockedError):
+                    bind_run_definition(runtime,select_pipeline_workers(config,7-width))
+                self.assertEqual(runtime.commit,before)
+                bind_run_definition(runtime,current)
+                if width==3:
+                    del runtime.commit['experiment_definition']['pipeline_workers']
+                    bind_run_definition(runtime,config)
+                    with self.assertRaises(BlockedError):
+                        bind_run_definition(runtime,select_pipeline_workers(config,4))
+
     def test_default_is_bound_to_native_and_score_stages(self):
         config=dict(tasks=['Alpha'],inputs='input',experiment_id='fixture',allowed_warnings=[])
         for stage in ('task/Alpha/native','task/Alpha/score'):

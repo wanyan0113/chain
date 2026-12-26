@@ -38,7 +38,13 @@ class ConfigurationScopeTests(unittest.TestCase):
         self.assertEqual(self.changed(before,after),expected)
         third=deepcopy(after);third['task_parallelism']['workers']=3
         self.assertEqual(self.changed(before,third),expected)
-        for workers in (0,True,4):
+        fourth=deepcopy(third);fourth['task_parallelism']['workers']=4
+        self.assertEqual(self.changed(third,fourth),expected)
+        preflight(fourth)
+        invalid_batch=deepcopy(fourth)
+        invalid_batch['task_parallelism']['scheduler']='batch_v1'
+        with self.assertRaises(ValueError):preflight(invalid_batch)
+        for workers in (0,True,5):
             invalid=deepcopy(after);invalid['task_parallelism']['workers']=workers
             with self.assertRaises(ValueError):preflight(invalid)
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,7 +11,7 @@ import json,os,re
 from fdna.formation_source import parse,require,file_hash
 from workflow_tools.formation_process import available_physical_memory
 from workflow_tools.formation_runtime import atomic_json,ProcessStateUncertain,BlockedError
-from workflow_tools.formation_pipeline_state import PipelineLifecycle,StageSpec,replay_events
+from workflow_tools.formation_pipeline_state import DEFAULT_PIPELINE_WORKERS, PipelineLifecycle,StageSpec,replay_events
 
 
 class _TaskRuntime:
@@ -40,9 +40,9 @@ class _CommittedParent:
 
 
 class TaskPipeline(PipelineLifecycle):
-    def __init__(self,runtime,memory_floor,parents):
+    def __init__(self,runtime,memory_floor,parents,*,workers=DEFAULT_PIPELINE_WORKERS):
         super().__init__(_TaskRuntime(runtime),sample_memory=available_physical_memory,memory_floor=memory_floor,
-            before_admit=self._bind_parent)
+            before_admit=self._bind_parent,workers=workers)
         self.parents=parents;self.stage_starts={};self.recorded=set();self.event_io_seconds=0.
         self.event_path=runtime.root/('pipeline-events-'+self.invocation_id+'.jsonl')
         self.stream=self.event_path.open('x',encoding='utf-8',newline='\n')
@@ -92,15 +92,15 @@ class TaskPipeline(PipelineLifecycle):
 
     def close(self):
         self.stream.close()
-        replay=replay_events(self.events)
+        replay=replay_events(self.events,workers=self.workers)
         durable_replay='not_claimed_incomplete_log'
         if self.event_error is None:
             durable=[parse(line) for line in self.event_path.read_text(encoding='utf-8').splitlines()]
             require(durable==self.events,'persisted scheduling events differ')
-            replay_events(durable);durable_replay='passed'
+            replay_events(durable,workers=self.workers);durable_replay='passed'
         summary_path=self.runtime.root/('pipeline-summary-'+self.invocation_id+'.json')
         atomic_json(summary_path,dict(
-            scope='formation_task_pipeline_v1',events_file=self.event_path.name,event_io_seconds=self.event_io_seconds,
+            scope='formation_task_pipeline_v1',workers=self.workers,events_file=self.event_path.name,event_io_seconds=self.event_io_seconds,
             event_replay=durable_replay,memory_event_replay='passed',replay=replay,counts=self.counts(),
             states={n:e['state'] for n,e in self.entries.items()},
             event_persistence_error=self.event_error,
@@ -120,7 +120,7 @@ class TaskPipeline(PipelineLifecycle):
                     entry['state']='blocked';self.event('blocked_after_uncertainty',entry)
 
 
-def run_pipeline(runtime,tasks,native_spec,score_spec,stage_spec,*,memory_floor,evidence_files=None):
+def run_pipeline(runtime,tasks,native_spec,score_spec,stage_spec,*,memory_floor,evidence_files=None,workers=DEFAULT_PIPELINE_WORKERS):
     require(current_thread() is main_thread(),'pipeline lifecycle requires main thread')
     require(type(memory_floor) is int and memory_floor>0,'pipeline requires a positive memory admission floor')
     require(isinstance(tasks,list) and tasks and all(isinstance(t,str) and re.fullmatch(r'[A-Za-z0-9_-]+',t) for t in tasks)
@@ -135,7 +135,7 @@ def run_pipeline(runtime,tasks,native_spec,score_spec,stage_spec,*,memory_floor,
         parent=_CommittedParent();raw=score_spec(target,parent);sname,deps,inputs,action=stage_spec(*raw)
         require(sname==f'task/{target}/score' and deps==[name],'unexpected score adapter')
         parents[sname]=parent;specs.append(StageSpec(sname,index,'score',tuple(deps),action,inputs,True))
-    pipeline=TaskPipeline(runtime,memory_floor,parents)
+    pipeline=TaskPipeline(runtime,memory_floor,parents,workers=workers)
     problem=None;artifacts=()
     try:pipeline._run_locked(specs)
     except BaseException as exc:

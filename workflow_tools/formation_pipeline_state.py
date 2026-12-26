@@ -36,9 +36,15 @@ class StageSpec:
         return (0 if self.kind == 'score' else 1, self.task_index, self.name)
 
 
+DEFAULT_PIPELINE_WORKERS = 3
+PIPELINE_WIDTHS = (DEFAULT_PIPELINE_WORKERS, 4)
+
+
 class PipelineLifecycle:
-    """Single-writer stage lifecycle with three bounded execution credits."""
-    def __init__(self,runtime,*,sample_memory,memory_floor,before_accept=None,before_admit=None,after_confirm=None,read_authority=None):
+    """Single-writer stage lifecycle with bounded execution credits."""
+    def __init__(self,runtime,*,sample_memory,memory_floor,before_accept=None,before_admit=None,after_confirm=None,read_authority=None,workers=DEFAULT_PIPELINE_WORKERS):
+        require(type(workers) is int and workers in PIPELINE_WIDTHS, "invalid pipeline width")
+        self.workers=workers
         self.runtime=runtime;self.main_thread=get_ident()
         self.sample_memory=sample_memory;self.memory_floor=memory_floor
         self.before_accept=before_accept or (lambda *_:None)
@@ -59,7 +65,7 @@ class PipelineLifecycle:
 
     def event(self, kind, entry=None, **details):
         self._main(); counts = self.counts()
-        require(counts['executing'] <= 3 and counts['buffered'] <= 3 and counts['credits'] <= 3, 'pipeline capacity exceeded')
+        require(max(counts['executing'],counts['buffered'],counts['credits']) <= self.workers, 'pipeline capacity exceeded')
         spec = entry['spec'] if entry else None
         row = dict(sequence=len(self.events), event=kind, utc=datetime.now(timezone.utc).isoformat(),
                    offset_seconds=perf_counter()-self.started, thread_id=get_ident(), **counts, **details)
@@ -236,7 +242,7 @@ class PipelineLifecycle:
 
     def _run_locked(self, specs):
         active = {}; receipts = []
-        with ThreadPoolExecutor(max_workers=3, thread_name_prefix='formation-pipeline') as pool:
+        with ThreadPoolExecutor(max_workers=self.workers, thread_name_prefix='formation-pipeline') as pool:
             while True:
                 # Finish one receipt, then allow replenishment: no full-batch barrier.
                 if receipts:
@@ -248,7 +254,7 @@ class PipelineLifecycle:
                     else:
                         self._accept(entry)
                 ready = self._ready(specs)
-                while ready and not self.barrier and self.counts()['credits'] < 3:
+                while ready and not self.barrier and self.counts()['credits'] < self.workers:
                     sample = self.sample_memory()
                     self.event('memory_sample', admission_decision='allow' if sample >= self.memory_floor else 'pause',
                                available_physical_bytes=sample, sample_kind='admission_provider',
@@ -297,8 +303,9 @@ class PipelineLifecycle:
 
 
 
-def replay_events(events):
+def replay_events(events, *, workers=DEFAULT_PIPELINE_WORKERS):
     """Independent event consumer: infer slot/credit changes and parent gates."""
+    require(type(workers) is int and workers in PIPELINE_WIDTHS, 'invalid replay width')
     state={};committed={};samples=[];admissions=[];executing=buffered=credits=0
     for sequence,row in enumerate(events):
         require(row['sequence']==sequence,'event sequence gap')
@@ -329,5 +336,5 @@ def replay_events(events):
         buffered=sum(s=='buffered' for s in state.values())
         credits=sum(s in ('running','buffered','process_uncertain','commit_uncertain') for s in state.values())
         require((executing,buffered,credits)==(row['executing'],row['buffered'],row['credits']),'event counter disagrees with transitions')
-        require(executing<=3 and buffered<=3 and credits<=3,'replayed capacity exceeded')
+        require(max(executing,buffered,credits)<=workers,'replayed capacity exceeded')
     return dict(admissions=len(admissions),committed=committed,counts=dict(executing=executing,buffered=buffered,credits=credits))
