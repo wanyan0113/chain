@@ -1,6 +1,7 @@
 """Native bridge regressions; synthetic execution cases, not OWL acceptance."""
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
 from design.plans import communication_resources, resource_conflicts
 from task_flow.capacity_execution import attach, reference_attachment, validate_policy, conflicts
@@ -48,6 +49,25 @@ def message_chain(scene, task, sender, receiver, via, start, end):
 
 
 class CapacityExecutionTests(unittest.TestCase):
+    def test_reference_validates_once_per_chain_and_rechecks_external_demands(self):
+        from task_flow import capacity_reference
+
+        scene = fixture_scene()
+        chain = message_chain(scene, 'relay', 'D26', 'A173', ['C17'], 0, 1)
+        execution = chain['execution']
+        with patch.object(capacity_reference, 'validate_demands',
+                          wraps=capacity_reference.validate_demands) as validate:
+            for expected_calls in (1, 2):
+                ledger = reference_attachment(chain['task'], [], execution, scene)
+                self.assertEqual(ledger, execution['capacity_ledger'])
+                self.assertEqual(validate.call_count, expected_calls)
+
+        demands = ledger['demands']
+        demands.append(deepcopy(demands[0]))
+        resources = scene['policies']['multi_role_capacity']['resources']
+        with self.assertRaisesRegex(ValueError, 'duplicate demand identity'):
+            capacity_reference.reference_evaluate(resources, ledger['works'], demands)
+
     def test_actual_conflict_shape_detected_production_and_reference(self):
         s=fixture_scene()
         chains=[message_chain(s,'T11','D26','A173',['C17'],5.415,8.615),

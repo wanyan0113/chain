@@ -216,12 +216,12 @@ def reference_attachment(task_id, steps, execution, scene):
 
 
 def _reference_attachment(task_id,steps,execution,scene,*,fixed_hashes=None):
-    from .capacity_reference import reconstruct, reference_evaluate
+    from .capacity_reference import _reconstruct_and_evaluate
     from .capacity_execution_reference import reconstruct_works
     works = reconstruct_works(task_id, steps, execution, scene)
     resources, rules = _subset(scene, works)
-    demands = reconstruct(resources, works, rules)
-    return _attachment(scene, works, demands, reference_evaluate(resources, works, demands),fixed_hashes=fixed_hashes)
+    demands, result = _reconstruct_and_evaluate(resources, works, rules)
+    return _attachment(scene, works, demands, result, fixed_hashes=fixed_hashes)
 
 
 def conflicts(chains, scene, *, reference=False):

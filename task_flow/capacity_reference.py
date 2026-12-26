@@ -82,6 +82,16 @@ def reconstruct(resources, expected_works, rules):
 def reference_evaluate(resources, works, demands):
     """Slow reference: directly select all active demands on each interval."""
     validate_demands(resources, works, demands)
+    return _evaluate_validated(resources, demands)
+
+
+def _reconstruct_and_evaluate(resources, works, rules):
+    # reconstruct validates its fresh output before returning it to this scope.
+    demands = reconstruct(resources, works, rules)
+    return demands, _evaluate_validated(resources, demands)
+
+
+def _evaluate_validated(resources, demands):
     rows = []
     for resource in sorted(resources, key=lambda r: r['resource_id']):
         ds = [d for d in demands if d['capacity_resource_id'] == resource['resource_id'] and
