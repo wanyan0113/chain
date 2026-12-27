@@ -1,4 +1,4 @@
-"""FDNA equations (1)-(2), explicit inputs, optional clamps and per-edge evidence."""
+﻿"""FDNA equations (1)-(2), explicit inputs, optional clamps and per-edge evidence."""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -10,6 +10,34 @@ from .model import ModelError, inspect_model, validate_model
 from .edge_intervention import prepare as prepare_edges, supply
 
 MODEL = 'fdna_base_eq1_eq2'
+
+
+def _receiver_terms(edges, upstream, fractions):
+    terms, blockers = [], []
+    for edge in edges:
+        feeder_value = upstream[edge['feeder']]
+        feeder_value, evidence, edge_blockers = supply(edge, feeder_value, fractions)
+        blockers.extend(edge_blockers)
+        term = {**deepcopy(edge), 'operability': feeder_value, 'sod': None, 'cod': None}
+        term.update(evidence)
+        if feeder_value is None:
+            blockers.append({'code': 'UNKNOWN_FEEDER', 'feeder': edge['feeder']})
+        if edge['alpha'] is None or edge['beta'] is None:
+            blockers.append({'code': 'UNKNOWN_PARAMETER', 'feeder': edge['feeder'], 'receiver': edge['receiver']})
+        if feeder_value is not None:
+            if edge['alpha'] is not None:
+                # Equivalent to alpha*O + 100*(1-alpha), avoiding overshoot at O=100.
+                term['sod'] = 100 - edge['alpha'] * (100 - feeder_value)
+            if edge['beta'] is not None:
+                term['cod'] = feeder_value + edge['beta']
+        terms.append(term)
+    if blockers:
+        sod = cod = value = None
+    else:
+        sod = math.fsum(term['sod'] for term in terms) / len(terms)
+        cod = min(term['cod'] for term in terms)
+        value = min(sod, cod)
+    return value, sod, cod, terms, blockers
 
 
 def evaluate(model, scenario, *, intervention=None, edge_intervention=None):
@@ -55,29 +83,8 @@ def evaluate(model, scenario, *, intervention=None, edge_intervention=None):
                 blockers.append({'code': 'UNKNOWN_EXOGENOUS', 'node': node})
             sod = cod = None
         else:
-            for edge in incoming[node]:
-                feeder_value = results[edge['feeder']]['value']
-                feeder_value, evidence, edge_blockers = supply(edge, feeder_value, fractions)
-                blockers.extend(edge_blockers)
-                term = {**deepcopy(edge), 'operability': feeder_value, 'sod': None, 'cod': None}
-                term.update(evidence)
-                if feeder_value is None:
-                    blockers.append({'code': 'UNKNOWN_FEEDER', 'feeder': edge['feeder']})
-                if edge['alpha'] is None or edge['beta'] is None:
-                    blockers.append({'code': 'UNKNOWN_PARAMETER', 'feeder': edge['feeder'], 'receiver': node})
-                if feeder_value is not None:
-                    if edge['alpha'] is not None:
-                        # Equivalent to alpha*O + 100*(1-alpha), avoiding overshoot at O=100.
-                        term['sod'] = 100 - edge['alpha'] * (100 - feeder_value)
-                    if edge['beta'] is not None:
-                        term['cod'] = feeder_value + edge['beta']
-                terms.append(term)
-            if blockers:
-                sod = cod = value = None
-            else:
-                sod = math.fsum(term['sod'] for term in terms) / len(terms)
-                cod = min(term['cod'] for term in terms)
-                value = min(sod, cod)
+            upstream = {e['feeder']: results[e['feeder']]['value'] for e in incoming[node]}
+            value, sod, cod, terms, blockers = _receiver_terms(incoming[node], upstream, fractions)
         results[node] = {
             'id': node, 'label': nodes[node]['label'], 'subject': nodes[node]['subject'],
             'kind': 'intervened' if node in forced else 'derived' if incoming[node] else 'exogenous',

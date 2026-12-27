@@ -42,7 +42,18 @@ class NetworkGenerator:
         self._incoming={n:sorted(v) for n,v in incoming.items()}
         self._generators=generators
 
-    def evaluate(self,root_clean,*,process_noise=None,observation_noise=None,interaction_gamma=0.0,condition_values_by_node=None):
+    def _receive(self, node, clean, rates, **kwargs):
+        parents = {p: clean[p] * rates.get((p, node), 1) for p in self._incoming[node]}
+        return self._generators[node].generate(parents, **kwargs)
+
+    def evaluate(self,root_clean,*,process_noise=None,observation_noise=None,interaction_gamma=0.0,condition_values_by_node=None,relay_factors=None):
+        rates = {} if relay_factors is None else relay_factors
+        if relay_factors is not None:
+            expected = {(p,n) for n in self.receivers for p in self._incoming[n]}
+            if not isinstance(rates,dict) or set(rates)!=expected:
+                raise ModelError('relay edge scope')
+            for rate in rates.values():
+                _number(rate,'relay',0,1)
         if not isinstance(root_clean,dict) or set(root_clean)!=set(self.roots):
             raise ModelError('整网输入须恰好提供全部根节点的干净效能')
         _number(interaction_gamma,'交互强度',0,1)
@@ -62,7 +73,7 @@ class NetworkGenerator:
                 details[n]=dict(node_id=n,kind='root',parent_clean={},receiver_se_clean=value,
                                 process_noise=0.0,process_clipped=False)
             else:
-                generated=self._generators[n].generate({p:clean[p] for p in self._incoming[n]},
+                generated=self._receive(n,clean,rates,
                     process_noise=process.get(n,0.0),interaction_gamma=interaction_gamma,
                     condition_values=condition_values_by_node[n] if condition_values_by_node is not None else None)
                 clean[n]=generated['receiver_se_clean']
