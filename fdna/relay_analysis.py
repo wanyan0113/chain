@@ -1,4 +1,4 @@
-﻿"""Opt-in planning analysis over a committed formation run. No discovery of plan files."""
+"""Opt-in planning analysis over a committed formation run. No discovery of plan files."""
 import argparse
 from collections import defaultdict
 from decimal import Decimal
@@ -40,10 +40,19 @@ def matching(data, expected):
     return decode(data)
 
 
+def confined(root, relative):
+    require(isinstance(relative, str) and relative and ":" not in relative, "invalid archive reference")
+    path = Path(relative)
+    require(not path.anchor and ".." not in path.parts, "invalid archive path")
+    target = (root / path).resolve(strict=True)
+    require(target.is_relative_to(root), "archive path escapes run")
+    return target
+
+
 def extract(root):
-    root = Path(root)
-    ref = decode((root / "commit.json").read_bytes())["final"]
-    manifest = matching((root / ref["path"]).read_bytes(), ref["sha256"])
+    root = Path(root).resolve(strict=True)
+    ref = decode(confined(root, "commit.json").read_bytes())["final"]
+    manifest = matching(confined(root, ref["path"]).read_bytes(), ref["sha256"])
     integrity = manifest["execution_integrity"]
     require(integrity["required_stages_complete"] and integrity["evidence_verified"]
             and not integrity["blockers"] and "final_report" in manifest["stages"], "基础运行未通过")
@@ -51,10 +60,10 @@ def extract(root):
 
     def read(stage, name):
         rec = manifest["stages"][stage]
-        folder = root / rec["revision"]
-        pub = matching((folder / "publication_manifest.json").read_bytes(), rec["publication_sha256"])
+        folder = confined(root, rec["revision"])
+        pub = matching(confined(folder, "publication_manifest.json").read_bytes(), rec["publication_sha256"])
         hashes[stage + "/" + name] = pub["files"][name]["sha256"]
-        return matching((folder / name).read_bytes(), hashes[stage + "/" + name])
+        return matching(confined(folder, name).read_bytes(), hashes[stage + "/" + name])
 
     chains = read("joint_network", "payload/selected_chains.json")["chains"]
     scene = read("joint_network", "payload/resource_scene.json")
@@ -176,14 +185,23 @@ class Analysis:
                                       for k,values in (("generator",g),("fdna",f))}) for t in self.data["transfers"]])
 
 
+def result_digest(record):
+    """Hash all JSON fields except the digest itself, including execution order."""
+    content = {k: v for k, v in record.items() if k != "result_sha256"}
+    return digest(json.dumps(content, sort_keys=True, ensure_ascii=False,
+                             separators=(",", ":"), allow_nan=False).encode("utf-8"))
+
+
 def publish(path, value):
-    path.parent.mkdir(parents=True,exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as stream:
-        stream.write(json.dumps(value,ensure_ascii=False,indent=2,allow_nan=False).encode())
+    payload = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False).encode()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     try:
-        os.link(stream.name,path)
+        with stream:
+            stream.write(payload)
+        os.link(stream.name, path)
     finally:
-        Path(stream.name).unlink()
+        Path(stream.name).unlink(missing_ok=True)
 
 
 def main():
@@ -208,8 +226,16 @@ def main():
         delta={k:{n:v-baseline[k][n] for n,v in result[k].items()} for k in ("generator","fdna")}
         results[path.stem]=dict(sha256=digest(raw),plan=spec,seconds=time.perf_counter()-start,
                                 result=result,delta_from_baseline=delta)
-    publish(args.output,dict(scope="fixed synthetic planning only",source=bundle,baseline=baseline,plans=results))
+    # Results enter the mapping only after the corresponding run succeeded.
+    record = dict(format_version="relay-analysis-1.0", incremental=args.incremental,
+                  plan_order=list(results), scope="fixed synthetic planning only",
+                  source=bundle, baseline=baseline, plans=results)
+    record["result_sha256"] = result_digest(record)
+    publish(args.output, record)
 
 
 if __name__=="__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as exc:
+        raise SystemExit(f"relay analysis failed: {exc}") from exc
