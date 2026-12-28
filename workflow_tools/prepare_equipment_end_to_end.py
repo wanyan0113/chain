@@ -38,7 +38,7 @@ def prepare(source,case,baseline,output,run_directory,input_scope,basis):
     # No monkeypatch of knowledge roots; the normal production entry reads
     # project-relative, content-checked isolated knowledge like any other input.
     print('Fresh public equipment inference and native input export',flush=True)
-    native=output/'native-inputs';result,audit,export=prepare_native(payload,native)
+    native=output/'native-inputs';result,audit,export=prepare_native(payload,native,parallel_reasoning=True)
     config=read(baseline)
     # Per-task native budgets are authoritative. Do not carry an unrelated
     # example's duplicate assertion into newly generated controller settings.

@@ -48,7 +48,7 @@ def _export_native(result,output,*,capability_check=None,compilation_check=None)
                 report_file_sha256=file_hash(output/'intake/report.json'))
 
 
-def prepare_native(payload,output):
+def prepare_native(payload,output,*,parallel_reasoning=False):
     """Single synchronous entry/export; no reusable serialized passed flag."""
     from .planning_input import run as compute,verify as check
     scoped=(isinstance(payload,dict) and payload.get('input_mode')=='equipment_only' and payload.get('operation')=='preview'
@@ -58,7 +58,18 @@ def prepare_native(payload,output):
         return result,audit,export_native(result,output)
     from .planning_input import _run,_verify
     from .intake_replay import _CapabilityReplay
-    with _CapabilityReplay() as replay:
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        replay=stack.enter_context(_CapabilityReplay())
+        if parallel_reasoning:
+            import multiprocessing
+            from concurrent.futures import ProcessPoolExecutor
+            from .planning_input import validate_request
+            from .task_scoped_input import validate
+            validate_request(payload)
+            raw=validate(payload['data'])
+            pool=stack.enter_context(ProcessPoolExecutor(max_workers=1,mp_context=multiprocessing.get_context('spawn')))
+            replay.start_reasoning(pool,raw)
         result=_run(payload,capability_check=replay.check,compilation_check=replay.compilation)
         audit=_verify(result,capability_check=replay.check,compilation_check=replay.compilation)
         exported=_export_native(result,output,capability_check=replay.check,compilation_check=replay.compilation)

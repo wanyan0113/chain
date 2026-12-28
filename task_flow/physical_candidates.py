@@ -156,15 +156,34 @@ def _project(raw,scene,knowledge,graph,owl,audit):
     return result
 
 
+def _independent_reasoning(snapshot):
+    """Compute the replay from raw inputs alone, before the candidate report exists."""
+    raw = validate_input(snapshot)
+    with knowledge_context(physical_scene(raw)) as (document, knowledge):
+        graph = load_capability_ontology()
+        audit = ontology_audit(graph)
+        return digest(raw), knowledge, audit, reason_scene(document, graph)
+
+
 def verify(result):
     """Independent input-graph rebuild and HermiT replay; never trusts report facts."""
+    return _verify(result)
+
+
+def _verify(result, *, replay=None):
     require(result.get('format_version')=='physical-role-candidate-draft-1.0','未知角色候选草稿版本')
     require(digest({k:v for k,v in result.items() if k!='result_sha256'})==result['result_sha256'],'候选报告摘要不一致')
     raw=validate_input(result['input_snapshot'])
     require(result['input_sha256']==digest(raw),'物理输入摘要不一致')
     with knowledge_context(physical_scene(raw)) as (document,knowledge):
         graph=load_capability_ontology();audit=ontology_audit(graph)
-        fresh=reason_scene(document,graph)
+        if replay is None:
+            fresh=reason_scene(document,graph)
+        else:
+            input_hash, replay_knowledge, replay_audit, fresh = replay.result()
+            require(input_hash == digest(raw), 'independent reasoning input changed')
+            require(replay_knowledge == knowledge and replay_audit == audit,
+                    'independent knowledge or ontology changed during inference')
         require(result['knowledge']==knowledge and result['ontology_audit']==audit,'知识快照或角色公理核验不一致')
         require(result['owl_reasoning']==fresh,'报告中的OWL证据与新一轮推理不一致')
         requirements={t['id']:task_requirements(t,fresh) for t in raw['tasks']}

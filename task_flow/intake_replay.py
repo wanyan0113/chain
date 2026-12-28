@@ -21,6 +21,7 @@ class _CapabilityReplay:
         from . import physical_candidates
         from design import knowledge,owl_scene,capability_identity
         self._verifier=physical_candidates.verify
+        self._pending=None
         self._code=tuple((Path(m.__file__),_hash(Path(m.__file__))) for m in
                          (physical_candidates,knowledge,owl_scene,capability_identity))
         self._code+=tuple((Path(__file__).with_name(name+'.py'),_hash(Path(__file__).with_name(name+'.py'))) for name in
@@ -36,6 +37,13 @@ class _CapabilityReplay:
     def __exit__(self,*exc):
         self._active=False;self._signature=None;self._files=();self._audit=None
         self._compiled_signature=None;self._compiled_audit=None
+        self._pending=None
+
+    def start_reasoning(self, executor, snapshot):
+        from .physical_candidates import _independent_reasoning
+        require(self._active and self._pending is None and self._signature is None,
+                'reasoning must start once before the first verification')
+        self._pending=executor.submit(_independent_reasoning,deepcopy(snapshot))
 
     def _unchanged(self,files):
         try:return all(path.is_file() and _hash(path)==expected for path,expected in (*self._code,*files))
@@ -53,7 +61,12 @@ class _CapabilityReplay:
             # Preserve ordinary verifier errors for changed/tampered facts.
             self._verifier(evidence)
             require(False,'intake evidence changed within the current operation')
-        audit=self._verifier(evidence)
+        if self._pending is None:
+            audit=self._verifier(evidence)
+        else:
+            from .physical_candidates import _verify
+            pending,self._pending=self._pending,None
+            audit=_verify(evidence,replay=pending)
         require(isinstance(audit,dict) and audit.get('status')=='passed','fresh intake capability replay failed')
         files=[]
         for row in evidence['knowledge']['files']:

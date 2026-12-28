@@ -80,6 +80,44 @@ class PhysicalCandidateTests(unittest.TestCase):
         old=json.loads((ROOT/'formation_generator/selected_small_case/declared_work_inputs/scene.json').read_text(encoding='utf8'))
         with self.assertRaises(ValueError):validate_input(old)
 
+    def test_parallel_replay_is_bound_to_input_knowledge_and_facts(self):
+        from concurrent.futures import Future
+        from task_flow.physical_candidates import _independent_reasoning, _verify
+        proof = _independent_reasoning(self.raw)
+
+        def result_for(*values):
+            future = Future()
+            future.set_result(values)
+            return future
+
+        self.assertEqual(_verify(self.result, replay=result_for(*proof))['status'], 'passed')
+        for index in range(4):
+            bad = list(proof)
+            bad[index] = None
+            with self.subTest(changed=index), self.assertRaises(ValueError):
+                _verify(self.result, replay=result_for(*bad))
+        tampered = deepcopy(self.result)
+        tampered['role_entries'][0]['physical_id'] = 'equipment-unknown'
+        tampered['result_sha256'] = digest({k:v for k,v in tampered.items() if k != 'result_sha256'})
+        with self.assertRaises(ValueError):
+            _verify(tampered, replay=result_for(*proof))
+
+    def test_failed_worker_never_becomes_a_success(self):
+        from concurrent.futures import Future
+        from task_flow.intake_replay import _CapabilityReplay
+        worker = Future()
+        worker.set_exception(RuntimeError('worker failed'))
+        with patch('concurrent.futures.ProcessPoolExecutor.submit', return_value=worker):
+            from concurrent.futures import ProcessPoolExecutor
+            with _CapabilityReplay() as replay, ProcessPoolExecutor(max_workers=1) as executor:
+                replay.start_reasoning(executor, self.raw)
+                with self.assertRaisesRegex(ValueError, 'once'):
+                    replay.start_reasoning(executor, self.raw)
+                with self.assertRaisesRegex(RuntimeError, 'worker failed'):
+                    replay.check(self.result)
+                self.assertIsNone(replay._signature)
+                self.assertIsNone(replay._pending)
+
     def test_no_reasoner_fallback_and_rehashed_tamper_rejected(self):
         with patch('task_flow.physical_candidates.reason_scene',side_effect=ValueError('reasoner unavailable')):
             with self.assertRaisesRegex(ValueError,'unavailable'):infer(example())
