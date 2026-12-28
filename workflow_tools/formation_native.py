@@ -138,7 +138,7 @@ def _export_execution_view(chain, raw, scored):
     return view
 
 
-def score(native, output, *, reuse_native_verification=False,compact_json=False):
+def score(native, output, *, reuse_native_verification=False,compact_json=False,mode='development'):
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
     report_path=Path(native)/'team_report.json'
@@ -152,8 +152,15 @@ def score(native, output, *, reuse_native_verification=False,compact_json=False)
     # the equality reference for both source checks.
     verifier=PublishedNativeVerifier(native,consumer_output=output,
         _loaded_report=(report,report_digest)) if reuse_native_verification else None
-    result=run_team_optimization(report,source_verifier=verifier)
-    audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
+    from contextlib import nullcontext
+    from task_flow.team_evaluation import paired_registry_checks
+    require(mode in ('development','production'),'invalid scoring mode')
+    checks = paired_registry_checks() if mode == 'production' else nullcontext(lambda role: nullcontext())
+    with checks as phase:
+        with phase('generation'):
+            result=run_team_optimization(report,source_verifier=verifier)
+        with phase('verification'):
+            audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
     require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
     evaluation=result['evaluation']; raw=result['raw_metrics']
     pool=[_export_execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
@@ -314,9 +321,10 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--reuse-native-verification',action='store_true',
         help='Validate and inherit same-run committed native verification; fall back to fresh checks if outdated')
+    parser.add_argument('--mode',choices=('development','production'),default='development')
     parser.add_argument('--compact-json',action='store_true',help='Lossless compact candidate and scoring business JSON')
     args=parser.parse_args()
-    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json)
+    score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json,mode=args.mode)
     return 0
 
 

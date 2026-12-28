@@ -3,6 +3,8 @@
 Member accuracies are never combined. A group quality value and its provenance
 must be supplied for each execution plan, including singleton plans.
 """
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 import hashlib
 import math
@@ -123,6 +125,48 @@ def validate_registry(report, registry, *, legacy_replay=False):
     return records, missing
 
 
+_registry_pass = ContextVar('registry_pass', default=None)
+
+
+@contextmanager
+def paired_registry_checks():
+    """Share one successful structural check only across a local score/audit pair."""
+    evidence = []
+
+    @contextmanager
+    def phase(role):
+        token = _registry_pass.set((role, evidence))
+        try:
+            yield
+        finally:
+            _registry_pass.reset(token)
+
+    try:
+        yield phase
+    finally:
+        evidence.clear()
+
+
+def _check_structure(path, registry):
+    rule = path.read_bytes()
+    scope = _registry_pass.get()
+    if scope is not None:
+        role, evidence = scope
+        # Preserve JSON types and object order. Business hashes normalize some
+        # numbers and strings, so they cannot establish identical validator inputs.
+        data = json.dumps(registry, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
+        digest = hashlib.sha256(data.encode('ascii')).digest()
+        if role == 'verification' and evidence:
+            original, original_path, original_rule, original_digest = evidence.pop()
+            if original is registry and original_path == path and original_rule == rule and digest == original_digest:
+                return
+    schema = json.loads(rule.decode('utf-8'))
+    errors = list(Draft202012Validator(schema).iter_errors(registry))
+    require(not errors, 'invalid explicit team metrics: ' + '; '.join(e.message for e in errors[:3]))
+    if scope is not None and role == 'generation':
+        evidence[:] = [(registry, path, rule, digest)]
+
+
 def _validate_registry(report, registry, *, legacy_replay=False):
     """Private keys are computed after schema validation, never caller-supplied."""
     require(type(registry) is dict, 'expected team evaluation object')
@@ -133,9 +177,7 @@ def _validate_registry(report, registry, *, legacy_replay=False):
     schema_name = ('team_evaluation.primary.schema.json' if primary else
                    'team_evaluation.execution.schema.json' if dynamic else
                    'team_evaluation.v1.schema.json' if legacy else 'team_evaluation.schema.json')
-    schema = json.loads(Path(__file__).with_name(schema_name).read_text(encoding='utf-8'))
-    errors = list(Draft202012Validator(schema).iter_errors(registry))
-    require(not errors, 'invalid explicit team metrics: ' + '; '.join(e.message for e in errors[:3]))
+    _check_structure(Path(__file__).with_name(schema_name), registry)
     identities = {}
     expected = _scaffold(report, identities=identities)
     if primary:

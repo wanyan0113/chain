@@ -76,6 +76,20 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse(binding['fresh_owl_verification'])
         self.assertEqual(len(binding['native_verification_handoff']),2)
 
+    def test_general_validation_and_independent_audit_in_both_modes(self):
+        from task_flow import team_evaluation, team_optimization_verify
+        validate = team_evaluation.Draft202012Validator
+        audit = team_optimization_verify.verify_team_optimization
+        for mode, expected in [('development', 2), ('production', 1)]:
+            output = self.runtime.root/'stages/task/example/score'/mode/'payload'
+            with self.subTest(mode=mode), patch.object(team_evaluation, 'Draft202012Validator', wraps=validate) as checks, \
+                    patch.object(team_optimization_verify, 'verify_team_optimization', wraps=audit) as verify, \
+                    patch('task_flow.team_verify.verify_teams', side_effect=AssertionError('unexpected OWL replay')):
+                score(self.native, output, reuse_native_verification=True, mode=mode)
+                self.assertEqual(checks.call_count, expected)
+                verify.assert_called_once()
+                self.assertEqual(parse((output/'verification.json').read_bytes())['status'], 'passed')
+
     def test_loaded_report_cannot_accept_changed_candidate_or_stale_digest(self):
         raw=(self.native/'team_report.json').read_bytes()
         reference=parse(raw)

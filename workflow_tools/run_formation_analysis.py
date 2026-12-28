@@ -71,7 +71,8 @@ def effective_stage_config(config,stage):
     if stage=='input_preflight':values=deepcopy(config)
     elif stage.startswith('task/') and stage.endswith('/native'):
         values=dict(target=stage.split('/')[1],inputs=config['inputs'],candidate_cap=config.get('candidate_cap'))
-    elif stage.startswith('task/') and stage.endswith('/score'):values={}
+    elif stage.startswith('task/') and stage.endswith('/score'):
+        values={key:config[key] for key in ('mode',) if key in config}
     elif stage=='joint_network':values=dict(tasks=config['tasks'],joint_budget=config['joint_budget'],
         joint_resource_check=config.get('joint_resource_check','stateless'))
     elif stage=='source_package':
@@ -171,7 +172,8 @@ def resolve_run_directory(value, *, root=ROOT):
 def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
-    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json','source_package_listing'},'unknown/missing controller configuration fields')
+    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json','source_package_listing','mode'},'unknown/missing controller configuration fields')
+    require(config.get('mode','development') in ('development','production'),'unknown scoring mode')
     source_listing_mode(config)
     require('compact_business_json' not in config or type(config['compact_business_json']) is bool,'compact business JSON flag must be boolean')
     if 'interactive_query' in config:
@@ -377,7 +379,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             score_name='task/'+target+'/score';score_names.append(score_name)
             def score_action(r,n=n):
                 log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload',
-                    '--reuse-native-verification',*(['--compact-json'] if config.get('compact_business_json',False) else [])])
+                    '--reuse-native-verification',*(['--mode',config['mode']] if 'mode' in config else []),*(['--compact-json'] if config.get('compact_business_json',False) else [])])
                 require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
                 return [log,*bundle_files(r/'payload','payload')],[]
             return score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action
