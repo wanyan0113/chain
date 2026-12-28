@@ -170,17 +170,27 @@ def _check_structure(path, registry):
 def _validate_registry(report, registry, *, legacy_replay=False):
     """Private keys are computed after schema validation, never caller-supplied."""
     require(type(registry) is dict, 'expected team evaluation object')
-    legacy = registry.get('format_version') == 'task-flow-team-evaluation-1.0'
-    dynamic = 'execution' in report['input_snapshot']['config']
+    _, validated = _prepare_registry(report, registry, legacy_replay=legacy_replay)
+    return validated
+
+
+def _prepare_registry(report, registry, *, legacy_replay=False):
+    """Only an internally generated registry can use the freshly built keys."""
     from .primary_standby import enabled
     primary = enabled(report['input_snapshot']['config'])
+    identities = {}
+    generated = registry is None
+    if generated:
+        require(primary, 'automatic metrics require primary standby')
+        registry = _scaffold(report, identities=identities)
+    legacy = registry.get('format_version') == 'task-flow-team-evaluation-1.0'
+    dynamic = 'execution' in report['input_snapshot']['config']
     schema_name = ('team_evaluation.primary.schema.json' if primary else
                    'team_evaluation.execution.schema.json' if dynamic else
                    'team_evaluation.v1.schema.json' if legacy else 'team_evaluation.schema.json')
     _check_structure(Path(__file__).with_name(schema_name), registry)
-    identities = {}
-    expected = _scaffold(report, identities=identities)
-    if primary:
+    expected = registry if generated else _scaffold(report, identities=identities)
+    if primary and not generated:
         require(registry == expected, 'primary metrics must equal the bound active-member activity metrics')
     if legacy:
         expected['format_version'] = 'task-flow-team-evaluation-1.0'
@@ -246,12 +256,21 @@ def _validate_registry(report, registry, *, legacy_replay=False):
                     r['quality']['population'].strip()]
             require(len({(q['semantics'], q['comparison_scale_id'], q['population']) for q in rows}) <= 1,
                     'cannot compare mixed quality semantics, scales or populations within a task')
-    return actual, missing, identities
+    return registry, (actual, missing, identities)
 
 
 def raw_metrics(report, registry):
     """All candidates must be evaluable; never silently drop unscored teams."""
-    records, missing, identities = _validate_registry(report, registry)
+    return _compute_raw(report, registry, _validate_registry(report, registry))
+
+
+def _generated_metrics(report):
+    registry, validated = _prepare_registry(report, None)
+    return registry, _compute_raw(report, registry, validated)
+
+
+def _compute_raw(report, registry, validated):
+    records, missing, identities = validated
     if missing:
         return {}, missing
     result = {}

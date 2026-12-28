@@ -34,7 +34,10 @@ def run_team_optimization(source, registry=None, *, weights=None, max_network_no
     primary = primary_mode(source['input_snapshot']['config'])
     if registry is None:
         require(primary, 'explicit metric registry is required outside primary_standby mode')
-        registry = scaffold(source)
+        from .team_evaluation import _generated_metrics
+        registry, (raw, missing) = _generated_metrics(source)
+    else:
+        raw, missing = raw_metrics(source, registry)
     scene = deepcopy(source['input_snapshot']['scene'])
     if weights is None:
         weights = deepcopy(scene['weights'])
@@ -56,7 +59,6 @@ def run_team_optimization(source, registry=None, *, weights=None, max_network_no
         result['format_version'] = 'task-flow-team-optimization-1.2'
     if primary:
         result.update(format_version='task-flow-team-optimization-1.3', organization_mode='primary_standby')
-    raw, missing = raw_metrics(source, registry)
     result['quality_interpretation'] = interpretation(source, registry)
     if missing:
         result['blocked_reasons'] = missing

@@ -10,7 +10,7 @@ from task_flow.contracts import ContractError
 from task_flow.joint_identity import sha
 from task_flow.primary_standby import validate, validate_scene, static_roles
 from task_flow.team_contracts import identity
-from task_flow.team_evaluation import scaffold, validate_registry
+from task_flow.team_evaluation import scaffold, validate_registry, raw_metrics
 from task_flow.team_execution import execution_context
 from task_flow.team_feasibility import Budget, generate_chains, run_teams
 from task_flow.team_optimization import run_team_optimization, main as optimize_cli
@@ -196,6 +196,31 @@ class PrimaryStandbyPolicyTests(unittest.TestCase):
         self.assertEqual(c['execution']['elapsed_s'],3.1)
         scores=[r['replacement_network_score'] for r in act['standby']]
         self.assertEqual(scores,sorted(scores,reverse=True))
+
+    def test_automatic_scoring_builds_keys_once_and_audit_rebuilds(self):
+        from task_flow import team_evaluation
+        source, _ = primary_source()
+        with patch.object(team_evaluation, 'plan_keys', wraps=team_evaluation.plan_keys) as keys:
+            scored = optimize(source)
+            self.assertEqual(keys.call_count, len(source['candidates']))
+            audit = verify_team_optimization(scored, source_verifier=lambda _: deepcopy(CHECK))
+            self.assertEqual(audit['status'], 'passed', audit)
+            self.assertEqual(keys.call_count, 2 * len(source['candidates']))
+        self.assertEqual(raw_metrics(source, scored['registry'])[0], scored['raw_metrics'])
+
+    def test_supplied_and_replayed_metrics_still_require_fresh_bindings(self):
+        source, _ = primary_source()
+        scored = optimize(source)
+        changed = deepcopy(scored['registry'])
+        changed['records'][0]['quality']['value'] = .123
+        with self.assertRaises(ContractError):
+            optimize(source, registry=changed)
+        scored['registry'] = changed
+        scored['registry_hash'] = sha(changed)
+        audit = verify_team_optimization(scored, source_verifier=lambda _: deepcopy(CHECK))
+        self.assertEqual(audit['status'], 'failed')
+        with self.assertRaises(ContractError):
+            raw_metrics(source, None)
 
     def test_manual_primary_precision_override_is_rejected(self):
         source,_=primary_source();r=scaffold(source)
