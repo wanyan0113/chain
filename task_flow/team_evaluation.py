@@ -103,7 +103,7 @@ def _scaffold(report, *, identities=None):
         for chain, keys in keyed_chains:
             for stage, key in zip(chain['plan']['steps'], keys):
                 record = records[key]
-                record['member_metrics'] = {m: metric(config, stage, m) for m in stage['members']}
+                record['member_metrics'] = {m: metric(config, stage, m, task_id=chain['task']) for m in stage['members']}
                 record['fusion'] = metric(config, stage)
     from .primary_standby import enabled, _fill_registry
     if enabled(config):

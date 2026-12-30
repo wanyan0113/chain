@@ -53,14 +53,14 @@ def validate_scene(scene, config):
             'physical aliases need an explicit shared resource group with declared capacity')
 
 
-def member_metric(source, stage):
+def member_metric(source, stage, *, task_id=None):
     """Read the actual member's activity metric, never invent a group quality."""
     require(len(stage['members']) == 1, 'normal primary stage must be single-active')
     scene, config = source['input_snapshot']['scene'], source['input_snapshot']['config']
     member = stage['members'][0]
     if 'execution' in config:
         from .team_execution import metric
-        result = metric(config, stage, member, include_accuracy=True)
+        result = metric(config, stage, member, include_accuracy=True, task_id=task_id)
     else:
         a = next(a for a in scene['artifacts'] if a['id'] == member)
         activities = a.get('activity_metrics', {})
@@ -98,7 +98,7 @@ def _fill_registry(source, result, keyed_chains):
     for chain, keys in keyed_chains:
         for stage, key in zip(chain['plan']['steps'], keys):
             row = records[key]
-            m = member_metric(source, stage)
+            m = member_metric(source, stage, task_id=chain['task'])
             row['member_metrics'] = {stage['members'][0]: {k: deepcopy(m[k]) for k in ('duration_s', 'cost', 'source_refs')}}
             row['fusion'] = dict(duration_s=0, cost=dict(value=0, unit=unit), source_refs=deepcopy(declaration['source_refs']))
             quality = row['quality']

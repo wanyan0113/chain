@@ -82,7 +82,7 @@ def validate_config(config):
             milliseconds(r['duration_s'])
             if key != 'fusion_metrics':
                 require(milliseconds(r['duration_s']) > 0, 'positive execution duration required')
-            selector = (r.get('artifact'), r.get('activity'),
+            selector = (r.get('task_id'), r.get('artifact'), r.get('activity'),
                         tuple(sorted(r['capabilities'])) if 'capabilities' in r else None)
             require(selector not in seen, 'duplicate metric selector')
             seen.add(selector)
@@ -122,6 +122,9 @@ def prepare_execution(scene, config):
             require(m['cost']['unit'] == unit, 'execution cost unit mismatch')
             if 'artifact' in m:
                 require(m['artifact'] in artifacts, 'metric references unknown artifact')
+    task_ids = {task['id'] for task in scene['tasks']}
+    for row in e['member_metrics']:
+        require('task_id' not in row or row['task_id'] in task_ids, 'unknown metric task')
     for a in artifacts.values():
         milliseconds(a['cooldown_s'])
     for t in scene['tasks']:
@@ -132,9 +135,9 @@ def prepare_execution(scene, config):
             require(set(p['via']) <= relay_ids, 'relay lacks execution metric')
 
 
-def metric(config, stage, artifact=None, *, include_accuracy=False):
+def metric(config, stage, artifact=None, *, include_accuracy=False, task_id=None):
     rows = config['execution']['member_metrics' if artifact is not None else 'fusion_metrics']
-    eligible = [r for r in rows if r['activity'] == stage['activity'] and
+    eligible = [r for r in rows if r.get('task_id', task_id) == task_id and r['activity'] == stage['activity'] and
                 (artifact is None or r['artifact'] == artifact)]
     exact = [r for r in eligible if 'capabilities' in r and
              set(r['capabilities']) == set(stage['required_capabilities'])]
@@ -270,7 +273,7 @@ def materialize(task, steps, chosen_routes, scene, config, relations,*,prepared=
                                      inventory=message_inventory(scene,n,path['via'],prepared=prepared.resources),
                                      start_s=clock/1000, end_s=(end+milliseconds(artifacts[n]['cooldown_s']))/1000))
             clock = end
-        member = [metric(config, stage, n) for n in stage['members']]
+        member = [metric(config, stage, n, task_id=task['id']) for n in stage['members']]
         fusion = metric(config, stage)
         duration = max(milliseconds(m['duration_s']) for m in member) + milliseconds(fusion['duration_s'])
         end = clock + duration
@@ -357,7 +360,7 @@ def verify_execution(chain, task, template, scene, config, model,*,prepared=None
                         start_s=clock/1000, end_s=(stop+milliseconds(artifacts[n]['cooldown_s']))/1000))
             relay_total += cost
             clock = stop
-        durations = [milliseconds(metric(config, stage, n)['duration_s']) for n in stage['members']]
+        durations = [milliseconds(metric(config, stage, n, task_id=task['id'])['duration_s']) for n in stage['members']]
         stop = clock + max(durations) + milliseconds(metric(config, stage)['duration_s'])
         schedule.append(dict(start_s=clock/1000, end_s=stop/1000))
         for n in stage['members']:

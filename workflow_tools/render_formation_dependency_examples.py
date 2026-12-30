@@ -79,7 +79,7 @@ def main():
     own_nodes={n['role']:n for n in nodes.values() if n['task_id']==task}
     require(set(own_nodes)=={'insight','coordination','manifestation'},'example task requires one R/D/A output')
     example_file='example_'+hashlib.sha256(task.encode('utf-8')).hexdigest()[:12]
-    r_alias=own_nodes['insight']['artifact_id'];d_alias=own_nodes['coordination']['artifact_id'];a_alias=own_nodes['manifestation']['artifact_id']
+    r_alias,d_alias,a_alias='侦察','决策','执行'
     figures=[]
     def text_axis(ax):
         ax.set_xlabel('被改变的能力产出SE（0～100分）',fontproperties=font)
@@ -89,9 +89,10 @@ def main():
         ax.plot(x,y,color=color,linestyle='--',linewidth=1,alpha=.65)
         ax.plot(x,np.where(mask,y,np.nan),color=color,linewidth=2,label=label)
     def save(fig,name):
-        for suffix in ('png','pdf'):
-            target=directory/(name+'.'+suffix);require(not target.exists(),'example figure already exists')
-            fig.savefig(target,dpi=200);figures.append(target.name)
+        target=directory/(name+'.pdf')
+        require(not target.exists(),'example figure already exists')
+        fig.savefig(target,dpi=200)
+        figures.append(target.name)
         plt.close(fig)
     fig,axes=plt.subplots(1,3,figsize=(16,5),constrained_layout=True,sharey=True)
     for ax,(group,title) in zip(axes,[('normal','正常环境'),('environment_mild','较差环境'),('environment_hard','更差环境')]):
@@ -119,11 +120,12 @@ def main():
     ax.set_ylabel('最终A变化量／干预源变化量',fontproperties=font)
     ax.set_title('正常环境δ模型：各任务的输入覆盖区间响应增益\n描述模型敏感性，不代表整机重要度或任务业务优先级',fontproperties=font)
     ax.legend(prop=font,loc='lower left');save(fig,'任务内敏感性对比')
-    manifest=dict(example_task=task,renderer_sha256=file_hash(Path(__file__)),curve_source_sha256=file_hash(curve_file),
+    manifest=dict(example_task=task,example_artifacts={role:node['artifact_id'] for role,node in own_nodes.items()},
+        renderer_sha256=file_hash(Path(__file__)),curve_source_sha256=file_hash(curve_file),
         cjk_font_sha256=file_hash(font_path),files={name:file_hash(directory/name) for name in figures},
         note='Derived plot views only; no fitting or numerical sample changes.')
     (directory/'example_figure_manifest.json').write_text(dumps(manifest),encoding='utf-8')
-    print('Rendered '+str(len(figures))+' example PNG/PDF files.');return 0
+    print('Rendered '+str(len(figures))+' example PDF files.');return 0
 
 
 if __name__=='__main__':raise SystemExit(main())

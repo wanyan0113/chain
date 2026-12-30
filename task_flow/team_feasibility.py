@@ -292,7 +292,7 @@ def run_teams(jobs, scene, mapping, config):
                         for p in plans:
                             metric(config, p)
                             for member in p['members']:
-                                metric(config, p, member)
+                                metric(config, p, member, task_id=task['id'])
                     stages.append(dict(step=step, step_uri=node, required_capabilities=caps,
                                        contributions=rows, plans=plans, rejected_connections=rejected))
                     domains.append(plans)

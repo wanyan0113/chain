@@ -53,6 +53,30 @@ class PlanningInputTests(unittest.TestCase):
         payload=request('equipment_only','preview');payload['second_input']=self.manual['data']
         with self.assertRaisesRegex(ValueError,'仅须提供一种'):validate_request(payload)
 
+    def test_declared_member_distance_by_task(self):
+        payload = deepcopy(self.manual)
+        data = payload['data']
+        row = data['config']['execution']['member_metrics'][0]
+        row['distance_model'] = dict(
+            base={k: row.pop(k) for k in ('duration_s', 'accuracy', 'cost')},
+            distance_unit='sim-distance', time_per_distance_s=0.01,
+            cost_per_distance=0.02, accuracy_loss_per_distance=0.0001)
+        before = digest(data)
+        rows = compile_members(data)['config']['execution']['member_metrics']
+        calculated = {m['task_id']: m for m in rows if 'task_id' in m}
+        self.assertEqual(len(calculated), 3)
+        self.assertEqual(calculated['job-T14']['duration_s'], 6.553)
+        self.assertEqual(calculated['job-T32']['duration_s'], 7.311)
+        self.assertAlmostEqual(calculated['job-T14']['accuracy'], 0.94 - 55.317267 * 0.0001)
+        self.assertAlmostEqual(calculated['job-T14']['cost']['value'], 1.8 + 55.317267 * 0.02)
+        result = run(payload)
+        self.assertFalse(result['automatic_member_generation'])
+        self.assertEqual(verify(result)['status'], 'passed')
+        self.assertEqual(before, digest(data))
+        row['distance_model']['distance_unit'] = 'wrong'
+        with self.assertRaisesRegex(ValueError, 'unit mismatch'):
+            compile_members(data)
+
     def test_equipment_outage_gates_members_without_changing_original_input(self):
         data=deepcopy(self.manual['data'])
         next(e for e in data['equipment'] if e['id']=='physical-201')['available']=False

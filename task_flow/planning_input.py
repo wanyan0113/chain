@@ -54,6 +54,33 @@ def validate_request(payload):
     digest(payload)
 
 
+def _resolve_declared_metrics(scene, config):
+    from .equipment_activity_metrics import _PARAMETER_ROW, _apply_distance_model
+    from jsonschema import Draft202012Validator
+
+    execution = config.get('execution', {})
+    rows = execution.get('member_metrics', [])
+    if not any(isinstance(row, dict) and 'distance_model' in row for row in rows):
+        return
+    validator = Draft202012Validator(_PARAMETER_ROW)
+    resolved = []
+    for row in rows:
+        if 'distance_model' not in row:
+            resolved.append(row)
+            continue
+        require(validator.is_valid(row), 'invalid declared member distance model')
+        contexts = [c for c in scene['contexts'] if c['artifact'] == row['artifact']]
+        require(contexts, 'missing member distance context')
+        for context in contexts:
+            distance = context['attributes'].get('target_distance')
+            require(isinstance(distance, dict) and type(distance.get('value')) in (int, float),
+                    'missing or invalid target_distance')
+            metric = _apply_distance_model(row, distance)
+            metric['task_id'] = context['task']
+            resolved.append(metric)
+    execution['member_metrics'] = resolved
+
+
 def compile_members(data):
     require(set(data)=={'format_version','equipment','jobs','scene','mapping','config','max_network_nodes','max_reference_combinations','metrics'},'人工成员输入字段缺失或未知')
     require(isinstance(data['equipment'],list) and data['equipment'],'请提供装备身份及状态登记')
@@ -76,9 +103,11 @@ def compile_members(data):
         # Preserve all supplied IDs, roles and attributes. This is a state gate,
         # not a new role splitter or a merge of equipment/member properties.
         member['available']=member['available'] and equipment[owner]['available']
-    prepare(data['mapping'],data['config'])
-    if 'execution' in data['config']:prepare_execution(scene,data['config'])
-    return dict(jobs=deepcopy(data['jobs']),scene=scene,mapping=deepcopy(data['mapping']),config=deepcopy(data['config']))
+    config = deepcopy(data['config'])
+    _resolve_declared_metrics(scene, config)
+    prepare(data['mapping'],config)
+    if 'execution' in config:prepare_execution(scene,config)
+    return dict(jobs=deepcopy(data['jobs']),scene=scene,mapping=deepcopy(data['mapping']),config=config)
 
 
 def native_reports(result):

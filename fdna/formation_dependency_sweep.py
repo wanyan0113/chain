@@ -151,9 +151,8 @@ def make_plots(output,grid,series,nodes,structure):
         fig.suptitle(mode+' | '+group+' | terminal task-output response',fontsize=15)
         fig.supxlabel('Intervened output SE (0-100 points)');fig.supylabel('Terminal A output SE (unclipped)')
         name='response_'+mode+'_'+group
-        for suffix in ('png','pdf'):
-            fig.savefig(output/(name+'.'+suffix),dpi=180)
-            figures.append(name+'.'+suffix)
+        fig.savefig(output/(name+'.pdf'),dpi=180)
+        figures.append(name+'.pdf')
         plt.close(fig)
     # Actual task-output graph, without merging repeated physical aliases.
     fig,ax=plt.subplots(figsize=(13,max(3,.8*len(tasks))),constrained_layout=True)
@@ -167,8 +166,9 @@ def make_plots(output,grid,series,nodes,structure):
                 bbox=dict(boxstyle='round,pad=.35',facecolor=colors[n['role']],alpha=.18,edgecolor=colors[n['role']]))
             if j<2:ax.annotate('',xy=(j+.77,y),xytext=(j+.23,y),arrowprops=dict(arrowstyle='->',color='#555555'))
     ax.set_title(f"{len(nodes)} task-output states / {len(structure['edges'])} supply edges\nShared physical identities do not merge outputs; relay paths remain conditions.",fontsize=13)
-    for suffix in ('png','pdf'):
-        name='task_output_dependency_graph.'+suffix;fig.savefig(output/name,dpi=180);figures.append(name)
+    name='task_output_dependency_graph.pdf'
+    fig.savefig(output/name,dpi=180)
+    figures.append(name)
     plt.close(fig)
     return figures
 
