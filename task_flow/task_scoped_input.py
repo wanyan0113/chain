@@ -84,6 +84,31 @@ def _legacy(data, metrics, members):
     return legacy
 
 
+def _timed_scene(data, projection, members):
+    """Materialize each simulated duration before applying the existing time gate."""
+    rows = data['activity_metrics']['member_metrics']
+    if not any('distance_model' in row for row in rows):
+        return data['scene']
+    scene = deepcopy(data['scene'])
+    metrics = {r['task_id']:r['member_metrics'] for r in projection['tasks']}
+    for record in projection['assignments']:
+        if 'distance_model' not in rows[record['input_index']]:
+            continue
+        binding = members[record['member_id']]
+        value = metrics[record['task_id']][record['output_index']]['duration_s']
+        for row in scene['contexts']:
+            if row['task'] != record['task_id']:
+                continue
+            selector = row['artifact']
+            if isinstance(selector,dict):
+                if selector != {'physical_id':binding['physical_id'],'scope':binding['role']}:
+                    continue
+            elif selector != binding['physical_id']:
+                continue
+            row['attributes']['duration'] = dict(value=value,unit='s')
+    return scene
+
+
 def compile_tasks(data,evidence,*,return_communication=False):
     return _compile_tasks(data,evidence,return_communication=return_communication)
 
@@ -94,9 +119,13 @@ def _compile_tasks(data,evidence,*,return_communication=False,capability_check=N
     (verify_candidates if capability_check is None else capability_check)(evidence)
     members={candidate_id(unit['id'],role):dict(physical_id=unit['id'],role=role)
         for unit,role,caps in inferred_role_views(raw,evidence)}
+    task_contexts=data['scene'].get('contexts', [])
     context=dict(equipment_ids=[e['id'] for e in raw['equipment']],members=members,
-        task_ids=[t['id'] for t in raw['tasks']],cost_unit=data['scene']['policies']['cost_unit'])
+        task_ids=[t['id'] for t in raw['tasks']],cost_unit=data['scene']['policies']['cost_unit'],
+        task_contexts=task_contexts)
     projection=allocation.prepare(data['activity_metrics'],**context)
+    if projection['derivation']==allocation.DISTANCE_RULE:
+        data=dict(data,scene=_timed_scene(data,projection,members))
     communication=None
     all_members={name:dict(physical_id=b['physical_id'],scope=b['role']) for name,b in members.items()}
     if data['format_version'] in COMM_VERSIONS:
@@ -173,8 +202,28 @@ def _verify_compilation(data,evidence,configs,projection,members,communication=N
     require(evidence['input_snapshot']==raw,'task evidence input mismatch')
     (verify_candidates if capability_check is None else capability_check)(evidence)
     ctx=dict(equipment_ids=[e['id'] for e in raw['equipment']],members=members,
-        task_ids=[t['id'] for t in raw['tasks']],cost_unit=data['scene']['policies']['cost_unit'])
+        task_ids=[t['id'] for t in raw['tasks']],cost_unit=data['scene']['policies']['cost_unit'],
+        task_contexts=data['scene'].get('contexts', []))
     metric_check=verify_projection(projection,data['activity_metrics'],**ctx)
+    if projection['derivation']==allocation.DISTANCE_RULE:
+        # Reconstruct screening times from the independently checked rows.
+        scene=deepcopy(data['scene'])
+        for c in scene['contexts']:
+            selector=c['artifact']
+            if isinstance(selector,dict):
+                require('scope' in selector or 'target_distance' not in c['attributes'],
+                        'model context must specify role scope')
+                pid,role=selector['physical_id'],selector.get('scope')
+            else:
+                pid,role=selector,None
+            matches=[entry for entry in projection['assignments'] if 'target_distance' in entry and
+                entry['task_id']==c['task'] and entry['physical_id']==pid and role in (None,entry['role'])]
+            if matches:
+                task=next(t for t in projection['tasks'] if t['task_id']==c['task'])
+                times={task['member_metrics'][r['output_index']]['duration_s'] for r in matches}
+                require(len(times)==1, 'ambiguous role screening time')
+                c['attributes']['duration']=dict(value=times.pop(),unit='s')
+        data=dict(data,scene=scene)
     all_members={name:dict(physical_id=b['physical_id'],scope=b['role']) for name,b in members.items()}
     communication_check=None
     if data['format_version'] in COMM_VERSIONS:

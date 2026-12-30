@@ -1,11 +1,12 @@
 """Independent allocation checks; never call the production metric allocator."""
 from copy import deepcopy
+from decimal import Decimal, ROUND_HALF_UP
 from design.sequences import ACTIVITY_ROLES
 from fdna.structure import digest
 from .contracts import require
 
 
-def verify_projection(result, document, *, equipment_ids, members, task_ids, cost_unit):
+def verify_projection(result, document, *, equipment_ids, members, task_ids, cost_unit, task_contexts=None):
     # Shared format/schema validation is not shared allocation computation.
     from .equipment_activity_metrics import validate_inputs
     validate_inputs(document, equipment_ids, members, task_ids, cost_unit)
@@ -14,6 +15,9 @@ def verify_projection(result, document, *, equipment_ids, members, task_ids, cos
             and result.get('rule') == 'direct_activity_task_selector_v1', 'metric projection version mismatch')
     expected_binding = dict(input_sha256=digest(document), equipment_sha256=digest(equipment_ids),
         members_sha256=digest(members), task_ids=task_ids, cost_unit=cost_unit)
+    if any('distance_model' in r for r in document['member_metrics']):
+        expected_binding['contexts_sha256']=digest(task_contexts if isinstance(task_contexts,list) else
+            [[a,b,v] for (a,b),v in sorted((task_contexts or {}).items())])
     require(result['binding'] == expected_binding, 'metric projection input binding mismatch')
     require(set(result) == {'format_version','rule','binding','tasks','assignments','not_applicable','source_refs','coverage','derivation','result_sha256'}, 'unexpected metric projection fields')
     expected_tasks, expected_trace, expected_excluded = [], [], []
@@ -38,17 +42,41 @@ def verify_projection(result, document, *, equipment_ids, members, task_ids, cos
             if not choices:
                 expected_excluded.append(dict(task_id=task, input_index=index, reason='no_proven_member_for_activity'))
                 continue
-            assigned = deepcopy(row);assigned.pop('task_id',None);assigned['artifact'] = choices[0]
+            assigned = {k:deepcopy(v) for k,v in row.items() if k not in ('task_id','distance_model')}
+            if 'distance_model' in row:
+                role = ACTIVITY_ROLES[row['activity']]
+                model = row['distance_model']
+                base = model.get('base',row)
+                if isinstance(task_contexts,dict):
+                    matching = [task_contexts[task,row['artifact']]] if (task,row['artifact']) in task_contexts else []
+                else:
+                    matching = [c for c in task_contexts or [] if c['task']==task and c['artifact'] in (
+                        row['artifact'],{'physical_id':row['artifact']},{'physical_id':row['artifact'],'scope':role})]
+                require(len(matching)==1,'expected one independent distance context')
+                dist = matching[0]['attributes'].get('target_distance')
+                require(isinstance(dist,dict) and type(dist.get('value')) in (int,float)
+                        and dist.get('unit')==model['distance_unit'] and dist['value']>=0,'invalid independent distance')
+                n = Decimal(str(dist['value']))
+                seconds = Decimal(str(base['duration_s'])) + n*Decimal(str(model['time_per_distance_s']))
+                assigned['duration_s'] = int((seconds*1000).to_integral_value(rounding=ROUND_HALF_UP))/1000
+                loss = n*Decimal(str(model['accuracy_loss_per_distance']))
+                assigned['accuracy'] = float(max(Decimal(0),Decimal(str(base['accuracy']))-loss))
+                money = Decimal(str(base['cost']['value'])) + n*Decimal(str(model['cost_per_distance']))
+                assigned['cost'] = dict(unit=cost_unit,value=float(money))
+            assigned['artifact'] = choices[0]
             expected_trace.append(dict(task_id=task, input_index=index, output_index=len(output),
                 physical_id=row['artifact'], member_id=choices[0], activity=row['activity'],
                 scope='task' if 'task_id' in row else 'global', source_refs=row['source_refs'], rule='direct_activity_task_selector_v1'))
+            if 'distance_model' in row:
+                expected_trace[-1].update(role=role,target_distance=deepcopy(dist),rule='declared_distance_model_v1')
             output.append(assigned)
         expected_tasks.append(dict(task_id=task,member_metrics=output))
     require(result['tasks'] == expected_tasks, 'member activity metric allocation mismatch')
     require(result['assignments'] == expected_trace and result['not_applicable'] == expected_excluded, 'metric allocation provenance mismatch')
     require(result['source_refs'] == document['source_refs']
         and result['coverage'] == 'only declared rows; required-stage completeness remains a downstream check'
-        and result['derivation'] == 'direct_values_only; no numerical formula or missing-value estimation', 'metric allocation scope mismatch')
+        and result['derivation'] == ('declared_distance_model_v1' if any('distance_model' in row for row in rows)
+                                     else 'direct_values_only; no numerical formula or missing-value estimation'), 'metric allocation scope mismatch')
     return dict(status='passed', task_count=len(task_ids), assignments=len(expected_trace),
         method='independent source-row and member scan; no allocator invocation', result_sha256=result['result_sha256'])
 

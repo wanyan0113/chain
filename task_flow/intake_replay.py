@@ -25,7 +25,7 @@ class _CapabilityReplay:
         self._code=tuple((Path(m.__file__),_hash(Path(m.__file__))) for m in
                          (physical_candidates,knowledge,owl_scene,capability_identity))
         self._code+=tuple((Path(__file__).with_name(name+'.py'),_hash(Path(__file__).with_name(name+'.py'))) for name in
-            ('task_scoped_input','flat_native_input','equipment_activity_metrics_verify','equipment_communication_verify',
+            ('task_scoped_input','flat_native_input','equipment_activity_metrics','equipment_activity_metrics_verify','equipment_communication_verify',
              'equipment_resources','transport_services'))
         self._active=False;self._signature=None;self._files=();self._audit=None
         self._compiled_signature=None;self._compiled_audit=None
