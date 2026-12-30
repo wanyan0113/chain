@@ -10,13 +10,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from rdflib import Graph, RDF, URIRef
+from rdflib import BNode, Graph, Literal, RDF, URIRef, XSD
+from rdflib.compare import to_isomorphic
 
 from design.engine import DesignError, design
 from design.capabilities import infer_capabilities, capability_rdf
 from design.capability_identity import CANONICAL_CAPABILITIES
 from design.excel import convert
-from design.knowledge import knowledge_outputs, ontology_for_document
+from design.knowledge import _evidence_turtle, knowledge_outputs, ontology_for_document
 from design.rdf import KW, design_to_rdf
 from excel_entry.importer import read_xlsx
 from check_ontology import analyze_graph
@@ -24,6 +25,15 @@ from check_ontology import analyze_graph
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / 'design/examples/knowledge_driven_demo.json'
 D = 'urn:arcane-knowledge:demo:'
+
+
+class TurtleEvidenceTests(unittest.TestCase):
+    def test_decimal_boundary_survives_turtle_round_trip(self):
+        graph = Graph()
+        for value in ('0', '0.0', '1.25'):
+            graph.add((BNode(), XSD.minExclusive, Literal(value, datatype=XSD.decimal)))
+        restored = Graph().parse(data=_evidence_turtle(graph), format='turtle')
+        self.assertEqual(to_isomorphic(graph).graph_digest(), to_isomorphic(restored).graph_digest())
 
 
 @unittest.skipUnless(importlib.util.find_spec('owlready2') and shutil.which('java'), 'real HermiT and Java required')

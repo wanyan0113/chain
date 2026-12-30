@@ -2,15 +2,31 @@
 from contextlib import contextmanager
 from copy import deepcopy
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 
-from rdflib import Graph, OWL
+from rdflib import Graph, Literal, OWL, XSD
+from rdflib.plugins.serializers.turtle import TurtleSerializer
 
 from . import capability_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_ROOT = ROOT / 'knowledge'
+
+
+class _EvidenceTurtleSerializer(TurtleSerializer):
+    def label(self, node, position):
+        # Turtle shorthand changes decimal "0" to 0.0 and breaks the input digest.
+        if isinstance(node, Literal) and node.datatype == XSD.decimal:
+            return node.n3()
+        return super().label(node, position)
+
+
+def _evidence_turtle(graph):
+    stream = BytesIO()
+    _EvidenceTurtleSerializer(graph).serialize(stream)
+    return stream.getvalue().decode('utf-8')
 
 
 def read_knowledge_json(content):
@@ -151,5 +167,5 @@ def knowledge_outputs(document, report):
     for s, p, o in report['owl_reasoning']['facts']:
         inferred.add((URIRef(s), URIRef(p), URIRef(o)))
     return {'knowledge_snapshot.json': json.dumps(metadata, ensure_ascii=False, indent=2) + '\n',
-            'reasoning_input.ttl': graph.serialize(format='turtle'),
+            'reasoning_input.ttl': _evidence_turtle(graph),
             'reasoning_result.ttl': inferred.serialize(format='turtle')}
