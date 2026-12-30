@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 from contextlib import contextmanager
+from unittest.mock import patch
 
 from rdflib import RDF, OWL, URIRef
 
@@ -48,6 +49,22 @@ def infer_owl(graph, subjects, predicates, *, timeout=120, observer=None):
             return {'status': 'not_run', 'engine': 'HermiT', 'reason': str(exc)}
 
 
+def _sync_scene(world, owlready2):
+    # This isolated worker returns class memberships and object facts only.
+    # Retain the full command for unrecognised Owlready2 invocation layouts.
+    check_output = subprocess.check_output
+
+    def run(command, *args, **kwargs):
+        if isinstance(command, list) and command[4:9] == [
+            'org.semanticweb.HermiT.cli.CommandLine', '-c', '-O', '-D', '-I'
+        ] and command[-1] == '-Y':
+            command = command[:7] + command[8:]
+        return check_output(command, *args, **kwargs)
+
+    with patch.object(subprocess, 'check_output', run):
+        owlready2.sync_reasoner(world, infer_property_values=True, debug=0)
+
+
 def worker(directory, *, observer=None):
     with _stage(observer,'python_owlready_import'):
         import owlready2
@@ -60,7 +77,7 @@ def worker(directory, *, observer=None):
             with (directory / 'input.rdf').open('rb') as handle:
                 world.get_ontology('urn:arcane-owl-input:').load(fileobj=handle)
         with _stage(observer,'owlready_sync_inclusive'):
-            owlready2.sync_reasoner(world, infer_property_values=True, debug=0)
+            _sync_scene(world, owlready2)
         with _stage(observer,'python_unsatisfiable_check'):
             unsatisfiable = sorted(c.iri for c in world.inconsistent_classes() if c != owlready2.Nothing)
         if unsatisfiable:
