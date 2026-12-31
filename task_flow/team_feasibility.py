@@ -373,6 +373,7 @@ def main(argv=None):
     parser.add_argument('--data-origin', choices=['synthetic_simulation', 'expert_assumption', 'real_observational', 'mixed'])
     parser.add_argument('--generator-version')
     parser.add_argument('--compact-report',action='store_true',help='Lossless compact business report; identities and checks unchanged')
+    parser.add_argument('--skip-verification',action='store_true',help='Production fast path; skip duplicate independent replay')
     args = parser.parse_args(argv)
     timing=Timings()
     require(not args.output_dir.exists(), 'output directory already exists')
@@ -391,8 +392,11 @@ def main(argv=None):
     from .team_verify import verify_teams
     with timing.activate():
         result = run_teams(jobs, scene, mapping, read_json(args.config, allow_finite_floats=True))
-        result['independent_verification'] = verify_teams(result)
-    require(result['independent_verification']['status'] == 'passed', 'independent team verification failed')
+        result['independent_verification'] = (verify_teams(result) if not args.skip_verification
+            else dict(status='skipped', scope='production_fast_duplicate_replay',
+                      reason='independent replay disabled by production fast mode'))
+    require(result['independent_verification']['status'] == ('skipped' if args.skip_verification else 'passed'),
+            'independent team verification failed')
     args.output_dir.mkdir(parents=True)
     with timing.measure('report_json_serialization_and_write'):
         (args.output_dir / 'team_report.json').write_text(serialize_report(result,compact=args.compact_report), encoding='utf-8')
@@ -409,6 +413,8 @@ def main(argv=None):
              f"Candidate coverage complete: {result['candidate_search_complete']}",
              f"Network enumeration complete: {result['network_search_complete']}",
              'No scores, optimum, RDF, observations or physical execution are claimed.', '']
+    if args.skip_verification:
+        lines.insert(2, 'Production fast: independent chain and OWL replay skipped.')
     for chain in result['candidates'].values():
         lines.append(chain['task'] + ': ' + ' -> '.join('{' + ', '.join(s['members']) + '}' for s in chain['plan']['steps']))
     (args.output_dir / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')

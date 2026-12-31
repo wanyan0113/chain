@@ -42,7 +42,8 @@ class PublishedNativeVerifier:
     Publication damage blocks scoring. Absent or outdated acceptance falls back
     to full fresh verification. No inferred version compatibility or cross-run cache.
     """
-    def __init__(self,native,*,consumer_output=None,_loaded_report=None):
+    def __init__(self,native,*,consumer_output=None,_loaded_report=None,production_fast=False):
+        self.production_fast=production_fast
         self.native=Path(native).resolve()
         self.consumer_output=Path(consumer_output).resolve() if consumer_output is not None else None
         self.records=[]
@@ -98,25 +99,30 @@ class PublishedNativeVerifier:
                         evidence.extend('payload/analysis-%03d-'%i+n for n in
                             ('knowledge_snapshot.json','reasoning_input.ttl','reasoning_result.ttl'))
                     check=source.get('independent_verification',{})
+                    if self.production_fast:
+                        require(signature['effective_config']['values'].get('mode')=='production_fast'
+                                and check.get('status')=='skipped' and check.get('scope')=='production_fast_duplicate_replay',
+                                'fast native policy differs')
                     eligible=(acceptance['format_version']==VERSION
                         and (self.consumer_output is None or self.consumer_output.is_relative_to(root/'stages'))
                         and acceptance['status'] in ('completed','completed_with_warnings')
                         and set(evidence)<=set(publication['required'])
                         and bool(source.get('knowledge',{}).get('files'))
                         and all(signature['files'].get(row['path'])==row['sha256'] for row in source['knowledge']['files'])
-                        and check==dict(status='passed',scope='listed_plans_chains_and_networks_with_fresh_OWL_and_flow_replay',
-                            search_coverage_certified=False,optimality='not_run')
+                        and (self.production_fast or check==dict(status='passed',scope='listed_plans_chains_and_networks_with_fresh_OWL_and_flow_replay',
+                            search_coverage_certified=False,optimality='not_run'))
                         and bool(source['analyses'])
                         and all(a['owl_reasoning']['status']=='passed' and a['owl_reasoning']['engine']=='HermiT'
                             for a in source['analyses']))
                     if dependencies_match and eligible:
-                        self.records.append(dict(mode='reused_committed_native_verification',stage=stage,
+                        self.records.append(dict(mode='bound_fast_native_input' if self.production_fast else 'reused_committed_native_verification',stage=stage,
                             run_id=commit['run_id'],revision=pointer['revision'],
                             publication_sha256=pointer['publication_sha256'],
                             native_report_sha256=report_digest,
-                            scope='fresh OWL and planning replay performed in native stage, not repeated in scoring'))
+                            scope='publication and input binding only' if self.production_fast else 'fresh OWL and planning replay performed in native stage, not repeated in scoring'))
                         return deepcopy(check)
                     reason='native_dependencies_or_verifier_contract_changed'
+        require(not self.production_fast,'fast scoring requires a current native publication: '+reason)
         self.records.append(dict(mode='fresh_verification',reason=reason))
         return verify_teams(source)
 
@@ -139,6 +145,8 @@ def _export_execution_view(chain, raw, scored):
 
 
 def score(native, output, *, reuse_native_verification=False,compact_json=False,mode='development'):
+    skip_verification = mode == 'production_fast'
+    require(not skip_verification or reuse_native_verification, 'fast scoring requires native publication')
     from task_flow.team_optimization import run_team_optimization, execution_view
     from task_flow.team_optimization_verify import verify_team_optimization
     report_path=Path(native)/'team_report.json'
@@ -151,17 +159,19 @@ def score(native, output, *, reuse_native_verification=False,compact_json=False,
     # Optimization owns a deep copy. Keep the original parsed object private as
     # the equality reference for both source checks.
     verifier=PublishedNativeVerifier(native,consumer_output=output,
-        _loaded_report=(report,report_digest)) if reuse_native_verification else None
+        _loaded_report=(report,report_digest), **({'production_fast':True} if skip_verification else {})) if reuse_native_verification else None
     from contextlib import nullcontext
     from task_flow.team_evaluation import paired_registry_checks
-    require(mode in ('development','production'),'invalid scoring mode')
+    require(mode in ('development','production','production_fast'),'invalid scoring mode')
     checks = paired_registry_checks() if mode == 'production' else nullcontext(lambda role: nullcontext())
     with checks as phase:
         with phase('generation'):
-            result=run_team_optimization(report,source_verifier=verifier)
+            result=run_team_optimization(report,source_verifier=verifier, **({'production_fast':True} if skip_verification else {}))
         with phase('verification'):
-            audit=verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
-    require(audit['status']=='passed' and 'evaluation' in result,'score verification failed')
+            audit=(verify_team_optimization(result, max_reference_combinations=1,source_verifier=verifier)
+                   if not skip_verification else dict(status='skipped', scope='production_fast_duplicate_replay',
+                   reason='optimization replay disabled by production fast mode'))
+    require(audit['status']==('skipped' if skip_verification else 'passed') and 'evaluation' in result,'score verification failed')
     evaluation=result['evaluation']; raw=result['raw_metrics']
     pool=[_export_execution_view(c,raw[cid],evaluation['candidates'][cid]) for cid,c in report['candidates'].items()]
     require(pool and len(pool)==len({c['id'] for c in pool}),'empty or duplicate candidate pool')
@@ -321,7 +331,7 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--reuse-native-verification',action='store_true',
         help='Validate and inherit same-run committed native verification; fall back to fresh checks if outdated')
-    parser.add_argument('--mode',choices=('development','production'),default='development')
+    parser.add_argument('--mode',choices=('development','production','production_fast'),default='development')
     parser.add_argument('--compact-json',action='store_true',help='Lossless compact candidate and scoring business JSON')
     args=parser.parse_args()
     score(args.native,args.output,reuse_native_verification=args.reuse_native_verification,compact_json=args.compact_json,mode=args.mode)

@@ -188,6 +188,10 @@ class SchedulerConfigurationTests(unittest.TestCase):
     def test_default_is_bound_to_native_and_score_stages(self):
         config=dict(tasks=['Alpha'],inputs='input',experiment_id='fixture',allowed_warnings=[])
         for stage in ('task/Alpha/native','task/Alpha/score'):
+            fast = effective_stage_config(dict(config, mode='production_fast'), stage)
+            self.assertEqual(fast['mode'], 'production_fast')
+            self.assertNotEqual(fast, effective_stage_config(dict(config, mode='production'), stage))
+            self.assertNotEqual(fast, effective_stage_config(config, stage))
             policy=effective_stage_config(config,stage)['task_parallelism']
             self.assertEqual((policy['scheduler'],policy['workers']),('pipeline_v1',3))
             self.assertGreater(policy['min_available_memory_bytes'],0)

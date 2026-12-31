@@ -71,6 +71,8 @@ def effective_stage_config(config,stage):
     if stage=='input_preflight':values=deepcopy(config)
     elif stage.startswith('task/') and stage.endswith('/native'):
         values=dict(target=stage.split('/')[1],inputs=config['inputs'],candidate_cap=config.get('candidate_cap'))
+        if config.get('mode')=='production_fast':
+            values['mode']='production_fast'
     elif stage.startswith('task/') and stage.endswith('/score'):
         values={key:config[key] for key in ('mode',) if key in config}
     elif stage=='joint_network':values=dict(tasks=config['tasks'],joint_budget=config['joint_budget'],
@@ -173,7 +175,7 @@ def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
     require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json','source_package_listing','mode'},'unknown/missing controller configuration fields')
-    require(config.get('mode','development') in ('development','production'),'unknown scoring mode')
+    require(config.get('mode','development') in ('development','production','production_fast'),'unknown scoring mode')
     source_listing_mode(config)
     require('compact_business_json' not in config or type(config['compact_business_json']) is bool,'compact business JSON flag must be boolean')
     if 'interactive_query' in config:
@@ -350,16 +352,19 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         natives=[];scores=[];score_names=[]
         # Preflight is an always-checked gate; native signatures bind their actual files,
         # not unrelated fit/simulation options in the effective configuration snapshot.
+        fast = config.get('mode') == 'production_fast'
+        expected_status = 'skipped' if fast else 'passed'
         def native_spec(target):
             directory=checked['inputs']/target;name='task/'+target+'/native'
             def native_action(r,directory=directory):
                 log=command(r,'task_flow.team_feasibility',[*[v for n in ('jobs','scene','mapping','config') for v in ('--'+n,directory/(n+'.json'))],
-                    '--output-dir',r/'payload',*(['--compact-report'] if config.get('compact_business_json',False) else [])])
+                    '--output-dir',r/'payload',*(['--compact-report'] if config.get('compact_business_json',False) else []),
+                    *(['--skip-verification'] if config.get('mode')=='production_fast' else [])])
                 raw=(r/'payload/team_report.json').read_bytes()
                 report_sha256=hashlib.sha256(raw).hexdigest()
                 report=parse(raw)
                 del raw
-                require(report['independent_verification']['status']=='passed' and report['candidates'],'native candidate acceptance failed')
+                require(report['independent_verification']['status']==expected_status and report['candidates'],'native candidate acceptance failed')
                 require(all(a['owl_reasoning']['status']=='passed' and a['owl_reasoning']['engine']=='HermiT' for a in report['analyses']),
                     'fresh HermiT evidence missing')
                 required=['payload/team_report.json','payload/summary.md','payload/timing.json',log]
@@ -379,8 +384,9 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             score_name='task/'+target+'/score';score_names.append(score_name)
             def score_action(r,n=n):
                 log=command(r,'workflow_tools.formation_native',['score','--native',n/'payload','--output',r/'payload',
-                    '--reuse-native-verification',*(['--mode',config['mode']] if 'mode' in config else []),*(['--compact-json'] if config.get('compact_business_json',False) else [])])
-                require(parse((r/'payload/verification.json').read_bytes())['status']=='passed','score audit failed')
+                    '--reuse-native-verification',*(['--mode',config['mode']] if 'mode' in config else []),
+                    *(['--compact-json'] if config.get('compact_business_json',False) else [])])
+                require(parse((r/'payload/verification.json').read_bytes())['status']==expected_status,'score audit failed')
                 return [log,*bundle_files(r/'payload','payload')],[]
             return score_name,[name],lambda:inputs(['task_flow','design','adapters','workflow_tools/formation_native.py']),score_action
         workers=config.get('task_parallelism',{}).get('workers',DEFAULT_PIPELINE_WORKERS)
@@ -533,7 +539,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         report=stage('final_report',['dependency_scan','fit_and_publish','task_output_structure'],lambda:dict(
             **inputs(['workflow_tools/render_formation_dependency_examples.py']),font_sha256=file_hash(font)),report_action)
         require(environment()==env,'execution environment changed during run')
-        result=runtime.finish(stage_names,dict(parameter_identifiability='not_established',
+        result=runtime.finish(stage_names,dict(task_replay=expected_status,parameter_identifiability='not_established',
             applicability='declared_synthetic_task_output_model',empirical_validation='not_claimed',
             business_error_acceptance='not_assessed',business_assumptions='approved_assumption',extrapolation='see_stage_warnings'))
         print(dumps(dict(execution_integrity=result['execution_integrity'],report=str(report/'payload/能力依赖分析报告.md'))))
@@ -608,7 +614,8 @@ def final_report(revision,config,runtime,scan,structure,log):
     text.extend(['','增益只比较受影响方程输入落在各自训练边际范围内的扫描点；终端自身指定是对照，不纳入依赖排名。各任务的有效区间见 task_results.csv。',
         '共享物理伙伴关联的任务产出仍单独计算；不把状态数解释为装备数量。','',
         '## 核验及来源','',
-        '各阶段原生核验、独立容量重建、逐运行规则匹配、SE确定性回放、拟合标量预测核验和扫描全网格标量审计均由阶段 acceptance.json 及其发布清单绑定。',
+        ('**快速生产模式：已跳过逐任务构链独立复核、场景二次推理和评分独立重算。保留生成推理、输入绑定、联合选网容量检查及下游核验。**'
+         if config.get('mode')=='production_fast' else '各阶段原生核验、独立容量重建、逐运行规则匹配、SE确定性回放、拟合标量预测核验和扫描全网格标量审计均由阶段 acceptance.json 及其发布清单绑定。'),
         '来源和核验代码与字节摘要见 stage_evidence.json；同一用户可信本机环境，不宣称数字签名或对抗同权限修改。','',
         '内部/历史来源记录、本次外层验收、后续FDNA消费者核验分别列于 source_verification_layers.json，不合并为单个来源通过声明。',''])
     if source_layers['status']=='separately_recorded':

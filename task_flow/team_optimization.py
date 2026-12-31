@@ -24,12 +24,18 @@ def execution_view(chain, raw, scored):
     return view
 
 
-def run_team_optimization(source, registry=None, *, weights=None, max_network_nodes=None, source_verifier=None):
+def run_team_optimization(source, registry=None, *, weights=None, max_network_nodes=None, source_verifier=None,
+                          production_fast=False):
     # Trusted in-process policy, never a serialized `passed` flag. Standalone
     # callers retain fresh verification unless they explicitly supply a verifier.
     source, registry = deepcopy(source), deepcopy(registry)
     check = (source_verifier or verify_teams)(source)
-    require(check['status'] == 'passed', 'source team feasibility verification failed: ' + check.get('reason', ''))
+    if production_fast:
+        require(source_verifier is not None and check['status']=='skipped'
+                and check.get('scope')=='production_fast_duplicate_replay',
+                'fast scoring requires a bound fast native publication')
+    else:
+        require(check['status'] == 'passed', 'source team feasibility verification failed: ' + check.get('reason', ''))
     from .primary_standby import enabled as primary_mode, static_roles
     primary = primary_mode(source['input_snapshot']['config'])
     if registry is None:

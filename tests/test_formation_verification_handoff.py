@@ -76,6 +76,23 @@ class HandoffTests(unittest.TestCase):
         self.assertFalse(binding['fresh_owl_verification'])
         self.assertEqual(len(binding['native_verification_handoff']),2)
 
+    def test_fast_scoring_requires_matching_publication_and_records_skips(self):
+        self.source['independent_verification'] = dict(status='skipped',scope='production_fast_duplicate_replay')
+        output = self.runtime.root/'stages/task/example/score/fast/payload'
+        self.signature['effective_config'] = dict(values=dict(mode='production'))
+        regular = self.runtime.stage('task/regular/native',[],lambda:deepcopy(self.signature),self.action)
+        with self.assertRaisesRegex(ValueError,'fast native policy'):
+            score(regular/'payload', output, reuse_native_verification=True, mode='production_fast')
+        self.signature['effective_config'] = dict(values=dict(mode='production_fast'))
+        revision = self.runtime.stage('task/fast/native',[],lambda:deepcopy(self.signature),self.action)
+        with patch('task_flow.team_verify.verify_teams',side_effect=AssertionError('unexpected replay')), \
+             patch('task_flow.team_optimization_verify.verify_team_optimization',side_effect=AssertionError('unexpected audit')):
+            score(revision/'payload',output,reuse_native_verification=True,mode='production_fast')
+        self.assertEqual(parse((output/'verification.json').read_bytes())['status'],'skipped')
+        binding=parse((output/'source_binding.json').read_bytes())
+        self.assertFalse(binding['fresh_owl_verification'])
+        self.assertEqual(binding['native_verification_handoff'][0]['mode'],'bound_fast_native_input')
+
     def test_general_validation_and_independent_audit_in_both_modes(self):
         from task_flow import team_evaluation, team_optimization_verify
         validate = team_evaluation.Draft202012Validator
