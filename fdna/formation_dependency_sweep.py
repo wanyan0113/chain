@@ -216,7 +216,7 @@ def main():
             for node in nodes:
                 targets=[n['id'] for n in nodes if n['task_id']==node['task_id'] and n['role']=='manifestation']
                 require(len(targets)==1,'task must have one terminal output')
-                s=sweep(engine,node['id'],targets[0],ranges,grid)
+                s=sweep(engine,node['id'],targets[0],ranges,grid,crosscheck=not args.production_fast)
                 s.update(model=mode,group=group,task_id=node['task_id'],source_role=node['role'],source_alias=node['artifact_id'],
                          source_physical_id=node['physical_id'],target_alias=lookup[targets[0]]['artifact_id'])
                 series.append(s)
@@ -233,7 +233,7 @@ def main():
         core_max_difference=max(s['checks']['core_max_difference'] for s in series),
         non_descendants_unchanged=all(s['checks']['non_descendants_unchanged'] for s in series))
     if args.production_fast:
-        counts.update(negative_points=sum(s['summary']['negative_points'] for s in series),
+        counts.update(core_max_difference=None,core_check_status='skipped',negative_points=sum(s['summary']['negative_points'] for s in series),
             negative_points_inside_marked_support=sum(y<0 and supported for s in series
                 for y,supported in zip(s['grid_y'],s['inside_affected_training_support'])))
     protocol=dict(format_version='formation-dependency-se-sweep-1.0',grid_min=0,grid_max=100,grid_step=1,

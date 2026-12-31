@@ -91,7 +91,7 @@ def effective_stage_config(config,stage):
     elif stage in ('fit_and_publish','dependency_scan'):values={}
     else:raise ValueError('undeclared configuration consumer: '+stage)
     if config.get('mode')=='production_fast' and stage in (
-            'task_output_structure','se_generation','fit_and_publish','dependency_scan','interactive_point','final_report'):
+            'source_package','capability_facts','task_output_structure','se_generation','fit_and_publish','dependency_scan','interactive_point','final_report'):
         values['mode']='production_fast'
         if stage in ('fit_and_publish','final_report'):
             values['prediction_replay']='skipped'
@@ -441,17 +441,17 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             listing_records=[]
             audit=native.package(config['tasks'],natives,scores,j/'payload',hashes(checked['input_paths']),
                 code('task_flow','design','adapters','workflow_tools/formation_native.py'),r/'payload',ROOT,input_scope=config['input_scope'],
-                native_run=runtime.root if source_listing_mode(config)=='committed_manifest' else None,listing_records=listing_records)
+                native_run=runtime.root if source_listing_mode(config)=='committed_manifest' else None,listing_records=listing_records,production_fast=fast)
             atomic_json(r/'native_archive_listing.json',dict(scope='current_run_archive_input_listing_only',records=listing_records,
-                independent_source_consumer_checks='projection_only' if fast else 'unchanged'))
+                independent_source_consumer_checks='reuse_accepted' if fast else 'unchanged'))
             atomic_json(r/'source_acceptance.json',audit)
             manifest=verify(r/'payload',['index.json','joint/selected_network.json'])
-            return ['source_acceptance.json','native_archive_listing.json','payload/publication_manifest.json',*('payload/'+n for n in manifest['files'])],[]
+            return [*(['accepted_projection_input.json'] if fast else []),'source_acceptance.json','native_archive_listing.json','payload/publication_manifest.json',*('payload/'+n for n in manifest['files'])],[]
         source=stage('source_package',['joint_network',*score_names],lambda:inputs(
             ['task_flow','design','adapters','fdna/formation_source.py','workflow_tools/formation_native.py',
              'workflow_tools/formation_archive_inputs.py'],paths=checked['input_paths']),package_action)/'payload'
         def projection_action(r):
-            log=command(r,'fdna.formation_source',['--source',source,'--workspace',ROOT,'--scenario',config['scenario'],'--output',r/'payload'])
+            log=command(r,'fdna.formation_source', [*(['--production-fast'] if fast else []),'--source',source,'--workspace',ROOT,'--scenario',config['scenario'],'--output',r/'payload'])
             projection=parse((r/'payload/projection.json').read_bytes())
             require(projection['status']=='candidate_graph_review_pending','capability projection blocked')
             return [log,'payload/projection.json','payload/independent_verification.json','payload/summary.md'],[]
@@ -591,7 +591,7 @@ def source_verification_layers(runtime,*,production_fast=False):
     for stage,relative in paths:
         path=location(stage,relative);record=parse(path.read_bytes())
         if stage=='capability_facts':record=record['source_consumer_verification']
-        expected='skipped' if production_fast and stage!='capability_facts' else 'passed'
+        expected=('reused' if stage=='capability_facts' else 'skipped') if production_fast else 'passed'
         require(record['status']==expected and record['consumer']==stage and record['source_publication_sha256']==publication,
             'source consumer verification differs: '+stage)
         consumers.append(dict(stage=stage,evidence_path=str(path),evidence_file_sha256=file_hash(path),verification=record))
@@ -642,7 +642,7 @@ def final_report(revision,config,runtime,scan,structure,log):
     text.extend(['','增益只比较受影响方程输入落在各自训练边际范围内的扫描点；终端自身指定是对照，不纳入依赖排名。各任务的有效区间见 task_results.csv。',
         '共享物理伙伴关联的任务产出仍单独计算；不把状态数解释为装备数量。','',
         '## 核验及来源','',
-        ('**快速生产模式：跳过构链复核、场景二次推理、评分重算、逐样本预测复算、模拟样本回放、下游来源重建、拟合发布重复验包和全网格独立复算。误差取自拟合预测，负值按原曲线统计。**'
+        ('**快速生产模式：跳过构链复核、场景二次推理、评分重算、逐样本预测复算、模拟样本回放、下游来源重建、拟合发布重复验包、独立投影、曲线核心抽查和全网格独立复算。误差取自拟合预测，负值按原曲线统计。**'
          if config.get('mode')=='production_fast' else '各阶段原生核验、独立容量重建、逐运行规则匹配、SE确定性回放、拟合标量预测核验和扫描全网格标量审计均由阶段 acceptance.json 及其发布清单绑定。'),
         '来源和核验代码与字节摘要见 stage_evidence.json；同一用户可信本机环境，不宣称数字签名或对抗同权限修改。','',
         '内部/历史来源记录、本次外层验收、后续FDNA消费者核验分别列于 source_verification_layers.json，不合并为单个来源通过声明。',''])
@@ -654,6 +654,8 @@ def final_report(revision,config,runtime,scan,structure,log):
         for row in source_layers['fdna_consumer_rechecks']:
             record=row['verification']
             detail='复用已发布投影，未重新读取来源包或重建容量' if record['status']=='skipped' else '本次针对同一来源发布摘要重新核验'
+            if record['status']=='reused':
+                detail='复用同轮来源验收，跳过独立投影'
             text.append('| 后续FDNA消费者：'+row['stage']+' | '+record['status']+' | '+detail+' |')
     else:text.append('本报告辅助输入未包含来源包阶段证据：not_assessed，不声称来源验收通过。')
     timing=runtime.timing_summary()

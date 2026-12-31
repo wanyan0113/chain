@@ -365,7 +365,7 @@ def candidate_graph(facts, scenario):
                 review_status='pending', relay_policy=POLICY)
 
 
-def run(source, workspace, scenario='formation-selected-network', progress=lambda _: None, route_mode='auto'):
+def run(source, workspace, scenario='formation-selected-network', progress=lambda _: None, route_mode='auto', *, production_fast=False):
     require(isinstance(scenario, str) and scenario.strip(), 'scenario is required')
     result = dict(format_version=VERSION, scope='candidate_projection_only', scenario=scenario,
                   relay_policy=deepcopy(POLICY), route_mode=route_mode, status='blocked', issues=[], checkpoints={},
@@ -375,11 +375,32 @@ def run(source, workspace, scenario='formation-selected-network', progress=lambd
                                   parameters_fitted=False, dependencies_approved=False))
     try:
         require(route_mode in ('auto', 'require_no_relay', 'require_relay_present'), 'unsupported route mode')
-        bundle = load_bundle(source, workspace, progress)
-        result['sources'] = bundle['files']
-        result['capacity_binding'] = capacity_binding(bundle)
-        result['input_scope']=(bundle.get('declared_input_scope') or {}).get('id')
-        result['source_consumer_verification'] = consumer_verification(bundle,source,'capability_facts')
+        if production_fast:
+            parent=Path(source).resolve().parent
+            receipt=parse((parent/'source_acceptance.json').read_bytes())
+            require(receipt['status']=='passed' and receipt['consumer']=='source_package_outer_acceptance'
+                    and receipt['source_publication_sha256']==file_hash(Path(source)/'publication_manifest.json'),
+                    'acceptance publication binding changed')
+            raw=(parent/'accepted_projection_input.json').read_bytes()
+            require(hashlib.sha256(raw).hexdigest()==receipt['accepted_input_sha256'],'accepted record changed')
+            accepted=parse(raw)
+            bundle=accepted['bundle']
+            for entry in bundle['input_checks'] + bundle['verifier_checks']:
+                if entry['status']=='matched':
+                    require(file_hash(within(workspace,entry['path']))==entry['actual'],'workspace changed')
+            require(sorted(bundle['chains'])==receipt['selected_chain_ids'],'selected chain binding changed')
+            result['sources'] = bundle['files']
+            result['capacity_binding'] = accepted['capacity']
+            result['input_scope']=(bundle.get('declared_input_scope') or {}).get('id')
+            result['source_consumer_verification'] = consumer_verification(bundle,source,'capability_facts')
+            result['source_consumer_verification'].update(status='reused', scope='Reuse same-run accepted execution and capacity; no fresh native replay',
+                checks=['accepted_subset_digest','current_inputs_and_programs','source_publication_binding'])
+        else:
+            bundle = load_bundle(source, workspace, progress)
+            result['sources'] = bundle['files']
+            result['capacity_binding'] = capacity_binding(bundle)
+            result['input_scope']=(bundle.get('declared_input_scope') or {}).get('id')
+            result['source_consumer_verification'] = consumer_verification(bundle,source,'capability_facts')
         result['checkpoints']['source_validated'] = True
         facts = extract_facts(bundle, scenario)
         classes = Counter(m['classification'] for m in facts['communications'])
@@ -392,11 +413,13 @@ def run(source, workspace, scenario='formation-selected-network', progress=lambd
         result['checkpoints'].update(facts_extracted=not facts['issues'], candidate_graph_generated=True,
                                      graph_review_pending=True, graph_approved=False, fdna_compilable=False)
         from .formation_source_verify import verify_projection
-        result['independent_verification'] = verify_projection(bundle, result)
+        result['independent_verification'] = (
+            dict(status='skipped', scope='production_fast: no independent projection replay')
+            if production_fast else verify_projection(bundle, result))
         result['independent_verification']['capacity_reference_recheck'] = result['capacity_binding']['independent_recheck']
         result['independent_verification']['current_capacity_object_match'] = result['capacity_binding']['current_object_match']
         blocked = (result['issues'] or graph['self_loops'] or graph['has_directed_cycle'] or
-                   result['independent_verification']['status'] != 'passed')
+                   result['independent_verification']['status'] != ('skipped' if production_fast else 'passed'))
         result['status'] = 'blocked' if blocked else 'candidate_graph_review_pending'
         result['counts'] = dict(tasks=len({c['task'] for c in bundle['chains'].values()}),
             chains=len(bundle['chains']), stages=len(facts['stages']),
@@ -414,11 +437,12 @@ def main():
     parser.add_argument('--workspace', type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument('--scenario', default='formation-selected-network')
     parser.add_argument('--route-mode', choices=('auto', 'require_no_relay', 'require_relay_present'), default='auto')
+    parser.add_argument('--production-fast', action='store_true')
     args = parser.parse_args()
     source, output = args.source.resolve(), args.output.resolve()
     require(not output.exists() and not output.is_relative_to(source) and not source.is_relative_to(output),
             'output must be new and separate from source')
-    result = run(source, args.workspace, args.scenario, progress=lambda s: print(s, flush=True), route_mode=args.route_mode)
+    result = run(source, args.workspace, args.scenario, progress=lambda s: print(s, flush=True), route_mode=args.route_mode, production_fast=args.production_fast)
     output.mkdir(parents=True, exist_ok=False)
     (output/'projection.json').write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+'\n', encoding='utf-8')
     if 'independent_verification' in result:
@@ -428,7 +452,8 @@ def main():
         + 'Status: `' + result['status'] + '`\n\n'
         + 'Counts: `' + json.dumps(result.get('counts'), ensure_ascii=False) + '`\n\n'
         + 'See projection.json for source hashes, capacity bindings, raw stage/path evidence, candidates and issues.\n\n'
-        + 'Native execution and capacity were independently reconstructed. Archived OWL evidence was read; HermiT was not rerun. '
+        + ('Reused accepted execution and capacity. Independent projection skipped. ' if args.production_fast else 'Native execution and capacity were independently reconstructed. ')
+        + ' Archived OWL evidence was read; HermiT was not rerun. '
         + 'No dependency approval, SE generation, parameter fitting or numerical FDNA computation was performed.\n', encoding='utf-8')
     print(json.dumps(dict(status=result['status'], counts=result.get('counts'), issues=result['issues']), ensure_ascii=False))
     return 2 if result['status'] == 'blocked' else 0

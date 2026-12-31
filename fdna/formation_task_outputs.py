@@ -30,7 +30,8 @@ def output_id(scenario, chain, step, physical, capability):
 
 def draft(projection):
     require(projection.get('status') == 'candidate_graph_review_pending', 'requires passed stage-one candidate projection')
-    require(projection['independent_verification']['status'] == 'passed', 'stage-one reference audit did not pass')
+    require(projection['independent_verification']['status'] == 'passed' or
+            (projection.get('_fast_consumer') and projection['independent_verification']['status']=='skipped'), 'stage-one reference audit did not pass')
     facts = projection['facts']
     require(not facts['issues'] and all(s['status'] == 'complete' for s in facts['stages']), 'incomplete stage facts')
     require(projection['relay_policy'] == POLICY, 'relay policy changed')
@@ -175,17 +176,20 @@ def load_checked_projection(path, source, workspace, *, verification_records=Non
                             production_fast=False):
     path=Path(path)
     projection=parse(path.read_bytes())
+    projection.pop('_fast_consumer',None)
     if production_fast:
         # The projection producer already read the source. Bind its published input
         # to this run without unpacking every chain again in each consumer.
         origin=projection['source_consumer_verification']
         publication=file_hash(Path(source)/'publication_manifest.json')
-        require(origin['status']=='passed' and origin['consumer']=='capability_facts'
+        require(origin['status']=='reused' and origin['consumer']=='capability_facts'
+                and projection['independent_verification']['status']=='skipped'
                 and origin['source_publication_sha256']==publication,'projection source binding differs')
         if verification_records is not None:
             verification_records.append(dict(status='skipped',consumer=consumer,
                 source_publication_sha256=publication,projection_file_sha256=file_hash(path),
                 scope='production_fast: published projection used without source, capacity or projection replay'))
+        projection['_fast_consumer']=True
         return projection
     bundle=load_bundle(source,workspace,progress=lambda s:print(s,flush=True))
     capacity=capacity_binding(bundle)
