@@ -201,6 +201,7 @@ def main():
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--seed',type=int,default=20261212)
     p.add_argument('--repetitions',type=int,default=4)
+    p.add_argument('--production-fast',action='store_true',help='Use the published task structure without replaying its source')
     args=p.parse_args()
     require(not args.config_output.exists() and not args.output.exists(),'outputs must be new')
     structure=args.structure.resolve()
@@ -213,10 +214,11 @@ def main():
     require(side['review_gate']['status']=='approved_assumption','structure assumptions not approved')
     source_checks=[]
     projection=load_checked_projection(args.projection,args.source,args.workspace,
-        verification_records=source_checks,consumer='se_generation')
-    original_network,original_model,original_side=compile_review(projection,parse((structure/'review.json').read_bytes()))
-    require(network==original_network and side==original_side and parse((structure/'model_template.json').read_bytes())==original_model,
-            'compiled structure differs from current approved source')
+        verification_records=source_checks,consumer='se_generation',production_fast=args.production_fast)
+    if not args.production_fast:
+        original_network,original_model,original_side=compile_review(projection,parse((structure/'review.json').read_bytes()))
+        require(network==original_network and side==original_side and parse((structure/'model_template.json').read_bytes())==original_model,
+                'compiled structure differs from current approved source')
     config=configuration(network,side,args.seed,args.repetitions)
     generated=run(network,side,config)
     binding=dict(structure_path=str(args.structure),network_sha256=file_hash(structure/'network.json'),

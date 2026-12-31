@@ -177,12 +177,14 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--fit',type=Path,required=True);p.add_argument('--structure',type=Path,required=True)
     p.add_argument('--samples',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--production-fast',action='store_true',help='Consume only the published model files needed for the scan')
     args=p.parse_args();output=args.output.resolve()
     require(not output.exists(),'output must be new')
     for protected in (args.fit.resolve(),args.structure.resolve(),args.samples.resolve().parent):
         require(not output.is_relative_to(protected) and not protected.is_relative_to(output),'output overlaps input evidence')
     publication=parse((args.fit/'publication_manifest.json').read_bytes())['files']
-    for name,value in publication.items():require(file_hash(within(args.fit.resolve(),name))==value['sha256'],'fit publication changed: '+name)
+    if not args.production_fast:
+        for name,value in publication.items():require(file_hash(within(args.fit.resolve(),name))==value['sha256'],'fit publication changed: '+name)
     side=parse((args.structure/'sidecar.json').read_bytes());network=parse((args.structure/'network.json').read_bytes())
     nodes=side['outputs'];lookup={n['id']:n for n in nodes};rows=parse(args.samples.read_bytes())
     grid=list(range(101));series=[];bindings=[]
@@ -197,7 +199,9 @@ def main():
             relative=path.relative_to(args.fit).as_posix()
             require(relative in publication and file_hash(path)==publication[relative]['sha256'],'unpublished fitted model')
             group=path.stem;model=parse(path.read_bytes())
-            if mode=='free_delta':require(mode+'/extensions/'+path.name in publication,'unpublished delta extension')
+            if mode=='free_delta':
+                key=mode+'/extensions/'+path.name
+                require(key in publication and file_hash(args.fit/key)==publication[key]['sha256'],'unpublished delta extension')
             extension=parse((args.fit/mode/'extensions'/path.name).read_bytes()) if mode=='free_delta' else None
             engine=Recurrence(model,extension)
             require(set(engine.order)==set(lookup),'fitted identity coverage changed')
@@ -228,6 +232,10 @@ def main():
         core_crosschecks=sum(s['checks']['core_crosschecks'] for s in series),
         core_max_difference=max(s['checks']['core_max_difference'] for s in series),
         non_descendants_unchanged=all(s['checks']['non_descendants_unchanged'] for s in series))
+    if args.production_fast:
+        counts.update(negative_points=sum(s['summary']['negative_points'] for s in series),
+            negative_points_inside_marked_support=sum(y<0 and supported for s in series
+                for y,supported in zip(s['grid_y'],s['inside_affected_training_support'])))
     protocol=dict(format_version='formation-dependency-se-sweep-1.0',grid_min=0,grid_max=100,grid_step=1,
         grid_interpretation='Dense SE samples, not seconds or a recovery-time model.',
         reference='All exogenous root SE=100; endogenous baseline recomputed, not all forced to100.',

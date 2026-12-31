@@ -64,23 +64,36 @@ def publish(directory, required, *, additional=()):
         else:
             row = dict(sha256=file_hash(path), bytes=path.stat().st_size)
         files[name] = row
-    path = directory / 'publication_manifest.json'
+    path = write_manifest(directory, required, files)
+    _verify(directory, required, inspected=files)
+    return file_hash(path)
+
+
+def write_manifest(directory, required, files):
+    """Record producer metadata only. This does not verify the recorded files."""
+    path = Path(directory) / 'publication_manifest.json'
     require(not path.exists(), 'publication already exists')
     path.write_text(dumps(dict(format_version=VERSION, digest_algorithm='file-bytes-sha256',
         required=required, files=files, excludes=['publication_manifest.json'])), encoding='utf-8')
-    _verify(directory, required, inspected=files)
-    return file_hash(path)
+    return path
 
 
 def verify(directory, required):
     return _verify(directory, required)
 
 
-def _verify(directory, required, *, inspected=None):
+def read_manifest(directory, required):
+    """Read the declared output list without replaying byte or ZIP checks."""
     directory = Path(directory).resolve()
     manifest = parse((directory / 'publication_manifest.json').read_bytes())
     require(manifest.get('format_version') == VERSION, 'unsupported byte publication')
     require(set(required) <= set(manifest['required']) <= set(manifest['files']), 'publication coverage incomplete')
+    return manifest
+
+
+def _verify(directory, required, *, inspected=None):
+    directory = Path(directory).resolve()
+    manifest = read_manifest(directory, required)
     for name, row in manifest['files'].items():
         require(name != 'publication_manifest.json', 'publication self-reference')
         path = within(directory, name)

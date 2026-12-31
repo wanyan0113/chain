@@ -149,6 +149,11 @@ class SchedulerConfigurationTests(unittest.TestCase):
                 task_scheduler({'task_parallelism':{'workers':workers,'scheduler':mode}})
     def test_worker_selection_preserves_policy_and_rejects_conflicts(self):
         config=dict(tasks=['Alpha'],inputs='input',experiment_id='fixture',allowed_warnings=[])
+        for stage in ('fit_and_publish','final_report'):
+            fast = effective_stage_config(dict(config,mode='production_fast'),stage)
+            self.assertEqual(fast['prediction_replay'],'skipped')
+            for mode in ('development','production'):
+                self.assertNotIn('prediction_replay',effective_stage_config(dict(config,mode=mode),stage))
         self.assertIs(select_pipeline_workers(config,None),config)
         self.assertIs(select_pipeline_workers(config,3),config)
         four=select_pipeline_workers(config,4)
@@ -187,6 +192,12 @@ class SchedulerConfigurationTests(unittest.TestCase):
 
     def test_default_is_bound_to_native_and_score_stages(self):
         config=dict(tasks=['Alpha'],inputs='input',experiment_id='fixture',allowed_warnings=[])
+        for stage in ('task_output_structure','se_generation','fit_and_publish','dependency_scan','interactive_point','final_report'):
+            case=dict(config,rules='rules',simulation={},interactive_query={})
+            fast=effective_stage_config(dict(case,mode='production_fast'),stage)
+            self.assertEqual(fast['mode'],'production_fast')
+            for mode in ('production','development'):
+                self.assertNotEqual(fast,effective_stage_config(dict(case,mode=mode),stage))
         for stage in ('task/Alpha/native','task/Alpha/score'):
             fast = effective_stage_config(dict(config, mode='production_fast'), stage)
             self.assertEqual(fast['mode'], 'production_fast')

@@ -2,7 +2,7 @@
 from pathlib import Path
 import math
 from fdna.formation_source import parse,file_hash,require
-from fdna.formation_publication import verify
+from fdna.formation_publication import verify,read_manifest
 from fdna.workflow_common import dumps,write_bundle
 from fdna.interactive_propagation import InteractivePropagation
 
@@ -14,9 +14,9 @@ def validate_query(query):
     require(type(query['se']) in (int,float) and math.isfinite(query['se']) and 0<=query['se']<=100,'interactive query SE must be finite in [0,100]')
 
 
-def prepare(fit,structure,samples,query,run_id,output):
+def prepare(fit,structure,samples,query,run_id,output,*,production_fast=False):
     validate_query(query);fit,structure,samples=Path(fit),Path(structure),Path(samples)
-    publication=verify(fit,['comparison.json'])['files']
+    publication=(read_manifest if production_fast else verify)(fit,['comparison.json'])['files']
     side=parse((structure/'sidecar.json').read_bytes());network=parse((structure/'network.json').read_bytes())
     nodes=[dict(id=n['id'],task=n['task_id'],role=n['role'],member=n['artifact_id']) for n in side['outputs']]
     require(query['task'] in {n['task'] for n in nodes},'query task not present in selected network')
@@ -55,7 +55,7 @@ def prepare(fit,structure,samples,query,run_id,output):
     return point
 
 
-def report(revision,query_stage,runtime,source_layers):
+def report(revision,query_stage,runtime,source_layers,*,production_fast=False):
     query_stage=Path(query_stage);point=parse((query_stage/'payload/point.json').read_bytes());policy=parse((query_stage/'payload/protocol.json').read_bytes())
     q=policy['query'];lines=['# 交互初始化与单点传播报告','',
         '本次从装备输入完成规划、模拟及拟合，随后仅计算一个指定点。未执行完整依赖扫描，不声明全网格验收。','',
@@ -66,6 +66,8 @@ def report(revision,query_stage,runtime,source_layers):
     lines.extend(['',f"标量递推与独立核心核对最大差：{point['checks']['core_max_difference']}；训练边际覆盖标记：{point['supported']}。",'',
         '本点之外的扫描曲线、全扫描排名及覆盖统计未执行，不能从单点推断。修改输入或拟合数据后须重新准备快照。',
         '最终连续计时及本次阶段完整性见根目录Run发布清单；本报告生成时最终发布尚未完成。'])
+    if production_fast:
+        lines.insert(2,'快速生产模式：跳过逐任务构链复核、场景二次推理、评分重算、预测复算、样本回放、后续来源重建和拟合发布重复验包。')
     write_bundle(Path(revision)/'payload',{'交互初始化与单点传播报告.md':'\n'.join(lines)+'\n',
         'protocol.json':dumps(policy),'point.json':dumps(point),'source_verification_layers.json':dumps(source_layers),
         'timing_before_report_completion.json':dumps(runtime.timing_summary())})

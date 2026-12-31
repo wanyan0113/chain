@@ -26,10 +26,10 @@ from fdna.structure import digest
 from fdna.workflow_common import dumps,write_bundle
 from fdna.engine import evaluate
 from fdna.additive import evaluate_additive,ADDITIVE_MODEL
-from fdna.formation_publication import publish, inspect_archive
+from fdna.formation_publication import publish, inspect_archive, write_manifest
 
 
-def finalize_publication(output, protocol):
+def finalize_publication(output, protocol, *, production_fast=False):
     """Accept both complete models and every declared environment before release."""
     output=Path(output)
     require(protocol['order']==['base','free_delta'],'requires base then separate delta model')
@@ -40,8 +40,14 @@ def finalize_publication(output, protocol):
         directory=output/mode
         review=parse((directory/'review.json').read_bytes())
         audit=review['independent_prediction_audit']
-        require(review['native_computation_status']=='complete' and audit['status']=='passed', 'incomplete or unaudited fit: '+mode)
-        require(audit['max_prediction_difference']<=1e-8,'prediction audit tolerance exceeded')
+        require(review['native_computation_status']=='complete','incomplete fit: '+mode)
+        if production_fast:
+            require(audit['status']=='skipped' and audit.get('metrics_source')=='native_points'
+                    and 'max_prediction_difference' in audit and audit['max_prediction_difference'] is None,
+                    'fast fit must disclose skipped prediction replay')
+        else:
+            require(audit['status']=='passed', 'incomplete or unaudited fit: '+mode)
+            require(audit['max_prediction_difference']<=1e-8,'prediction audit tolerance exceeded')
         rows=audit['node_results']
         groups=protocol.get('expected_groups',sorted({r['group'] for r in rows}))
         receivers=protocol.get('expected_receivers',sorted({r['node'] for r in rows}))
@@ -50,24 +56,42 @@ def finalize_publication(output, protocol):
                 and all(r['status']=='fitted' and r['model']==mode for r in rows),'missing fitted receiver/environment')
         logical=parse((directory/'manifest.json').read_bytes())
         storage=parse((directory/'storage_manifest.json').read_bytes())
-        entries=inspect_archive(directory/'evidence.zip')
-        require(file_hash(directory/'evidence.zip')==storage['sha256'],'native archive binding differs')
-        for name, expected in storage['entries'].items():
-            actual=entries.get(name,{})
-            require(actual.get('sha256')==expected['sha256']==logical.get(name)
-                    and actual.get('bytes')==expected['uncompressed_bytes']
-                    and actual.get('crc32')==expected['crc32'],'native archived logical output differs')
-        require(set(entries)==set(storage['entries']) and 'workflow_report.json' in entries,'native archive coverage differs')
-        for name,value in logical.items():
-            if name not in entries:
-                require(file_hash(within(directory.resolve(),name))==value,'logical fit output differs: '+name)
+        entries=storage['entries']
+        if not production_fast:
+            inspected=inspect_archive(directory/'evidence.zip')
+            require(file_hash(directory/'evidence.zip')==storage['sha256'],'native archive binding differs')
+            for name, expected in entries.items():
+                actual=inspected.get(name,{})
+                require(actual.get('sha256')==expected['sha256']==logical.get(name)
+                        and actual.get('bytes')==expected['uncompressed_bytes']
+                        and actual.get('crc32')==expected['crc32'],'native archived logical output differs')
+            require(set(inspected)==set(entries),'native archive coverage differs')
+            for name,value in logical.items():
+                if name not in entries:
+                    require(file_hash(within(directory.resolve(),name))==value,'logical fit output differs: '+name)
+        require('workflow_report.json' in entries,'missing archived fit report')
         names=['manifest.json','storage_manifest.json','evidence.zip',*sorted(set(logical)-set(entries))]
         for group in groups:
             for prefix in ('fitted_models','nominal_evaluations'):
                 require(prefix+'/'+group+'.json' in logical,'missing environment export')
             if mode=='free_delta':require('extensions/'+group+'.json' in logical,'missing delta extension')
         required.extend(mode+'/'+n for n in names)
-    publish(output,required)
+    if production_fast:
+        # Use the writer's logical digests and ZIP metadata. The outer stage
+        # still publishes its own run-bound evidence for resume and consumers.
+        files={}
+        for name in required:
+            path=within(output.resolve(),name)
+            if name.endswith('/evidence.zip'):
+                storage=parse((path.parent/'storage_manifest.json').read_bytes())
+                entries={key:dict(sha256=v['sha256'],bytes=v['uncompressed_bytes'],crc32=v['crc32'])
+                         for key,v in storage['entries'].items()}
+                files[name]=dict(sha256=storage['sha256'],bytes=path.stat().st_size,entries=entries)
+            else:
+                files[name]=dict(sha256=file_hash(path),bytes=path.stat().st_size)
+        write_manifest(output,required,files)
+    else:
+        publish(output,required)
     return required
 
 
@@ -127,8 +151,8 @@ def equivalent_parameters(local):
         global_uniqueness_established=False)
 
 
-def audit_and_summarize(report,rows):
-    """Recompute all local and recursive predictions without native predictors."""
+def audit_and_summarize(report,rows,*,production_fast=False):
+    """Summarize predictions, independently recomputing them unless explicitly skipped."""
     network=report['network_snapshot'];summary=[];node_records=[];maximum=0.
     incoming=defaultdict(list)
     for e in network['edges']:incoming[e['receiver']].append(e['feeder'])
@@ -138,8 +162,20 @@ def audit_and_summarize(report,rows):
         points={(p['sample_id'],p['node']):p for p in job['points']}
         train_means={n:math.fsum(r['node_values'][n] for r in selected if r['split']=='train')/sum(r['split']=='train' for r in selected)
                      for n in report['topology']['receivers']}
-        independent=[]
+        predictions=[]
+        if production_fast:
+            require(len(points)==len(job['points'])==len(selected)*len(report['topology']['receivers']),
+                    'native prediction coverage differs')
         for r in selected:
+            if production_fast:
+                for n in report['topology']['receivers']:
+                    point=points.get((r['sample_id'],n))
+                    require(point and point['target']==r['node_values'][n] and point['split']==r['split'],
+                            'native prediction sample or target differs')
+                    predictions.append(dict(node=n,split=r['split'],target=point['target'],
+                        local=point['local_prediction'],recursive=point['recursive_prediction'],
+                        constant=train_means[n],base_deficit=point['base_local_deficit']))
+                continue
             propagated={}
             for n in report['topology']['order']:
                 if n not in incoming:propagated[n]=r['predictor_values'][n];continue
@@ -152,11 +188,12 @@ def audit_and_summarize(report,rows):
                 point=points[r['sample_id'],n]
                 require(point['target']==r['node_values'][n],'target record changed')
                 maximum=max(maximum,abs(lp-point['local_prediction']),abs(propagated[n]-point['recursive_prediction']))
-                independent.append(dict(node=n,split=r['split'],target=r['node_values'][n],local=lp,recursive=propagated[n],
+                predictions.append(dict(node=n,split=r['split'],target=r['node_values'][n],local=lp,recursive=propagated[n],
                                         constant=train_means[n],base_deficit=max(0.,min(r['predictor_values'][p] for p in incoming[n])-r['node_values'][n])))
-        require(maximum<=1e-8,'independent scalar prediction differs from native workflow')
+        if not production_fast:
+            require(maximum<=1e-8,'independent scalar prediction differs from native workflow')
         for split in ('train','holdout'):
-            own=[p for p in independent if p['split']==split]
+            own=[p for p in predictions if p['split']==split]
             if not own:continue
             for kind in ('local','recursive','constant'):
                 st=stats([p['target'] for p in own],[p[kind] for p in own])
@@ -168,27 +205,33 @@ def audit_and_summarize(report,rows):
                 flags=local_entry['flags'],parameters=fit.get('parameters'),delta=fit.get('delta'),
                 metrics=fit.get('metrics'),identifiability=equivalent_parameters(local_entry),
                 independent_geometry=local_entry.get('diagnostic')))
+    if production_fast:
+        return dict(status='skipped',scope='production_fast: no independent local or recursive prediction replay',
+                    metrics_source='native_points',max_prediction_difference=None,metrics=summary,node_results=node_records,
+                    prediction_business_acceptance='not_assessed_no_confirmed_business_error_threshold')
     return dict(status='passed',scope='all available predictions independently recomputed; not business error acceptance',
                 max_prediction_difference=maximum,metrics=summary,node_results=node_records,
                 prediction_business_acceptance='not_assessed_no_confirmed_business_error_threshold')
 
 
-def archive_native(directory):
+def archive_native(directory, *, production_fast=False):
     """Archive our own full evidence losslessly before removing duplicate exports."""
     logical=parse((directory/'manifest.json').read_bytes())
     names=[n for n in ('workflow_report.json','逐条预测.csv','局部排除记录.csv') if (directory/n).exists()]
     archive=directory/'evidence.zip'
     with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for name in names:z.write(directory/name,name)
-    verified=inspect_archive(archive)
-    require(set(verified)==set(names),'archive entry coverage mismatch')
+    if not production_fast:
+        verified=inspect_archive(archive)
+        require(set(verified)==set(names),'archive entry coverage mismatch')
     entries={}
     with zipfile.ZipFile(archive) as z:
         for name in names:
-            actual=verified[name]
-            require(actual['sha256']==logical[name]==file_hash(directory/name),'archive content mismatch')
+            if not production_fast:
+                actual=verified[name]
+                require(actual['sha256']==logical[name]==file_hash(directory/name),'archive content mismatch')
             info=z.getinfo(name)
-            entries[name]=dict(sha256=actual['sha256'],uncompressed_bytes=actual['bytes'],compressed_bytes=info.compress_size,crc32=actual['crc32'])
+            entries[name]=dict(sha256=logical[name],uncompressed_bytes=info.file_size,compressed_bytes=info.compress_size,crc32=info.CRC)
     for name in names:(directory/name).unlink()
     (directory/'storage_manifest.json').write_text(dumps(dict(archive='evidence.zip',sha256=file_hash(archive),entries=entries,
         logical_manifest='manifest.json',note='Archived exports remain available as ZIP entries; small parameter/status/metric tables remain ordinary files.')),encoding='utf-8')
@@ -223,6 +266,7 @@ def main():
     p.add_argument('--source',type=Path,required=True);p.add_argument('--projection',type=Path,required=True)
     p.add_argument('--structure',type=Path,required=True);p.add_argument('--samples',type=Path,required=True)
     p.add_argument('--configs',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--production-fast',action='store_true',help='Use native prediction points for metrics without independent sample replay')
     args=p.parse_args()
     output=args.output.resolve()
     require(not output.exists(),'output must be new')
@@ -230,10 +274,13 @@ def main():
         require(not output.is_relative_to(protected) and not protected.is_relative_to(output),'output overlaps inputs')
     source_checks=[]
     projection=load_checked_projection(args.projection,args.source,ROOT,
-        verification_records=source_checks,consumer='fit_and_publish')
+        verification_records=source_checks,consumer='fit_and_publish',production_fast=args.production_fast)
     network=parse((args.structure/'network.json').read_bytes());side=parse((args.structure/'sidecar.json').read_bytes())
-    expected_network,expected_template,expected_side=compile_review(projection,parse((args.structure/'review.json').read_bytes()))
-    require(network==expected_network and side==expected_side,'structure no longer matches approved source')
+    if args.production_fast:
+        expected_template=parse((args.structure/'model_template.json').read_bytes())
+    else:
+        expected_network,expected_template,expected_side=compile_review(projection,parse((args.structure/'review.json').read_bytes()))
+        require(network==expected_network and side==expected_side,'structure no longer matches approved source')
     for directory in (args.structure,args.samples.parent):
         for name,value in parse((directory/'manifest.json').read_bytes()).items():
             require(file_hash(within(directory.resolve(),name))==value,'input manifest changed: '+name)
@@ -255,7 +302,7 @@ def main():
             print('Fitting '+mode,flush=True);started=time.perf_counter()
             report=fit_network(network,rows,conf,group_pool=executor,progress=lambda r:print(dumps(r).strip(),flush=True))
             require(report['status']=='complete','required fits incomplete: '+mode)
-            audit=audit_and_summarize(report,rows)
+            audit=audit_and_summarize(report,rows,production_fast=args.production_fast)
             print('Analyzing fitted-model clamps: '+mode,flush=True)
             analysis=analyze_dependencies(report,rows,conf['analysis'])
             review=dict(native_computation_status=report['status'],independent_prediction_audit=audit,
@@ -273,7 +320,7 @@ def main():
             files['input_binding.json']=dumps(binding)
             files['source_consumer_verification.json']=dumps(source_checks[0])
             directory=output/mode;write_bundle(directory,files);del files
-            archive_native(directory)
+            archive_native(directory,production_fast=args.production_fast)
             all_reviews.extend(audit['metrics'])
             analysis_summaries.append(dict(model=mode,effect_rows=len(analysis['effects']),checks=len(analysis['checks']),
                 paths=len(analysis['paths']),outside_effect_predictions=sum(r.get('outside',False) for r in analysis['effects']),
@@ -286,7 +333,7 @@ def main():
     require(file_hash(args.samples)==protocol['samples_sha256'],'samples changed during comparison')
     (output/'comparison.json').write_text(dumps(dict(metrics=all_reviews,analysis=analysis_summaries,input_bindings=bindings,
         policy='Same frozen samples/splits; base first; separate delta model; no clipping; no parameter-truth claim.')),encoding='utf-8')
-    finalize_publication(output,protocol)
+    finalize_publication(output,protocol,production_fast=args.production_fast)
     print('Finished: '+str(output),flush=True)
     return 0
 

@@ -171,8 +171,22 @@ def compile_review(projection, review):
     return network, model, side
 
 
-def load_checked_projection(path, source, workspace, *, verification_records=None, consumer='task_output_structure'):
-    projection=parse(Path(path).read_bytes())
+def load_checked_projection(path, source, workspace, *, verification_records=None, consumer='task_output_structure',
+                            production_fast=False):
+    path=Path(path)
+    projection=parse(path.read_bytes())
+    if production_fast:
+        # The projection producer already read the source. Bind its published input
+        # to this run without unpacking every chain again in each consumer.
+        origin=projection['source_consumer_verification']
+        publication=file_hash(Path(source)/'publication_manifest.json')
+        require(origin['status']=='passed' and origin['consumer']=='capability_facts'
+                and origin['source_publication_sha256']==publication,'projection source binding differs')
+        if verification_records is not None:
+            verification_records.append(dict(status='skipped',consumer=consumer,
+                source_publication_sha256=publication,projection_file_sha256=file_hash(path),
+                scope='production_fast: published projection used without source, capacity or projection replay'))
+        return projection
     bundle=load_bundle(source,workspace,progress=lambda s:print(s,flush=True))
     capacity=capacity_binding(bundle)
     require(capacity==projection['capacity_binding'], 'projection capacity binding differs from actual source')

@@ -31,6 +31,32 @@ def report_fixture():
 
 
 class FormationFitReviewTests(unittest.TestCase):
+    def test_fast_metrics_use_native_points_without_prediction_replay(self):
+        report,rows=report_fixture()
+        expected=audit_and_summarize(report,rows)
+        for point,row in zip(report['jobs'][0]['points'],rows):
+            point['split']=row['split']
+            point['base_local_deficit']=None
+        with patch('workflow_tools.run_formation_fdna_fits.scalar',side_effect=AssertionError('prediction replay')), \
+             patch('workflow_tools.run_formation_fdna_fits.equivalent_parameters',return_value={}):
+            fast=audit_and_summarize(report,rows,production_fast=True)
+        self.assertEqual(fast['metrics'],expected['metrics'])
+        self.assertEqual(fast['status'],'skipped')
+        self.assertIsNone(fast['max_prediction_difference'])
+        report['jobs'][0]['points'][0]['recursive_prediction']+=1
+        self.assertNotEqual(audit_and_summarize(report,rows,production_fast=True)['metrics'],expected['metrics'])
+        with self.assertRaises(ValueError):
+            audit_and_summarize(report,rows)
+
+    def test_fast_summary_rejects_missing_points_and_changed_targets(self):
+        report,rows=report_fixture()
+        report['jobs'][0]['points'][0]['target']+=1
+        with self.assertRaisesRegex(ValueError,'target'):
+            audit_and_summarize(report,rows,production_fast=True)
+        report['jobs'][0]['points'].pop()
+        with self.assertRaisesRegex(ValueError,'coverage'):
+            audit_and_summarize(report,rows,production_fast=True)
+
     def test_pooled_error_uses_squared_residuals(self):
         result=stats([0,4],[3,0])
         self.assertEqual(result['count'],2);self.assertAlmostEqual(result['rmse'],math.sqrt(12.5))

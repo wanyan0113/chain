@@ -18,7 +18,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 
 from fdna.formation_source import parse,file_hash,require,within
-from fdna.formation_publication import verify
+from fdna.formation_publication import verify,read_manifest
 from fdna.workflow_common import dumps,write_bundle
 from workflow_tools.formation_pipeline_state import DEFAULT_PIPELINE_WORKERS, PIPELINE_WIDTHS
 from workflow_tools.formation_runtime import Runtime,run_lock,atomic_json,BlockedError
@@ -90,6 +90,11 @@ def effective_stage_config(config,stage):
     elif stage=='interactive_point':values=dict(interactive_query=config['interactive_query'])
     elif stage in ('fit_and_publish','dependency_scan'):values={}
     else:raise ValueError('undeclared configuration consumer: '+stage)
+    if config.get('mode')=='production_fast' and stage in (
+            'task_output_structure','se_generation','fit_and_publish','dependency_scan','interactive_point','final_report'):
+        values['mode']='production_fast'
+        if stage in ('fit_and_publish','final_report'):
+            values['prediction_replay']='skipped'
     if stage.endswith('/native') or stage.endswith('/score'):
         if 'task_parallelism' in config:
             values['task_parallelism']=deepcopy(config['task_parallelism'])
@@ -438,7 +443,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 code('task_flow','design','adapters','workflow_tools/formation_native.py'),r/'payload',ROOT,input_scope=config['input_scope'],
                 native_run=runtime.root if source_listing_mode(config)=='committed_manifest' else None,listing_records=listing_records)
             atomic_json(r/'native_archive_listing.json',dict(scope='current_run_archive_input_listing_only',records=listing_records,
-                independent_source_consumer_checks='unchanged'))
+                independent_source_consumer_checks='projection_only' if fast else 'unchanged'))
             atomic_json(r/'source_acceptance.json',audit)
             manifest=verify(r/'payload',['index.json','joint/selected_network.json'])
             return ['source_acceptance.json','native_archive_listing.json','payload/publication_manifest.json',*('payload/'+n for n in manifest['files'])],[]
@@ -453,7 +458,8 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         p=stage('capability_facts',['source_package'],lambda:inputs(['fdna','task_flow']),projection_action)/'payload/projection.json'
         def structure_action(r):
             source_checks=[]
-            projection=load_checked_projection(p,source,ROOT,verification_records=source_checks,consumer='task_output_structure')
+            projection=load_checked_projection(p,source,ROOT,verification_records=source_checks,
+                                               consumer='task_output_structure',production_fast=fast)
             require(parse(checked['rules'].read_bytes())==rules,'rules changed since preflight')
             try:review=instantiate(projection,rules)
             except ValueError as exc:raise BlockedError(str(exc)) from exc
@@ -465,12 +471,17 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         structure=stage('task_output_structure',['capability_facts'],lambda:inputs(['fdna','task_flow'],paths=[checked['rules']]),structure_action)/'payload'
         def se_action(r):
             log=command(r,'fdna.formation_simulation',['--structure',structure,'--projection',p,'--source',source,'--workspace',ROOT,
-                '--config-output',r/'config','--output',r/'payload','--seed',config['simulation']['seed'],'--repetitions',config['simulation']['repetitions']])
-            network=parse((structure/'network.json').read_bytes());side=parse((structure/'sidecar.json').read_bytes())
-            cfg=parse((r/'config/simulation_config.json').read_bytes())
-            generated=dict(rows=parse((r/'payload/samples.json').read_bytes()),base_cases=parse((r/'payload/base_cases.json').read_bytes()),
-                baseline=parse((r/'payload/baseline_se.json').read_bytes())['node_values'],report=parse((r/'payload/generation_report.json').read_bytes()))
-            audit=audit_samples(network,side,cfg,generated);atomic_json(r/'sample_audit.json',audit)
+                '--config-output',r/'config','--output',r/'payload','--seed',config['simulation']['seed'],'--repetitions',config['simulation']['repetitions'],
+                *(['--production-fast'] if fast else [])])
+            if fast:
+                audit=dict(status='skipped',scope='production_fast: no deterministic sample replay or independent scalar SE audit')
+            else:
+                network=parse((structure/'network.json').read_bytes());side=parse((structure/'sidecar.json').read_bytes())
+                cfg=parse((r/'config/simulation_config.json').read_bytes())
+                generated=dict(rows=parse((r/'payload/samples.json').read_bytes()),base_cases=parse((r/'payload/base_cases.json').read_bytes()),
+                    baseline=parse((r/'payload/baseline_se.json').read_bytes())['node_values'],report=parse((r/'payload/generation_report.json').read_bytes()))
+                audit=audit_samples(network,side,cfg,generated)
+            atomic_json(r/'sample_audit.json',audit)
             return [log,'sample_audit.json',*bundle_files(r/'config','config'),*bundle_files(r/'payload','payload')],[]
         se=stage('se_generation',['task_output_structure'],lambda:inputs(['fdna','task_flow']),se_action)
         samples=se/'payload/samples.json'
@@ -480,10 +491,11 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         fit_inputs=stage('fit_inputs',['se_generation','task_output_structure'],lambda:inputs(['fdna']),fit_input_action)/'payload'
         def fit_action(r):
             log=command(r,'workflow_tools.run_formation_fdna_fits',['--source',source,'--projection',p,'--structure',structure,
-                '--samples',samples,'--configs',fit_inputs,'--output',r/'payload'])
-            manifest=verify(r/'payload',['comparison.json']);warnings=[]
+                '--samples',samples,'--configs',fit_inputs,'--output',r/'payload',*(['--production-fast'] if fast else [])])
+            manifest=(read_manifest if fast else verify)(r/'payload',['comparison.json']);warnings=[]
             for mode in ('base','free_delta'):
                 review=parse((r/'payload'/mode/'review.json').read_bytes())
+                require(review['independent_prediction_audit']['status']==expected_status,'unexpected prediction audit policy')
                 for flag,count in review['warning_counts'].items():
                     warnings.append(warning(config,flag,'fit/'+mode,dict(count=count)))
                 if any(k!='no_issue_detected_under_tested_conditions' and v for k,v in review['identifiability_counts'].items()):
@@ -496,7 +508,7 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         if 'interactive_query' in config:
             from workflow_tools.formation_interactive_stage import prepare as prepare_interactive,report as interactive_report
             def point_action(r):
-                point=prepare_interactive(fit,structure,samples,config['interactive_query'],runtime.commit['run_id'],r/'payload')
+                point=prepare_interactive(fit,structure,samples,config['interactive_query'],runtime.commit['run_id'],r/'payload',production_fast=fast)
                 warnings=[]
                 if any(n['current']<0 for n in point['nodes']):
                     require(not point['supported'],'negative interactive prediction inside marked training support')
@@ -506,17 +518,28 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 lambda:inputs(['fdna','workflow_tools/formation_interactive_stage.py']),point_action)
             report=stage('final_report',['interactive_point','fit_and_publish','task_output_structure'],
                 lambda:inputs(['workflow_tools/formation_interactive_stage.py']),
-                lambda r:interactive_report(r,point,runtime,source_verification_layers(runtime)))
+                lambda r:interactive_report(r,point,runtime,source_verification_layers(runtime,production_fast=fast),production_fast=fast))
             require(environment()==env,'execution environment changed during run')
-            result=runtime.finish(stage_names,dict(requested_scope='interactive_initialization_and_one_point',
+            result=runtime.finish(stage_names,dict(task_replay=expected_status,prediction_replay=expected_status,
+                sample_replay=expected_status,downstream_source_replay=expected_status,fit_publication_recheck=expected_status,
+                grid_replay='not_requested',
+                requested_scope='interactive_initialization_and_one_point',
                 formal_full_analysis=False,full_scan_executed=False,parameter_identifiability='not_established',
                 applicability='declared_synthetic_task_output_model',empirical_validation='not_claimed'))
             print(dumps(dict(execution_integrity=result['execution_integrity'],requested_scope='interactive_initialization_and_one_point',
                 report=str(report/'payload/交互初始化与单点传播报告.md'))))
             return
         def scan_action(r):
-            log=command(r,'fdna.formation_dependency_sweep',['--fit',fit,'--structure',structure,'--samples',samples,'--output',r/'payload'])
-            audit=audit_sweep(r/'payload',parse((structure/'network.json').read_bytes()),parse((structure/'sidecar.json').read_bytes()))
+            log=command(r,'fdna.formation_dependency_sweep',['--fit',fit,'--structure',structure,'--samples',samples,'--output',r/'payload',
+                *(['--production-fast'] if fast else [])])
+            if fast:
+                counts=parse((r/'payload/verification.json').read_bytes())
+                audit=dict(status='skipped',scope='production_fast: no independent grid replay',
+                    points_checked=0,scan_points=counts['scan_points'],max_closed_form_difference=None,
+                    negative_points=counts['negative_points'],
+                    negative_points_inside_marked_support=counts['negative_points_inside_marked_support'])
+            else:
+                audit=audit_sweep(r/'payload',parse((structure/'network.json').read_bytes()),parse((structure/'sidecar.json').read_bytes()))
             atomic_json(r/'sweep_audit.json',audit)
             warnings=[]
             if audit['negative_points']:
@@ -539,13 +562,15 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
         report=stage('final_report',['dependency_scan','fit_and_publish','task_output_structure'],lambda:dict(
             **inputs(['workflow_tools/render_formation_dependency_examples.py']),font_sha256=file_hash(font)),report_action)
         require(environment()==env,'execution environment changed during run')
-        result=runtime.finish(stage_names,dict(task_replay=expected_status,parameter_identifiability='not_established',
+        result=runtime.finish(stage_names,dict(task_replay=expected_status,prediction_replay=expected_status,parameter_identifiability='not_established',
+            sample_replay=expected_status,downstream_source_replay=expected_status,fit_publication_recheck=expected_status,
+            grid_replay=expected_status,
             applicability='declared_synthetic_task_output_model',empirical_validation='not_claimed',
             business_error_acceptance='not_assessed',business_assumptions='approved_assumption',extrapolation='see_stage_warnings'))
         print(dumps(dict(execution_integrity=result['execution_integrity'],report=str(report/'payload/能力依赖分析报告.md'))))
 
 
-def source_verification_layers(runtime):
+def source_verification_layers(runtime,*,production_fast=False):
     """Read published evidence for three distinct claims; never infer from exit 0."""
     if 'source_package' not in runtime.used:
         return dict(status='not_assessed',reason='No source-package stage in supplied evidence; no source acceptance claimed')
@@ -566,7 +591,8 @@ def source_verification_layers(runtime):
     for stage,relative in paths:
         path=location(stage,relative);record=parse(path.read_bytes())
         if stage=='capability_facts':record=record['source_consumer_verification']
-        require(record['status']=='passed' and record['consumer']==stage and record['source_publication_sha256']==publication,
+        expected='skipped' if production_fast and stage!='capability_facts' else 'passed'
+        require(record['status']==expected and record['consumer']==stage and record['source_publication_sha256']==publication,
             'source consumer verification differs: '+stage)
         consumers.append(dict(stage=stage,evidence_path=str(path),evidence_file_sha256=file_hash(path),verification=record))
     return dict(status='separately_recorded',source_publication_sha256=publication,
@@ -580,13 +606,15 @@ def final_report(revision,config,runtime,scan,structure,log):
     directory=revision/'payload';side=parse((structure/'sidecar.json').read_bytes())
     qualitative=parse((directory/'qualitative_dependencies.json').read_bytes())
     audit=parse((scan/'sweep_audit.json').read_bytes())
-    source_layers=source_verification_layers(runtime)
+    fast=config.get('mode')=='production_fast'
+    source_layers=source_verification_layers(runtime,production_fast=fast)
     identity_count=len({n['shared_capability_candidate_id'] for n in side['outputs']})
     text=['# 文献式模拟能力依赖分析报告','',
         f"实验：{config['experiment_id']}；Run：{runtime.commit['run_id']}。",'',
         f"本次结构含 {len(side['outputs'])} 个任务产出状态、{identity_count} 个能力身份；状态数量不是装备数量。",
         f"任务内直接依赖 {len(qualitative['direct'])} 条、间接路径 {len(qualitative['indirect'])} 条；跨任务供需边 {qualitative['cross_task_supply_edges']} 条。",'',
-        f"完成 {audit['points_checked']} 个扫描点的标量方程及覆盖标记核验；最大差 {audit['max_closed_form_difference']:.3g}。",
+        (f"计算 {audit['scan_points']} 个扫描点，未执行独立全网格复算。"
+         if fast else f"完成 {audit['points_checked']} 个扫描点的标量方程及覆盖标记核验；最大差 {audit['max_closed_form_difference']:.3g}。"),
         f"外推负值 {audit['negative_points']} 点；标记覆盖范围内负值 {audit['negative_points_inside_marked_support']} 点。",'',
         '基础FDNA与独立δ模型使用相同冻结样本及划分，保留误差、不可辨识及外推负值，不裁剪或反改样本。',
         'SE为固定协议的模拟能力产出，不是实测成功概率。通信中继只是条件；容量内不额外施加并发SE退化。',
@@ -614,7 +642,7 @@ def final_report(revision,config,runtime,scan,structure,log):
     text.extend(['','增益只比较受影响方程输入落在各自训练边际范围内的扫描点；终端自身指定是对照，不纳入依赖排名。各任务的有效区间见 task_results.csv。',
         '共享物理伙伴关联的任务产出仍单独计算；不把状态数解释为装备数量。','',
         '## 核验及来源','',
-        ('**快速生产模式：已跳过逐任务构链独立复核、场景二次推理和评分独立重算。保留生成推理、输入绑定、联合选网容量检查及下游核验。**'
+        ('**快速生产模式：跳过构链复核、场景二次推理、评分重算、逐样本预测复算、模拟样本回放、下游来源重建、拟合发布重复验包和全网格独立复算。误差取自拟合预测，负值按原曲线统计。**'
          if config.get('mode')=='production_fast' else '各阶段原生核验、独立容量重建、逐运行规则匹配、SE确定性回放、拟合标量预测核验和扫描全网格标量审计均由阶段 acceptance.json 及其发布清单绑定。'),
         '来源和核验代码与字节摘要见 stage_evidence.json；同一用户可信本机环境，不宣称数字签名或对抗同权限修改。','',
         '内部/历史来源记录、本次外层验收、后续FDNA消费者核验分别列于 source_verification_layers.json，不合并为单个来源通过声明。',''])
@@ -624,7 +652,9 @@ def final_report(revision,config,runtime,scan,structure,log):
             '| 来源包内部/历史记录 | '+internal.get('status','not_recorded')+' | 原记录保留；pending不表示已通过 |',
             '| 本次外层来源包验收 | passed | 实际load_bundle及独立容量重建 |'])
         for row in source_layers['fdna_consumer_rechecks']:
-            text.append('| 后续FDNA消费者：'+row['stage']+' | passed | 本次针对同一来源发布摘要重新核验 |')
+            record=row['verification']
+            detail='复用已发布投影，未重新读取来源包或重建容量' if record['status']=='skipped' else '本次针对同一来源发布摘要重新核验'
+            text.append('| 后续FDNA消费者：'+row['stage']+' | '+record['status']+' | '+detail+' |')
     else:text.append('本报告辅助输入未包含来源包阶段证据：not_assessed，不声称来源验收通过。')
     timing=runtime.timing_summary()
     atomic_json(directory/'timing_before_report_completion.json',timing)

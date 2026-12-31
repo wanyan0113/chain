@@ -44,6 +44,7 @@ class DownstreamIntegrationTests(unittest.TestCase):
             write_bundle(samples,{'samples.json':dumps(generated['rows'])})
             protocol=prepare(structure,samples/'samples.json',configs,starts=2,max_nfev=1000)
             metrics=[]
+            fast_fit=root/'fast_fit'
             for mode in protocol['order']:
                 config=parse((configs/(mode+'_config.json')).read_bytes())
                 report=fit_network(network,generated['rows'],config)
@@ -56,9 +57,22 @@ class DownstreamIntegrationTests(unittest.TestCase):
                 outputs['input_binding.json']=dumps(dict(samples_sha256=file_hash(samples/'samples.json'),
                     network_sha256=file_hash(structure/'network.json'),sidecar_sha256=file_hash(structure/'sidecar.json')))
                 write_bundle(fit/mode,outputs);archive_native(fit/mode)
+                fast_audit=audit_and_summarize(report,generated['rows'],production_fast=True)
+                self.assertEqual(fast_audit['metrics'],audit['metrics'])
+                outputs['review.json']=dumps(dict(native_computation_status=report['status'],independent_prediction_audit=fast_audit))
+                write_bundle(fast_fit/mode,outputs)
+                with patch('workflow_tools.run_formation_fdna_fits.inspect_archive',side_effect=AssertionError('ZIP replay')):
+                    archive_native(fast_fit/mode,production_fast=True)
             (fit/'comparison.json').write_text(dumps(dict(metrics=metrics,input_bindings=[dict(model=m) for m in protocol['order']])),encoding='utf-8')
             finalize_publication(fit,protocol)
             verify(fit,['comparison.json'])
+            shutil.copyfile(fit/'comparison.json',fast_fit/'comparison.json')
+            with self.assertRaises(ValueError):
+                finalize_publication(fast_fit,protocol)
+            with patch('workflow_tools.run_formation_fdna_fits.inspect_archive',side_effect=AssertionError('ZIP replay')):
+                finalize_publication(fast_fit,protocol,production_fast=True)
+            # A separate test consumer can still inspect the actual fast exports.
+            verify(fast_fit,['comparison.json'])
             # The interactive initialization consumer must work before any
             # sweep exists, using only the accepted fit, structure and samples.
             from workflow_tools.formation_interactive_stage import prepare as prepare_point
@@ -72,6 +86,13 @@ class DownstreamIntegrationTests(unittest.TestCase):
             argv=['scan','--fit',str(fit),'--structure',str(structure),'--samples',str(samples/'samples.json'),'--output',str(root/'scan')]
             with patch('sys.argv',argv),redirect_stdout(io.StringIO()):self.assertEqual(scan_main(),0)
             audit=audit_sweep(root/'scan',network,side)
+            fast_args=[str(fast_fit) if s==str(fit) else str(root/'fast_scan') if s==str(root/'scan') else s for s in argv]
+            with patch('sys.argv',fast_args+['--production-fast']),redirect_stdout(io.StringIO()):
+                self.assertEqual(scan_main(),0)
+            self.assertEqual((root/'scan/curves.json').read_bytes(),(root/'fast_scan/curves.json').read_bytes())
+            counts=parse((root/'fast_scan/verification.json').read_bytes())
+            self.assertEqual(counts['negative_points'],audit['negative_points'])
+            self.assertEqual(counts['negative_points_inside_marked_support'],audit['negative_points_inside_marked_support'])
             self.assertEqual(audit['points_checked'],2*3*3*101)
             scan_revision=root/'scan_revision';scan_revision.mkdir()
             (scan_revision/'sweep_audit.json').write_text(dumps(audit),encoding='utf-8')

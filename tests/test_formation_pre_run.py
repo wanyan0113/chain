@@ -219,6 +219,32 @@ class SourceLayerTests(unittest.TestCase):
             record=parse(path.read_bytes());record['status']='failed';atomic_json(path,record)
             with self.assertRaises(ValueError):source_verification_layers(rt)
 
+    def test_fast_consumers_use_published_projection_without_rebuilding_bundle(self):
+        from fdna.formation_task_outputs import load_checked_projection
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            rt=self.fixture(root)
+            source=root/'source_package/payload'
+            projection=root/'capability_facts/payload/projection.json'
+            with patch('fdna.formation_task_outputs.load_bundle',side_effect=AssertionError('reloaded source')):
+                for stage in ('task_output_structure','se_generation','fit_and_publish'):
+                    records=[]
+                    load_checked_projection(projection,source,root,production_fast=True,
+                                            consumer=stage,verification_records=records)
+                    self.assertEqual(records[0]['status'],'skipped')
+                    audit=root/stage/'payload'
+                    if stage=='fit_and_publish':audit=audit/'base'
+                    atomic_json(audit/'source_consumer_verification.json',records[0])
+            layers=source_verification_layers(rt,production_fast=True)
+            self.assertEqual([row['verification']['status'] for row in layers['fdna_consumer_rechecks']],
+                             ['passed','skipped','skipped','skipped'])
+            with self.assertRaises(ValueError):
+                source_verification_layers(rt)
+            (source/'publication_manifest.json').write_bytes(b'{}')
+            with self.assertRaisesRegex(ValueError,'source binding'):
+                load_checked_projection(projection,source,root,production_fast=True)
+
 
 class GenericInputPreflightTests(unittest.TestCase):
     def fixture(self,root):
@@ -298,7 +324,8 @@ class GenericPlotScopeTests(unittest.TestCase):
             self.assertEqual(captured[0][1][5,0].get_title(),'mission-P')
             self.assertFalse(captured[0][1][5,1].get_visible())
             self.assertIn('48 task-output states / 32 supply edges',captured[1][1].get_title())
-            self.assertEqual(len(figures),4)
+            self.assertEqual(len(figures),2)
+            self.assertTrue(all(name.endswith('.pdf') and (Path(tmp)/name).is_file() for name in figures))
 
 
 class ActualProcessBoundaryTests(unittest.TestCase):
