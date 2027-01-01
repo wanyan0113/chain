@@ -27,6 +27,10 @@ def validate_extension(model, extension):
 
 def evaluate_additive(model, scenario, extension, *, intervention=None, edge_intervention=None):
     base = evaluate(model, scenario, intervention=intervention)
+    return _apply_extension(model, base, scenario, extension, intervention, edge_intervention)
+
+
+def _apply_extension(model, base, scenario, extension, intervention, edge_intervention=None):
     validate_extension(model, extension)
     fractions = prepare_edges(model, edge_intervention)
     if edge_intervention is not None:

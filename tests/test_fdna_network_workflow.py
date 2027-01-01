@@ -135,6 +135,22 @@ class NetworkWorkflowTests(unittest.TestCase):
         paths,truncated=_paths(self.network,'A',1)
         self.assertEqual(len(paths),1);self.assertTrue(truncated)
 
+    def test_capped_routes_keep_all_effects_across_baselines(self):
+        from fdna import network_workflow as workflow
+        config = dict(retained_fractions=[0., .5], max_paths_per_node=10,
+                      baseline_policy='evenly_spaced_holdout', baseline_count=4)
+        full = analyze_dependencies(self.report, self.rows, config)
+        with patch.object(workflow, '_enumerate_paths', wraps=workflow._enumerate_paths) as routes, \
+             patch.object(workflow, 'inspect_model', wraps=workflow.inspect_model) as inspect:
+            capped = analyze_dependencies(self.report, self.rows, dict(config, max_paths_per_node=1))
+        self.assertEqual(routes.call_count, len(self.network['nodes']))
+        self.assertEqual(inspect.call_count, len(self.report['jobs']))
+        self.assertTrue(any(row['truncated'] for row in capped['paths']))
+        def effects(result):
+            return [{key: value for key, value in row.items() if key != 'paths_truncated'}
+                    for row in result['effects']]
+        self.assertEqual(effects(capped), effects(full))
+
     def test_arbitrary_ids_do_not_collide_with_generated_subjects(self):
         network=dict(id='names',nodes=['A','U_A','__workflow_subject__A'],edges=[dict(feeder='A',receiver='U_A')])
         model=make_model(network)

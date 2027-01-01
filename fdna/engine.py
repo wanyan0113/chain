@@ -6,7 +6,7 @@ import hashlib
 import json
 import math
 
-from .model import ModelError, inspect_model, validate_model
+from .model import ModelError, inspect_model
 from .edge_intervention import prepare as prepare_edges, supply
 
 MODEL = 'fdna_base_eq1_eq2'
@@ -41,14 +41,18 @@ def _receiver_terms(edges, upstream, fractions):
 
 
 def evaluate(model, scenario, *, intervention=None, edge_intervention=None):
-    validate_model(model)
+    return _evaluate_inspected(model, inspect_model(model), scenario,
+                               intervention=intervention, edge_intervention=edge_intervention)
+
+
+def _evaluate_inspected(model, structure, scenario, *, intervention=None, edge_intervention=None):
+    """Internal batch use only: structure belongs to this unchanged model."""
     fractions = prepare_edges(model, edge_intervention)
     if not isinstance(scenario, dict) or set(scenario) != {'id', 'basis', 'node_values'}:
         raise ModelError('推演须且仅含id、basis与node_values')
     if any(not isinstance(scenario[key], str) or not scenario[key].strip() for key in ('id', 'basis')):
         raise ModelError('须说明推演名称与取值依据')
     values = scenario['node_values']
-    structure = inspect_model(model)
     if not isinstance(values, dict) or set(values) - set(structure['exogenous_nodes']):
         raise ModelError('只可为无入边节点指定效能；本阶段不覆盖中间节点')
     for node, value in values.items():
@@ -112,7 +116,7 @@ def evaluate(model, scenario, *, intervention=None, edge_intervention=None):
         'policies': {'direction': 'feeder_to_receiver', 'sod_aggregation': 'mean_of_complete_edge_terms',
                      'alpha_renormalized': False, 'delta': 'not_in_base_equations',
                      'output_clipping': 'none', 'intermediate_override': 'unsupported'},
-        'topological_order': structure['topological_order'], 'nodes': list(results.values()),
+        'topological_order': list(structure['topological_order']), 'nodes': list(results.values()),
         'case_reproduction_ready': False, 'pending': deepcopy(model['gaps']),
         'reported_fit': deepcopy(model['reported_fit']), 'case_extension': deepcopy(model['case_extension']),
         'source_snapshot': deepcopy(model['sources']),

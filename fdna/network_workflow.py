@@ -8,8 +8,9 @@ import math
 from pathlib import Path
 from types import MappingProxyType
 
-from .engine import evaluate
-from .additive import evaluate_additive, ADDITIVE_MODEL
+from .engine import evaluate, _evaluate_inspected
+from .model import inspect_model
+from .additive import evaluate_additive, ADDITIVE_MODEL, _apply_extension
 from .fitting import fit_parameters, _validate
 from .generation_delta_diagnostics import training_geometry
 from .generation_fitting import _stats
@@ -283,6 +284,10 @@ def fit_network(network,rows,config,progress=None,*,group_pool=None):
 def _paths(network,start,max_paths):
     adjacency={n:[] for n in network['nodes']}
     for e in network['edges']: adjacency[e['feeder']].append(e['receiver'])
+    return _enumerate_paths(adjacency,start,max_paths)
+
+
+def _enumerate_paths(adjacency,start,max_paths):
     paths=[];truncated=False;stack=[[start]]
     while stack:
         path=stack.pop()
@@ -325,6 +330,10 @@ def analyze_dependencies(report,rows,config):
         raise ModelError('分析数据与拟合报告不一致；不得将不同来源的样本误标为本报告基准')
     network=deepcopy(report['network_snapshot']);result=[];paths=[];checks=[]
     layout=None
+    adjacency={n:[] for n in network['nodes']}
+    for edge in network['edges']:
+        adjacency[edge['feeder']].append(edge['receiver'])
+    node_routes={}
     fractions=config['retained_fractions'];limit=config['max_paths_per_node']
     for j in report['jobs']:
         local={l['node']:l['fit']['receivers'][0] for l in j['local_fits'] if l.get('fit') is not None}
@@ -337,20 +346,26 @@ def analyze_dependencies(report,rows,config):
         if not selected:
             checks.append(dict(group=j['fit_group'],model=j['model'],status='no_holdout_baseline'));continue
         if layout is None:layout=_recursive_layout(network)
+        structure=None
         for baseline_index,r in enumerate(select_baselines(selected,config)):
             predictor=predictors(r,report['config_snapshot']);roots={n:predictor.get(n) for n in report['topology']['roots']}
             base,status=_recursive_values(layout,local,roots)
             for node in sorted(network['nodes']):
-                graph_paths,truncated=_paths(network,node,limit)
+                if node not in node_routes:
+                    graph_paths,truncated=_enumerate_paths(adjacency,node,limit)
+                    # A capped path list cannot establish full reachability.
+                    reachable=set()
+                    pending=[node]
+                    while pending:
+                        current=pending.pop()
+                        for child in adjacency[current]:
+                            if child not in reachable:
+                                reachable.add(child)
+                                pending.append(child)
+                    node_routes[node]=graph_paths,truncated,sorted(reachable)
+                graph_paths,truncated,reachable=node_routes[node]
                 if baseline_index==0:
                     paths.extend(dict(group=j['fit_group'],model=j['model'],intervened_node=node,path=p,truncated=truncated) for p in graph_paths)
-                # Recompute reachability separately so truncation never loses affected nodes.
-                reachable=set();pending=[node]
-                while pending:
-                    current=pending.pop()
-                    for edge in network['edges']:
-                        if edge['feeder']==current and edge['receiver'] not in reachable:
-                            reachable.add(edge['receiver']);pending.append(edge['receiver'])
                 if base[node] is None or not 0<=base[node]<=100:
                     checks.append(dict(group=j['fit_group'],model=j['model'],baseline_sample=r['sample_id'],node=node,status='baseline_missing_or_outside',baseline=base[node]));continue
                 for fraction in fractions:
@@ -360,13 +375,17 @@ def analyze_dependencies(report,rows,config):
                         scene=dict(id=r['sample_id'],basis='模型内退化核验',node_values=roots)
                         clamp=dict(basis='预设保留比例并暂停所干预节点入边',node_values={node:forced})
                         ext=dict(model=ADDITIVE_MODEL,basis='训练所得或预设δ',delta_values={n:local[n].get('delta') or 0. for n in report['topology']['receivers']},output_policy='no_clipping')
-                        core=evaluate_additive(core_model,scene,ext,intervention=clamp) if report['config_snapshot']['models'][j['model']]['model']==ADDITIVE_MODEL else evaluate(core_model,scene,intervention=clamp)
+                        if structure is None:
+                            structure=inspect_model(core_model)
+                        core=_evaluate_inspected(core_model,structure,scene,intervention=clamp)
+                        if report['config_snapshot']['models'][j['model']]['model']==ADDITIVE_MODEL:
+                            core=_apply_extension(core_model,core,scene,ext,clamp)
                         core_error=max(abs(v['value']-changed[v['id']]) for v in core['nodes'])
                         if core_error>1e-8: raise ModelError('节点退化重算与核心干预公式不一致')
                     non_descendant_invariant=all(changed[n]==base[n] for n in network['nodes'] if n not in reachable and n!=node)
                     if not non_descendant_invariant: raise ModelError('节点干预改变了非后代节点')
                     checks.append(dict(group=j['fit_group'],model=j['model'],baseline_sample=r['sample_id'],node=node,retained_fraction=fraction,status='checked',non_descendant_invariant=True,paths_truncated=truncated,core_max_difference=core_error))
-                    for target in sorted(reachable):
+                    for target in reachable:
                         value=changed[target];baseline=base[target]
                         result.append(dict(group=j['fit_group'],model=j['model'],baseline_sample=r['sample_id'],intervened_node=node,
                             retained_fraction=fraction,forced_value=forced,target=target,baseline=baseline,intervened=value,
