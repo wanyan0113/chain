@@ -6,11 +6,11 @@ from .model import ModelError
 from .structure import digest
 
 
-def verify(report):
+def verify(report, *, equipment=False):
     if digest({k:v for k,v in report.items() if k!='result_sha256'})!=report['result_sha256']:
         raise ModelError('结构结果摘要不一致')
-    graph=topology(report['topology']);ids=[n['id'] for n in graph['nodes']];N=len(ids);inf=float('inf')
-    if report.get('format_version')!='capability-graph-analysis-1.0' or report.get('metric_labels')!=METRICS:raise ModelError('结构格式或指标定义不一致')
+    graph=topology(report['topology'],equipment=equipment);ids=[n['id'] for n in graph['nodes']];N=len(ids);inf=float('inf')
+    if report.get('format_version')!=('formation-equipment-analysis-1.0' if equipment else 'capability-graph-analysis-1.0') or report.get('metric_labels')!=METRICS:raise ModelError('结构格式或指标定义不一致')
     if report['policy']!=POLICY or topology_sha(graph)!=report['topology_sha256']:raise ModelError('结构计算口径或拓扑绑定不一致')
     distance={s:{t:0 if s==t else inf for t in ids} for s in ids}
     outgoing={s:[] for s in ids};undirected={s:set() for s in ids}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>链网分析工作台</title><link rel="stylesheet" href="/style.css">
+<body>
+<aside><strong><svg width="32" height="32" viewBox="0 0 32 32"><path d="M4 23L16 6L28 23Z" fill="none" stroke="#86c6ff" stroke-width="2"/><g fill="#86c6ff"><circle cx="4" cy="23" r="4"/><circle cx="16" cy="6" r="4"/><circle cx="28" cy="23" r="4"/></g></svg>链网分析</strong>
+<nav></nav><div class="foot">任务实验工作台<br>本机版</div></aside>
+<main><header><label>历史结果 <select id="runs"><option value="">请选择历史结果</option></select></label><button id="launch">运行配置</button></header>
+<div id="feedback" role="status" aria-live="polite"></div>
+<div id="jobs" aria-label="运行进度" aria-live="polite"></div><div id="error" role="alert"></div>
+<section id="page"></section>
+<section id="settings"><h1>运行配置</h1><p>选择本次实验的输入与计算方式</p><div class="card"><h2>任务输入</h2><p>下载已填好的 Excel 案例，修改后上传。也可以直接读取内置案例。</p>
+<div class="row"><a href="/workbook" download="十五任务可编辑案例.xlsx">下载 Excel 案例</a><label class="primary upload">导入 Excel<input hidden id="file" type="file" accept=".xlsx"></label><button id="builtin" type="button">使用内置十五任务</button></div>
+<p id="inputStatus">等待选择输入。导入后显示装备和目标表格。</p><div id="inventory"></div></div>
+<form class="card" id="setup"><h2>本次运行</h2>
+<fieldset><legend>运行模式</legend><label><input type="radio" name="mode" value="production-fast" checked> 快速生产（默认）</label><label><input type="radio" name="mode" value="production"> 普通生产</label></fieldset>
+<fieldset><legend>构链与评分</legend><label><input type="radio" name="width" value="3" checked> 三路流水</label><label><input type="radio" name="width" value="4"> 四路流水</label></fieldset>
+<fieldset><legend>要做什么？</legend>
+<label><input type="radio" name="scope" value="full" checked> 用这次输入计算并生成报告</label>
+<label><input type="radio" name="scope" value="point"> 查看历史结果中的单点</label></fieldset>
+<fieldset id="storage"><legend>分析结果保存到</legend>
+<div class="row"><input id="destination" aria-label="保存目录" placeholder="正在读取默认目录"><button type="button" id="pickFolder">选择文件夹</button><button type="button" id="defaultFolder">使用默认目录</button></div>
+<p>每次运行会新建独立文件夹。报告正文、曲线和任务表在其中的最终报告目录。输入快照与运行配置仍保存在本机工作区。</p></fieldset>
+<fieldset id="reserve"><legend>每个任务阶段的静态备用上限</legend><label>每阶段最多
+<select name="reserveCount" id="reserveCount"><option value="0">0 台 · 仅主用</option><option value="1">1 台</option><option value="2">2 台</option><option value="3">3 台</option></select></label><p>此处统一设置本次运行的上限。任务链页只选择故障对象，联合检查所有受影响的链。备选不预占容量。</p></fieldset>
+<fieldset id="levels"><legend>环境强度 E</legend><p>取值 0 到 1，依次递增。强度越高，模拟环境影响越大。修改后将在新运行中重新生成样本、拟合模型。</p>
+<label>正常<input name="level" type="number" min="0" max="1" step="any" required value="0"></label><label>轻度<input name="level" type="number" min="0" max="1" step="any" required value="0.4"></label><label>严苛<input name="level" type="number" min="0" max="1" step="any" required value="0.8"></label>
+</fieldset><p id="note"></p><p>中继时序退化和自动接管尚未接入。</p>
+<footer><button type="button" class="light" id="close">恢复默认</button><button id="submit">启动分析</button></footer><div id="approvalStatus" role="status"></div></form>
+<div class="card"><h2>已选历史结果的任务链</h2><div id="scope"></div></div></section></main>
+<dialog id="detail"><button id="dismiss">关闭</button><div id="detailBody"></div></dialog><script src="/app.js"></script></body></html>

@@ -82,6 +82,7 @@ def effective_stage_config(config,stage):
         if 'source_package_listing' in config:values['source_package_listing']=source_listing_mode(config)
     elif stage=='capability_facts':values=dict(scenario=config['scenario'])
     elif stage=='task_output_structure':values=dict(rules=config['rules'])
+    elif stage=='node_centrality':values={}
     elif stage=='se_generation':values=dict(simulation=config['simulation'])
     elif stage=='fit_inputs':values=dict(fit=config['fit'])
     elif stage=='final_report':
@@ -91,7 +92,7 @@ def effective_stage_config(config,stage):
     elif stage in ('fit_and_publish','dependency_scan'):values={}
     else:raise ValueError('undeclared configuration consumer: '+stage)
     if config.get('mode')=='production_fast' and stage in (
-            'source_package','capability_facts','task_output_structure','se_generation','fit_and_publish','dependency_scan','interactive_point','final_report'):
+            'source_package','capability_facts','task_output_structure','node_centrality','se_generation','fit_and_publish','dependency_scan','interactive_point','final_report'):
         values['mode']='production_fast'
         if stage in ('fit_and_publish','final_report'):
             values['prediction_replay']='skipped'
@@ -210,7 +211,10 @@ def preflight(config):
         (report.get('example_task') is None or isinstance(report['example_task'],str)),'unsupported report settings')
     from workflow_tools.formation_readiness import validate_resources
     validate_resources(config['resources'])
-    require(set(config['simulation'])=={'seed','repetitions'} and set(config['fit'])=={'seed','starts','max_nfev'},'unknown simulation/fit settings')
+    require(set(config['simulation']) in ({'seed','repetitions'},{'seed','repetitions','environment'}) and set(config['fit'])=={'seed','starts','max_nfev'},'unknown simulation/fit settings')
+    if 'environment' in config['simulation']:
+        from fdna.formation_simulation import environment_groups
+        environment_groups(config['simulation']['environment'])
     require(set(config['allowed_warnings'])<=WARNINGS and len(config['allowed_warnings'])==len(set(config['allowed_warnings'])),'unknown/duplicate warning policy')
     inputs=within(ROOT,config['inputs']);rules=within(ROOT,config['rules']);run=resolve_run_directory(config['run_directory'])
     require(inputs.is_dir(),'input directory missing')
@@ -469,9 +473,15 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 'source_consumer_verification.json':dumps(source_checks[0])})
             return bundle_files(r/'payload','payload'),[]
         structure=stage('task_output_structure',['capability_facts'],lambda:inputs(['fdna','task_flow'],paths=[checked['rules']]),structure_action)/'payload'
+        from fdna.formation_centrality import publish as publish_nodes, include as include_nodes
+        def centrality_action(r):
+            publish_nodes(structure,r/'payload',fast=fast)
+            return bundle_files(r/'payload','payload'),[]
+        centrality=stage('node_centrality',['task_output_structure'],lambda:inputs(['fdna']),centrality_action)/'payload'
         def se_action(r):
             log=command(r,'fdna.formation_simulation',['--structure',structure,'--projection',p,'--source',source,'--workspace',ROOT,
                 '--config-output',r/'config','--output',r/'payload','--seed',config['simulation']['seed'],'--repetitions',config['simulation']['repetitions'],
+                *(['--environment',*config['simulation']['environment']] if 'environment' in config['simulation'] else []),
                 *(['--production-fast'] if fast else [])])
             if fast:
                 audit=dict(status='skipped',scope='production_fast: no deterministic sample replay or independent scalar SE audit')
@@ -516,11 +526,13 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 return bundle_files(r/'payload','payload'),warnings
             point=stage('interactive_point',['fit_and_publish','task_output_structure','se_generation'],
                 lambda:inputs(['fdna','workflow_tools/formation_interactive_stage.py']),point_action)
-            report=stage('final_report',['interactive_point','fit_and_publish','task_output_structure'],
-                lambda:inputs(['workflow_tools/formation_interactive_stage.py']),
-                lambda r:interactive_report(r,point,runtime,source_verification_layers(runtime,production_fast=fast),production_fast=fast))
+            def point_report_action(r):
+                required,warnings=interactive_report(r,point,runtime,source_verification_layers(runtime,production_fast=fast),production_fast=fast)
+                return include_nodes(r,centrality,required),warnings
+            report=stage('final_report',['interactive_point','fit_and_publish','task_output_structure','node_centrality'],
+                lambda:inputs(['workflow_tools/formation_interactive_stage.py','fdna/formation_centrality.py']),point_report_action)
             require(environment()==env,'execution environment changed during run')
-            result=runtime.finish(stage_names,dict(task_replay=expected_status,prediction_replay=expected_status,
+            result=runtime.finish(stage_names,dict(node_centrality_recheck='skipped' if fast else 'passed',task_replay=expected_status,prediction_replay=expected_status,
                 sample_replay=expected_status,downstream_source_replay=expected_status,fit_publication_recheck=expected_status,
                 grid_replay='not_requested',
                 requested_scope='interactive_initialization_and_one_point',
@@ -556,13 +568,14 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
             if config.get('report',{}).get('example_task') is not None:
                 arguments.extend(['--example-task',config['report']['example_task']])
             log=command(r,'workflow_tools.render_formation_dependency_examples',arguments)
-            return final_report(r,config,runtime,scan,structure,log)
+            required,warnings=final_report(r,config,runtime,scan,structure,log)
+            return include_nodes(r,centrality,required),warnings
         font=next((Path(p) for p in ['C:/Windows/Fonts/msyh.ttc','C:/Windows/Fonts/simhei.ttf'] if Path(p).is_file()),None)
         require(font is not None,'Chinese report font missing')
-        report=stage('final_report',['dependency_scan','fit_and_publish','task_output_structure'],lambda:dict(
-            **inputs(['workflow_tools/render_formation_dependency_examples.py']),font_sha256=file_hash(font)),report_action)
+        report=stage('final_report',['dependency_scan','fit_and_publish','task_output_structure','node_centrality'],lambda:dict(
+            **inputs(['workflow_tools/render_formation_dependency_examples.py','fdna/formation_centrality.py']),font_sha256=file_hash(font)),report_action)
         require(environment()==env,'execution environment changed during run')
-        result=runtime.finish(stage_names,dict(task_replay=expected_status,prediction_replay=expected_status,parameter_identifiability='not_established',
+        result=runtime.finish(stage_names,dict(node_centrality_recheck='skipped' if fast else 'passed',task_replay=expected_status,prediction_replay=expected_status,parameter_identifiability='not_established',
             sample_replay=expected_status,downstream_source_replay=expected_status,fit_publication_recheck=expected_status,
             grid_replay=expected_status,
             applicability='declared_synthetic_task_output_model',empirical_validation='not_claimed',

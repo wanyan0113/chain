@@ -32,7 +32,14 @@ def _ordered_tasks(nodes):
     return sorted({n['task_id'] for n in nodes})
 
 
-def configuration(network, sidecar, seed=20261212, repetitions=4):
+def environment_groups(levels):
+    require(isinstance(levels,(list,tuple)) and len(levels)==3
+            and all(type(v) in (int,float) and 0<=v<=1 for v in levels)
+            and levels[0]<levels[1]<levels[2], '环境强度须在 0 至 1 之间且严格递增')
+    return dict(zip(('normal','environment_mild','environment_hard'),map(float,levels)))
+
+
+def configuration(network, sidecar, seed=20261212, repetitions=4, levels=(0,.4,.8)):
     require(type(seed) is int and 0<=seed<=2**32-1,'invalid simulation seed')
     require(type(repetitions) is int and 1<=repetitions<=20,'invalid replicate count')
     require(sidecar['node_semantics']=='task_conditioned_outputs','task-output sidecar required')
@@ -72,7 +79,7 @@ def configuration(network, sidecar, seed=20261212, repetitions=4):
                 environment_penalty=.08 if n['role']=='coordination' else .12))
     return dict(format_version=VERSION,seed=seed,repetitions=repetitions,
         source_network_content_sha256=digest(network),source_sidecar_content_sha256=digest(sidecar),
-        node_profiles=registry,condition_groups={'normal':0.,'environment_mild':.4,'environment_hard':.8},
+        node_profiles=registry,condition_groups=environment_groups(levels),
         bounded_noise=dict(root_jitter_se=.15,shared_observation_se=.10,individual_observation_se=.10,process_noise_se=0.),
         mechanism=dict(format_version='1.0',id='formation_continuous_mechanisms',
             basis='Designed task-output simulation; profile tiers are experimental settings, not original scores or FDNA alpha/beta.',
@@ -104,7 +111,8 @@ def cases(roots):
 
 
 def run(network,sidecar,config):
-    require(config==configuration(network,sidecar,config['seed'],config['repetitions']), 'simulation configuration differs from declared version')
+    levels=[config['condition_groups'][k] for k in ('normal','environment_mild','environment_hard')]
+    require(config==configuration(network,sidecar,config['seed'],config['repetitions'],levels), 'simulation configuration differs from declared version')
     generator_network=dict(format_version='1.0',basis='Approved task-local supply assumptions; no communication degradation.',**network)
     generator=NetworkGenerator(generator_network,config['mechanism'])
     lookup={n['id']:n for n in sidecar['outputs']}
@@ -202,6 +210,7 @@ def main():
     p.add_argument('--seed',type=int,default=20261212)
     p.add_argument('--repetitions',type=int,default=4)
     p.add_argument('--production-fast',action='store_true',help='Use the published task structure without replaying its source')
+    p.add_argument('--environment',type=float,nargs=3,default=(0,.4,.8))
     args=p.parse_args()
     require(not args.config_output.exists() and not args.output.exists(),'outputs must be new')
     structure=args.structure.resolve()
@@ -219,7 +228,7 @@ def main():
         original_network,original_model,original_side=compile_review(projection,parse((structure/'review.json').read_bytes()))
         require(network==original_network and side==original_side and parse((structure/'model_template.json').read_bytes())==original_model,
                 'compiled structure differs from current approved source')
-    config=configuration(network,side,args.seed,args.repetitions)
+    config=configuration(network,side,args.seed,args.repetitions,args.environment)
     generated=run(network,side,config)
     binding=dict(structure_path=str(args.structure),network_sha256=file_hash(structure/'network.json'),
                  sidecar_sha256=file_hash(structure/'sidecar.json'),config_content_sha256=digest(config),

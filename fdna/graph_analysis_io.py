@@ -28,11 +28,11 @@ def readable_label(label):
     return ' · '.join(names.get(part,part) for part in label.split(' · '))
 
 
-def outputs(report, audit, comparison=None):
+def outputs(report, audit, comparison=None, *, title='能力网'):
     result={'结构分析.json':dumps(report),'结构独立核验.json':dumps(audit),
             '结构指标.csv':csv_text(report['nodes']),'结构口径.json':dumps(report['policy']),
             '结构排名.csv':csv_text([dict(metric=m,label=METRICS[m],**r) for m in METRICS for r in report['rankings'][m]])}
-    lines=['# 有向无权能力网结构分析','',f"节点{report['graph_summary']['nodes']}个，边{report['graph_summary']['edges']}条。",
+    lines=['# 有向无权'+title+'结构分析','',f"节点{report['graph_summary']['nodes']}个，边{report['graph_summary']['edges']}条。",
            '边方向u→v表示v依赖u；每边距离为1。alpha、beta、δ及任务权重均不作为结构边权。',
            '介数不计端点，使用有序节点对；接近性使用整图可达比例修正，分别报告上游与下游。',
            '度除以N−1；有向介数除以(N−1)(N−2)；调和中心性除以N−1，不可达贡献0；不足分母时记0。',
@@ -49,7 +49,7 @@ def outputs(report, audit, comparison=None):
                 '对照CSV按模型、保留比例及共同基准范围分列；没有有效基准的功能值为空，不填0。',
                 '结构位置与指定情景下功能损失是不同属性，差异不表示谁更正确。','']
     else:lines+=['FDNA对照未提供；结构结果不依赖FDNA参数或基准。','']
-    lines+=['## 数值核验','',f"独立核验：{audit['status']}；最大误差{audit['max_error']:.6g}。",
+    lines+=['## 数值核验','',(f"独立核验：{audit['status']}；最大误差{audit['max_error']:.6g}。" if audit['status']=='passed' else '本轮未执行独立结构复算，未统计最大误差。'),
             '本结果不证明真实因果、实际加固收益，也不包含工期关键路径或级联失效。','']
     result['结构分析说明.md']='\n'.join(lines)
     import matplotlib
@@ -74,7 +74,7 @@ def outputs(report, audit, comparison=None):
         ax.tick_params(length=0,labelcolor='#60705b',pad=7)
         for side in ('top','right','left'):ax.spines[side].set_visible(False)
         ax.spines['bottom'].set_color('#d9e0d3')
-    fig.suptitle('能力网 · 结构指标对照',x=.025,y=.985,ha='left',va='top',fontsize=16,fontweight='bold',color='#294b37')
+    fig.suptitle(title+' · 结构指标对照',x=.025,y=.985,ha='left',va='top',fontsize=16,fontweight='bold',color='#294b37')
     fig.text(.025,.935,'有向无权图 · 每边距离为1 · 接近中心性采用可达比例修正 · 四项指标分别排名',fontsize=10,color='#76836c',va='top')
     fig.subplots_adjust(left=.20,right=.96,top=.85,bottom=.08,wspace=1.05,hspace=.52)
     stream=io.BytesIO();fig.savefig(stream,format='png',dpi=150,bbox_inches='tight');plt.close(fig)

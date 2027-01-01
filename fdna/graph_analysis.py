@@ -7,6 +7,7 @@ from .model import ModelError
 from .structure import digest
 
 VERSION = 'capability-topology-1.0'
+EQUIPMENT_VERSION='formation-equipment-topology-1.0'
 METRICS = {
     'in_degree': '入度', 'out_degree': '出度',
     'in_degree_normalized': '归一化入度', 'out_degree_normalized': '归一化出度',
@@ -29,10 +30,11 @@ def require(ok, message):
     if not ok: raise ModelError(message)
 
 
-def topology(raw, *, max_nodes=200, max_edges=2000):
+def topology(raw, *, max_nodes=200, max_edges=2000, equipment=False):
+    version=EQUIPMENT_VERSION if equipment else VERSION
     require(isinstance(raw,dict), '拓扑须为对象')
     require(set(raw)<= {'format_version','id','nodes','edges','directed','weighted','edge_length','source'}, '无权拓扑包含未知字段或边权请求')
-    require(raw.get('format_version')==VERSION, '未知拓扑格式')
+    require(raw.get('format_version')==version, '未知拓扑格式')
     require(raw.get('directed',True) is True and raw.get('weighted',False) is False, '仅支持有向无权图')
     require(type(raw.get('edge_length',1)) is int and raw.get('edge_length',1)==1, '无权边长度必须为1')
     require(isinstance(raw.get('id'),str) and raw['id'].strip(), '拓扑须声明id')
@@ -63,8 +65,8 @@ def topology(raw, *, max_nodes=200, max_edges=2000):
         for v in sorted(adj[n]):
             indegree[v]-=1
             if not indegree[v]:queue.append(v)
-    require(len(order)==len(ids), '首版仅支持DAG，不接受有向环')
-    result=dict(format_version=VERSION,id=raw['id'],directed=True,weighted=False,edge_length=1,
+    require(equipment or len(order)==len(ids), '首版仅支持DAG，不接受有向环')
+    result=dict(format_version=version,id=raw['id'],directed=True,weighted=False,edge_length=1,
                 nodes=sorted(nodes,key=lambda n:n['id']),edges=sorted(edges,key=lambda e:(e['feeder'],e['receiver'])))
     if 'source' in raw:
         require(isinstance(raw['source'],dict), '来源元数据须为对象')
@@ -111,10 +113,10 @@ def rank_values(rows, metric, tolerance):
     return sorted(rows,key=lambda r:(r['rank'],r['id']))
 
 
-def analyze(raw, tolerance=1e-10, *, cache=None):
+def analyze(raw, tolerance=1e-10, *, cache=None, equipment=False):
     require(type(tolerance) in (int,float) and math.isfinite(tolerance) and tolerance>0, '排名容差须为正有限值')
-    graph=topology(raw);ids=[n['id'] for n in graph['nodes']];N=len(ids)
-    key=(topology_sha(graph),tolerance)
+    graph=topology(raw,equipment=equipment);ids=[n['id'] for n in graph['nodes']];N=len(ids)
+    key=(topology_sha(graph),tolerance,equipment)
     if cache is not None and key in cache:
         result=deepcopy(cache[key]);result['topology']=graph;result['input_sha256']=digest(raw)
         metadata={n['id']:n for n in graph['nodes']}
@@ -159,7 +161,7 @@ def analyze(raw, tolerance=1e-10, *, cache=None):
                         f'closeness_{direction}':R*R/((N-1)*D) if R else 0.,
                         f'harmonic_raw_{direction}':H,f'harmonic_{direction}':H/(N-1) if N>1 else 0.})
         rows.append(row)
-    result=dict(format_version='capability-graph-analysis-1.0',status='complete',topology=graph,topology_sha256=topology_sha(graph),
+    result=dict(format_version='formation-equipment-analysis-1.0' if equipment else 'capability-graph-analysis-1.0',status='complete',topology=graph,topology_sha256=topology_sha(graph),
                 input_sha256=digest(raw),policy=deepcopy(POLICY),tie_tolerance=tolerance,metric_labels=deepcopy(METRICS),
                 graph_summary=dict(nodes=N,edges=len(graph['edges']),weak_components=components,
                                    isolates=[n for n in ids if not adjacency[n] and not incoming[n]]),
