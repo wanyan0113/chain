@@ -110,7 +110,9 @@ class Observer:
                 row['sizes'] = dict(resource_table=len(args[0]['policies']['multi_role_capacity']['resources']),
                                     rule_table=len(args[0]['policies']['multi_role_capacity']['rules']),
                                     resources=len(result[0]), rules=len(result[1]), works=len(args[1]))
-            elif label in ('production.derive_demands', 'reference.reconstruct'):
+            elif label == 'production.derive_demands':
+                row['sizes'] = dict(resources=len(args[0]), works=len(args[2]), rules=len(args[3]), demands=len(result))
+            elif label == 'reference.reconstruct':
                 row['sizes'] = dict(resources=len(args[0]), works=len(args[1]), rules=len(args[2]), demands=len(result))
             elif label == 'canonical_bytes':
                 row['sizes'] = dict(encoded_bytes=len(result))
@@ -135,10 +137,8 @@ class Observer:
             stack.enter_context(patch.object(module, 'prepare', prepared))
         validated = replace(ledger, 'validate_demands', 'validate_demands')
         stack.enter_context(patch.object(reference, 'validate_demands', validated))
-        derived = replace(ledger, 'derive_demands', 'production.derive_demands')
-        stack.enter_context(patch.object(bridge, 'derive_demands', derived))
-        evaluated = replace(ledger, 'evaluate', 'production.evaluate', False)
-        stack.enter_context(patch.object(bridge, 'evaluate', evaluated))
+        replace(ledger, '_derive_demands', 'production.derive_demands')
+        replace(ledger, '_evaluate', 'production.evaluate', False)
         replace(reference, 'reconstruct', 'reference.reconstruct')
         replace(reference, 'reference_evaluate', 'reference.evaluate', False)
         replace(bridge, 'work_records', 'production.work_records')

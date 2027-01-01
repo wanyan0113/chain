@@ -49,6 +49,18 @@ def message_chain(scene, task, sender, receiver, via, start, end):
 
 
 class CapacityExecutionTests(unittest.TestCase):
+    def test_generation_prepares_once_per_independent_ledger(self):
+        from task_flow import capacity_ledger
+
+        scene = fixture_scene()
+        for index in range(2):
+            with patch.object(capacity_ledger, 'prepare', wraps=capacity_ledger.prepare) as prepare:
+                chain = message_chain(scene, 'relay', 'D26', 'A173', ['C17'], index, index+1)
+                self.assertEqual(prepare.call_count, 1)
+            execution = chain['execution']
+            self.assertEqual(execution['capacity_ledger'],
+                             reference_attachment('relay', [], execution, scene))
+
     def test_reference_validates_once_per_chain_and_rechecks_external_demands(self):
         from task_flow import capacity_reference
 

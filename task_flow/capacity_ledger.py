@@ -103,7 +103,10 @@ def prepare(resources, works):
 
 
 def validate_demands(resources, works, demands):
-    registry, work_map = prepare(resources, works)
+    return _validate_demands(*prepare(resources, works), demands)
+
+
+def _validate_demands(registry, work_map, demands):
     seen = set()
     for d in demands:
         fields = {'demand_id', 'demand_group_id', 'scope_id', 'work_id', 'uid',
@@ -140,7 +143,11 @@ def derive_demands(resources, works, rules):
     consumption), amount, cooldown and differing-description policy. Work-slot
     segments are explicit rule inputs, not inferred from role counts.
     """
-    registry, _ = prepare(resources, works)
+    registry, work_map = prepare(resources, works)
+    return _derive_demands(registry, work_map, works, rules)
+
+
+def _derive_demands(registry, work_map, works, rules):
     check(len(rules) == len(registry) and {r['resource_id'] for r in rules} == set(registry),
           'exactly one occupancy rule per capacity resource is required')
     demands = []
@@ -192,7 +199,7 @@ def derive_demands(resources, works, rules):
                         amount=decimal_text(quantity(segment['amount'])), unit=resource['unit'],
                         start_ms=start, end_ms=end, participant_refs=[p['participant_id']],
                         policy_ref=resource['policy_version'], source=p['source']))
-    validate_demands(resources, works, demands)
+    _validate_demands(registry, work_map, demands)
     return demands
 
 
@@ -221,6 +228,17 @@ def _usage(active, aggregation, allow_differing=False):
 def evaluate(resources, works, demands):
     """Production sweep: batch boundary events, then evaluate half-open slices."""
     registry, _ = validate_demands(resources, works, demands)
+    return _evaluate(registry, demands)
+
+
+def derive_and_evaluate(resources, works, rules):
+    """Use one validated index for a single synchronous ledger construction."""
+    registry, work_map = prepare(resources, works)
+    demands = _derive_demands(registry, work_map, works, rules)
+    return demands, _evaluate(registry, demands)
+
+
+def _evaluate(registry, demands):
     by_resource = defaultdict(list)
     for d in demands:
         by_resource[d['capacity_resource_id']].append(d)

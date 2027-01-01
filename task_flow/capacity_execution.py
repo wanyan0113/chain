@@ -12,7 +12,7 @@ from . import capacity_canonical
 from workflow_tools.formation_timing import measured
 
 from .capacity_canonical import digest
-from .capacity_ledger import (check, derive_demands, evaluate, identity, prepare,
+from .capacity_ledger import (check, derive_demands, derive_and_evaluate, identity, prepare,
                               quantity, decimal_text, exact_sum)
 
 
@@ -206,8 +206,8 @@ def attach(task_id, steps, execution, scene):
 def _attach(task_id,steps,execution,scene,*,fixed_hashes=None):
     works = work_records(task_id, steps, execution, scene)
     resources, rules = _subset(scene, works)
-    demands = derive_demands(resources, works, rules)
-    return _attachment(scene, works, demands, evaluate(resources, works, demands),fixed_hashes=fixed_hashes)
+    demands, result = derive_and_evaluate(resources, works, rules)
+    return _attachment(scene, works, demands, result, fixed_hashes=fixed_hashes)
 
 
 def reference_attachment(task_id, steps, execution, scene):
