@@ -32,6 +32,11 @@ def optimize(groups,scene,mapping,*,resource_check='stateless',resource_diagnost
             if resource_check == 'incremental_v1':
                 from .incremental_resources import PrefixResourceState
                 factory = lambda doc: PrefixResourceState(doc,diagnostics=resource_diagnostics)
+                if not table and scene.get('policies', {}).get('multi_role_capacity'):
+                    from workflow_tools.experiment_joint_fc import forward_search
+                    return forward_search(groups, scene, network_conflicts,
+                                          allow_incomplete=True,
+                                          conflict_state_factory=factory)
             elif resource_diagnostics is not None:
                 resource_diagnostics.update(mode='stateless')
             return branch_and_bound(groups,scene,network_conflicts,cooperation_check=check if table else None,

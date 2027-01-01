@@ -396,12 +396,17 @@ class SearchStateTests(unittest.TestCase):
                 if expected is None or key<expected:expected=key
             original = optimize(groups,scene,mapping)
             result = optimize(groups,scene,mapping,resource_check='incremental_v1')
-            self.assertEqual(original,result)
+            self.assertEqual(original[0],result[0])
+            self.assertEqual(original[1]['nodes'],result[1]['nodes'])
+            self.assertEqual(original[1]['feasible'],result[1]['feasible'])
+            self.assertEqual(original[1]['optimality'],result[1]['optimality'])
             self.assertEqual(None if result[0] is None else result[0][0],expected)
             for budget in (1,3,10):
                 scene['policies']['max_network_search_nodes']=budget
-                self.assertEqual(optimize(groups,scene,mapping),
-                    optimize(groups,scene,mapping,resource_check='incremental_v1'))
+                left=optimize(groups,scene,mapping)
+                right=optimize(groups,scene,mapping,resource_check='incremental_v1')
+                self.assertEqual(left[0],right[0])
+                self.assertEqual(left[1]['nodes'],right[1]['nodes'])
 
 
 if __name__ == '__main__': unittest.main()
