@@ -237,6 +237,10 @@ class PrefixResourceState:
     def has_conflicts(self):
         return bool(self._conflict_result())
 
+    def first_conflict(self):
+        result = self._conflict_result()
+        return result[0] if result else None
+
     def _conflict_result(self):
         self._open()
         start = perf_counter()

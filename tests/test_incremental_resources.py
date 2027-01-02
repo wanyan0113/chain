@@ -77,6 +77,15 @@ class PrefixStateTests(unittest.TestCase):
             self.assertEqual(state.has_conflicts(), bool(state.conflicts()))
             state.rollback(mark)
         state.close()
+
+    def test_first_conflict_is_a_valid_diagnostic(self):
+        scene, chains = self.fixture()
+        state = PrefixResourceState(scene)
+        mark = state.checkpoint(); state.push(chains[0]); state.push(chains[1])
+        first = state.first_conflict()
+        self.assertIsNotNone(first)
+        self.assertIn('code', first)
+        state.rollback(mark); state.close()
     def fixture(self):
         scene = fixture_scene()
         scene['resource_groups'] = [dict(id='shared-aliases', capacity=1, artifacts=['R17', 'C17'])]
