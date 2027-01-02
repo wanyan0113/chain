@@ -290,7 +290,7 @@ def main():
     protocol.setdefault('expected_receivers',sorted({e['receiver'] for e in network['edges']}))
     require(file_hash(args.samples)==protocol['samples_sha256'] and file_hash(args.structure/'network.json')==protocol['network_sha256'],'declared protocol input mismatch')
     baseline=parse((args.samples.parent/'baseline_se.json').read_bytes())['node_values']
-    all_reviews=[];analysis_summaries=[];bindings=[]
+    all_reviews=[];analysis_summaries=[];bindings=[];detailed_timing=[]
     # Limit parallelism to the independent fit groups. Never overlap model modes.
     with ProcessPoolExecutor(max_workers=3, mp_context=multiprocessing.get_context('spawn')) as executor:
         for mode in protocol['order']:
@@ -299,19 +299,24 @@ def main():
             setting=conf['models'][mode]
             require(all(setting[k]==protocol[k] for k in ('seed','starts','max_nfev','solver')),'fit settings differ from predeclared protocol')
             if mode=='free_delta':require(all(v==protocol['extension_delta_bounds'] for v in setting['delta_bounds'].values()),'delta bounds differ from protocol')
-            print('Fitting '+mode,flush=True);started=time.perf_counter()
+            print('Fitting '+mode,flush=True);started=time.perf_counter();row_timing={'model':mode}
+            point=time.perf_counter()
             report=fit_network(network,rows,conf,group_pool=executor,progress=lambda r:print(dumps(r).strip(),flush=True))
+            row_timing['fit_network_seconds']=time.perf_counter()-point
             require(report['status']=='complete','required fits incomplete: '+mode)
-            audit=audit_and_summarize(report,rows,production_fast=args.production_fast)
+            point=time.perf_counter();audit=audit_and_summarize(report,rows,production_fast=args.production_fast)
+            row_timing['audit_seconds']=time.perf_counter()-point
             print('Analyzing fitted-model clamps: '+mode,flush=True)
-            analysis=analyze_dependencies(report,rows,conf['analysis'])
+            point=time.perf_counter();analysis=analyze_dependencies(report,rows,conf['analysis'])
+            row_timing['dependency_analysis_seconds']=time.perf_counter()-point
             review=dict(native_computation_status=report['status'],independent_prediction_audit=audit,
                 identifiability_counts=dict(Counter(n['identifiability']['status'] for n in audit['node_results'])),
                 warning_counts=dict(Counter(flag for n in audit['node_results'] for flag in n['flags'])),
                 dependency_analysis_scope='Exploratory output-state clamps of selected fitted model; not physical-member failure or proven causal effects.',
                 elapsed_seconds=time.perf_counter()-started)
-            files=export_outputs(report,analysis,compact_report=True)
+            point=time.perf_counter();files=export_outputs(report,analysis,compact_report=True)
             files.update(fitted_exports(report,expected_template,baseline,side))
+            row_timing['export_seconds']=time.perf_counter()-point
             files['review.json']=dumps(review)
             binding=dict(samples_sha256=file_hash(args.samples),network_sha256=file_hash(args.structure/'network.json'),
                 sidecar_sha256=file_hash(args.structure/'sidecar.json'),config_sha256=file_hash(args.configs/(mode+'_config.json')),
@@ -319,8 +324,9 @@ def main():
                     ['network_workflow.py','fitting.py','generation_delta_diagnostics.py','engine.py','additive.py']})
             files['input_binding.json']=dumps(binding)
             files['source_consumer_verification.json']=dumps(source_checks[0])
-            directory=output/mode;write_bundle(directory,files);del files
-            archive_native(directory,production_fast=args.production_fast)
+            directory=output/mode;point=time.perf_counter();write_bundle(directory,files);row_timing['write_bundle_seconds']=time.perf_counter()-point;del files
+            point=time.perf_counter();archive_native(directory,production_fast=args.production_fast);row_timing['archive_seconds']=time.perf_counter()-point
+            row_timing['total_seconds']=time.perf_counter()-started;detailed_timing.append(row_timing)
             all_reviews.extend(audit['metrics'])
             analysis_summaries.append(dict(model=mode,effect_rows=len(analysis['effects']),checks=len(analysis['checks']),
                 paths=len(analysis['paths']),outside_effect_predictions=sum(r.get('outside',False) for r in analysis['effects']),
@@ -331,6 +337,7 @@ def main():
             print('Completed '+mode,flush=True)
             del report,audit,analysis
     require(file_hash(args.samples)==protocol['samples_sha256'],'samples changed during comparison')
+    (output/'fit_detailed_timing.json').write_text(dumps(dict(format_version='fit-publish-timing-1.0',models=detailed_timing)),encoding='utf8')
     (output/'comparison.json').write_text(dumps(dict(metrics=all_reviews,analysis=analysis_summaries,input_bindings=bindings,
         policy='Same frozen samples/splits; base first; separate delta model; no clipping; no parameter-truth claim.')),encoding='utf-8')
     finalize_publication(output,protocol,production_fast=args.production_fast)
