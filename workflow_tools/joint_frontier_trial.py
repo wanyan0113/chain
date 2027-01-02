@@ -66,7 +66,7 @@ def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incompl
                 for c in prefix:
                     marks.append(state.checkpoint())
                     state.push(c)
-                    if state.conflicts():
+                    if (state.has_conflicts() if hasattr(state, 'has_conflicts') else bool(state.conflicts())):
                         raise RuntimeError('restored a conflicting prefix')
                     restored += 1
                 while frames and counts['nodes'] < stop:
@@ -84,7 +84,8 @@ def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incompl
                     trial = state.checkpoint()
                     try:
                         state.push(c)
-                        failures = state.conflicts()
+                        failed = state.has_conflicts() if hasattr(state, 'has_conflicts') else bool(state.conflicts())
+                        failures = [dict(code='CONFLICT', resource='resource_state')] if failed else []
                         if failures:
                             counts['pruned_constraints'] += 1
                             rejected.update((e['code'], e.get('resource', f"{e.get('before')}->{e.get('after')}")) for e in failures)

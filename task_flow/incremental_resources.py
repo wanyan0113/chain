@@ -231,6 +231,13 @@ class PrefixResourceState:
         return result
 
     def conflicts(self):
+        result = self._conflict_result()
+        return deepcopy(result)
+
+    def has_conflicts(self):
+        return bool(self._conflict_result())
+
+    def _conflict_result(self):
         self._open()
         start = perf_counter()
         try:
@@ -250,7 +257,7 @@ class PrefixResourceState:
             self.__dirty.clear()
             self.__metrics['checks'] += 1
             self._observe('rescanned_units_per_check',len(fresh))
-            return deepcopy(result)
+            return result
         finally:
             self.__metrics['check_seconds'] += perf_counter()-start
 

@@ -69,6 +69,14 @@ def varied_capacity_inputs(size):
 
 
 class PrefixStateTests(unittest.TestCase):
+    def test_has_conflicts_matches_full_conflict_result(self):
+        scene, chains = self.fixture()
+        state = PrefixResourceState(scene)
+        for chain in chains:
+            mark = state.checkpoint(); state.push(chain)
+            self.assertEqual(state.has_conflicts(), bool(state.conflicts()))
+            state.rollback(mark)
+        state.close()
     def fixture(self):
         scene = fixture_scene()
         scene['resource_groups'] = [dict(id='shared-aliases', capacity=1, artifacts=['R17', 'C17'])]
