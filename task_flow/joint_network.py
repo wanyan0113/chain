@@ -40,7 +40,8 @@ def optimize(groups,scene,mapping,*,resource_check='stateless',resource_diagnost
                                       conflict_state_factory=factory,
                                       quantum=scene.get('policies',{}).get('joint_search_quantum',15000),
                                       width=10,
-                                      time_budget=scene.get('policies',{}).get('joint_search_time_budget_seconds'))
+                                      time_budget=scene.get('policies',{}).get('joint_search_time_budget_seconds'),
+                                      priority=scene.get('policies',{}).get('joint_search_priority','score'))
                     from workflow_tools.experiment_joint_fc import forward_search
                     return forward_search(groups, scene, network_conflicts,
                                           allow_incomplete=True,

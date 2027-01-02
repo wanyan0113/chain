@@ -5,13 +5,21 @@ from time import perf_counter
 
 
 def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incomplete=False,
-           conflict_state_factory=None, quantum=None, width=None, time_budget=None):
+           conflict_state_factory=None, quantum=None, width=None, time_budget=None,
+           priority='score'):
     if cooperation_check or not allow_incomplete or not conflict_state_factory:
         raise ValueError('trial requires incremental checking, bounded results and no article rule')
     if quantum is not None and (quantum < 1 or not width or width < 1):
         raise ValueError('invalid root slice policy')
     start = perf_counter()
-    pools = [sorted(g, key=lambda c: (-c['score'], c['id'])) for g in groups]
+    def tension(candidate):
+        rows = candidate.get('execution', {}).get('capacity_ledger', {}).get('resources', ())
+        segments = [s for r in rows for s in r.get('segments', ()) if s.get('end_ms', 0)>s.get('start_ms', 0)]
+        return len(rows), len(segments), sum(s.get('end_ms', 0)-s.get('start_ms', 0) for s in segments)
+    if priority == 'conflict_first':
+        pools = [sorted(g, key=lambda c: (-tension(c)[0], -tension(c)[1], -c['score'], c['id'])) for g in groups]
+    else:
+        pools = [sorted(g, key=lambda c: (-c['score'], c['id'])) for g in groups]
     n = len(pools)
     maxima = [g[0]['score'] for g in pools]
     minimum = [min(c['id'] for c in g) for g in pools]
@@ -134,6 +142,6 @@ def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incompl
                  frontier=dict(remaining_upper=ceiling, incumbent=score, open_ranges=len(remaining),
                                gap=None if score is None else max(0.,(ceiling if ceiling is not None else score)-score),
                                roots=roots, restores=restored, slices=slices, quantum=quantum, width=width,
-                               time_budget=time_budget,
+                               time_budget=time_budget, priority=priority,
                                improvements=improvements))
     return best,stats
