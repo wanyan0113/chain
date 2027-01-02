@@ -5,7 +5,7 @@ from time import perf_counter
 
 
 def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incomplete=False,
-           conflict_state_factory=None, quantum=None, width=None):
+           conflict_state_factory=None, quantum=None, width=None, time_budget=None):
     if cooperation_check or not allow_incomplete or not conflict_state_factory:
         raise ValueError('trial requires incremental checking, bounded results and no article rule')
     if quantum is not None and (quantum < 1 or not width or width < 1):
@@ -42,6 +42,8 @@ def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incompl
 
     try:
         while counts['nodes'] < limit and (pending or unstarted < len(pools[0])):
+            if time_budget is not None and perf_counter()-start >= time_budget:
+                break
             if unstarted < len(pools[0]) and len(pending) < (width or 1):
                 root = unstarted
                 unstarted += 1
@@ -60,6 +62,8 @@ def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incompl
                         raise RuntimeError('restored a conflicting prefix')
                     restored += 1
                 while frames and counts['nodes'] < stop:
+                    if time_budget is not None and perf_counter()-start >= time_budget:
+                        break
                     depth = len(prefix)
                     j = root if depth==0 else frames[-1]
                     c = pools[depth][j]
@@ -122,6 +126,7 @@ def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incompl
     score = best[2] if best else None
     ceiling = max(remaining,default=None)
     stats = dict(counts, algorithm='experimental_root_slices', candidate_combinations=prod(map(len,pools)),
+                 search_seconds=perf_counter()-start,
                  counts_scope='visited_complete_candidates', search_complete=complete,
                  termination_reason='search_exhausted' if complete else 'node_limit',
                  optimality=('proven' if best else 'proven_infeasible') if complete else 'not_proven',
@@ -129,5 +134,6 @@ def search(groups, doc, conflict_check, *, cooperation_check=None, allow_incompl
                  frontier=dict(remaining_upper=ceiling, incumbent=score, open_ranges=len(remaining),
                                gap=None if score is None else max(0.,(ceiling if ceiling is not None else score)-score),
                                roots=roots, restores=restored, slices=slices, quantum=quantum, width=width,
+                               time_budget=time_budget,
                                improvements=improvements))
     return best,stats

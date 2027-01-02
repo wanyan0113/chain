@@ -185,7 +185,7 @@ def score(native, output, *, reuse_native_verification=False,compact_json=False,
 
 
 def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='stateless', native_publications=None,
-          search_strategy='depth_first', search_quantum=15000):
+          search_strategy='depth_first', search_quantum=15000, search_time_budget=None):
     from task_flow.joint_network import optimize, network
     from task_flow.capacity_execution import reference_attachment, validate_policy, enabled
     from task_flow.capacity_ledger import evaluate, derive_demands
@@ -228,6 +228,7 @@ def joint(tasks, native_dirs, score_dirs, output, budget, *, resource_check='sta
     search_scene['policies']['max_network_search_nodes']=budget
     search_scene['policies']['joint_search_strategy']=search_strategy
     search_scene['policies']['joint_search_quantum']=search_quantum
+    search_scene['policies']['joint_search_time_budget_seconds']=search_time_budget
     resource_diagnostics={}
     best,stats=optimize(groups,search_scene,mapping,resource_check=resource_check,
         resource_diagnostics=resource_diagnostics)
