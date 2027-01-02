@@ -180,7 +180,7 @@ def resolve_run_directory(value, *, root=ROOT):
 def preflight(config):
     required={'format_version','experiment_id','inputs','input_scope','analysis_adapter','tasks','joint_budget',
         'rules','scenario','simulation','fit','resources','allowed_warnings','run_directory'}
-    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','task_parallelism','interactive_query','compact_business_json','source_package_listing','mode'},'unknown/missing controller configuration fields')
+    require(required<=set(config)<=required|{'candidate_cap','report','joint_resource_check','joint_search_strategy','joint_search_quantum','task_parallelism','interactive_query','compact_business_json','source_package_listing','mode'},'unknown/missing controller configuration fields')
     require(config.get('mode','development') in ('development','production','production_fast'),'unknown scoring mode')
     source_listing_mode(config)
     require('compact_business_json' not in config or type(config['compact_business_json']) is bool,'compact business JSON flag must be boolean')
@@ -206,6 +206,10 @@ def preflight(config):
     require(type(config['joint_budget']) is int and 1<=config['joint_budget']<=1000000,'invalid joint search budget')
     require(config.get('joint_resource_check','stateless') in ('stateless','incremental_v1'),
         'unsupported joint resource checker')
+    require(config.get('joint_search_strategy','depth_first') in ('depth_first','frontier_slices'),
+        'unsupported joint search strategy')
+    require(type(config.get('joint_search_quantum',15000)) is int and config.get('joint_search_quantum',15000)>0,
+        'invalid joint search quantum')
     report=config.get('report',{})
     require(isinstance(report,dict) and set(report)<={'example_task'} and
         (report.get('example_task') is None or isinstance(report['example_task'],str)),'unsupported report settings')
@@ -428,8 +432,10 @@ def execute(config,checked,*,resume=False,invocation_started=None,preflight_seco
                 shutil.copyfile(path,target)
                 require(file_hash(target)==digest,'pipeline evidence copy differs')
                 scheduler_outputs.append('scheduler/'+path.name)
+            strategy=config.get('joint_search_strategy', 'frontier_slices' if config.get('mode')=='production_fast' else 'depth_first')
             stats=native.joint(config['tasks'],natives,scores,r/'payload',config['joint_budget'],
                 resource_check=config.get('joint_resource_check','stateless'),
+                search_strategy=strategy, search_quantum=config.get('joint_search_quantum',15000),
                 native_publications={task:runtime.used[f'task/{task}/native'] for task in config['tasks']})
             warnings=[] if stats['optimality']=='proven' else [warning(config,'SEARCH_BOUNDED','joint_network',stats)]
             return [*bundle_files(r/'payload','payload'),*scheduler_outputs],warnings

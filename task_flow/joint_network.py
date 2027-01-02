@@ -33,6 +33,13 @@ def optimize(groups,scene,mapping,*,resource_check='stateless',resource_diagnost
                 from .incremental_resources import PrefixResourceState
                 factory = lambda doc: PrefixResourceState(doc,diagnostics=resource_diagnostics)
                 if not table and scene.get('policies', {}).get('multi_role_capacity'):
+                    strategy=scene.get('policies', {}).get('joint_search_strategy','depth_first')
+                    if strategy == 'frontier_slices':
+                        from workflow_tools.joint_frontier_trial import search
+                        return search(groups, scene, network_conflicts, allow_incomplete=True,
+                                      conflict_state_factory=factory,
+                                      quantum=scene.get('policies',{}).get('joint_search_quantum',15000),
+                                      width=10)
                     from workflow_tools.experiment_joint_fc import forward_search
                     return forward_search(groups, scene, network_conflicts,
                                           allow_incomplete=True,
