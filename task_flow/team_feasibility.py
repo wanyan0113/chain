@@ -9,6 +9,7 @@ from copy import deepcopy
 from itertools import combinations, product
 import json
 from pathlib import Path
+from time import perf_counter
 
 from .contracts import prepare_problem, require, read_json
 from .planner import SearchSession
@@ -238,6 +239,7 @@ def run_teams(jobs, scene, mapping, config):
                   evaluation='not_run', optimality='not_run', execution_confirmed=False,
                   domain_validity='pending', supported_exports=['json', 'markdown'])
     result['network_search_scope'] = 'enumeration_over_generated_candidates_only'
+    task_timings = {}
     if primary_mode(config):
         result['organization_mode'] = 'primary_standby'
     complete = True
@@ -245,6 +247,7 @@ def run_teams(jobs, scene, mapping, config):
         from .team_execution import route_unknowns
         complete = not route_unknowns(scene, config)
     for job in sorted(jobs, key=lambda j: j['task_id']):
+        task_started = perf_counter()
         request = deepcopy(job['request'])
         request['search']['mode'] = 'enumerate_bounded'
         problem = prepare_problem(job['catalog'], request)
@@ -318,6 +321,9 @@ def run_teams(jobs, scene, mapping, config):
                     complete = False
                 if any(k.startswith('unknown:') for k in rejected):
                     complete = False
+        task_timings[job['task_id']] = dict(total_seconds=perf_counter()-task_started,
+                                           candidate_count=sum(c['task']==job['task_id'] for c in result['candidates'].values()))
+    result['task_timings'] = task_timings
     result['candidate_search_complete'] = complete and not budget.hit
     all_timed = 'execution' in config or set(config['schedules']) == task_ids
     result['resource_scope'] = 'explicit_full_stage_intervals_and_cooldown' if all_timed else 'inventory_only_without_network_timing'
